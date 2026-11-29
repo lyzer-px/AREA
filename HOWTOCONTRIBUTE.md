@@ -53,7 +53,7 @@ Write a document when needed: any decision, security claim or acceptance criteri
 ## 7. Branches and pull requests
 
 - Branch naming: TBD
-- One pull request per Jira ticket. Put the ticket key (`AREA-n`) in the title.
+- One pull request per change. The title says what the change does.
 
 ## 8. Before you open a pull request
 
