@@ -22,9 +22,10 @@ Read in this order if you are new to the project:
 | [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
 | [architecture/persistence.md](architecture/persistence.md) | Database tables and their purpose |
 | [decisions/](decisions/) | Architecture decision records |
+| [study/](study/) | Technology selection: front-end, back-end, and persistence |
 | [../HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md) | How to set up the project, add a service, and open a pull request |
 
-Not written yet: pages for each service, the development handbook, and the technology selection documents.
+Not written yet: pages for each service and the development handbook.
 
 ## Conventions
 

@@ -13,7 +13,7 @@ The database is PostgreSQL.
 
 ## Alternatives considered
 
-Not recorded yet. The persistence technology selection document must list the options compared and the criteria used, including security.
+MySQL or MariaDB, SQLite, and MongoDB. The comparison is in the [persistence technology selection](../study/persistence.md).
 
 ## Consequences
 
