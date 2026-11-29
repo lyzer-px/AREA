@@ -1,0 +1,21 @@
+# ADR 0008: React with TypeScript for the web client
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+
+The web client hosts the workflow builder. The builder needs a node editor with drag and drop and linking with the mouse. The web client must meet WCAG AA and at least two languages. The mobile client is Flutter. The [front-end selection](../study/front-end.md) compares React with TypeScript and Flutter Web.
+
+## Decision
+
+The web client is built with React and TypeScript.
+
+## Alternatives considered
+
+- Flutter Web: shares Dart and widgets with the mobile client, but has fewer ready-made node-editor libraries.
+
+## Consequences
+
+- The UI is written twice: once for the web (React) and once for mobile (Flutter).
+- The node-editor library, the session token storage, and the state and test libraries are still to choose. See the open points in the [front-end selection](../study/front-end.md).

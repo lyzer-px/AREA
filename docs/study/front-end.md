@@ -1,6 +1,6 @@
 # Front-end technology selection
 
-The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](mobile.md). This page compares the options for the web client, which hosts the workflow builder. The final choice is a proposal, to validate with the team.
+The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](mobile.md). This page compares the options for the web client, which hosts the workflow builder. The choice is React with TypeScript ([ADR 0008](../decisions/0008-react-web-client.md)).
 
 ## Criteria
 
@@ -30,13 +30,13 @@ Every option must meet these, whatever its score:
 
 ## Decision
 
-Proposed: React with TypeScript.
+Decided: React with TypeScript.
 
 - **Performance:** small first load, and mature node-editor libraries.
 - **Well documented:** strong docs for editors and accessibility tooling (to verify).
 - **Easy to write:** large ecosystem, but the UI is written twice.
 
-Trade-off: Flutter Web would share widgets and logic with the mobile client, but the node editor would be built with fewer ready-made parts. The team must confirm this choice.
+Trade-off: Flutter Web would share widgets and logic with the mobile client, but the node editor would be built with fewer ready-made parts.
 
 ## Evidence
 

@@ -132,7 +132,7 @@ flowchart LR
 - Both clients use the same server API, described by the OpenAPI contract.
 - Both support at least two languages and meet WCAG AA.
 - Only the web client builds workflows. The mobile client lists, enables, disables, and monitors them.
-- Android and iOS from day 1. The subject lists iOS as a bonus.
+- Android and iOS apps, built from day 1.
 - Service subscription on mobile: to confirm.
 
 ## Dependency rules

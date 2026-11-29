@@ -156,3 +156,11 @@ sequenceDiagram
 - The link is valid for 20 minutes, as the confirmation link is. **Decided.**
 - The app gives the same answer whether or not the email has an account, so it does not reveal which emails are registered. **Decided.**
 - A reset ends the user's other sessions. **Decided.**
+
+## Screens
+
+The screens each client shows. Both clients follow the same flow order: landing, login, then the main screens.
+
+**Web client:** landing page, login, services, admin, and the workflow editor.
+
+**Mobile client:** landing, login, workflow list (with enable and disable), runs and warnings, and the server address setting. The mobile client does not build workflows.

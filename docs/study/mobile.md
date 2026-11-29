@@ -13,7 +13,7 @@ The mobile client is decided: Flutter, native for Android and iOS. iOS is built 
 
 ## Scope
 
-The mobile client lists, enables, disables, and monitors workflows. Building workflows is out of scope. The subject requires an Android app and lists iOS as a bonus. The team builds iOS from day 1, from the same code.
+The mobile client lists, enables, disables, and monitors workflows. Building workflows is out of scope. The team builds the Android and iOS apps from the same code, from day 1.
 
 ## Options
 

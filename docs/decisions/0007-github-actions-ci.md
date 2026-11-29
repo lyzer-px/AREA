@@ -9,7 +9,7 @@ The subject requires CI that runs the linter, the tests, and the build on every 
 
 ## Decision
 
-CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps, on every contribution. The iOS app is built on a macOS runner. Every push to `main` creates a release named by its commit.
+CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps, on every contribution. The iOS app is built on a macOS runner. Every push to `main` creates a release named by its commit. Every push to `main` is also mirrored, with the same commits, to the team mirror repository. The mirror token is read from repository secrets.
 
 ## Alternatives considered
 

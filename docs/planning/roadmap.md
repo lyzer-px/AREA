@@ -6,8 +6,11 @@ Owners follow the team's current assignments on the project board.
 
 ## Rules
 
-- **Baseline** is what the subject asks for: the common base, and the selected features (9 points). It must be complete at least two weeks before the delivery, so by Sunday 03/01/2027.
-- **Bonus** is work the subject does not ask for. It starts only after the baseline is complete, and it must not change any baseline behaviour.
+- **Baseline** is the common base the subject requires.
+- **Mandatory** is the selected features the subject requires (9 points).
+- Baseline and mandatory must be complete at least two weeks before the delivery, so by Sunday 03/01/2027.
+- **Area features** are features the team builds on purpose. They are not bonuses. They are built during the phases below, and they must not change any baseline or mandatory behaviour.
+- **Subject bonus** is extra work the subject allows for extra points. It starts only after the baseline is complete.
 - A milestone is evidence of progress. A change to this plan is recorded with its reason and its consequences.
 
 ## Milestones
@@ -17,7 +20,7 @@ Owners follow the team's current assignments on the project board.
 | Plan due | Monday 30/11/2026 | The Plan defense is not scheduled yet. |
 | MVP | Monday 14/12/2026 | The subject says four weeks after the start, which is 21/12/2026. To confirm. |
 | Baseline complete | Sunday 03/01/2027 | Two weeks before the delivery. |
-| Bonus freeze | Monday 11/01/2027 | Proposed. |
+| Subject bonus freeze | Monday 11/01/2027 | Proposed. |
 | Delivery | Sunday 17/01/2027 | |
 
 ```mermaid
@@ -33,9 +36,9 @@ gantt
     MVP                       :milestone, m1, 2026-12-14, 0d
     Baseline                  :bl, 2026-12-15, 19d
     Baseline complete         :milestone, m2, 2027-01-03, 0d
-    section Bonus and delivery
-    Bonus                     :bo, 2027-01-04, 7d
-    Bonus freeze              :milestone, m3, 2027-01-11, 0d
+    section Subject bonus and delivery
+    Subject bonus            :bo, 2027-01-04, 7d
+    Subject bonus freeze     :milestone, m3, 2027-01-11, 0d
     Docs, audit, presentation :dl, 2027-01-04, 13d
     Delivery                  :milestone, m4, 2027-01-17, 0d
 ```
@@ -48,7 +51,7 @@ gantt
 | 1. Foundations | 30/11 to 06/12 | Repository, stack, CI, API contract | `docker compose up` starts the stack, CI runs on a pull request, OpenAPI is served. |
 | 2. MVP | 07/12 to 14/12 | One workflow runs end to end | Demo: new mail, then a condition, then two reactions. |
 | 3. Baseline | 15/12 to 03/01 | Common base and selected features | Every acceptance criterion can be observed. |
-| 4. Bonus | 04/01 to 11/01 | Work beyond the subject | Each item works, and the baseline still passes. |
+| 4. Subject bonus | 04/01 to 11/01 | Extra points the subject allows | Each item works, and the baseline still passes. |
 | 5. Delivery | 04/01 to 17/01 | Documents, audit, presentation | Delivered on 17/01/2027. |
 
 Phase 5 runs in parallel with phase 4.
@@ -69,10 +72,10 @@ Phase 5 runs in parallel with phase 4.
 | --- | --- | --- | --- | --- |
 | F1 | Go module and shared types | Jean-Marc Guigonon KOTTIN | none | `go build ./...` passes in `server/`. |
 | F2 | Docker Compose: server, web client, PostgreSQL, Mailpit | Liam Lequet | F1 | One command starts all four. |
-| F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner) | Liam Lequet | F1, F7 | It runs on every pull request. The iOS build passes. |
+| F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner), and a mirror of `main` on every push | Liam Lequet | F1, F7 | It runs on every pull request. The iOS build passes. The mirror has the same commit as `main`. |
 | F4 | Database migrations for the tables in [persistence](../architecture/persistence.md) | Jean-Marc Guigonon KOTTIN | F2 | The migrations apply to an empty database. |
 | F5 | HTTP API with Gin, and the OpenAPI description served | Jean-Marc Guigonon KOTTIN | F1 | The server serves the OpenAPI description. |
-| F6 | Web framework decision, using the proof of concept | Lucas Boucher | P3 | A decision record is written. React is proposed. |
+| F6 | Web framework decision, using the proof of concept | Lucas Boucher | P3 | [ADR 0008](../decisions/0008-react-web-client.md) records React with TypeScript. Decided. |
 | F7 | Mobile skeleton: Android and iOS apps, and a setting for the server address | Edouard Silvestre | P4 | Both apps start and keep the server address. |
 
 ## Phase 2: MVP
@@ -101,7 +104,7 @@ Phase 5 runs in parallel with phase 4.
 | B7 | Five services: Discord, Google Calendar, GitHub, Spotify (polling) | Jean-Marc Guigonon KOTTIN | M5 | Actions and REActions total at least 10. |
 | B8 | Web builder: canvas, grouped sidebar, pickers, red invalid links, four reaction nodes | Lucas Boucher | M7, B7 | The demo workflow is saved. |
 | B9 | Web client in two languages, from registration to creating an AREA | Lucas Boucher | B8 | Switching language changes every screen of the main flow. |
-| B10 | Mobile: login, workflow list, enable and disable, runs and warnings, reconnect notice | Edouard Silvestre | F7, B1 | Each screen works on Android. |
+| B10 | Mobile: login, workflow list, enable and disable, runs and warnings, reconnect notice | Edouard Silvestre | F7, B1 | Each screen works on Android and iOS. |
 | B11 | Mobile in two languages | Edouard Silvestre | B10 | Switching language changes every screen. |
 | B12 | Service discovery: services, Actions, REActions, parameters | Jean-Marc Guigonon KOTTIN | B7 | A test fails when the endpoint and the clients disagree. |
 | B13 | Docker Compose complete, and `.env.example` complete | Liam Lequet | F2 | A fresh clone runs with `.env.example`. |
@@ -114,20 +117,27 @@ Phase 5 runs in parallel with phase 4.
 
 Owner note for B7: Discord, Google Calendar, GitHub and Spotify all belong to Jean-Marc Guigonon KOTTIN, following the board. The load is high, see the risks below.
 
-## Phase 4: Bonus
+## Phase 4: Subject bonus
 
-Work the subject does not ask for. Each item needs the team's agreement before it starts.
+Extra points the subject allows. It starts after the baseline is complete. Each item needs the team's agreement before it starts.
 
 | Item | Source | Constraint | Note |
 | --- | --- | --- | --- |
-| iOS client | Subject: a bonus side quest | Needs macOS in CI | The subject names it as a bonus. |
+| Else-if branch | Notes | The subject says a condition has two successors | Decided: bonus. |
+
+## Area features
+
+Features the team builds on purpose. They are not bonuses. Each is built during the phases above, and must not change any baseline or mandatory behaviour. Each item needs the team's agreement before it starts.
+
+| Item | Source | Constraint | Note |
+| --- | --- | --- | --- |
 | Passkeys | Notes, login options | Not in the subject | Needs a passkey table. |
 | Password reset | [Flows](../architecture/flows.md#resetting-a-password) | Not required by the subject | Already designed. |
 | Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
-| Else-if branch | Notes | The subject says a condition has two successors | Decided: bonus. |
 | Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |
 | Nested conditions | Notes, optional | The subject says conditions are not nested | Only if the base stays valid. |
 | Extra services beyond five | Team | Adds no points | Each needs a service page. |
+| Fuzzer: save and replay each input that causes a crash or a 5xx | Team | Not in the subject, to confirm | Each tool needs its own tests. |
 | Dashboards on mobile | Notes, open idea | Not in the subject | Still undecided. |
 
 ## Phase 5: Delivery
@@ -156,4 +166,3 @@ Work the subject does not ask for. Each item needs the team's agreement before i
 - The MVP date: 14/12 or 21/12.
 - The Plan defense date.
 - The rebalance of the backend load.
-- The web framework, using the proof of concept.

@@ -20,7 +20,7 @@ Every requirement below comes from the Epitech subject. The **Covered in** colum
 | F-12 | MUST | Time block: a periodic trigger, in minutes, hours, days, months, or years, integers only | [overview](overview.md#glossary), Gap |
 | F-13 | MUST | Visual web editor: drag and drop, linking with the mouse, invalid links blocked and red, data chosen from a picker | Gap |
 | F-14 | MUST | Mobile app lists, enables, disables, and monitors workflows. Building is out of scope | Gap |
-| F-15 | MUST | Android app. iOS is a bonus | Gap |
+| F-15 | MUST | Android and iOS apps. The subject lists iOS as a bonus; the team builds it from day 1 | Gap |
 | F-16 | MUST | Service discovery endpoint that lists services, Actions, and REActions | Gap |
 | F-17 | MUST | OpenAPI description served by the server, with a test that fails when it disagrees with the code | Gap |
 

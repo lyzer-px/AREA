@@ -69,6 +69,14 @@ func TestSenderAddress(t *testing.T) {
 
 Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decisions/0007-github-actions-ci.md).
 
+## Fuzzing
+
+**Proposed.** The tool is not chosen yet; the server is Go, so Go's built-in fuzzing (`go test -fuzz`) is the candidate.
+
+- Each MVP route has one fuzz target.
+- A target sends random and malformed input, and checks that the server does not crash.
+- A failing input is saved with its response, so it can be replayed.
+
 ## Open points
 
 - The coverage target.

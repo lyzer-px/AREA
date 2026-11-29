@@ -27,7 +27,7 @@ Read in this order if you are new to the project:
 | [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |
 | [development/testing.md](development/testing.md) | How unit tests are written and run: table-driven tests, fake services, and the tools |
 | [planning/features.md](planning/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
-| [planning/project-management.md](planning/project-management.md) | Scrum roles, meetings, milestones, and Jira |
+| [planning/project-management.md](planning/project-management.md) | Scrum roles, meetings, milestones, and the board |
 | [planning/roadmap.md](planning/roadmap.md) | Plan from the Plan milestone to delivery: phases, tasks, owners, baseline and bonus, risks |
 | [planning/poc-evidence.md](planning/poc-evidence.md) | Checks for each proof of concept behind the technology choices, with owners and where results go |
 | [planning/architecture-questions.md](planning/architecture-questions.md) | The architecture question each member investigates |

@@ -142,6 +142,22 @@ Structural rules, checked by `Validate` on save:
 - A missing required field is not an error. The workflow is saved as a `Draft` and cannot run.
 - An invalid structure is an `ErrInvalidWorkflow`, with the node at fault.
 
+## HTTP routes (MVP)
+
+The MVP routes, served with Gin and listed in the OpenAPI description. Each returns a placeholder until its feature is built.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /health` | Answers 200 with a status field. |
+| `POST /login` | Signs a user in. |
+| `GET /admin` | The admin area. Admin role only. |
+| `GET /workflows` | Lists the user's workflows. |
+| `GET /workflows/{id}` | Reads one workflow. |
+| `POST /workflows/{id}` | Saves one workflow. |
+| `DELETE /workflows/{id}` | Deletes one workflow. |
+| `POST /workflows/{id}/enable` | Enables a saved workflow. |
+| `POST /workflows/{id}/run` | Runs an enabled workflow. |
+
 ## Open points
 
 - Condition language: not decided.
