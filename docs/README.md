@@ -19,6 +19,7 @@ Read in this order if you are new to the project:
 | [architecture/overview.md](architecture/overview.md) | Goals, non-goals, glossary, layers, components, dependency rules, repository layout |
 | [architecture/requirements.md](architecture/requirements.md) | Subject requirements, where each one is covered, and the gaps |
 | [architecture/flows.md](architecture/flows.md) | Saving a workflow, running it, revoked access |
+| [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
 | [architecture/persistence.md](architecture/persistence.md) | Database tables and their purpose |
 | [decisions/](decisions/) | Architecture decision records |
 | [../HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md) | How to set up the project, add a service, and open a pull request |

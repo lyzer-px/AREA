@@ -1,0 +1,150 @@
+# Interfaces
+
+This page lists the functions that each module exposes to the others. All signatures are proposals, written as Go sketches. They are not compiled code. The team validates them before the code is written. A pull request that changes a signature updates this page in the same change.
+
+## Shared types
+
+```go
+type Values map[string]any // data passed between nodes, keyed by node and field
+
+type Event struct {
+    Service string    // for example "gmail"
+    Action  string    // for example "new_mail"
+    ID      string    // external event ID, used to skip duplicates
+    Time    time.Time // when the event occurred, as reported by the service
+    Values  Values    // the values the Action publishes
+}
+
+type Connection struct {
+    UserID  string
+    Service string
+    Token   OAuthToken // decrypted in memory, for one call only
+}
+```
+
+Shared errors:
+
+- `ErrRevoked`: the user has withdrawn access to the service.
+- `ErrInvalidWorkflow`: the workflow fails structural validation.
+
+## Service adapter
+
+Location: `server/internal/services/<name>/`. One module per service. Each module is registered once, in the service registry.
+
+```go
+type Service interface {
+    ID() string                                     // stable identifier, for example "github"
+    Auth() AuthMethod                               // none or OAuth 2.0
+    Actions() []ActionSpec                          // events the service can detect
+    REActions() []REActionSpec                      // tasks the service can perform
+    Run(ctx context.Context, conn Connection, reaction string, in Values) (Values, error)
+}
+
+type ActionSpec struct {
+    Name      string
+    Fields    []FieldSpec // what the user configures in the editor
+    Publishes []string    // keys the Action publishes, for example "subject"
+}
+
+type REActionSpec struct {
+    Name      string
+    Fields    []FieldSpec
+    Publishes []string
+}
+```
+
+- `Actions()` and `REActions()` feed the service discovery endpoint and the editor sidebar. Neither is hard-coded anywhere else.
+- `Run` executes one REAction. It never logs tokens or other credentials.
+
+## Hook
+
+Location: `server/internal/hooks/`. A hook detects Actions for one subscription.
+
+```go
+type Hook interface {
+    Start(ctx context.Context, sink EventSink) error // registers a webhook, or starts a polling loop
+    Stop(ctx context.Context) error
+}
+
+type EventSink interface {
+    Deliver(ctx context.Context, ev Event) error // called once for each new event
+}
+```
+
+- A hook never runs a workflow itself. It only calls `Deliver`, and the sink starts the runs.
+- Deduplication happens in the sink, before a run starts, through `ProcessedEvents`.
+
+```go
+type ProcessedEvents interface {
+    // Claim returns false if this event was already processed for this workflow.
+    Claim(ctx context.Context, workflowID string, ev Event) (bool, error)
+}
+```
+
+`ProcessedEvents` is backed by the `processed_events` table.
+
+## Workflow engine
+
+Location: `server/internal/engine/`.
+
+```go
+type Engine interface {
+    Validate(ctx context.Context, w Workflow) []ValidationError // called on save
+    Run(ctx context.Context, w Workflow, trigger Event) (RunResult, error)
+}
+
+type RunResult struct {
+    Status     RunStatus // Succeeded, Failed, or Stopped
+    FailedNode string    // node ID, when Status is Failed
+    Cause      error     // ErrRevoked, or the error of the failing REAction
+}
+
+type Connections interface {
+    // Resolve returns ErrRevoked if the user has withdrawn access to the service.
+    Resolve(ctx context.Context, userID, service string) (Connection, error)
+}
+```
+
+`Run` resolves the connection of every service the workflow uses before it executes any REAction. If a connection is revoked, the run ends with `Stopped`, and no REAction runs. See [flows](flows.md#revoked-access).
+
+## Workflow and nodes
+
+Location: not decided yet (domain layer).
+
+```go
+type Workflow struct {
+    ID     string
+    UserID string
+    Name   string
+    Status WorkflowStatus // Draft, Enabled, or Disabled
+    Nodes  []Node         // the first node is the trigger
+}
+
+type NodeKind int // Trigger, Reaction, or Condition
+
+type Node struct {
+    ID      string
+    Kind    NodeKind
+    Service string           // empty for a Condition
+    Name    string           // Action or REAction name, empty for a Condition
+    Inputs  map[string]Input // literal values, or references such as trigger.subject
+    Next    []string         // one successor; two for a Condition; none at a branch end
+}
+```
+
+Structural rules, checked by `Validate` on save:
+
+- Exactly one trigger, and it is the first node.
+- The normal chain is linear.
+- At most one Condition. It has two successors.
+- Branches end the workflow. They never merge, and conditions never nest.
+- A reference must point to a key that an earlier node publishes.
+- A missing required field is not an error. The workflow is saved as a `Draft` and cannot run.
+- An invalid structure is an `ErrInvalidWorkflow`, with the node at fault.
+
+## Open points
+
+- Condition language: not decided.
+- Behaviour when a referenced value is missing at runtime: not decided. It must be documented and applied consistently.
+- Whether a hook runs per subscription or per workflow: not decided.
+- Where `Workflow` and `Node` live (domain or engine): not decided.
