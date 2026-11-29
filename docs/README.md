@@ -32,6 +32,7 @@ Read in this order if you are new to the project:
 | [planning/roadmap.md](planning/roadmap.md) | Plan from the Plan milestone to delivery: phases, tasks, owners, baseline and bonus, risks |
 | [planning/poc-evidence.md](planning/poc-evidence.md) | Checks for each proof of concept behind the technology choices, with owners and where results go |
 | [planning/architecture-questions.md](planning/architecture-questions.md) | The architecture question each member investigates |
+| [planning/questions/](planning/questions/) | One brief per architecture question: options, recommendation, and evidence |
 | [../HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md) | How to set up the project, add a service, and open a pull request |
 
 Not written yet: pages for each service.
