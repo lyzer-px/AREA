@@ -81,7 +81,7 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 | --- | --- |
 | Every service the workflow uses is checked before the run starts | Decided |
 | Access is revoked when the token refresh fails with `invalid_grant` | Decided |
-| A token refresh that fails for another reason (network error, provider outage) | Open |
+| A token refresh that fails for another reason (network error, provider outage) does not revoke access. The run fails with a warning, as a reaction error does, and is not retried. | Decided |
 | The user is asked to reconnect a service whose access was revoked | Decided |
 | The reconnect notice is shown like the warnings: live while the app is open, otherwise at the next login | Decided |
 
@@ -114,7 +114,7 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 
 - A condition has an `if` branch and an `else` branch. `else if` is a bonus. **Decided.**
 - A condition is a field, an operator, and a value, set in the editor. No typed syntax. **Decided.**
-- The list of operators is **Open**.
+- The operators for text are: is, is not, contains, does not contain, starts with, ends with, is empty, and is not empty. **Decided.**
 - An empty branch is valid and ends the workflow (rule 7). **Decided.**
 
 ## Concurrency
@@ -148,8 +148,3 @@ These are ideas from the team's notes, marked in blue. They are not part of the 
 | --- | --- | --- |
 | Nested conditions | An `if` inside a branch of another `if` | Rule 3 |
 | Combined conditions | Several conditions joined by a logical operator, drawn as `O` in the notes (most likely OR) | Rule 3 |
-
-## Open points
-
-- List of condition operators.
-- What a token refresh failure for another reason does (network error, provider outage).

@@ -1,7 +1,7 @@
 # ADR 0007: GitHub Actions for CI
 
 - **Status:** accepted
-- **Date:** TBD
+- **Date:** 2026-11-29
 
 ## Context
 
@@ -21,7 +21,7 @@ Not recorded yet.
 - The iOS build of the Flutter client runs on a macOS runner from GitHub Actions. See the [mobile technology selection](../study/mobile.md).
 - Each merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`, so the release job runs after the builds pass.
 - Nobody pushes to `main` or `dev` directly. Changes reach `dev` through pull requests, and `dev` never merges into `main`.
-- Release branches are cut from `dev`. A required check (`source_check`) fails any pull request into `main` that does not come from a `release-x.x.x` branch, because branch protection cannot check branch names.
+- Release branches are cut from `dev`. A required check (`source_check`) fails any pull request into `main` that does not come from a `release-x.x.x` branch, because branch protection cannot check branch names. The check is added once the pipeline exists.
 - A fix for `main` goes through `dev`, then into a new release.
 - Images are tagged with the version of their release.
-- The server is linted with golangci-lint, and the React web client with ESLint and its TypeScript rules. The Flutter linter is still open, so the CI job for mobile linting is not final.
+- The server is linted with golangci-lint, the React web client with ESLint and its TypeScript rules, and the Flutter client with `flutter analyze` and `dart format --set-exit-if-changed`.

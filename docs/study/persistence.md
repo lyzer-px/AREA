@@ -43,7 +43,11 @@ Not done yet. The planned proof of concept is a short Go program that:
 
 Results are added to the table above.
 
+## Libraries and rules
+
+- **Encryption at rest:** AES-256-GCM for each stored credential. The key comes from the `AREA_ENCRYPTION_KEY` environment variable. It never goes into the database or the repository.
+- **Migrations:** `golang-migrate`, with the SQL files in `server/migrations/`.
+
 ## Open points
 
-- Encryption at rest, and where the encryption key lives.
-- Migration tool.
+- Measured results for the proof of concept, not done yet.

@@ -18,4 +18,4 @@ The web client is built with React and TypeScript.
 ## Consequences
 
 - The UI is written twice: once for the web (React) and once for mobile (Flutter).
-- The node-editor library, the session token storage, and the state and test libraries are still to choose. See the open points in the [front-end selection](../study/front-end.md).
+- The libraries are chosen on the [front-end selection](../study/front-end.md) page: React Flow for the node editor, TanStack Query for API data, Vitest for tests, and an httpOnly cookie for the session token.

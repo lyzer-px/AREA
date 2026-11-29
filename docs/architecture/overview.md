@@ -57,9 +57,9 @@ Cross-cutting concerns (configuration, secrets, logging, health checks) are used
 | 1 | Persistence | Read and write PostgreSQL | `server/internal/store/`, `server/migrations/` |
 | 2 | Integration | Talk to external services | `server/internal/services/` |
 | 3 | Execution | Detect events and run workflows | `server/internal/engine/`, `server/internal/hooks/` |
-| 4 | Domain | Workflow rules, checked on save | Not decided yet |
-| 5 | Application | Use cases for users | Not decided yet |
-| 6 | HTTP API | Routes (Gin), authentication, OpenAPI | `server/cmd/server/`, `server/internal/auth/`, rest not decided yet |
+| 4 | Domain | Workflow rules, checked on save | `server/internal/domain/` |
+| 5 | Application | Use cases for users | `server/internal/app/` |
+| 6 | HTTP API | Routes (Gin), authentication, OpenAPI | `server/cmd/server/`, `server/internal/api/`, `server/internal/auth/` |
 | 7 | API client | Calls to the server | `web/`, `mobile/` |
 | 8 | Presentation | Screens and the workflow editor | `web/`, `mobile/` |
 
@@ -133,11 +133,11 @@ flowchart LR
 - Both support at least two languages and meet WCAG AA.
 - Only the web client builds workflows. The mobile client lists, enables, disables, and monitors them.
 - Android and iOS apps, built from day 1.
-- Service subscription on mobile: to confirm.
+- Subscriptions are made on the web client only. The mobile client shows their status and the reconnect notice.
 
 ## Dependency rules
 
-Proposed. To validate with the team.
+Decided.
 
 1. **Downward only.** A layer imports only the layers below it.
 2. **The domain is pure.** It imports nothing from other layers.
@@ -154,7 +154,10 @@ area/
 ├── server/
 │   ├── cmd/server/        entry point
 │   ├── internal/
+│   │   ├── api/           Gin routes and OpenAPI (layer 6)
+│   │   ├── app/           use cases (layer 5)
 │   │   ├── auth/          login, Google sign-in, passkeys, credentials
+│   │   ├── domain/        workflow model and validation rules (layer 4)
 │   │   ├── engine/        workflow validation and execution
 │   │   ├── hooks/         webhooks, polling, time block
 │   │   ├── services/      one folder per service
@@ -172,4 +175,4 @@ area/
 └── HOWTOCONTRIBUTE.md
 ```
 
-The domain, application, and HTTP API folders are not decided yet.
+The domain (`domain/`), application (`app/`), and HTTP API (`api/`) folders hold layers 4 to 6.

@@ -63,7 +63,7 @@ sequenceDiagram
 
 ## Revoked access
 
-Before a run, the engine refreshes the OAuth access token of each service the workflow uses. The provider answers `invalid_grant` when the user has revoked access. The workflow then stops before any REAction runs, and the user is asked to reconnect the service. A refresh that fails for another reason is **Open**.
+Before a run, the engine refreshes the OAuth access token of each service the workflow uses. The provider answers `invalid_grant` when the user has revoked access. The workflow then stops before any REAction runs, and the user is asked to reconnect the service. A refresh that fails for another reason does not revoke access. The run fails with a warning and is not retried. **Decided.**
 
 ```mermaid
 sequenceDiagram

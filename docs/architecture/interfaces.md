@@ -56,6 +56,19 @@ type REActionSpec struct {
 - `Actions()` and `REActions()` feed the service discovery endpoint and the editor sidebar. Neither is hard-coded anywhere else.
 - `Run` executes one REAction. It never logs tokens or other credentials.
 
+```go
+type FieldType int // Text, Number, Reference (a value from an earlier node), or Choice
+
+type FieldSpec struct {
+    Key      string    // for example "subject"
+    Label    string    // shown in the editor
+    Type     FieldType
+    Required bool      // a missing required field makes the workflow a draft
+}
+
+type AuthMethod int // AuthNone or AuthOAuth2
+```
+
 ## Hook
 
 Location: `server/internal/hooks/`. A hook detects Actions for one subscription.
@@ -109,7 +122,7 @@ type Connections interface {
 
 ## Workflow and nodes
 
-Location: not decided yet (domain layer).
+Location: `server/internal/domain/`. Decided: the domain layer owns workflows and nodes.
 
 ```go
 type Workflow struct {
@@ -157,10 +170,5 @@ The MVP routes, served with Gin and listed in the OpenAPI description. Each retu
 | `DELETE /workflows/{id}` | Deletes one workflow. |
 | `POST /workflows/{id}/enable` | Enables a saved workflow. |
 | `POST /workflows/{id}/run` | Runs an enabled workflow. |
-
-## Open points
-
-- Condition language: not decided.
-- Behaviour when a referenced value is missing at runtime: not decided. It must be documented and applied consistently.
-- Whether a hook runs per subscription or per workflow: not decided.
-- Where `Workflow` and `Node` live (domain or engine): not decided.
+| `GET /about.json` | Service discovery: the services, their Actions, and their REActions. |
+| `GET /openapi.yaml` | The OpenAPI description of the HTTP API. |

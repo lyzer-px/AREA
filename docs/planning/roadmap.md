@@ -17,7 +17,7 @@ Owners follow the team's current assignments on the project board.
 
 | Milestone | Date | Note |
 | --- | --- | --- |
-| Plan due | Monday 30/11/2026 | The Plan defense is not scheduled yet. |
+| Plan due | Monday 30/11/2026 | Plan defense the same day. |
 | MVP | Monday 21/12/2026 | The subject says four weeks after the start, which is 21/12/2026. Set on 29/11. |
 | Baseline complete | Sunday 03/01/2027 | Two weeks before the delivery. |
 | Subject bonus freeze | Monday 11/01/2027 | Proposed. |
@@ -136,9 +136,9 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
 | Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |
 | Nested conditions | Notes, optional | The subject says conditions are not nested | Only if the base stays valid. |
-| Extra services beyond five | Team | Adds no points | Each needs a service page. |
-| Fuzzer: save and replay each input that causes a crash or a 5xx | Team | Not in the subject, to confirm | Each tool needs its own tests. |
-| Dashboards on mobile | Notes, open idea | Not in the subject | Still undecided. |
+| Service added in under one hour | Team | Adds no points | No sixth service is committed. Each service needs a service page. |
+| Fuzzer: save and replay each input that causes a crash or a 5xx | Team | Not in the subject, confirmed | Each tool needs its own tests. |
+| Dashboards on mobile | Notes, open idea | Not in the subject | Dropped. |
 
 ## Phase 5: Delivery
 
@@ -166,5 +166,4 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 
 ## Open points
 
-- The Plan defense date.
-- The rebalance of the backend load.
+- The subject bonus freeze date, proposed as 11/01/2027.

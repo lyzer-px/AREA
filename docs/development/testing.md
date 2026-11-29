@@ -53,9 +53,9 @@ func TestSenderAddress(t *testing.T) {
 
 ### Coverage
 
-`go test -cover ./...` prints the share of lines that the tests run. The target is **Open**.
+`go test -cover ./...` prints the share of lines that the tests run. The target is **80% of lines**.
 
-In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. The step does not fail the run, because the target is still open.
+In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. The step fails the run when coverage is below 80%.
 
 ## Mobile client (Flutter)
 
@@ -65,7 +65,9 @@ In CI, the test job writes a coverage profile with `go test -coverprofile=covera
 
 ## Web client
 
-**Open.** The test tool depends on the front-end choice. See the [front-end selection](../study/front-end.md).
+- **Tool:** Vitest, with React Testing Library. The tool is chosen on the [front-end selection](../study/front-end.md) page.
+- **Location:** next to each component, as `*.test.tsx`.
+- **Run:** `npm test` in `web/`.
 
 ## Integration tests
 
@@ -98,13 +100,8 @@ Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decis
 
 ## Fuzzing
 
-**Proposed.** The tool is not chosen yet; the server is Go, so Go's built-in fuzzing (`go test -fuzz`) is the candidate.
+**Decided.** The tool is Go's built-in fuzzing (`go test -fuzz`). The fuzzer saves and replays each input that causes a crash or a 5xx.
 
 - Each MVP route has one fuzz target.
 - A target sends random and malformed input, and checks that the server does not crash.
 - A failing input is saved with its response, so it can be replayed.
-
-## Open points
-
-- The coverage target.
-- The web client test tool.

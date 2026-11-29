@@ -67,13 +67,18 @@ docker compose up --build
 
 | Component | Address |
 |---|---|
-| Web client | `http://localhost:TBD` |
-| Server API | `http://localhost:TBD` |
-| OpenAPI description | `TBD` |
+| Web client | `http://localhost:5173` |
+| Server API | `http://localhost:8080` |
+| OpenAPI description | `http://localhost:8080/openapi.yaml` |
 
 ### Build the Android app
 
-TBD
+```bash
+cd mobile
+flutter build apk --release
+```
+
+The APK is written to `mobile/build/app/outputs/flutter-apk/app-release.apk`. The iOS build needs macOS and Xcode. CI builds it on a macOS runner.
 
 ## Release tags
 
@@ -81,10 +86,10 @@ A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`.
 
 | Image | Tag | Example |
 |---|---|---|
-| Server | Version | `<registry>/area-server:x.x.x` |
-| Web client | Version | `<registry>/area-web:x.x.x` |
+| Server | Version | `ghcr.io/lyzer-px/area-server:x.x.x` |
+| Web client | Version | `ghcr.io/lyzer-px/area-web:x.x.x` |
 
-The registry address is `TBD`.
+The images are pushed to GitHub Container Registry, under `ghcr.io/lyzer-px/`.
 
 ## Configuration
 
@@ -92,13 +97,13 @@ All variables are listed in `.env.example`, with empty values and a comment. Nev
 
 ## API
 
-- The server serves an OpenAPI description of the HTTP API at `TBD`.
-- The service discovery endpoint at `TBD` lists the available services, Actions, and REActions.
+- The server serves an OpenAPI description of the HTTP API at `/openapi.yaml`.
+- The service discovery endpoint at `/about.json` lists the available services, Actions, and REActions.
 
 ## Testing
 
-- Tests: `TBD`
-- Lint: `TBD`
+- Tests: `go test ./...` in `server/`, `npm test` in `web/`, `flutter test` in `mobile/`, and the Hurl functional tests in `tests/functional/`.
+- Lint: `golangci-lint run` in `server/`, `npm run lint` in `web/`, and `flutter analyze` in `mobile/`.
 
 CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps on every contribution. A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`.
 

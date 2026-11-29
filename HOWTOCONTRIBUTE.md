@@ -1,6 +1,6 @@
 # How to contribute
 
-> Draft. Items marked TBD are not decided yet.
+> Draft, until the final review in the roadmap (D2).
 
 ## 1. Start the project
 
@@ -11,8 +11,8 @@ cp .env.example .env   # fill in the secrets
 docker compose up --build
 ```
 
-- Server: `http://localhost:TBD`
-- Web client: `http://localhost:TBD`
+- Server: `http://localhost:8080`
+- Web client: `http://localhost:5173`
 - Secrets live in `.env`, never in git. `.env.example` lists every variable with an empty value.
 
 ## 2. Project layout
@@ -28,10 +28,10 @@ Each service is one module with its actions, reactions and auth type. The full g
 
 1. Create `server/internal/services/<name>/`.
 2. Define the service: name, logo, auth type (none or OAuth 2.0), actions and reactions.
-3. Add the module to the service registry (one line, file TBD).
+3. Add the module to the service registry (one line in `server/internal/services/registry.go`).
 4. Add its environment variables to `.env.example` with empty values and a comment.
 5. Write tests for each action and reaction.
-6. Check that the service appears on the service discovery endpoint (path TBD).
+6. Check that the service appears on the service discovery endpoint, `GET /about.json`.
 7. Write `docs/services/<name>.md`: what each action and reaction does, required scopes, how to get credentials.
 8. Run the tests and the linter.
 
@@ -42,9 +42,9 @@ Each service is one module with its actions, reactions and auth type. The full g
 
 ## 5. Tests and lint
 
-- Tests: `go test ./...` in `server/`. The rules are in [testing](docs/development/testing.md).
-- Lint: `TBD`
-- CI runs both on every contribution, on GitHub Actions, including the iOS build. A failing check blocks the merge. Every push to `main` creates a release named by its commit.
+- Tests: `go test ./...` in `server/`, `npm test` in `web/`, `flutter test` in `mobile/`. The rules are in [testing](docs/development/testing.md).
+- Lint: `golangci-lint run` in `server/`, `npm run lint` in `web/`, `flutter analyze` in `mobile/`.
+- CI runs both on every contribution, on GitHub Actions, including the iOS build. A failing check blocks the merge. A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`.
 
 ## 6. Documentation
 
@@ -52,7 +52,7 @@ Write a document when needed: any decision, security claim or acceptance criteri
 
 ## 7. Branches and pull requests
 
-- Branch naming: TBD
+- Branch naming: `feature/<short-name>` for features, `fix/<short-name>` for fixes into `dev`, `docs/<short-name>` for documentation, and `release-x.x.x` for a release.
 - One pull request per change. The title says what the change does.
 - `main` and `dev` are protected. Nobody pushes to them directly, admins included.
 - Every pull request into `dev` or `main` needs one approval. The author cannot approve it.

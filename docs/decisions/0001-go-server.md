@@ -1,7 +1,7 @@
 # ADR 0001: Go for the server
 
 - **Status:** accepted
-- **Date:** TBD
+- **Date:** 2026-11-29
 
 ## Context
 

@@ -39,8 +39,8 @@ type Service struct{}
 
 func (Service) ID() string { return "example" }
 
-// AuthMethod values are defined in the domain. OAuth2 is a placeholder name.
-func (Service) Auth() AuthMethod { return OAuth2 }
+// AuthMethod values are defined in the domain, for example AuthOAuth2.
+func (Service) Auth() AuthMethod { return AuthOAuth2 }
 
 func (Service) Actions() []ActionSpec {
     return []ActionSpec{{
@@ -109,7 +109,7 @@ EXAMPLE_CLIENT_SECRET=
 
 ## 5. Register the module
 
-Add one line to the service registry, so the server knows the module exists. The file name is still open (see [open points](#open-points)).
+Add one line to the service registry, so the server knows the module exists. The registry is `server/internal/services/registry.go`.
 
 ## 6. Write the service page
 
@@ -135,11 +135,4 @@ Create `docs/services/example.md` with these sections:
 
 - Clients never call a service API. They use the HTTP API only.
 - Credentials are encrypted at rest, and never stored in the workflow JSON.
-
-## Open points
-
-- The name of the service registry file.
-- The path of the service discovery endpoint.
-- Whether a hook is attached to a subscription or to a workflow.
-- The shape of `FieldSpec`.
-- The names of the `AuthMethod` values.
+- Adding a service takes less than one hour, for a service with one Action and one REAction. No sixth service is committed.
