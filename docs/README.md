@@ -24,6 +24,7 @@ Read in this order if you are new to the project:
 | [decisions/](decisions/) | Architecture decision records |
 | [study/](study/) | Technology selection: front-end, back-end, and persistence |
 | [planning/features.md](planning/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
+| [planning/architecture-questions.md](planning/architecture-questions.md) | The architecture question each member investigates |
 | [../HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md) | How to set up the project, add a service, and open a pull request |
 
 Not written yet: pages for each service and the development handbook.
