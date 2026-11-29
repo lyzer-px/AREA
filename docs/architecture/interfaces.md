@@ -115,7 +115,7 @@ Location: `server/internal/engine/`.
 
 ```go
 type Engine interface {
-    Run(ctx context.Context, w Workflow, trigger Event) (RunResult, error)
+    Run(ctx context.Context, runID string, w Workflow, trigger Event, obs StepObserver) (RunResult, error)
 }
 
 type RunResult struct {
@@ -131,6 +131,32 @@ type Connections interface {
 ```
 
 `Run` resolves the connection of every service the workflow uses before it executes any REAction. If a connection is revoked, the run ends with `Stopped`, and no REAction runs. See [flows](flows.md#revoked-access). The full behaviour is in the [workflow engine](workflow-engine.md).
+
+### Run progress (proposed)
+
+The live run view needs one event for each node status change. The caller passes `runID`, so it can subscribe before the run starts. Proposed, not decided.
+
+```go
+type StepStatus int // Running, Succeeded, or Failed
+
+type StepEvent struct {
+    RunID  string
+    NodeID string     // the node whose status changed
+    Status StepStatus
+    Error  string     // the message shown to the user, when Status is Failed; never a token or credential
+    Time   time.Time
+}
+
+// StepObserver receives one call for each status change.
+// Implementations must not block: the engine does not wait for delivery.
+type StepObserver interface {
+    OnStep(ctx context.Context, ev StepEvent)
+}
+```
+
+- The engine is in layer 4 and defines `StepObserver`. The application layer implements it, so layer 4 never imports layer 5.
+- The application layer keeps a hub that buffers events per run and fans them out to subscribers.
+- A subscriber gets events only for runs its user owns.
 
 ## Workflow and nodes
 
@@ -188,6 +214,14 @@ type Workflows interface {
     Run(ctx context.Context, userID, workflowID string) (RunResult, error) // calls the engine
 }
 
+// Proposed, not decided: Run returns the run ID at once, so the client follows the run through Subscribe.
+// Then Workflows.Run becomes: Run(ctx context.Context, userID, workflowID string) (runID string, err error)
+
+type Runs interface {
+    // Subscribe streams the step events of one run. It gives the same not-found answer for a run the user does not own.
+    Subscribe(ctx context.Context, userID, runID string) (events <-chan StepEvent, cancel func(), err error)
+}
+
 type Accounts interface {
     Register(ctx context.Context, username, email, password string) error
     Confirm(ctx context.Context, token string) error
@@ -205,13 +239,18 @@ The MVP routes, served with Gin and listed in the OpenAPI description. Each retu
 | --- | --- |
 | `GET /health` | Answers 200 with a status field. |
 | `POST /login` | Signs a user in. |
+| `POST /register` | Creates an account. It cannot log in until its email is confirmed. |
+| `POST /confirm` | Confirms an email, from the token in the link. |
+| `POST /password-reset` | Sends a reset link. Same answer for every email. |
+| `POST /password-reset/confirm` | Sets a new password, from the token in the link. |
 | `GET /admin` | The admin area. Admin role only. |
 | `GET /workflows` | Lists the user's workflows. |
 | `GET /workflows/{id}` | Reads one workflow. |
 | `POST /workflows/{id}` | Saves one workflow. |
 | `DELETE /workflows/{id}` | Deletes one workflow. |
 | `POST /workflows/{id}/enable` | Enables a saved workflow. |
-| `POST /workflows/{id}/run` | Runs an enabled workflow. |
+| `POST /workflows/{id}/run` | Runs an enabled workflow. Proposed: returns the run ID at once. |
+| `GET /runs/{id}/events` | Streams the step events of one run to its owner. Proposed; transport open (SSE or WebSocket). |
 | `GET /about.json` | Service discovery: the services, their Actions, and their REActions. |
 | `GET /openapi.yaml` | The OpenAPI description of the HTTP API. |
 
