@@ -1,0 +1,159 @@
+# Roadmap
+
+This page plans the work from the Plan milestone to the final delivery. Each task has an owner, the tasks it depends on, and the condition that says it is done. The team reviews it at the Monday meeting.
+
+Owners follow the team's current assignments on the project board.
+
+## Rules
+
+- **Baseline** is what the subject asks for: the common base, and the selected features (9 points). It must be complete at least two weeks before the delivery, so by Sunday 03/01/2027.
+- **Bonus** is work the subject does not ask for. It starts only after the baseline is complete, and it must not change any baseline behaviour.
+- A milestone is evidence of progress. A change to this plan is recorded with its reason and its consequences.
+
+## Milestones
+
+| Milestone | Date | Note |
+| --- | --- | --- |
+| Plan due | Monday 30/11/2026 | The Plan defense is not scheduled yet. |
+| MVP | Monday 14/12/2026 | The subject says four weeks after the start, which is 21/12/2026. To confirm. |
+| Baseline complete | Sunday 03/01/2027 | Two weeks before the delivery. |
+| Bonus freeze | Monday 11/01/2027 | Proposed. |
+| Delivery | Sunday 17/01/2027 | |
+
+```mermaid
+gantt
+    title AREA roadmap
+    dateFormat YYYY-MM-DD
+    axisFormat %d/%m
+    section Plan
+    Plan due                  :milestone, m0, 2026-11-30, 0d
+    section Build
+    Foundations               :f, 2026-11-30, 7d
+    MVP build                 :mvp, 2026-12-07, 7d
+    MVP                       :milestone, m1, 2026-12-14, 0d
+    Baseline                  :bl, 2026-12-15, 19d
+    Baseline complete         :milestone, m2, 2027-01-03, 0d
+    section Bonus and delivery
+    Bonus                     :bo, 2027-01-04, 7d
+    Bonus freeze              :milestone, m3, 2027-01-11, 0d
+    Docs, audit, presentation :dl, 2027-01-04, 13d
+    Delivery                  :milestone, m4, 2027-01-17, 0d
+```
+
+## Phases
+
+| Phase | Window | Goal | Done when |
+| --- | --- | --- | --- |
+| 0. Plan | 23/11 to 30/11 | Decide, study, organize | The Plan documents are complete and reviewed. |
+| 1. Foundations | 30/11 to 06/12 | Repository, stack, CI, API contract | `docker compose up` starts the stack, CI runs on a pull request, OpenAPI is served. |
+| 2. MVP | 07/12 to 14/12 | One workflow runs end to end | Demo: new mail, then a condition, then two reactions. |
+| 3. Baseline | 15/12 to 03/01 | Common base and selected features | Every acceptance criterion can be observed. |
+| 4. Bonus | 04/01 to 11/01 | Work beyond the subject | Each item works, and the baseline still passes. |
+| 5. Delivery | 04/01 to 17/01 | Documents, audit, presentation | Delivered on 17/01/2027. |
+
+Phase 5 runs in parallel with phase 4.
+
+## Phase 0: Plan
+
+| ID | Task | Owner | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| P1 | Roadmap and task breakdown | Liam Lequet | none | Reviewed at a Monday meeting. |
+| P2 | Proof of concept, back-end: Gin against FastAPI | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| P3 | Proof of concept, front-end: React against Flutter Web | Lucas Boucher | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| P4 | Proof of concept, mobile: Flutter | Edouard Silvestre | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| P5 | Proof of concept, persistence: PostgreSQL | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+
+## Phase 1: Foundations
+
+| ID | Task | Owner | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| F1 | Go module and shared types | Jean-Marc Guigonon KOTTIN | none | `go build ./...` passes in `server/`. |
+| F2 | Docker Compose: server, web client, PostgreSQL, Mailpit | Liam Lequet | F1 | One command starts all four. |
+| F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner) | Liam Lequet | F1, F7 | It runs on every pull request. The iOS build passes. |
+| F4 | Database migrations for the tables in [persistence](../architecture/persistence.md) | Jean-Marc Guigonon KOTTIN | F2 | The migrations apply to an empty database. |
+| F5 | HTTP API with Gin, and the OpenAPI description served | Jean-Marc Guigonon KOTTIN | F1 | The server serves the OpenAPI description. |
+| F6 | Web framework decision, using the proof of concept | Lucas Boucher | P3 | A decision record is written. React is proposed. |
+| F7 | Mobile skeleton: Android and iOS apps, and a setting for the server address | Edouard Silvestre | P4 | Both apps start and keep the server address. |
+
+## Phase 2: MVP
+
+| ID | Task | Owner | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| M1 | Accounts: username and password, and email confirmation with a 20-minute link | Jean-Marc Guigonon KOTTIN | F2, F4 | A new account is confirmed by email. |
+| M2 | Engine: a linear chain, one condition, and reference checks on save | Jean-Marc Guigonon KOTTIN | F1, F5 | An invalid workflow is rejected on save. |
+| M3 | Gmail module: the `new_mail` Action, by polling | Jean-Marc Guigonon KOTTIN | F1 | The table tests pass, as described in [testing](../development/testing.md). |
+| M4 | Gmail module: the `send_mail` REAction | Jean-Marc Guigonon KOTTIN | M3 | The table tests pass, as described in [testing](../development/testing.md). |
+| M5 | Discord module: the `post_message` REAction, the second reaction | Jean-Marc Guigonon KOTTIN | F1 | A message appears in a test channel. |
+| M6 | Workflow endpoints: save, enable, run | Jean-Marc Guigonon KOTTIN | M2, F5 | The endpoints appear in the OpenAPI description. |
+| M7 | Web client: login and a minimal builder | Lucas Boucher | F6, M1, M6 | A workflow with a trigger, a condition and two reactions is saved. |
+| M8 | MVP demo rehearsal | All | M1 to M7 | The demo runs end to end, twice. |
+
+## Phase 3: Baseline
+
+| ID | Task | Owner | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| B1 | Google sign-in (OpenID Connect), linked to local accounts | Jean-Marc Guigonon KOTTIN | M1 | Signing in with Google creates or links an account. |
+| B2 | Email confirmation complete: new link, warning when the email cannot be sent | Jean-Marc Guigonon KOTTIN | M1 | It matches [flows](../architecture/flows.md#confirming-an-account). |
+| B3 | Delegated access: encrypted credentials, token refresh before each run | Jean-Marc Guigonon KOTTIN | M3 | A revoked token stops the run before any reaction. |
+| B4 | Engine outcomes: Succeeded, Failed, Stopped, the 30-second timeout, queued runs | Jean-Marc Guigonon KOTTIN | M2 | One test table covers each outcome. |
+| B5 | Hooks: duplicates dropped through `processed_events` | Jean-Marc Guigonon KOTTIN | M3 | The same event delivered twice starts one run. |
+| B6 | Workflow states: Draft, Enabled, Disabled | Jean-Marc Guigonon KOTTIN | B4 | A Draft workflow cannot run. |
+| B7 | Five services: Discord, Google Calendar, GitHub, Spotify (polling) | Jean-Marc Guigonon KOTTIN | M5 | Actions and REActions total at least 10. |
+| B8 | Web builder: canvas, grouped sidebar, pickers, red invalid links, four reaction nodes | Lucas Boucher | M7, B7 | The demo workflow is saved. |
+| B9 | Web client in two languages, from registration to creating an AREA | Lucas Boucher | B8 | Switching language changes every screen of the main flow. |
+| B10 | Mobile: login, workflow list, enable and disable, runs and warnings, reconnect notice | Edouard Silvestre | F7, B1 | Each screen works on Android. |
+| B11 | Mobile in two languages | Edouard Silvestre | B10 | Switching language changes every screen. |
+| B12 | Service discovery: services, Actions, REActions, parameters | Jean-Marc Guigonon KOTTIN | B7 | A test fails when the endpoint and the clients disagree. |
+| B13 | Docker Compose complete, and `.env.example` complete | Liam Lequet | F2 | A fresh clone runs with `.env.example`. |
+| B14 | SYS-RELEASE: tagged images, a release named by commit on every push to `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | B13, F3 | Each criterion in [features](features.md) can be observed. |
+| B15 | SYS-SECRETS: secret scanning in CI, no secret in logs | Liam Lequet | F3 | The scan fails on a planted test secret. |
+| B16 | SYS-HEALTH: one endpoint for database, auth providers and hooks | Jean-Marc Guigonon KOTTIN | F4, M3 | It answers in under one second and exposes no secret. |
+| B17 | ENG-ADMIN: admin role, inspect and disable users and services, audit log | Lucas Boucher | B1, B4 | Each admin action appears in the audit log, linked to its execution. |
+| B18 | ENG-TEMPLATES: predefined templates, copy and paste of workflow JSON, import | Edouard Silvestre | B8 | Each criterion in [features](features.md) can be observed. |
+| B19 | Baseline review against the subject | All | B1 to B18 | Every subject requirement is covered, or its gap is recorded. |
+
+Owner note for B7: Discord, Google Calendar, GitHub and Spotify all belong to Jean-Marc Guigonon KOTTIN, following the board. The load is high, see the risks below.
+
+## Phase 4: Bonus
+
+Work the subject does not ask for. Each item needs the team's agreement before it starts.
+
+| Item | Source | Constraint | Note |
+| --- | --- | --- | --- |
+| iOS client | Subject: a bonus side quest | Needs macOS in CI | The subject names it as a bonus. |
+| Passkeys | Notes, login options | Not in the subject | Needs a passkey table. |
+| Password reset | [Flows](../architecture/flows.md#resetting-a-password) | Not required by the subject | Already designed. |
+| Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
+| Else-if branch | Notes | The subject says a condition has two successors | Decided: bonus. |
+| Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |
+| Nested conditions | Notes, optional | The subject says conditions are not nested | Only if the base stays valid. |
+| Extra services beyond five | Team | Adds no points | Each needs a service page. |
+| Dashboards on mobile | Notes, open idea | Not in the subject | Still undecided. |
+
+## Phase 5: Delivery
+
+| ID | Task | Owner | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| D1 | README: commands, endpoints, status badge | Jean-Marc Guigonon KOTTIN | B13, B14 | Each command works from a fresh clone. |
+| D2 | HOWTOCONTRIBUTE final | Jean-Marc Guigonon KOTTIN | B12 | Its steps work from a fresh clone. |
+| D3 | Accessibility audit report, WCAG AA: web client (Lucas Boucher), mobile client (Edouard Silvestre) | Lucas Boucher, Edouard Silvestre | B9, B11 | It states the tool, the screens, the fixes, and what was left unfixed and why. |
+| D4 | Post-mortem, including features harder than estimated | All | B19 | Committed to the docs. |
+| D5 | Decision report per member | Each member | B19 | Committed to the docs. |
+| D6 | Demo workflow with at least four reaction nodes | Jean-Marc Guigonon KOTTIN | B8 | It runs live. |
+| D7 | Presentation in Canva, with a live demo | All | D1 to D6 | Rehearsed twice. |
+
+## Risks
+
+- **The MVP is 15 days away, and the server has no code yet.** The critical path is F1, then M2, M3, M6 and M7.
+- **The MVP date.** The subject says four weeks after the start, which is 21/12. This plan keeps 14/12.
+- **Two reactions at the MVP.** Gmail has one REAction, so the MVP adds Discord's `post_message`.
+- **Load on one member.** Jean-Marc Guigonon KOTTIN holds the backend, the database, the documentation, the Discord, Google Calendar, GitHub and Spotify services, and SYS-HEALTH. Rebalance at the first Monday meeting.
+- **Event detection.** [ADR 0004](../decisions/0004-webhooks-for-event-detection.md) chose webhooks. Gmail and Spotify poll, because they have no public webhook for this use. Webhooks need a public address, which the demo may not have.
+- **External accounts.** Google sign-in needs a Google Cloud project. Gmail and Discord need credentials before the demo.
+
+## Open points
+
+- The MVP date: 14/12 or 21/12.
+- The Plan defense date.
+- The rebalance of the backend load.
+- The web framework, using the proof of concept.

@@ -16,7 +16,7 @@ Example: *When a new mail arrives in Gmail, send a message on Discord.*
 | Action | An event that AREA detects in a service |
 | REAction | A task that AREA performs in a service |
 | AREA | One Action linked to one REAction |
-| Workflow | A trigger, a chain of reactions, and at most one condition with two branches |
+| Workflow | A trigger, a chain of reactions, and at most one condition with its `if` and `else` branches |
 
 ## Features
 
@@ -44,7 +44,7 @@ Planned services: Discord, Gmail, Google Calendar, GitHub, and Spotify.
 - **Server (Go):** API, workflow engine, and hooks that detect Actions. Serves the OpenAPI description.
 - **PostgreSQL:** stores users, service subscriptions, and workflows. Each workflow is one JSON document.
 - **Web client:** the only place where workflows are built.
-- **Mobile client (Flutter):** lists, enables, disables, and monitors workflows. Android first; iOS is planned later.
+- **Mobile client (Flutter):** lists, enables, disables, and monitors workflows. Android and iOS, both built from day 1.
 - **Docker Compose:** starts the full stack.
 
 ## Getting started
@@ -87,7 +87,7 @@ All variables are listed in `.env.example`, with empty values and a comment. Nev
 - Tests: `TBD`
 - Lint: `TBD`
 
-CI runs the linter, the tests, and the build on every contribution.
+CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps on every contribution. Every push to `main` creates a release named by its commit.
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 # Front-end technology selection
 
-The mobile client is decided: Flutter for Android, with iOS later. This page compares the options for the web client, which hosts the workflow builder. The final choice is a proposal, to validate with the team.
+The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](mobile.md). This page compares the options for the web client, which hosts the workflow builder. The final choice is a proposal, to validate with the team.
 
 ## Criteria
 

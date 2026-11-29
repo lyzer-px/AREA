@@ -128,7 +128,7 @@ type Node struct {
     Service string           // empty for a Condition
     Name    string           // Action or REAction name, empty for a Condition
     Inputs  map[string]Input // literal values, or references such as trigger.subject
-    Next    []string         // one successor; two for a Condition; none at a branch end
+    Next    []string         // one successor; one per branch for a Condition; none at a branch end
 }
 ```
 
@@ -136,7 +136,7 @@ Structural rules, checked by `Validate` on save:
 
 - Exactly one trigger, and it is the first node.
 - The normal chain is linear.
-- At most one Condition. It has two successors.
+- At most one Condition. It has two successors: `if` and `else`. `else if` is a bonus.
 - Branches end the workflow. They never merge, and conditions never nest.
 - A reference must point to a key that an earlier node publishes.
 - A missing required field is not an error. The workflow is saved as a `Draft` and cannot run.

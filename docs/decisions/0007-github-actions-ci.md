@@ -1,0 +1,23 @@
+# ADR 0007: GitHub Actions for CI
+
+- **Status:** accepted
+- **Date:** TBD
+
+## Context
+
+The subject requires CI that runs the linter, the tests, and the build on every contribution. The repository is hosted on GitHub.
+
+## Decision
+
+CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps, on every contribution. The iOS app is built on a macOS runner. Every push to `main` creates a release named by its commit.
+
+## Alternatives considered
+
+Not recorded yet.
+
+## Consequences
+
+- The workflow files live in `.github/workflows/`.
+- The iOS build of the Flutter client runs on a macOS runner from GitHub Actions. See the [mobile technology selection](../study/mobile.md).
+- Each push to `main` creates a release named by its commit, so the release job runs after the builds pass.
+- The linter for each language is still open, so the CI job for linting is not final.

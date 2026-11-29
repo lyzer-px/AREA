@@ -23,12 +23,17 @@ Read in this order if you are new to the project:
 | [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
 | [architecture/persistence.md](architecture/persistence.md) | Database tables and their purpose |
 | [decisions/](decisions/) | Architecture decision records |
-| [study/](study/) | Technology selection: front-end, back-end, and persistence |
+| [study/](study/) | Technology selection: front-end, back-end, persistence, and mobile |
+| [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |
+| [development/testing.md](development/testing.md) | How unit tests are written and run: table-driven tests, fake services, and the tools |
 | [planning/features.md](planning/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
+| [planning/project-management.md](planning/project-management.md) | Scrum roles, meetings, milestones, and Jira |
+| [planning/roadmap.md](planning/roadmap.md) | Plan from the Plan milestone to delivery: phases, tasks, owners, baseline and bonus, risks |
+| [planning/poc-evidence.md](planning/poc-evidence.md) | Checks for each proof of concept behind the technology choices, with owners and where results go |
 | [planning/architecture-questions.md](planning/architecture-questions.md) | The architecture question each member investigates |
 | [../HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md) | How to set up the project, add a service, and open a pull request |
 
-Not written yet: pages for each service and the development handbook.
+Not written yet: pages for each service.
 
 ## Conventions
 

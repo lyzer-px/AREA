@@ -19,14 +19,14 @@ docker compose up --build
 
 - `server/`: Go API, workflow engine, hooks
 - `web/`: web client and workflow builder
-- `mobile/`: Flutter client (Android first, iOS for the final product)
+- `mobile/`: Flutter client (Android and iOS, built from day 1)
 - `docs/`: technical documents and decisions
 
 ## 3. Add a service
 
-Each service is one module with its actions, reactions and auth type.
+Each service is one module with its actions, reactions and auth type. The full guide, with a code example, is in [docs/services/README.md](docs/services/README.md).
 
-1. Create `server/services/<name>/`.
+1. Create `server/internal/services/<name>/`.
 2. Define the service: name, logo, auth type (none or OAuth 2.0), actions and reactions.
 3. Add the module to the service registry (one line, file TBD).
 4. Add its environment variables to `.env.example` with empty values and a comment.
@@ -42,9 +42,9 @@ Each service is one module with its actions, reactions and auth type.
 
 ## 5. Tests and lint
 
-- Tests: `TBD`
+- Tests: `go test ./...` in `server/`. The rules are in [testing](docs/development/testing.md).
 - Lint: `TBD`
-- CI runs both on every contribution. A failing check blocks the merge.
+- CI runs both on every contribution, on GitHub Actions, including the iOS build. A failing check blocks the merge. Every push to `main` creates a release named by its commit.
 
 ## 6. Documentation
 

@@ -1,0 +1,49 @@
+# Mobile technology selection
+
+The mobile client is decided: Flutter, native for Android and iOS. iOS is built from day 1, alongside Android. This page records the choice and the evidence still to collect.
+
+## Criteria
+
+| Criterion | What we check |
+| --- | --- |
+| Performance | Start-up time, and scrolling in the workflow list and the run history. |
+| Easy to write | How quickly the team builds the screens the subject requires. |
+| Well documented | Quality of the official docs and of the packages the client needs. |
+| Security | Required by the subject. Secure storage of the session token, and dependency scanning. |
+
+## Scope
+
+The mobile client lists, enables, disables, and monitors workflows. Building workflows is out of scope. The subject requires an Android app and lists iOS as a bonus. The team builds iOS from day 1, from the same code.
+
+## Options
+
+Only Flutter has been discussed so far. The native alternative to compare is two separate apps.
+
+| Option | Strength | Weakness |
+| --- | --- | --- |
+| Flutter (chosen) | One Dart code base builds native Android and iOS apps. Same language as the Flutter Web option. | iOS builds need macOS and Xcode (to verify in CI). |
+| Two native apps: Kotlin for Android, Swift for iOS | Full access to each platform's tools. | Two code bases, and every screen is written twice. |
+
+## Decision
+
+Flutter, native for Android and iOS.
+
+- **One code base:** the same screens and logic for both platforms.
+- **Same language:** Dart, if the web client is also built with Flutter Web. See the [front-end selection](front-end.md).
+
+Trade-off: iOS builds depend on macOS, which affects the CI setup.
+
+## Evidence
+
+Not done yet. The planned proof of concept builds the login screen and the workflow list on Android and iOS. It then:
+
+1. Measures the start-up time on each platform.
+2. Records the time to write the screens.
+3. Checks that an iOS build runs in CI.
+
+Results are added to the table above.
+
+## Open points
+
+- Where the session token is stored on the device.
+- State management and test libraries.

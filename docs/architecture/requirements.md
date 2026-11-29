@@ -6,7 +6,7 @@ Every requirement below comes from the Epitech subject. The **Covered in** colum
 
 | ID | Level | Requirement | Covered in |
 | --- | --- | --- | --- |
-| F-01 | MUST | Create an account and confirm it by email | Gap |
+| F-01 | MUST | Create an account and confirm it by email | [flows](flows.md#confirming-an-account) |
 | F-02 | MUST | Sign in with username and password | [persistence](persistence.md#tables) |
 | F-03 | MUST | Sign in with Google (OpenID Connect) | [persistence](persistence.md#tables), Gap |
 | F-04 | MUST | Sign in with a passkey | [persistence](persistence.md#tables), Gap |
@@ -41,7 +41,7 @@ Every requirement below comes from the Epitech subject. The **Covered in** colum
 | T-01 | MUST | The full stack starts with Docker Compose, and the server and web client are reachable locally | Gap |
 | T-02 | MUST | Both clients are usable in at least two languages | Gap |
 | T-03 | MUST | Both clients meet WCAG AA | Gap |
-| T-04 | MUST | CI runs the linter, the tests, and the build on every contribution | Gap |
+| T-04 | MUST | CI runs the linter, the tests, and the build on every contribution | [decision](../decisions/0007-github-actions-ci.md), Gap |
 
 ## Documentation requirements
 

@@ -25,7 +25,7 @@ A feature counts as delivered only when all of its criteria can be observed.
 **SYS-RELEASE**
 
 - Images are versioned, tagged by commit, and pushed to a registry.
-- A version tag produces an APK and a changelog.
+- Every push to `main` creates a release named by its commit, with the Android APK, the iOS build, and a changelog.
 - A failed post-deploy check rolls back to the previous version.
 - One command redeploys the stack.
 - The README shows a status badge.

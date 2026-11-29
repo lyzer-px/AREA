@@ -6,7 +6,7 @@ PostgreSQL stores the server's state. Each workflow is one JSON document, so the
 
 | Table | Stores | Notes |
 | --- | --- | --- |
-| `users` | id, username, email, password hash, role, confirmed at | Role is `user` or `admin`. Email confirmation is required. |
+| `users` | id, username, email, password hash, role, confirmed at | Role is `user` or `admin`. A password account cannot log in until its email is confirmed. |
 | `oidc_identities` | user id, provider, subject | Links a Google account (its `sub` ID) to a local user. |
 | `passkeys` | credential ID, user id, public key, sign counter | Used for passkey sign-in. |
 | `service_subscriptions` | user id, service, encrypted credentials, status, sync cursor | Status becomes `revoked` when access is withdrawn. Cursors: Gmail `historyId`, Calendar `syncToken` (proposed). |

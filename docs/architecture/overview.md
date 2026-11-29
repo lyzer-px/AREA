@@ -15,7 +15,6 @@ AREA is a suite inspired by IFTTT and Zapier. Users connect services, then build
 - Building workflows on mobile. The subject puts the builder on the web client only.
 - AI automation in the editor.
 - Email notifications for failures. Failures appear in the app only.
-- iOS before the final product. It is a bonus.
 
 ## Glossary
 
@@ -27,7 +26,7 @@ AREA is a suite inspired by IFTTT and Zapier. Users connect services, then build
 | Hook | Code that detects Actions: webhooks, polling, or the time block |
 | Trigger node | The node that represents the Action |
 | Reaction node | A node that represents a REAction |
-| Condition node | An optional node that sends the run into one of two branches |
+| Condition node | An optional node that sends the run into one of its branches: `if` or `else`. `else if` is a bonus |
 | Workflow | A trigger, a chain of reactions, and at most one condition |
 | AREA | The smallest workflow: one Action linked to one REAction |
 | Draft | A saved workflow that cannot run, because a required field is missing |
@@ -120,7 +119,7 @@ flowchart LR
         W3["Workflow builder"]
         W4["List, enable, disable, monitor"]
     end
-    subgraph MOBC["Mobile client (Flutter, Android)"]
+    subgraph MOBC["Mobile client (Flutter, Android and iOS)"]
         M1["Sign in, passkeys"]
         M2["List, enable, disable, monitor"]
         M3["Failure warnings in the app"]
@@ -133,7 +132,7 @@ flowchart LR
 - Both clients use the same server API, described by the OpenAPI contract.
 - Both support at least two languages and meet WCAG AA.
 - Only the web client builds workflows. The mobile client lists, enables, disables, and monitors them.
-- Android first. iOS is a later target.
+- Android and iOS from day 1. The subject lists iOS as a bonus.
 - Service subscription on mobile: to confirm.
 
 ## Dependency rules

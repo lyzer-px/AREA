@@ -6,6 +6,7 @@ Status labels used on this page:
 
 - **Decided:** required by the subject, or agreed by the team.
 - **Open:** not decided yet.
+- **Optional:** an idea from the team's notes. Not required by the subject, not selected.
 
 ## Responsibilities
 
@@ -13,6 +14,7 @@ Status labels used on this page:
 | --- | --- |
 | Run workflows on the server only, never in a client | Decided |
 | Never run drafts | Decided |
+| Run several workflows concurrently | Decided |
 | Stop before a reaction when access to its service has been revoked | Decided |
 | Stop the run at the first failed node, and show a warning in the app | Decided |
 | Pass data between nodes through declared keys | Decided |
@@ -29,17 +31,17 @@ A workflow has three kinds of node.
 | --- | --- | --- | --- |
 | Trigger | Exactly one, always the first node | One | Decided |
 | Reaction | Any number in the chain. The minimum is one | One, or none at the end of a branch | Decided |
-| Condition | Zero or one | Two, one per branch | Decided |
+| Condition | Zero or one | Two branches: the `if` and the `else`. `else if` is a bonus. | Decided |
 
 Structural rules, checked when the workflow is saved:
 
 1. The normal chain is linear.
-2. A condition has exactly two successors.
+2. A condition has two successors: the `if` and the `else`. `else if` is a bonus.
 3. A workflow has at most one condition. Conditions never nest.
 4. A branch ends the workflow. Branches never merge.
 5. A workflow without a condition is valid. So is a workflow with a single reaction.
 6. The data model does not cap the number of reactions. The final demo must show a workflow with at least four.
-7. A branch with no reaction (an empty branch) is valid or invalid. This is **Open**.
+7. A branch with no reaction (an empty branch) is valid. Nothing at the tip of a branch means the workflow ends there. **Decided.**
 
 ### Example: a linear workflow
 
@@ -47,7 +49,7 @@ A new mail arrives in Gmail. The engine sends a Discord message whose content in
 
 ### Example: a condition
 
-A mail arrives. The condition checks whether its subject contains "invoice". If yes, a Discord message is sent. If no, the workflow ends. The condition's syntax is **Open**.
+A mail arrives. The condition checks whether its subject contains "invoice". If yes, a Discord message is sent. If no, the branch is empty and the workflow ends (rule 7). The condition is set in the editor as a field, an operator, and a value.
 
 ## Run outcomes
 
@@ -71,15 +73,17 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 
 - The app shows the warning in the middle of the user's screen. Email is not used.
 - Failed runs are not retried. Retries (ENG-RETRY) were not selected.
-- When the user sees the warning is **Open**: at the next login, or live while the app is open.
+- The warning is shown live while the app is open. If the app is closed, it is shown at the next login. **Decided.**
 
 ## Access
 
 | Check | Status |
 | --- | --- |
 | Every service the workflow uses is checked before the run starts | Decided |
+| Access is revoked when the token refresh fails with `invalid_grant` | Decided |
+| A token refresh that fails for another reason (network error, provider outage) | Open |
 | The user is asked to reconnect a service whose access was revoked | Decided |
-| When the reconnect notice is shown | Open |
+| The reconnect notice is shown like the warnings: live while the app is open, otherwise at the next login | Decided |
 
 ## Data between nodes
 
@@ -89,7 +93,7 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 - Branches never merge, so a node cannot reference a node from another branch. **Decided.**
 - References are written as `{{ node.key }}` inside text fields. **Decided.**
 - Substitution replaces text only. It never evaluates code. **Decided.**
-- A referenced value that is missing at runtime is **Open**. The options are to fail the run and name the missing key, or to substitute an empty string.
+- A referenced value that is missing at runtime fails the run. The failure names the missing key. **Decided.**
 
 ## Triggers
 
@@ -103,19 +107,21 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 - Values are integers only. **Decided.**
 - Months and years follow the calendar, not fixed lengths. **Decided.**
 - A run that was due while the server was down is skipped, not run on restart. **Decided.**
-- How the schedule is stored and computed is **Open**.
-- Whether the next run time is stored is **Open**.
+- The schedule is stored as a unit and an integer in the workflow document. The server computes the next run with calendar arithmetic. **Decided.**
+- The next run time is stored in the database. A run missed while the server was down is skipped by moving to the next future time. **Decided.**
 
 ## Condition node
 
-- The two successors are the two branches. **Decided.**
-- The condition's syntax is **Open**.
-- Whether an empty branch is valid is **Open** (rule 7).
+- A condition has an `if` branch and an `else` branch. `else if` is a bonus. **Decided.**
+- A condition is a field, an operator, and a value, set in the editor. No typed syntax. **Decided.**
+- The list of operators is **Open**.
+- An empty branch is valid and ends the workflow (rule 7). **Decided.**
 
 ## Concurrency
 
-- One workflow receiving two events at the same time is **Open**. The options are to queue the runs, or to run them in parallel.
-- A timeout for one reaction is **Open**.
+- The server runs multiple workflows concurrently. **Decided.**
+- One workflow receiving two events at the same time queues the runs. The second run waits for the first. **Decided.**
+- Each reaction's service call has a fixed timeout of 30 seconds. A call that takes longer fails the run. **Decided.**
 
 ## Errors
 
@@ -134,13 +140,16 @@ Each run has an execution record, which the admin area links to (ENG-ADMIN). **D
 
 Unit and functional tests cover the success and failure paths of the engine, as the subject requires. **Decided.**
 
+## Optional features
+
+These are ideas from the team's notes, marked in blue. They are not part of the base workflow above and are not selected. Adopting one changes the structural rule it names.
+
+| Feature | Idea | Rule it changes |
+| --- | --- | --- |
+| Nested conditions | An `if` inside a branch of another `if` | Rule 3 |
+| Combined conditions | Several conditions joined by a logical operator, drawn as `O` in the notes (most likely OR) | Rule 3 |
+
 ## Open points
 
-- Empty branch: valid or invalid.
-- Condition syntax.
-- Behaviour when a referenced value is missing at runtime.
-- When the warning is shown: at next login, or live.
-- How the time block schedule is stored and computed.
-- Whether the next run time is stored.
-- Concurrency when one workflow receives two events at once.
-- Timeout for one reaction.
+- List of condition operators.
+- What a token refresh failure for another reason does (network error, provider outage).
