@@ -23,6 +23,7 @@ Read in this order if you are new to the project:
 | [architecture/persistence.md](architecture/persistence.md) | Database tables and their purpose |
 | [decisions/](decisions/) | Architecture decision records |
 | [study/](study/) | Technology selection: front-end, back-end, and persistence |
+| [planning/features.md](planning/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
 | [../HOWTOCONTRIBUTE.md](../HOWTOCONTRIBUTE.md) | How to set up the project, add a service, and open a pull request |
 
 Not written yet: pages for each service and the development handbook.
