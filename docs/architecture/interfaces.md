@@ -105,7 +105,7 @@ type Connections interface {
 }
 ```
 
-`Run` resolves the connection of every service the workflow uses before it executes any REAction. If a connection is revoked, the run ends with `Stopped`, and no REAction runs. See [flows](flows.md#revoked-access).
+`Run` resolves the connection of every service the workflow uses before it executes any REAction. If a connection is revoked, the run ends with `Stopped`, and no REAction runs. See [flows](flows.md#revoked-access). The full behaviour is in the [workflow engine](workflow-engine.md).
 
 ## Workflow and nodes
 
