@@ -41,15 +41,17 @@ type Service interface {
 }
 
 type ActionSpec struct {
-    Name      string
-    Fields    []FieldSpec // what the user configures in the editor
-    Publishes []string    // keys the Action publishes, for example "subject"
+    Name        string
+    Description string      // one sentence, shown in GET /about.json
+    Fields      []FieldSpec // what the user configures in the editor
+    Publishes   []string    // keys the Action publishes, for example "subject"
 }
 
 type REActionSpec struct {
-    Name      string
-    Fields    []FieldSpec
-    Publishes []string
+    Name        string
+    Description string // one sentence, shown in GET /about.json
+    Fields      []FieldSpec
+    Publishes   []string
 }
 ```
 
@@ -172,3 +174,40 @@ The MVP routes, served with Gin and listed in the OpenAPI description. Each retu
 | `POST /workflows/{id}/run` | Runs an enabled workflow. |
 | `GET /about.json` | Service discovery: the services, their Actions, and their REActions. |
 | `GET /openapi.yaml` | The OpenAPI description of the HTTP API. |
+
+## Service discovery
+
+`GET /about.json` describes the client and the server, and lists the registered services. The server builds it from each module's `Actions()` and `REActions()`, so no list is kept by hand.
+
+```json
+{
+  "client": {
+    "host": "203.0.113.7"
+  },
+  "server": {
+    "current_time": 1780000000,
+    "services": [
+      {
+        "name": "gmail",
+        "actions": [
+          { "name": "new_mail", "description": "A new mail arrives in the inbox" }
+        ],
+        "reactions": [
+          { "name": "send_mail", "description": "Send a mail" }
+        ]
+      },
+      {
+        "name": "discord",
+        "actions": [],
+        "reactions": [
+          { "name": "post_message", "description": "Post a message in a channel" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- `client.host` is the address of the caller, taken from the request.
+- `server.current_time` is the server clock, in Unix seconds.
+- Each service lists its Actions and REActions with their names and descriptions.
