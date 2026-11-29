@@ -108,7 +108,7 @@ Phase 5 runs in parallel with phase 4.
 | B11 | Mobile in two languages | Edouard Silvestre | B10 | Switching language changes every screen. |
 | B12 | Service discovery: services, Actions, REActions, parameters | Jean-Marc Guigonon KOTTIN | B7 | A test fails when the endpoint and the clients disagree. |
 | B13 | Docker Compose complete, and `.env.example` complete | Liam Lequet | F2 | A fresh clone runs with `.env.example`. |
-| B14 | SYS-RELEASE: tagged images, a release named by commit on every push to `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | B13, F3 | Each criterion in [features](features.md) can be observed. |
+| B14 | SYS-RELEASE: tagged images, a release named `x.x.x` on each merge of a `release-x.x.x` branch into `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | B13, F3 | Each criterion in [features](features.md) can be observed. |
 | B15 | SYS-SECRETS: secret scanning in CI, no secret in logs | Liam Lequet | F3 | The scan fails on a planted test secret. |
 | B16 | SYS-HEALTH: one endpoint for database, auth providers and hooks | Liam Lequet | F4, M3 | It answers in under one second and exposes no secret. |
 | B17 | ENG-ADMIN: admin role, inspect and disable users and services, audit log | Lucas Boucher | B1, B4 | Each admin action appears in the audit log, linked to its execution. |

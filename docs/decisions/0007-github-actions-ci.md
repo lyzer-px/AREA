@@ -9,7 +9,7 @@ The subject requires CI that runs the linter, the tests, and the build on every 
 
 ## Decision
 
-CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps, on every contribution. The iOS app is built on a macOS runner. Every push to `main` creates a release named by its commit. Every push to `main` is also mirrored, with the same commits, to the team mirror repository. The mirror token is read from repository secrets.
+CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps, on every contribution. The iOS app is built on a macOS runner. A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`. Every push to `main` is also mirrored, with the same commits, to the team mirror repository. The mirror token is read from repository secrets.
 
 ## Alternatives considered
 
@@ -19,5 +19,9 @@ Not recorded yet.
 
 - The workflow files live in `.github/workflows/`.
 - The iOS build of the Flutter client runs on a macOS runner from GitHub Actions. See the [mobile technology selection](../study/mobile.md).
-- Each push to `main` creates a release named by its commit, so the release job runs after the builds pass.
+- Each merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`, so the release job runs after the builds pass.
+- Nobody pushes to `main` or `dev` directly. Changes reach `dev` through pull requests, and `dev` never merges into `main`.
+- Release branches are cut from `dev`. A required check (`source_check`) fails any pull request into `main` that does not come from a `release-x.x.x` branch, because branch protection cannot check branch names.
+- A fix for `main` goes through `dev`, then into a new release.
+- Images are tagged with the version of their release.
 - The server is linted with golangci-lint, and the React web client with ESLint and its TypeScript rules. The Flutter linter is still open, so the CI job for mobile linting is not final.

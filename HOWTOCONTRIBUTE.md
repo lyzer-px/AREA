@@ -54,6 +54,12 @@ Write a document when needed: any decision, security claim or acceptance criteri
 
 - Branch naming: TBD
 - One pull request per change. The title says what the change does.
+- `main` and `dev` are protected. Nobody pushes to them directly, admins included.
+- Every pull request into `dev` or `main` needs one approval. The author cannot approve it.
+- `dev` never merges into `main`. Only a `release-x.x.x` branch, cut from `dev`, merges into `main`, and its merge creates the release `x.x.x`.
+- A fix for `main` goes through `dev`, then into a new release.
+- Force pushes and deletion of `main` or `dev` are not allowed.
+- Required CI checks are added once the pipeline reports them (see [ADR 0007](docs/decisions/0007-github-actions-ci.md)).
 
 ## 8. Before you open a pull request
 

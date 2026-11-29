@@ -77,12 +77,12 @@ TBD
 
 ## Release tags
 
-Every push to `main` builds the images and creates a release. Each image is tagged with the commit it was built from, and the release is named by the same commit.
+A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`. Each image of that release is tagged with the same version.
 
 | Image | Tag | Example |
 |---|---|---|
-| Server | Commit SHA | `<registry>/area-server:<commit-sha>` |
-| Web client | Commit SHA | `<registry>/area-web:<commit-sha>` |
+| Server | Version | `<registry>/area-server:x.x.x` |
+| Web client | Version | `<registry>/area-web:x.x.x` |
 
 The registry address is `TBD`.
 
@@ -100,7 +100,7 @@ All variables are listed in `.env.example`, with empty values and a comment. Nev
 - Tests: `TBD`
 - Lint: `TBD`
 
-CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps on every contribution. Every push to `main` creates a release named by its commit.
+CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the server, the web client, and the Android and iOS apps on every contribution. A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`.
 
 ## Documentation
 
