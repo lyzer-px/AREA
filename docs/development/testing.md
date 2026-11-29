@@ -94,6 +94,21 @@ Manual tests are checks a person runs by hand, on a device or in a browser. Each
 | Web | Switch language on each screen of the main flow, then save a workflow. | Every screen changes language, and the workflow saves. |
 | Demo | Run the demo workflow twice, live. | The mail arrives, then the reactions run. |
 
+## Performance benchmarks
+
+Benchmarks run in the last sprint, on the stack from Docker Compose. Two kinds:
+
+| Kind | Tool | What it measures |
+| --- | --- | --- |
+| Go benchmarks | `go test -bench` in `server/` | Time and allocations of workflow validation, and of one run of the demo workflow with four reactions, against fake services. |
+| HTTP load | k6, with one script in `tests/load/` | Latency (p95), requests per second, and error rate for `GET /health`, `GET /workflows`, `GET /workflows/{id}`, and `POST /workflows/{id}`. |
+
+Rules:
+
+- Each result records the date, the machine, the command, and the number, in [benchmarks](benchmarks.md).
+- The numbers are compared with the previous run. No pass mark is set.
+- Benchmarks run by hand, not in CI, because load results need a stable machine.
+
 ## Continuous integration
 
 Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decisions/0007-github-actions-ci.md).

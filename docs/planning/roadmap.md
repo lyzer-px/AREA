@@ -154,6 +154,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | D8 | Integration tests, in `server/integration/` | Jean-Marc Guigonon KOTTIN | B19 | Each integration test passes against the stack from Docker Compose. |
 | D9 | Functional tests with Hurl, in `tests/functional/` | Liam Lequet | B19 | Each Hurl file passes on a fresh clone. |
 | D10 | Manual test pass, as listed in [testing](../development/testing.md#manual-tests) | All, coordinated by Liam Lequet | D8, D9 | Every manual check is recorded as passed before the demo. |
+| D11 | Performance benchmarks: Go benchmarks and a k6 load test, as listed in [testing](../development/testing.md#performance-benchmarks) | Liam Lequet | B19 | Each benchmark has a result in [benchmarks](../development/benchmarks.md), with date, machine, command, and number. |
 
 ## Risks
 

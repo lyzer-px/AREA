@@ -26,6 +26,7 @@ Read in this order if you are new to the project:
 | [study/](study/) | Technology selection: front-end, back-end, persistence, and mobile |
 | [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |
 | [development/testing.md](development/testing.md) | How unit tests are written and run: table-driven tests, fake services, and the tools |
+| [development/benchmarks.md](development/benchmarks.md) | Performance benchmark results: date, machine, command, and number |
 | [planning/features.md](planning/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
 | [planning/project-management.md](planning/project-management.md) | Scrum roles, meetings, milestones, and the board |
 | [planning/roadmap.md](planning/roadmap.md) | Plan from the Plan milestone to delivery: phases, tasks, owners, baseline and bonus, risks |
