@@ -20,7 +20,7 @@ The team follows Scrum, and keeps its work on the board. This page records the r
 | Milestone | Date |
 | --- | --- |
 | Plan due | 30/11/2026 |
-| MVP | 14/12/2026 |
+| MVP | 21/12/2026 |
 | Delivery | 17/01/2027 |
 
 ## Board

@@ -1,7 +1,7 @@
 # Question: health reporting within one second
 
 - **Owner:** Jean-Marc Guigonon KOTTIN (health)
-- **Feature:** SYS-HEALTH, server health checks (roadmap B16)
+- **Feature:** SYS-HEALTH, server health checks (roadmap B16, built by Liam Lequet)
 - **Status:** open. Recommendation below, to confirm.
 - **Brief:** [architecture questions](../architecture-questions.md)
 
