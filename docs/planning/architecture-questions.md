@@ -1,6 +1,6 @@
 # Architecture questions
 
-Each member identifies at least one significant technical question to investigate. Each question is linked to the member's additional feature. When the team decides an answer, the decision is recorded as an ADR in [decisions/](../decisions/).
+Each member identifies at least one significant technical question to investigate. Each question is linked to the member's additional feature. When the team decides an answer, the decision is recorded as an ADR in [decisions/](../decisions/). Each question has a brief in [questions/](questions/), with the options, a recommendation, and the evidence that will settle it.
 
 ## Liam Lequet: release and secrets
 

@@ -83,7 +83,7 @@ Owner: Edouard Silvestre. Study: [mobile](../study/mobile.md).
 
 1. The start-up time on each platform.
 2. Minutes to write the two screens.
-3. An iOS build in CI. This needs a macOS runner, which the study lists as an open point.
+3. An iOS build in CI. This runs on a macOS runner ([ADR 0007](../decisions/0007-github-actions-ci.md)).
 
 **Done when** both screens show on each platform, and the measures are in the study page.
 

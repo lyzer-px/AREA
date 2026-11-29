@@ -48,8 +48,13 @@ Not done yet. The planned proof of concept builds the same screen, with one node
 
 Results are added to the table above.
 
+## Libraries
+
+- **Node editor:** React Flow.
+- **API data:** TanStack Query. The editor keeps its own state in React Flow.
+- **Tests:** Vitest, with React Testing Library.
+- **Session token:** an httpOnly, Secure, SameSite cookie set by the server. It is never kept in local storage, so page scripts cannot read it.
+
 ## Open points
 
-- Measured results for the proof of concept.
-- Where the session token is stored.
-- State management and test libraries.
+- Measured results for the proof of concept, not done yet.

@@ -1,7 +1,7 @@
 # ADR 0003: One JSON document per workflow
 
 - **Status:** accepted
-- **Date:** TBD
+- **Date:** 2026-11-29
 
 ## Context
 
@@ -13,11 +13,11 @@ Each workflow is stored as one JSON document in the `workflows` table.
 
 ## Alternatives considered
 
-- One table row per node and link. The reason for not choosing it is still to record.
+- One table row per node and link. Not chosen: loading one workflow would take several queries, and validation would have to join the rows back into one structure.
 
 ## Consequences
 
 - The engine loads a whole workflow in one query.
 - Validation runs on the whole document when it is saved.
 - Changing one node rewrites the whole document.
-- A version field in the JSON would let the format change later (proposed).
+- A version field in the JSON would let the format change later. How versions are handled is the templates question in [architecture questions](../planning/architecture-questions.md).

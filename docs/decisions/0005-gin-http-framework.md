@@ -1,7 +1,7 @@
 # ADR 0005: Gin for the HTTP API
 
 - **Status:** accepted
-- **Date:** TBD
+- **Date:** 2026-11-29
 
 ## Context
 

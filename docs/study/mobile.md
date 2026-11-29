@@ -29,7 +29,7 @@ Only Flutter has been discussed so far. The native alternative to compare is two
 Flutter, native for Android and iOS.
 
 - **One code base:** the same screens and logic for both platforms.
-- **Same language:** Dart, if the web client is also built with Flutter Web. See the [front-end selection](front-end.md).
+- **Language:** Dart. The web client is React, so the UI is written twice ([ADR 0008](../decisions/0008-react-web-client.md)).
 
 Trade-off: iOS builds depend on macOS, which affects the CI setup.
 
@@ -43,7 +43,13 @@ Not done yet. The planned proof of concept builds the login screen and the workf
 
 Results are added to the table above.
 
+## Libraries
+
+- **Session token:** platform secure storage, through `flutter_secure_storage` (Keychain on iOS, Keystore on Android).
+- **State:** Riverpod.
+- **Tests:** `flutter_test`, and `mocktail` for fakes.
+- **Lint:** `flutter analyze`, and `dart format --set-exit-if-changed`.
+
 ## Open points
 
-- Where the session token is stored on the device.
-- State management and test libraries.
+- Measured results for the proof of concept, not done yet.

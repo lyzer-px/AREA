@@ -1,7 +1,7 @@
 # ADR 0002: PostgreSQL for persistence
 
 - **Status:** accepted
-- **Date:** TBD
+- **Date:** 2026-11-29
 
 ## Context
 

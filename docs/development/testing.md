@@ -1,6 +1,6 @@
 # Testing
 
-This page explains how unit tests are written and run in AREA. Functional tests are listed as open at the end.
+This page explains how unit tests are written and run in AREA. Integration, functional and manual tests follow the unit tests, and run in the last sprint.
 
 ## Server (Go)
 
@@ -53,7 +53,9 @@ func TestSenderAddress(t *testing.T) {
 
 ### Coverage
 
-`go test -cover ./...` prints the share of lines that the tests run. The target is **Open**.
+`go test -cover ./...` prints the share of lines that the tests run. The target is **80% of lines**.
+
+In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. The step fails the run when coverage is below 80%.
 
 ## Mobile client (Flutter)
 
@@ -63,7 +65,49 @@ func TestSenderAddress(t *testing.T) {
 
 ## Web client
 
-**Open.** The test tool depends on the front-end choice. See the [front-end selection](../study/front-end.md).
+- **Tool:** Vitest, with React Testing Library. The tool is chosen on the [front-end selection](../study/front-end.md) page.
+- **Location:** next to each component, as `*.test.tsx`.
+- **Run:** `npm test` in `web/`.
+
+## Integration tests
+
+- **Tool:** `go test`, in `server/integration/`.
+- **Scope:** the server, PostgreSQL and the workflow engine together, called through the HTTP routes.
+- **Setup:** start PostgreSQL and Mailpit with `docker compose up -d`. Each test creates its own database and removes it at the end.
+- **Rows:** one row per scenario, using the table rules above.
+
+## Functional tests
+
+- **Tool:** Hurl, with one `.hurl` file per user flow in `tests/functional/`.
+- **Scope:** the whole stack from `docker compose up -d`, called the way a user calls it.
+- **Flows:** one file each for accounts, workflows, services and runs.
+- **Run:** by `functional_job` on every pull request, and by hand before the demo.
+
+## Manual tests
+
+Manual tests are checks a person runs by hand, on a device or in a browser. Each check is one row. Record the date and the tester in the test story.
+
+| Check | Do | Expect |
+| --- | --- | --- |
+| Android | Install the APK, log in and open the workflow list. | The workflow list opens. |
+| iOS | Install the iOS build, log in and open the workflow list. | The workflow list opens. |
+| Web | Switch language on each screen of the main flow, then save a workflow. | Every screen changes language, and the workflow saves. |
+| Demo | Run the demo workflow twice, live. | The mail arrives, then the reactions run. |
+
+## Performance benchmarks
+
+Benchmarks run in the last sprint, on the stack from Docker Compose. Two kinds:
+
+| Kind | Tool | What it measures |
+| --- | --- | --- |
+| Go benchmarks | `go test -bench` in `server/` | Time and allocations of workflow validation, and of one run of the demo workflow with four reactions, against fake services. |
+| HTTP load | k6, with one script in `tests/load/` | Latency (p95), requests per second, and error rate for `GET /health`, `GET /workflows`, `GET /workflows/{id}`, and `POST /workflows/{id}`. |
+
+Rules:
+
+- Each result records the date, the machine, the command, and the number, in [benchmarks](benchmarks.md).
+- The numbers are compared with the previous run. No pass mark is set.
+- Benchmarks run by hand, not in CI, because load results need a stable machine.
 
 ## Continuous integration
 
@@ -71,14 +115,8 @@ Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decis
 
 ## Fuzzing
 
-**Proposed.** The tool is not chosen yet; the server is Go, so Go's built-in fuzzing (`go test -fuzz`) is the candidate.
+**Decided.** The tool is Go's built-in fuzzing (`go test -fuzz`). The fuzzer saves and replays each input that causes a crash or a 5xx.
 
 - Each MVP route has one fuzz target.
 - A target sends random and malformed input, and checks that the server does not crash.
 - A failing input is saved with its response, so it can be replayed.
-
-## Open points
-
-- The coverage target.
-- The functional test tool and its folder.
-- The web client test tool.

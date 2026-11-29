@@ -1,6 +1,6 @@
 # Flows
 
-Five flows cross the layers: saving a workflow, running it, handling revoked access, confirming an account, and resetting a password. Each diagram names the layers it touches.
+Five flows cross the layers: saving a workflow, running it, handling revoked access, confirming an account, and resetting a password. Each diagram names the layers it touches. Client requests enter through the HTTP API, which calls only the application layer. The application layer calls the domain, the store and the mailer. Hooks and the engine run without the HTTP API.
 
 ## Saving a workflow
 
@@ -11,20 +11,25 @@ sequenceDiagram
     autonumber
     participant Web as Web builder
     participant API as HTTP API
+    participant Wf as Workflow use case
     participant Dom as Domain
     participant Repo as Repository
     Web->>API: Save workflow (JSON)
-    API->>Dom: Check structure and references
+    API->>Wf: Save workflow
+    Wf->>Dom: Check structure and references
     alt Valid
-        Dom-->>API: OK
-        API->>Repo: Store workflow
+        Dom-->>Wf: OK
+        Wf->>Repo: Store workflow
+        Wf-->>API: Saved
         API-->>Web: Saved
     else Required field missing
-        Dom-->>API: Incomplete
-        API->>Repo: Store as draft
+        Dom-->>Wf: Incomplete
+        Wf->>Repo: Store as draft
+        Wf-->>API: Saved as draft
         API-->>Web: Saved as draft, cannot run
     else Invalid structure
-        Dom-->>API: Error with the invalid node
+        Dom-->>Wf: Error with the invalid node
+        Wf-->>API: Invalid workflow
         API-->>Web: Rejected, link shown in red
     end
 ```
@@ -63,7 +68,7 @@ sequenceDiagram
 
 ## Revoked access
 
-Before a run, the engine refreshes the OAuth access token of each service the workflow uses. The provider answers `invalid_grant` when the user has revoked access. The workflow then stops before any REAction runs, and the user is asked to reconnect the service. A refresh that fails for another reason is **Open**.
+Before a run, the engine refreshes the OAuth access token of each service the workflow uses. The provider answers `invalid_grant` when the user has revoked access. The workflow then stops before any REAction runs, and the user is asked to reconnect the service. A refresh that fails for another reason does not revoke access. The run fails with a warning and is not retried. **Decided.**
 
 ```mermaid
 sequenceDiagram
@@ -92,29 +97,40 @@ sequenceDiagram
     participant User
     participant App as Web or mobile app
     participant API as HTTP API
+    participant Acc as Account use case
     participant Repo as Repository
+    participant Mail as Mailer
     participant SMTP as SMTP server
 
     User->>App: Register with username, email, password
     App->>API: Register
-    API->>Repo: Store user, not yet confirmed
-    API->>SMTP: Send confirmation link
+    API->>Acc: Register
+    Acc->>Repo: Store user, not yet confirmed
+    Acc->>Mail: Send confirmation link
+    Mail->>SMTP: Send email
     alt Sent
+        Acc-->>API: Account created
         API-->>App: Account created, check your email
     else Not sent
+        Acc-->>API: Stored, mail failed
         API-->>App: Warning, the email could not be sent
     end
     SMTP-->>User: Confirmation email
     User->>App: Open the link
     App->>API: Confirm (token)
-    API->>Repo: Set confirmed at
+    API->>Acc: Confirm (token)
+    Acc->>Repo: Set confirmed at
+    Acc-->>API: Email confirmed
     API-->>App: Email confirmed
     User->>App: Log in
     App->>API: Log in
-    API->>Repo: Check confirmed at
+    API->>Acc: Log in
+    Acc->>Repo: Check confirmed at
     alt Not confirmed
+        Acc-->>API: Refused
         API-->>App: Refused, confirm your email first
     else Confirmed
+        Acc-->>API: Logged in
         API-->>App: Logged in
     end
 ```
@@ -135,20 +151,27 @@ sequenceDiagram
     participant User
     participant App as Web or mobile app
     participant API as HTTP API
+    participant Acc as Account use case
     participant Repo as Repository
+    participant Mail as Mailer
     participant SMTP as SMTP server
 
     User->>App: Forgot password, enter email
     App->>API: Request reset
-    API->>Repo: Find account by email
+    API->>Acc: Request reset
+    Acc->>Repo: Find account by email
     alt Account exists
-        API->>SMTP: Send reset link
+        Acc->>Mail: Send reset link
+        Mail->>SMTP: Send email
     end
+    Acc-->>API: Check your email
     API-->>App: Check your email
     SMTP-->>User: Reset email
     User->>App: Open the link, enter a new password
     App->>API: Reset (token, new password)
-    API->>Repo: Check token, store new password hash
+    API->>Acc: Reset (token, new password)
+    Acc->>Repo: Check token, store new password hash
+    Acc-->>API: Password changed
     API-->>App: Password changed, you can log in
 ```
 
