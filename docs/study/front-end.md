@@ -4,47 +4,52 @@ The mobile client is decided: Flutter for Android, with iOS later. This page com
 
 ## Criteria
 
-| Criterion | Why it matters for AREA |
+| Criterion | What we check |
 | --- | --- |
-| Workflow editor | A node graph with drag and drop, mouse linking, and immediate feedback on invalid links. |
-| Accessibility | Both clients must meet WCAG AA, with an audit report. |
-| Internationalization | Both clients must support at least two languages. |
-| Separation from the server | Full-stack frameworks are discouraged by the subject. The client calls the HTTP API only. |
-| Shared code with mobile | The mobile client is Flutter, so shared code reduces work. |
-| Security | The client handles user sessions and passkeys. Output must be escaped, and token storage needs a decision. |
-| Team experience | Time to a working MVP depends on what the team already knows. |
+| Performance | Load time and runtime speed of the workflow builder, including with many nodes. |
+| Easy to write | How quickly the team builds screens and the node editor. |
+| Well documented | Quality of the official docs, and of the libraries the editor needs. |
+| Security | Required by the subject. Output escaping, session handling, and dependency scanning. |
+
+## Constraints
+
+Every option must meet these, whatever its score:
+
+- WCAG AA on the web client.
+- At least two languages on the main flow, from registration to creating an AREA.
+- A node editor with drag and drop and linking with the mouse.
 
 ## Options
 
 | Criterion | React with TypeScript | Flutter Web |
 | --- | --- | --- |
-| Workflow editor | Mature libraries exist for node-based editors (to verify). | Fewer ready-made node editors. More custom drawing. |
-| Accessibility | Semantic HTML and ARIA. Mature audit tooling (to verify). | Semantics are supported. Web accessibility tooling is less mature (to verify). |
-| Internationalization | Standard libraries such as i18next. | Built-in localization from ARB files. |
-| Separation from the server | A single-page app that calls the HTTP API. | A client app that calls the HTTP API. |
-| Shared code with mobile | Little. The UI is written twice. | Widgets and logic shared with the Flutter mobile client. |
-| Security | The framework escapes output by default. Token storage needs a decision. | Same concerns for token storage. Rendering is canvas-based, which affects text selection and search (to verify). |
-| Initial load | Small, with code splitting. | Larger first download (to verify). |
-| Team experience | To fill in | To fill in |
+| Performance | Small first load, with code splitting. Editor speed depends on the node library (to verify). | Larger first download (to verify). Rendering is canvas-based. |
+| Easy to write | Large ecosystem and many examples. The UI is written again for the web, separate from mobile. | Same language (Dart) and widgets as the mobile client. |
+| Well documented | Official docs and many tutorials. Node-editor libraries have their own docs (to verify). | Official docs with a widget catalogue. Fewer third-party node-editor examples (to verify). |
+| Security | Output escaped by default. Token storage needs a decision. | Same token storage question. Canvas rendering affects text selection and search (to verify). |
 
 ## Decision
 
-Proposed: React with TypeScript for the web client. The reasons:
+Proposed: React with TypeScript.
 
-- Node-editor libraries and accessibility tooling are more mature for React.
-- React keeps the web client separate from the Flutter mobile client, as the subject expects.
+- **Performance:** small first load, and mature node-editor libraries.
+- **Well documented:** strong docs for editors and accessibility tooling (to verify).
+- **Easy to write:** large ecosystem, but the UI is written twice.
 
-The trade-off is that the UI is written twice, once in React and once in Flutter. The team must confirm this choice.
+Trade-off: Flutter Web would share widgets and logic with the mobile client, but the node editor would be built with fewer ready-made parts. The team must confirm this choice.
 
 ## Evidence
 
-Not done yet. The planned proof of concept is a React page with:
+Not done yet. The planned proof of concept builds the same screen, with one node and one link drawn with the mouse, in React and in Flutter Web. It then:
 
-1. One draggable node and one link drawn with the mouse.
-2. A check with an accessibility tool, recorded in the page.
+1. Measures the load time of each build.
+2. Records the time to write the screen.
+3. Runs an accessibility check on each build.
+
+Results are added to the table above.
 
 ## Open points
 
-- Team experience for each option.
-- State management and testing libraries.
+- Measured results for the proof of concept.
 - Where the session token is stored.
+- State management and test libraries.
