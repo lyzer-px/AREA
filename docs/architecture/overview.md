@@ -60,7 +60,7 @@ Cross-cutting concerns (configuration, secrets, logging, health checks) are used
 | 3 | Execution | Detect events and run workflows | `server/internal/engine/`, `server/internal/hooks/` |
 | 4 | Domain | Workflow rules, checked on save | Not decided yet |
 | 5 | Application | Use cases for users | Not decided yet |
-| 6 | HTTP API | Routes, authentication, OpenAPI | `server/cmd/server/`, `server/internal/auth/`, rest not decided yet |
+| 6 | HTTP API | Routes (Gin), authentication, OpenAPI | `server/cmd/server/`, `server/internal/auth/`, rest not decided yet |
 | 7 | API client | Calls to the server | `web/`, `mobile/` |
 | 8 | Presentation | Screens and the workflow editor | `web/`, `mobile/` |
 
@@ -146,6 +146,7 @@ Proposed. To validate with the team.
 4. **Adapters are the only bridges to external services.** Hooks and the engine call services through them.
 5. **Secrets come from the environment.** They never appear in logs or in the repository.
 6. **One service, one module.** Adding a service changes its own module and the registry, nothing else.
+7. **Gin stays in the HTTP API.** Only the HTTP API layer imports the Gin framework ([ADR 0005](../decisions/0005-gin-http-framework.md)).
 
 ## Repository layout
 
