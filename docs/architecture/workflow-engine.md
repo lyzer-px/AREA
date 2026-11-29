@@ -21,7 +21,7 @@ Status labels used on this page:
 
 ## Position in the architecture
 
-The engine is in layer 3, Execution. Hooks and the time block call it. It uses the domain for validation, the service adapters to run reactions, and the store for workflows, connections, processed events, and execution records. The interfaces are in [interfaces](interfaces.md#workflow-engine).
+The engine is in layer 4, Execution. Hooks and the time block call it. It uses the domain's workflow model, the service adapters to run reactions, and the store for workflows, connections, processed events, and execution records. The interfaces are in [interfaces](interfaces.md#workflow-engine).
 
 ## Workflow model
 

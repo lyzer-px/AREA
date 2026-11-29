@@ -35,14 +35,14 @@ AREA is a suite inspired by IFTTT and Zapier. Users connect services, then build
 
 ## Layers
 
-A layer uses only the layers below it. Lower layers never import upper ones.
+A layer uses only the layers below it. Lower layers never import upper ones. The domain is layer 1 because it imports nothing, so every layer above it can use it.
 
 ```mermaid
 flowchart BT
-    L1["<b>1. Persistence</b><br/>PostgreSQL, repositories"]
-    L2["<b>2. Integration</b><br/>Service adapters, OAuth 2.0, webhooks, polling"]
-    L3["<b>3. Execution</b><br/>Workflow engine, hooks"]
-    L4["<b>4. Domain</b><br/>Workflow model, validation rules"]
+    L1["<b>1. Domain</b><br/>Workflow model, validation rules, pure"]
+    L2["<b>2. Persistence</b><br/>PostgreSQL, repositories"]
+    L3["<b>3. Integration</b><br/>Service adapters, OAuth 2.0, mail, webhooks, polling"]
+    L4["<b>4. Execution</b><br/>Workflow engine, hooks"]
     L5["<b>5. Application</b><br/>Use cases"]
     L6["<b>6. HTTP API</b><br/>Routes, authentication, OpenAPI"]
     L7["<b>7. API client</b><br/>Calls to the server API"]
@@ -54,14 +54,16 @@ Cross-cutting concerns (configuration, secrets, logging, health checks) are used
 
 | # | Layer | Responsibility | Where it lives |
 | --- | --- | --- | --- |
-| 1 | Persistence | Read and write PostgreSQL | `server/internal/store/`, `server/migrations/` |
-| 2 | Integration | Talk to external services | `server/internal/services/` |
-| 3 | Execution | Detect events and run workflows | `server/internal/engine/`, `server/internal/hooks/` |
-| 4 | Domain | Workflow rules, checked on save | `server/internal/domain/` |
-| 5 | Application | Use cases for users | `server/internal/app/` |
+| 1 | Domain | Workflow model and validation rules. Imports nothing | `server/internal/domain/` |
+| 2 | Persistence | Read and write PostgreSQL | `server/internal/store/`, `server/migrations/` |
+| 3 | Integration | Talk to external services and send account email | `server/internal/services/`, `server/internal/mail/` |
+| 4 | Execution | Detect events and run workflows | `server/internal/engine/`, `server/internal/hooks/` |
+| 5 | Application | One use case per user action | `server/internal/app/` |
 | 6 | HTTP API | Routes (Gin), authentication, OpenAPI | `server/cmd/server/`, `server/internal/api/`, `server/internal/auth/` |
-| 7 | API client | Calls to the server | `web/`, `mobile/` |
-| 8 | Presentation | Screens and the workflow editor | `web/`, `mobile/` |
+| 7 | API client | Calls to the server | `web/src/api/`, `mobile/lib/api/` |
+| 8 | Presentation | Screens and the workflow editor | `web/src/`, `mobile/lib/` |
+
+The folders for layers 7 and 8 are proposed. Set them when the clients start.
 
 ## Components
 
@@ -74,6 +76,7 @@ flowchart TB
     OIDC["Google sign-in"]
     EXT["Discord, Gmail, Google Calendar,<br/>GitHub, Spotify APIs"]
     DB[("PostgreSQL")]
+    SMTP["SMTP server"]
     subgraph SERVER["Server (Go)"]
         API["HTTP API<br/>routes, auth, OpenAPI, discovery"]
         APP["Application<br/>use cases"]
@@ -82,6 +85,7 @@ flowchart TB
         HOOKS["Hooks<br/>webhooks, polling, time block"]
         SVC["Service adapters"]
         STORE["Store<br/>repositories"]
+        MAIL["Mailer<br/>SMTP"]
     end
     WEB --> API
     MOB --> API
@@ -98,14 +102,17 @@ flowchart TB
     SVC --> EXT
     EXT -- "webhooks" --> HOOKS
     STORE --> DB
+    APP --> MAIL
+    MAIL --> SMTP
 ```
 
-- **HTTP API:** the only entry point for clients. Serves the OpenAPI description and the service discovery endpoint.
-- **Application:** one use case per user action. Calls the domain and the store.
-- **Domain:** workflow model and validation rules. No HTTP or database code.
+- **HTTP API:** the only entry point for clients. Calls the application layer only. Serves the OpenAPI description and the service discovery endpoint.
+- **Application:** one use case per user action. Calls the domain, the store and the mailer.
+- **Domain:** layer 1. Workflow model and validation rules (`Validate`). Pure: no HTTP, database or I/O code.
 - **Workflow engine:** runs a workflow's nodes in order and passes data between them.
 - **Hooks:** receive webhooks, poll services, and fire time blocks. Each event is checked against `processed_events` first.
 - **Service adapters:** one per service. Handle OAuth 2.0 and API calls.
+- **Mailer:** sends confirmation and reset emails over SMTP. Mailpit catches them in development.
 - **Store:** repositories that read and write PostgreSQL.
 - **Health endpoint and configuration:** cross-cutting. The health endpoint never exposes secrets.
 
@@ -140,7 +147,7 @@ flowchart LR
 Decided.
 
 1. **Downward only.** A layer imports only the layers below it.
-2. **The domain is pure.** It imports nothing from other layers.
+2. **The domain is pure.** It is layer 1 and imports nothing from other layers.
 3. **Clients use the HTTP API only.** They never reach PostgreSQL or an external service.
 4. **Adapters are the only bridges to external services.** Hooks and the engine call services through them.
 5. **Secrets come from the environment.** They never appear in logs or in the repository.
@@ -157,11 +164,12 @@ area/
 │   │   ├── api/           Gin routes and OpenAPI (layer 6)
 │   │   ├── app/           use cases (layer 5)
 │   │   ├── auth/          login, Google sign-in, passkeys, credentials
-│   │   ├── domain/        workflow model and validation rules (layer 4)
-│   │   ├── engine/        workflow validation and execution
-│   │   ├── hooks/         webhooks, polling, time block
-│   │   ├── services/      one folder per service
-│   │   ├── store/         PostgreSQL access
+│   │   ├── domain/        workflow model and validation rules (layer 1)
+│   │   ├── engine/        workflow execution (layer 4)
+│   │   ├── hooks/         webhooks, polling, time block (layer 4)
+│   │   ├── mail/          SMTP mailer (layer 3)
+│   │   ├── services/      one folder per service (layer 3)
+│   │   ├── store/         PostgreSQL access (layer 2)
 │   │   └── health/        health endpoint
 │   ├── migrations/        SQL schema
 │   └── openapi.yaml       API contract
@@ -175,4 +183,4 @@ area/
 └── HOWTOCONTRIBUTE.md
 ```
 
-The domain (`domain/`), application (`app/`), and HTTP API (`api/`) folders hold layers 4 to 6.
+The domain (`domain/`) is layer 1. The application (`app/`) and HTTP API (`api/`) folders hold layers 5 and 6.

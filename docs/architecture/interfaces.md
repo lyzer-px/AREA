@@ -98,13 +98,23 @@ type ProcessedEvents interface {
 
 `ProcessedEvents` is backed by the `processed_events` table.
 
+## Mailer
+
+Location: `server/internal/mail/`, layer 3. The only code that sends account email. Mailpit receives it in development.
+
+```go
+type Mailer interface {
+    SendConfirmation(ctx context.Context, to, link string) error
+    SendPasswordReset(ctx context.Context, to, link string) error
+}
+```
+
 ## Workflow engine
 
 Location: `server/internal/engine/`.
 
 ```go
 type Engine interface {
-    Validate(ctx context.Context, w Workflow) []ValidationError // called on save
     Run(ctx context.Context, w Workflow, trigger Event) (RunResult, error)
 }
 
@@ -124,7 +134,7 @@ type Connections interface {
 
 ## Workflow and nodes
 
-Location: `server/internal/domain/`. Decided: the domain layer owns workflows and nodes.
+Location: `server/internal/domain/`, layer 1. Decided: the domain layer owns workflows, nodes and their validation. The engine does not validate. The application layer calls `Validate` before it saves a workflow.
 
 ```go
 type Workflow struct {
@@ -147,6 +157,16 @@ type Node struct {
 }
 ```
 
+```go
+// Validate checks a workflow's structure. It does no I/O.
+func Validate(w Workflow) []ValidationError
+
+type ValidationError struct {
+    NodeID  string // the node at fault
+    Message string
+}
+```
+
 Structural rules, checked by `Validate` on save:
 
 - Exactly one trigger, and it is the first node.
@@ -156,6 +176,26 @@ Structural rules, checked by `Validate` on save:
 - A reference must point to a key that an earlier node publishes.
 - A missing required field is not an error. The workflow is saved as a `Draft` and cannot run.
 - An invalid structure is an `ErrInvalidWorkflow`, with the node at fault.
+
+## Application layer
+
+Location: `server/internal/app/`, layer 5. One method per use case. The HTTP API calls these interfaces and nothing else.
+
+```go
+type Workflows interface {
+    Save(ctx context.Context, userID string, w Workflow) (WorkflowStatus, error) // Draft when a required field is missing, ErrInvalidWorkflow when the structure is wrong
+    Enable(ctx context.Context, userID, workflowID string) error
+    Run(ctx context.Context, userID, workflowID string) (RunResult, error) // calls the engine
+}
+
+type Accounts interface {
+    Register(ctx context.Context, username, email, password string) error
+    Confirm(ctx context.Context, token string) error
+    Login(ctx context.Context, username, password string) (userID string, err error) // refused until confirmed
+    RequestPasswordReset(ctx context.Context, email string) error // same answer for every email
+    ResetPassword(ctx context.Context, token, newPassword string) error
+}
+```
 
 ## HTTP routes (MVP)
 
