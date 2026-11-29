@@ -1,5 +1,7 @@
 # AREA
 
+[![CI](https://github.com/lyzer-px/AREA/actions/workflows/ci.yml/badge.svg)](https://github.com/lyzer-px/AREA/actions/workflows/ci.yml)
+
 AREA is a web and mobile suite that connects online services. It is inspired by IFTTT and Zapier: an event in one service starts a task in another.
 
 > Status: in development. Team project at Epitech.
@@ -72,6 +74,17 @@ docker compose up --build
 ### Build the Android app
 
 TBD
+
+## Release tags
+
+Every push to `main` builds the images and creates a release. Each image is tagged with the commit it was built from, and the release is named by the same commit.
+
+| Image | Tag | Example |
+|---|---|---|
+| Server | Commit SHA | `<registry>/area-server:<commit-sha>` |
+| Web client | Commit SHA | `<registry>/area-web:<commit-sha>` |
+
+The registry address is `TBD`.
 
 ## Configuration
 

@@ -1,6 +1,6 @@
 # Testing
 
-This page explains how unit tests are written and run in AREA. Functional tests are listed as open at the end.
+This page explains how unit tests are written and run in AREA. Integration, functional and manual tests follow the unit tests, and run in the last sprint.
 
 ## Server (Go)
 
@@ -55,6 +55,8 @@ func TestSenderAddress(t *testing.T) {
 
 `go test -cover ./...` prints the share of lines that the tests run. The target is **Open**.
 
+In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. The step does not fail the run, because the target is still open.
+
 ## Mobile client (Flutter)
 
 - **Tool:** `flutter test`, built into the Flutter SDK.
@@ -64,6 +66,31 @@ func TestSenderAddress(t *testing.T) {
 ## Web client
 
 **Open.** The test tool depends on the front-end choice. See the [front-end selection](../study/front-end.md).
+
+## Integration tests
+
+- **Tool:** `go test`, in `server/integration/`.
+- **Scope:** the server, PostgreSQL and the workflow engine together, called through the HTTP routes.
+- **Setup:** start PostgreSQL and Mailpit with `docker compose up -d`. Each test creates its own database and removes it at the end.
+- **Rows:** one row per scenario, using the table rules above.
+
+## Functional tests
+
+- **Tool:** Hurl, with one `.hurl` file per user flow in `tests/functional/`.
+- **Scope:** the whole stack from `docker compose up -d`, called the way a user calls it.
+- **Flows:** one file each for accounts, workflows, services and runs.
+- **Run:** by `functional_job` on every pull request, and by hand before the demo.
+
+## Manual tests
+
+Manual tests are checks a person runs by hand, on a device or in a browser. Each check is one row. Record the date and the tester in the test story.
+
+| Check | Do | Expect |
+| --- | --- | --- |
+| Android | Install the APK, log in and open the workflow list. | The workflow list opens. |
+| iOS | Install the iOS build, log in and open the workflow list. | The workflow list opens. |
+| Web | Switch language on each screen of the main flow, then save a workflow. | Every screen changes language, and the workflow saves. |
+| Demo | Run the demo workflow twice, live. | The mail arrives, then the reactions run. |
 
 ## Continuous integration
 
@@ -80,5 +107,4 @@ Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decis
 ## Open points
 
 - The coverage target.
-- The functional test tool and its folder.
 - The web client test tool.

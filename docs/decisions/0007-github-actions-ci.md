@@ -20,4 +20,4 @@ Not recorded yet.
 - The workflow files live in `.github/workflows/`.
 - The iOS build of the Flutter client runs on a macOS runner from GitHub Actions. See the [mobile technology selection](../study/mobile.md).
 - Each push to `main` creates a release named by its commit, so the release job runs after the builds pass.
-- The linter for each language is still open, so the CI job for linting is not final.
+- The server is linted with golangci-lint, and the React web client with ESLint and its TypeScript rules. The Flutter linter is still open, so the CI job for mobile linting is not final.
