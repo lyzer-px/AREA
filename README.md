@@ -92,8 +92,9 @@ CI runs the linter, the tests, and the build on every contribution.
 ## Documentation
 
 - [`HOWTOCONTRIBUTE.md`](HOWTOCONTRIBUTE.md): how to add services, Actions, REActions, and workflow nodes.
-- [`docs/`](docs/): technical documents and architecture decisions.
-- [`docs/architecture.md`](docs/architecture.md): layers and runtime flow.
+- [`docs/README.md`](docs/README.md): index of the technical documentation.
+- [`docs/architecture/overview.md`](docs/architecture/overview.md): layers, components, and dependency rules.
+- [`docs/decisions/`](docs/decisions/): architecture decision records.
 
 ## Contributing
 
