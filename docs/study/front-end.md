@@ -58,9 +58,8 @@ Results are added to the table above.
 - **Node editor:** React Flow, in a client component, since it needs the browser.
 - **API data:** TanStack Query. The editor keeps its own state in React Flow.
 - **Tests:** Vitest, with React Testing Library.
-- **Session token:** an httpOnly, Secure, SameSite cookie set by the server. It is never kept in local storage, so page scripts cannot read it.
+- **Session token:** an httpOnly, Secure, SameSite cookie. The HTTP API sets it at sign-in, and the Next.js server relays it to the browser. It is never kept in local storage, so page scripts cannot read it.
 
 ## Open points
 
 - Measured results for the proof of concept, not done yet.
-- How the session cookie reaches the browser: either the HTTP API sets it and Next.js passes it on, or Next.js sets it on its own origin. To decide before M7 on the [roadmap](../planning/roadmap.md).

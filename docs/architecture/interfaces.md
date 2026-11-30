@@ -782,7 +782,7 @@ classDiagram
 - `LinkValidator` blocks invalid links while the user draws them. The server repeats the check in `Validate`.
 - `ReferencePicker` lists only the keys that earlier nodes on the same path publish.
 - The session is an httpOnly cookie, so no class holds the token.
-- `ServerApi` runs on the Next.js server only. It passes the user's session cookie to the HTTP API before a protected page renders. The API still enforces every rule.
+- `ServerApi` runs on the Next.js server only. It passes the user's session cookie to the HTTP API before a protected page renders, and relays the cookie the API sets at sign-in. The API still enforces every rule.
 - `RunMonitor` reads the run stream with the browser's event source API.
 
 ### Mobile client

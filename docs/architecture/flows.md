@@ -234,7 +234,7 @@ Each sign-in method creates a session. **Decided:** [ADR 0010](../decisions/0010
 - A new Google account whose email no account uses creates a confirmed account without a password. **Decided.**
 - A new Google account whose email an existing account uses is refused. The user signs in with the password, then links Google. **Decided.**
 - A signed-in user links Google with `GET /auth/google?link=true`, and registers a passkey with `POST /account/passkeys/begin`, then `POST /account/passkeys/finish`. **Decided.**
-- The web client keeps the session in an httpOnly, Secure, SameSite cookie. The mobile app keeps it in platform secure storage and sends it as a bearer token. **Decided.**
+- The web client keeps the session in an httpOnly, Secure, SameSite cookie. The HTTP API sets it at sign-in, and the Next.js server relays it to the browser ([ADR 0013](../decisions/0013-nextjs-web-client.md)). The mobile app keeps it in platform secure storage and sends it as a bearer token. **Decided.**
 - A session expires 30 days after its last use. The server stores only a hash of the token. **Decided.**
 
 ## Subscribing to a service

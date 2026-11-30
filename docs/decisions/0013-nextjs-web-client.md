@@ -28,4 +28,4 @@ A client-only React build sends an almost empty page, runs a script, and only th
 - A protected page checks the session on the server before it renders. The API still enforces every rule. The check only stops a page the user cannot use from being sent.
 - CI runs the Next.js build and the linter ([ADR 0007](0007-github-actions-ci.md)). Tests stay in Vitest, with React Testing Library.
 - The generated client ([ADR 0012](0012-generated-api-clients.md)) runs on the server and in the browser.
-- How the session cookie reaches the browser is still open. See the [front-end selection](../study/front-end.md#open-points).
+- The HTTP API sets the session cookie at sign-in. The Next.js server relays it to the browser, so page scripts never read the token. The API stays the only place that creates and checks sessions, as [ADR 0010](0010-server-side-sessions.md) states for both clients.
