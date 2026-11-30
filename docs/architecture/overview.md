@@ -50,7 +50,7 @@ flowchart BT
     L1 ~~~ L2 ~~~ L3 ~~~ L4 ~~~ L5 ~~~ L6 ~~~ L7 ~~~ L8
 ```
 
-Cross-cutting concerns (configuration, secrets, logging, health checks) are used by all layers.
+Cross-cutting concerns (configuration, secrets, logging, health checks) are used by all layers. Configuration comes from environment variables: `AREA_ENCRYPTION_KEY`, `AREA_PUBLIC_URL` (the base URL in email links), and the SMTP settings. **Decided.**
 
 | # | Layer | Responsibility | Where it lives |
 | --- | --- | --- | --- |
@@ -60,10 +60,10 @@ Cross-cutting concerns (configuration, secrets, logging, health checks) are used
 | 4 | Execution | Detect events and run workflows | `server/internal/engine/`, `server/internal/hooks/` |
 | 5 | Application | One use case per user action | `server/internal/app/` |
 | 6 | HTTP API | Routes (Gin), authentication, OpenAPI | `server/cmd/server/`, `server/internal/api/`, `server/internal/auth/` |
-| 7 | API client | Calls to the server | `web/src/api/`, `mobile/lib/api/` |
+| 7 | API client | Calls to the server, generated from the OpenAPI description | `web/src/api/`, `mobile/lib/api/` |
 | 8 | Presentation | Screens and the workflow editor | `web/src/`, `mobile/lib/` |
 
-The folders for layers 7 and 8 are proposed. Set them when the clients start.
+Layers 7 and 8 use these folders. Layer 7 is generated from the OpenAPI description, and nobody edits it by hand ([ADR 0012](../decisions/0012-generated-api-clients.md)). **Decided.**
 
 ## Components
 
@@ -106,11 +106,11 @@ flowchart TB
     MAIL --> SMTP
 ```
 
-- **HTTP API:** the only entry point for clients. Calls the application layer only. Serves the OpenAPI description and the service discovery endpoint.
+- **HTTP API:** the only entry point for clients. Calls the application layer only. Serves the OpenAPI description and the service discovery endpoint. Receives provider webhooks at `POST /hooks/{service}`.
 - **Application:** one use case per user action. Calls the domain, the store and the mailer.
 - **Domain:** layer 1. Workflow model and validation rules (`Validate`). Pure: no HTTP, database or I/O code.
 - **Workflow engine:** runs a workflow's nodes in order and passes data between them.
-- **Hooks:** receive webhooks, poll services, and fire time blocks. Each event is checked against `processed_events` first.
+- **Hooks:** receive webhooks, poll services, and fire time blocks. Each event goes to the event sink, which checks `processed_events` before a run starts.
 - **Service adapters:** one per service. Handle OAuth 2.0 and API calls.
 - **Mailer:** sends confirmation and reset emails over SMTP. Mailpit catches them in development.
 - **Store:** repositories that read and write PostgreSQL.
@@ -153,6 +153,7 @@ Decided.
 5. **Secrets come from the environment.** They never appear in logs or in the repository.
 6. **One service, one module.** Adding a service changes its own module and the registry, nothing else.
 7. **Gin stays in the HTTP API.** Only the HTTP API layer imports the Gin framework ([ADR 0005](../decisions/0005-gin-http-framework.md)).
+8. **CI enforces rules 1, 2, 4 and 7.** The `depguard` linter, configured in `server/.golangci.yml`, fails the build on an import that breaks them ([ADR 0007](../decisions/0007-github-actions-ci.md)).
 
 ## Repository layout
 
@@ -161,7 +162,7 @@ area/
 ├── server/
 │   ├── cmd/server/        entry point
 │   ├── internal/
-│   │   ├── api/           Gin routes and OpenAPI (layer 6)
+│   │   ├── api/           Gin routes, and openapi.yaml, embedded (layer 6)
 │   │   ├── app/           use cases (layer 5)
 │   │   ├── auth/          login, Google sign-in, passkeys, credentials
 │   │   ├── domain/        workflow model and validation rules (layer 1)
@@ -172,7 +173,6 @@ area/
 │   │   ├── store/         PostgreSQL access (layer 2)
 │   │   └── health/        health endpoint
 │   ├── migrations/        SQL schema
-│   └── openapi.yaml       API contract
 ├── web/                   web client and workflow builder
 ├── mobile/                Flutter client
 ├── docs/                  this documentation

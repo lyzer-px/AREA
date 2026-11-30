@@ -1,6 +1,6 @@
 # Interfaces
 
-This page lists the functions that each module exposes to the others. All signatures are proposals, written as Go sketches. They are not compiled code. The team validates them before the code is written. A pull request that changes a signature updates this page in the same change.
+This page lists the functions that each module exposes to the others. The signatures are the contract for the MVP. They are written as Go sketches, not compiled code. A pull request that changes a signature updates this page in the same change and needs one approval from a team member other than its author. **Decided.**
 
 ## Shared types
 
@@ -26,6 +26,31 @@ Shared errors:
 
 - `ErrRevoked`: the user has withdrawn access to the service.
 - `ErrInvalidWorkflow`: the workflow fails structural validation.
+- `ErrNotAuthenticated`: the session token is unknown or expired, or a webhook signature is wrong.
+- `ErrNotFound`: the object does not exist, or the user does not own it. Both cases get the same answer.
+
+## Shared values
+
+```go
+type Input struct {
+    Literal any    // a value typed by the user, used when Ref is empty
+    Ref     string // a reference picked in the editor, such as "trigger.subject"
+}
+
+type OAuthToken struct {
+    AccessToken  string
+    RefreshToken string
+    Expiry       time.Time
+}
+
+type WorkflowStatus int // Draft, Enabled, or Disabled
+
+type RunStatus int // Queued, Running, Succeeded, Failed, or Stopped
+
+type SubscriptionStatus int // Active or Revoked
+```
+
+- A text field may hold `{{ node.key }}` inside its literal text. The rules are in [workflow engine](workflow-engine.md#data-between-nodes). **Decided.**
 
 ## Service adapter
 
@@ -87,7 +112,10 @@ type EventSink interface {
 ```
 
 - A hook never runs a workflow itself. It only calls `Deliver`, and the sink starts the runs.
-- Deduplication happens in the sink, before a run starts, through `ProcessedEvents`.
+- Deduplication happens in the sink, before a run starts, through `ProcessedEvents`. **Decided.**
+- Polled services are checked every 60 seconds. **Decided.**
+- Gmail watches expire after seven days. A daily check renews each watch that expires within two days. **Decided.**
+- Webhooks arrive at `POST /hooks/{service}`. The application layer checks the provider's signature (`Webhooks.Receive`) and passes the event to the sink. **Decided.**
 
 ```go
 type ProcessedEvents interface {
@@ -132,17 +160,17 @@ type Connections interface {
 
 `Run` resolves the connection of every service the workflow uses before it executes any REAction. If a connection is revoked, the run ends with `Stopped`, and no REAction runs. See [flows](flows.md#revoked-access). The full behaviour is in the [workflow engine](workflow-engine.md).
 
-### Run progress (proposed)
+### Run progress
 
-The live run view needs one event for each node status change. The caller passes `runID`, so it can subscribe before the run starts. Proposed, not decided.
+The live run view needs one event for each node status change, and one final event for the run. The API starts a run without waiting for it. The caller passes `runID` from the start, so it can subscribe before the first event. **Decided:** [ADR 0009](../decisions/0009-run-progress-events.md).
 
 ```go
-type StepStatus int // Running, Succeeded, or Failed
+type StepStatus int // Running, Succeeded, Failed, or Stopped
 
 type StepEvent struct {
     RunID  string
-    NodeID string     // the node whose status changed
-    Status StepStatus
+    NodeID string     // the node whose status changed; empty for the final event of the run
+    Status StepStatus // on the final event, the outcome of the run
     Error  string     // the message shown to the user, when Status is Failed; never a token or credential
     Time   time.Time
 }
@@ -155,8 +183,9 @@ type StepObserver interface {
 ```
 
 - The engine is in layer 4 and defines `StepObserver`. The application layer implements it, so layer 4 never imports layer 5.
-- The application layer keeps a hub that buffers events per run and fans them out to subscribers.
-- A subscriber gets events only for runs its user owns.
+- The application layer keeps a hub. It buffers each run's events for five minutes after the run ends, and fans them out to subscribers.
+- A subscriber gets the buffered events first, then the live ones. It gets events only for runs its user owns.
+- A queued run sends no events until it starts. Its status is `Queued` until then.
 
 ## Workflow and nodes
 
@@ -211,34 +240,81 @@ Location: `server/internal/app/`, layer 5. One method per use case. The HTTP API
 type Workflows interface {
     Save(ctx context.Context, userID string, w Workflow) (WorkflowStatus, error) // Draft when a required field is missing, ErrInvalidWorkflow when the structure is wrong
     Enable(ctx context.Context, userID, workflowID string) error
-    Run(ctx context.Context, userID, workflowID string) (RunResult, error) // calls the engine
+    // Run starts the run in the background through the engine, and returns at once.
+    Run(ctx context.Context, userID, workflowID string) (runID string, err error)
 }
 
-// Proposed, not decided: Run returns the run ID at once, so the client follows the run through Subscribe.
-// Then Workflows.Run becomes: Run(ctx context.Context, userID, workflowID string) (runID string, err error)
-
 type Runs interface {
-    // Subscribe streams the step events of one run. It gives the same not-found answer for a run the user does not own.
+    // Subscribe streams the step events of one run, buffered ones first. ErrNotFound for a run the user does not own.
     Subscribe(ctx context.Context, userID, runID string) (events <-chan StepEvent, cancel func(), err error)
+    // Unseen lists the user's Failed and Stopped runs that were not yet seen, newest first.
+    Unseen(ctx context.Context, userID string) ([]RunSummary, error)
+    // MarkSeen records that the app showed the outcome of the run.
+    MarkSeen(ctx context.Context, userID, runID string) error
+}
+
+type RunSummary struct {
+    ID         string
+    WorkflowID string
+    Status     RunStatus
+    FailedNode string // empty unless Status is Failed
+    Error      string
+    EndedAt    time.Time
 }
 
 type Accounts interface {
     Register(ctx context.Context, username, email, password string) error
     Confirm(ctx context.Context, token string) error
-    Login(ctx context.Context, username, password string) (userID string, err error) // refused until confirmed
+    Login(ctx context.Context, username, password string) (sessionToken string, err error) // refused until confirmed; locked for 15 minutes after five failures in 15 minutes
+    Logout(ctx context.Context, sessionToken string) error
+    SignInWithGoogle(ctx context.Context, code, verifier string) (sessionToken string, err error) // never links by email, see ADR 0011
+    LinkGoogle(ctx context.Context, userID, code, verifier string) error
+    PasskeyChallenge(ctx context.Context) (challenge []byte, err error) // kept for five minutes
+    SignInWithPasskey(ctx context.Context, assertion []byte) (sessionToken string, err error) // refused when the sign counter does not increase
+    PasskeyRegistrationOptions(ctx context.Context, userID string) (options []byte, err error)
+    RegisterPasskey(ctx context.Context, userID string, attestation []byte) error
     RequestPasswordReset(ctx context.Context, email string) error // same answer for every email
-    ResetPassword(ctx context.Context, token, newPassword string) error
+    ResetPassword(ctx context.Context, token, newPassword string) error // deletes every session of the user
+}
+
+type Sessions interface {
+    // Lookup returns the user of a session token. ErrNotAuthenticated when the token is unknown or expired.
+    Lookup(ctx context.Context, sessionToken string) (userID string, err error)
+}
+
+type Webhooks interface {
+    // Receive checks the provider's signature, then passes the event to the hook's sink. ErrNotAuthenticated when the signature is wrong.
+    Receive(ctx context.Context, service string, headers map[string][]string, body []byte) error
+}
+
+type Subscriptions interface {
+    List(ctx context.Context, userID string) ([]Subscription, error)
+    Connect(ctx context.Context, userID, service string) (redirectURL string, err error) // starts OAuth 2.0 with a state value
+    Complete(ctx context.Context, state, code string) error // exchanges the code, stores the encrypted token
+    Disconnect(ctx context.Context, userID, service string) error // deletes the token and disables the workflows that use the service
+}
+
+type Subscription struct {
+    Service string
+    Status  SubscriptionStatus
 }
 ```
 
 ## HTTP routes (MVP)
 
-The MVP routes, served with Gin and listed in the OpenAPI description. Each returns a placeholder until its feature is built.
+The MVP routes, served with Gin. Each one is listed in the OpenAPI description, and a test fails when the two disagree. **Decided.**
 
 | Route | Purpose |
 | --- | --- |
 | `GET /health` | Answers 200 with a status field. |
-| `POST /login` | Signs a user in. |
+| `POST /login` | Signs a user in with a password. Returns a session. |
+| `POST /logout` | Ends the session. |
+| `GET /auth/google` | Starts Google sign-in. With `?link=true`, links Google to the signed-in account. |
+| `GET /auth/google/callback` | Completes Google sign-in. |
+| `POST /auth/passkey/begin` | Starts passkey sign-in. |
+| `POST /auth/passkey/finish` | Completes passkey sign-in. Returns a session. |
+| `POST /account/passkeys/begin` | Starts passkey registration for the signed-in user. |
+| `POST /account/passkeys/finish` | Completes passkey registration. |
 | `POST /register` | Creates an account. It cannot log in until its email is confirmed. |
 | `POST /confirm` | Confirms an email, from the token in the link. |
 | `POST /password-reset` | Sends a reset link. Same answer for every email. |
@@ -249,8 +325,15 @@ The MVP routes, served with Gin and listed in the OpenAPI description. Each retu
 | `POST /workflows/{id}` | Saves one workflow. |
 | `DELETE /workflows/{id}` | Deletes one workflow. |
 | `POST /workflows/{id}/enable` | Enables a saved workflow. |
-| `POST /workflows/{id}/run` | Runs an enabled workflow. Proposed: returns the run ID at once. |
-| `GET /runs/{id}/events` | Streams the step events of one run to its owner. Proposed; transport open (SSE or WebSocket). |
+| `POST /workflows/{id}/run` | Starts a run of an enabled workflow. Returns `202 Accepted` with the run ID at once. |
+| `GET /runs/{id}/events` | Streams the step events of one run to its owner, as Server-Sent Events. |
+| `GET /runs?unseen=true` | Lists the user's failed and stopped runs that were not yet seen. |
+| `POST /runs/{id}/seen` | Records that the app showed a run's outcome. |
+| `GET /subscriptions` | Lists the user's services, each Active or Revoked. |
+| `GET /services/{name}/connect` | Starts OAuth 2.0 for a service. |
+| `GET /services/{name}/callback` | Completes OAuth 2.0 and stores the encrypted token. |
+| `DELETE /subscriptions/{name}` | Disconnects a service and disables the workflows that use it. |
+| `POST /hooks/{service}` | Receives a provider's webhook. Public, with no session. Checks the provider's signature first. |
 | `GET /about.json` | Service discovery: the services, their Actions, and their REActions. |
 | `GET /openapi.yaml` | The OpenAPI description of the HTTP API. |
 
