@@ -37,8 +37,25 @@ Each service is one module with its actions, reactions and auth type. The full g
 
 ## 4. Change the API
 
-- Update the OpenAPI description served by the server.
-- A test fails if the code and the OpenAPI description disagree.
+A change to the API goes through the layers from the top down. The example adds `GET /runs?unseen=true`, which lists the user's failed and stopped runs that were not yet seen. The layers are in [overview](docs/architecture/overview.md).
+
+| Step | Where | What to write |
+| --- | --- | --- |
+| 1. Contract | `server/internal/api/openapi.yaml` | The path, the `unseen` query parameter, and the response schema. |
+| 2. Interface | `docs/architecture/interfaces.md` | The route row, and the use case signature if it is new. |
+| 3. Store | `server/internal/store/`, `server/migrations/` | A migration that adds `seen_at` to `executions`, and a query for unseen failed and stopped runs. |
+| 4. Application | `server/internal/app/` | `Runs.Unseen`. It calls the store and nothing above it. |
+| 5. HTTP | `server/internal/api/` | A Gin handler. It reads `unseen`, takes the user from the session, calls `Runs.Unseen`, and returns JSON. |
+| 6. Clients | `web/src/api/`, `mobile/lib/api/` | Regenerate the clients from `openapi.yaml`, then call the new function from the screens. Never edit generated files ([ADR 0012](docs/decisions/0012-generated-api-clients.md)). |
+| 7. Tests | Next to each file, `server/integration/`, `tests/functional/` | A table test for the use case, an `httptest` test for the handler, an integration row, and a Hurl file for the flow. |
+| 8. Docs | `docs/architecture/flows.md`, `docs/decisions/` | Update the flow if the behaviour changes. Write an ADR if the choice is new. |
+
+Rules that apply to every step:
+
+- A handler never calls the store. The `depguard` rules fail the build when an import breaks the layers ([ADR 0007](docs/decisions/0007-github-actions-ci.md)).
+- A test fails when `openapi.yaml` and the routes Gin registers disagree.
+- CI regenerates the clients and fails when the committed code differs.
+- Work on a `feature/<short-name>` branch, and open one pull request into `dev` (section 7).
 
 ## 5. Tests and lint
 
