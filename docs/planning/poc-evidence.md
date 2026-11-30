@@ -8,7 +8,7 @@ This page sets out the checks. It holds no results. The numbers come from the Po
 
 | PoC | Study | Owner | Roadmap | Status |
 | --- | --- | --- | --- | --- |
-| Back-end: Gin against FastAPI | [back-end](../study/back-end.md) | Jean-Marc Guigonon KOTTIN | P2 | Partly done. FastAPI and Actix Web measured, Gin not run |
+| Back-end: Gin against FastAPI | [back-end](../study/back-end.md) | Jean-Marc Guigonon KOTTIN | P2 | Measured. Time to write not measured |
 | Persistence: PostgreSQL | [persistence](../study/persistence.md) | Jean-Marc Guigonon KOTTIN | P5 | Not done |
 | Front-end: React against Flutter Web | [front-end](../study/front-end.md) | Lucas Boucher | P3 | Not done |
 | Mobile: Flutter | [mobile](../study/mobile.md) | Edouard Silvestre | P4 | Not done |

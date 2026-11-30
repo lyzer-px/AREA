@@ -37,18 +37,17 @@ Trade-offs:
 
 ## Evidence
 
-Measured on 2026-11-30, with the same route and load for each option. Method, commands and sources: [benchmark](../benchmark/back-end.md).
+Measured on 2026-11-30, with the same route, load tool and settings for each option. Method, commands and sources: [benchmark](../benchmark/back-end.md).
 
 | Measure | Gin | FastAPI | Actix Web |
 | --- | --- | --- | --- |
-| Requests per second, `GET /rows/{id}` (median of 3) | Not run | 2 803 | 14 602 |
-| Lines of code, server file (non-blank) | 79 (not compiled) | 36 | 62 |
+| Requests per second, `GET /rows/{id}` (median of 3) | 23 265 | 2 651 | 14 226 |
+| Lines of code, server file (non-blank) | 79 | 36 | 62 |
 | Minutes to write | Not measured | Not measured | Not measured |
-| Documentation | Not run | Used, not rated | Used, not rated |
+| Documentation | Used, not rated | Used, not rated | Used, not rated |
 
-Actix Web served about 5.2 times the requests per second of FastAPI. Gin is not measured yet, because its Go modules could not be downloaded in the test environment. The results come from a 2 vCPU machine with the load tool on the same host, so compare the options with each other, not with production.
+Gin had the highest requests per second in this run, followed by Actix Web and FastAPI. The results come from a 2 vCPU machine with the load tool on the same host, so compare the options with each other, not with production. Gin's modules came from GitHub mirrors with checksums not verified. See the benchmark page for details.
 
 ## Open points
 
-- Gin measurement, on a machine with Go module access.
 - Team experience with each option.

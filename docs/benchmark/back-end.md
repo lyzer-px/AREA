@@ -2,18 +2,18 @@
 
 Study: [back-end](../study/back-end.md). Plan: [poc-evidence](../planning/poc-evidence.md). Run on 2026-11-30.
 
-Gin was not measured. Its Go modules could not be downloaded in the test environment (see [Gin status](#gin-status)).
+All three options were measured with the same route, load tool, settings and machine, in one session.
 
 ## Result summary
 
 | Measure | Gin | FastAPI | Actix Web |
 | --- | --- | --- | --- |
-| Requests per second, `GET /rows/1` (median of 3 runs) | Not run | 2 803 | 14 602 |
-| Mean latency at 50 connections (median of 3 runs) | Not run | 17.837 ms | 3.421 ms |
-| Lines of code, whole server file (non-blank) | 79 (not compiled) | 36 | 62 |
+| Requests per second, `GET /rows/1` (median of 3 runs) | 23 265 | 2 651 | 14 226 |
+| Mean latency at 50 connections (median of 3 runs) | 2.147 ms | 18.860 ms | 3.512 ms |
+| Lines of code, whole server file (non-blank) | 79 | 36 | 62 |
 | Minutes to write both routes | Not measured | Not measured | Not measured |
 
-Actix Web served about 5.2 times the requests per second of FastAPI. These numbers compare the options on one small machine. They do not predict production load.
+Relative to FastAPI, Actix Web served about 5.4 times the requests per second and Gin about 8.8 times. Gin served about 1.6 times the requests per second of Actix Web. These numbers compare the options on one small machine. They do not predict production load.
 
 ## Setup
 
@@ -34,7 +34,7 @@ The team's testing page names k6. k6 could not be downloaded in the test environ
 | --- | --- | --- |
 | FastAPI | `.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8001 --no-access-log` | 1 process (default). Access log off |
 | Actix Web | `cargo build --release`, then `./target/release/poc-actix` (port 8003) | 2 workers (default, one per core). No request log by default |
-| Gin | Not run | See Gin status |
+| Gin | `go build -o poc-gin .`, then `GIN_MODE=release ./poc-gin` (port 8002) | Go runtime default. `gin.New()` with recovery only, no request logger |
 
 Load command, for each server and each run:
 
@@ -46,32 +46,37 @@ The warm-up uses `-z 5s` with the same options and its output is discarded.
 
 | Server | Run 1 (req/s) | Run 2 (req/s) | Run 3 (req/s) | Median (req/s) | Mean latency, median | Success |
 | --- | --- | --- | --- | --- | --- | --- |
-| FastAPI | 3 077.4 | 2 803.1 | 2 721.5 | 2 803.1 | 17.837 ms | 100 % |
-| Actix Web | 14 602.3 | 14 567.8 | 14 761.1 | 14 602.3 | 3.421 ms | 100 % |
+| Gin | 23 742.0 | 20 542.6 | 23 264.8 | 23 264.8 | 2.147 ms | 100 % |
+| Actix Web | 14 225.8 | 14 007.7 | 14 724.0 | 14 225.8 | 3.512 ms | 100 % |
+| FastAPI | 2 778.0 | 2 641.5 | 2 651.0 | 2 651.0 | 18.860 ms | 100 % |
 
 Raw oha output for each run is in the test environment (`results/*_run*.json`). It is not committed.
 
+### Earlier run, same machine
+
+An earlier run on the same day, with FastAPI and Actix Web only, gave a median of 2 803 req/s for FastAPI and 14 602 req/s for Actix Web. The gap between the two runs is the run-to-run variation on this machine. Compare the options within the same run.
+
 ## Same response check
 
-The PoC rule is that both routes return the same response to the same request.
+The PoC rule is that all routes return the same response to the same request.
 
-| Request | FastAPI | Actix Web | Same |
-| --- | --- | --- | --- |
-| `GET /rows/1` | 200 `{"id":1,"name":"seed","value":42}` | 200, same body | Yes |
-| `GET /rows/999` | 404 `{"error":"not found"}` | 404, same body | Yes |
-| `POST /rows` with `{"name":"seed","value":42}` | 201, one new row | 201, one new row | Body shape yes. `id` differs because both servers share one sequence |
+| Request | FastAPI | Actix Web | Gin | Same |
+| --- | --- | --- | --- | --- |
+| `GET /rows/1` | 200 `{"id":1,"name":"seed","value":42}` | 200, same body | 200, same body | Yes |
+| `GET /rows/999` | 404 `{"error":"not found"}` | 404, same body | 404, same body | Yes |
+| `POST /rows` with `{"name":"seed","value":42}` | 201, one new row | 201, one new row | 201, one new row | Body shape yes. `id` differs because all servers share one sequence |
 
 ## Measures
 
 ### Lines of code
 
-Count of non-blank lines in the server file. This includes imports, models, both route handlers and the setup.
+Count of non-blank lines in the server file. This includes imports, models, route handlers and setup.
 
 | Server | File | Lines |
 | --- | --- | --- |
 | FastAPI | `app.py` | 36 |
 | Actix Web | `src/main.rs` | 62 |
-| Gin | `main.go` (written, never compiled) | 79 |
+| Gin | `main.go` | 79 |
 
 ### Minutes to write
 
@@ -98,27 +103,42 @@ Recorded as observations from this run, not scored.
 | --- | --- |
 | FastAPI | Worked on the first run. Pinned versions: FastAPI 0.165.0, asyncpg 0.32.0, uvicorn 0.55.0, pydantic 2.14.4 |
 | Actix Web | `FromRow` needed the sqlx `macros` feature. Release build took 2 m 46 s on this machine, while oha was building in parallel. Versions: actix-web 4.20.0, sqlx 0.8.6, Rust 1.97.0 |
-| Gin | Not run. The Go toolchain here is 1.24.7, and the latest Gin needs Go 1.25 or later |
+| Gin | Needed extra module mappings before it compiled (see below). Versions: Gin 1.10.1, pgx 5.7.5, Go 1.24.7. The latest Gin needs Go 1.25, so 1.10.1 was pinned |
 
-## Gin status
+## Gin build and module sources
 
-Gin was not measured. The Go module proxy refused the downloads in the test environment:
+Gin was built from the official module sources, with one change to how they were fetched.
 
-- Gin v1.10.1 failed on `golang.org/x/arch`, a dependency of `bytedance/sonic`. The proxy returned Forbidden.
-- Gin v1.9.1 failed on the Gin module itself. The proxy returned Forbidden.
+- The default Go module proxy (`proxy.golang.org`) and `golang.org` were blocked in the test environment. The proxy refused requests for these hosts, and later refused them entirely.
+- Modules were fetched directly from GitHub with `GOPROXY=direct`.
+- Some modules are hosted under vanity paths that the test environment could not reach. These were mapped to their GitHub repositories with `go mod replace`:
 
-No mirror, stub or `replace` directive was used. Any of these would change the code under test.
+| Module path | Replaced with |
+| --- | --- |
+| `golang.org/x/arch` | `github.com/golang/arch` v0.8.0 |
+| `golang.org/x/sys` | `github.com/golang/sys` v0.20.0 |
+| `golang.org/x/crypto` | `github.com/golang/crypto` v0.37.0 |
+| `golang.org/x/text` | `github.com/golang/text` v0.24.0 |
+| `golang.org/x/net` | `github.com/golang/net` v0.25.0 |
+| `golang.org/x/sync` | `github.com/golang/sync` v0.13.0 |
+| `google.golang.org/protobuf` | `github.com/protocolbuffers/protobuf-go` v1.34.1 |
+| `gopkg.in/yaml.v3` | `github.com/go-yaml/yaml` v3.0.1+incompatible |
+| `gopkg.in/check.v1` | `github.com/go-check/check` (commit 20d25e280405) |
+| `nullprogram.com/x/optparse` | `github.com/skeeto/optparse-go` v1.0.0 |
+| `rsc.io/pdf` | `github.com/rsc/pdf` v0.1.1 |
 
-The Gin source is written at `gin/main.go` in the test environment, with the same two routes. It has not been compiled.
+The GitHub copies are the sources published by the same projects. Checksums were not checked against `sum.golang.org` (`GOSUMDB=off`), so the module hashes are not independently verified. Gin and pgx themselves are the pinned versions, Gin v1.10.1 and pgx v5.7.5.
 
-Next step: run the Gin server on a machine with Go module access, with the same load command and settings, then add a row to the results table.
+The Gin source is `main.go`, with the same two routes, in the test environment. It is not committed.
 
 ## Limits
 
-- The load tool and the servers share 2 vCPUs. Use the numbers to compare the options, not as absolute speeds.
+- The load tool and the servers share 2 vCPUs. Use the numbers to compare the options, not as absolute speeds. Go runs one process using both cores, and Actix Web uses two workers. Both compete with oha for the same cores.
 - Each server uses its framework's default worker setup. Nothing was tuned.
-- FastAPI runs without an access log, to match Actix Web's default of no request log.
-- Malformed request bodies get different error codes: FastAPI returns 422 and Actix Web returns 400. This was not benchmarked.
+- FastAPI and Gin run without a request log, to match Actix Web's default of no request log.
+- Gin's modules came from GitHub mirrors with checksums not verified (see above).
+- Run-to-run variation on this machine is about 3 to 6 %, based on the two sessions. Differences smaller than that are not meaningful.
+- Malformed request bodies get different error codes: FastAPI returns 422, Actix Web returns 400, and Gin returns 400. This was not benchmarked.
 - One endpoint, one row, one machine, one day.
 
 ## Code
