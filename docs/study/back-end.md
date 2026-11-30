@@ -37,15 +37,17 @@ Trade-offs:
 
 ## Evidence
 
-Not done yet. The planned proof of concept builds the same route in Gin and in FastAPI, then:
+Measured on 2026-11-30, with the same route, load tool and settings for each option. Method, commands and sources: [benchmark](../benchmark/back-end.md).
 
-1. Measures requests per second for that route under the same load, which covers performance.
-2. Records the time and line count to write it, which covers ease of writing.
-3. Notes the documentation found for each step, which covers documentation.
+| Measure | Gin | FastAPI | Actix Web |
+| --- | --- | --- | --- |
+| Requests per second, `GET /rows/{id}` (median of 3) | 23 265 | 2 651 | 14 226 |
+| Lines of code, server file (non-blank) | 79 | 36 | 62 |
+| Minutes to write | Not measured | Not measured | Not measured |
+| Documentation | Used, not rated | Used, not rated | Used, not rated |
 
-Results are added to the table above.
+Gin had the highest requests per second in this run, followed by Actix Web and FastAPI. The results come from a 2 vCPU machine with the load tool on the same host, so compare the options with each other, not with production. Gin's modules came from GitHub mirrors with checksums not verified. See the benchmark page for details.
 
 ## Open points
 
-- Measured results for the proof of concept.
 - Team experience with each option.
