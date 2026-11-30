@@ -83,7 +83,7 @@ Results are added to the table above.
 
 ## Versions
 
-- **PostgreSQL 19** was released on November 19, 2026. PostgreSQL 18 receives fixes, and PostgreSQL 14 reached end of life on November 12, 2026.
+- **Docker Compose runs PostgreSQL 19**, the latest major version, released on November 19, 2026. PostgreSQL 18 receives fixes, and PostgreSQL 14 reached end of life on November 12, 2026.
 - The proof of concept used PostgreSQL 17.9.
 - Supabase builds on PostgreSQL. Its self-hosted default image moved from PostgreSQL 15 to 17 in June 2026.
 
@@ -99,4 +99,3 @@ Results are added to the table above.
 ## Open points
 
 - Measured results for the proof of concept, not done yet.
-- **PostgreSQL major version for Docker Compose:** 19, released in November 2026, or 18. The proof of concept used 17.9. To decide before the Foundations phase ends.

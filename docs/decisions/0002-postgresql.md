@@ -20,3 +20,4 @@ MySQL or MariaDB, SQLite, MongoDB, and Supabase, which is hosted PostgreSQL with
 - The schema is versioned as SQL files in `server/migrations/`.
 - JSON columns hold workflow documents, so queries on workflow content stay simple.
 - The persistence selection document must record the alternatives.
+- Docker Compose runs PostgreSQL 19, the latest major version.
