@@ -6,22 +6,21 @@ The database is decided: PostgreSQL ([ADR 0002](../decisions/0002-postgresql.md)
 
 | Criterion | What we check |
 | --- | --- |
-| Performance | Speed of reads and writes for workflows, subscriptions, and processed events. |
-| Easy to write | How much effort the queries, the schema, and the migrations take. |
-| Well documented | Quality of the official docs and the Go driver docs. |
-| Security | Required by the subject. Roles, TLS, and protection of stored credentials. |
-| Operations | Work to run the database in Docker Compose, as the [overview](../architecture/overview.md#goals) requires. |
+| 1. Performance | Speed of reads and writes for workflows, subscriptions, and processed events. |
+| 2. Relevance to the project | Quality of the official docs and the Go driver docs. How much effort the queries, the schema, and the migrations take for the team. Work to run the database in Docker Compose, as the [overview](../architecture/overview.md#goals) requires. Cost. |
+| 3. Fit with the project's needs | JSON workflows, links between records, and unique rules for processed events. Required by the subject: roles, TLS, and protection of stored credentials. |
 
 ## Options
 
 | Criterion | PostgreSQL, self-hosted | Supabase | MySQL or MariaDB | SQLite | MongoDB |
 | --- | --- | --- | --- | --- | --- |
-| Performance | Fast for our load. Indexes on JSON fields. | The same PostgreSQL engine, with a connection pooler in front. | Fast for our load. | Very fast for one process. Not built for many concurrent writers. | Fast for documents. Joins across collections are slower (to verify). |
-| Easy to write | Standard SQL. JSONB needs some extra syntax. | Same SQL. Many extra APIs we would not use. | Standard SQL, close to PostgreSQL. | Simplest to start. No server to run. | Document query language. Relations are modelled by hand. |
-| Well documented | Excellent official docs. | Good docs, most of them about the platform. | Good official docs. | Good official docs. | Good official docs. |
-| Operations | One container, run by us. | Self-hosting runs a dozen services. Some managed features are missing when self-hosted. | One container. | No container needed. | One container. |
-| Cost | Free, run by us. | Free to start, then $25 a month in production (hosted). | Not checked. | Free. | Not checked. |
-| Security | Roles, TLS, and row-level security. | Row-level security on PostgreSQL. Its own auth would replace ours. | Users, roles, and TLS. | No users or roles. Only file permissions. | Roles and TLS. |
+| 1. Performance | Fast for our load. Indexes on JSON fields. | The same PostgreSQL engine, with a connection pooler in front. | Fast for our load. | Very fast for one process. Not built for many concurrent writers. | Fast for documents. Joins across collections are slower (to verify). |
+| 2. Relevance: easy to write | Standard SQL. JSONB needs some extra syntax. | Same SQL. Many extra APIs we would not use. | Standard SQL, close to PostgreSQL. | Simplest to start. No server to run. | Document query language. Relations are modelled by hand. |
+| 2. Relevance: well documented | Excellent official docs. | Good docs, most of them about the platform. | Good official docs. | Good official docs. | Good official docs. |
+| 2. Relevance: operations | One container, run by us. | Self-hosting runs a dozen services. Some managed features are missing when self-hosted. | One container. | No container needed. | One container. |
+| 2. Relevance: cost | Free, run by us. | Free to start, then $25 a month in production (hosted). | Not checked. | Free. | Not checked. |
+| 3. Needs: JSON, links, unique rules | JSONB for workflows. The database enforces links and unique rules. | The same as PostgreSQL. | Not checked. | Not checked. | Documents fit workflows. The application checks links and unique rules, with unique indexes. |
+| 3. Needs: security | Roles, TLS, and row-level security. | Row-level security on PostgreSQL. Its own auth would replace ours. | Users, roles, and TLS. | No users or roles. Only file permissions. | Roles and TLS. |
 
 ## SQL versus NoSQL
 
@@ -50,11 +49,9 @@ MongoDB has moved on since the first comparison. MongoDB 9.0 is available, and A
 
 PostgreSQL.
 
-- **Performance:** fast enough for our load, with indexes on JSON fields.
-- **Well documented:** excellent official docs.
-- **Easy to write:** standard SQL. JSONB needs slightly more syntax.
-- **Security:** roles, TLS, and row-level security.
-- **Operations:** one container in Docker Compose, which we run ourselves.
+- **1. Performance:** fast enough for our load, with indexes on JSON fields.
+- **2. Relevance to the project:** excellent official docs, standard SQL with a little extra syntax for JSONB, and one container in Docker Compose that we run ourselves.
+- **3. Fit with the project's needs:** JSON workflows, links between records, unique rules, and roles and TLS for security.
 
 The schema also needs what the requirements ask for: JSON documents for workflows, foreign keys between users and their data, and unique constraints so that a duplicate event is rejected. PostgreSQL covers all three.
 
