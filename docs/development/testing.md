@@ -67,6 +67,7 @@ In CI, the test job writes a coverage profile with `go test -coverprofile=covera
 
 - **Tool:** Vitest, with React Testing Library. The tool is chosen on the [front-end selection](../study/front-end.md) page.
 - **Location:** next to each component, as `*.test.tsx`.
+- **Server rendering:** a request to each route returns HTML that contains its screen name ([ADR 0013](../decisions/0013-nextjs-web-client.md)).
 - **Run:** `npm test` in `web/`.
 
 ## Integration tests

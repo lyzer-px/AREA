@@ -10,7 +10,7 @@ This page sets out the checks. It holds no results. The numbers come from the Po
 | --- | --- | --- | --- | --- |
 | Back-end: Gin against FastAPI | [back-end](../study/back-end.md) | Jean-Marc Guigonon KOTTIN | P2 | Measured. Time to write not measured |
 | Persistence: PostgreSQL | [persistence](../study/persistence.md) | Jean-Marc Guigonon KOTTIN | P5 | Not done |
-| Front-end: React against Flutter Web | [front-end](../study/front-end.md) | Lucas Boucher | P3 | Not done |
+| Front-end: React on Next.js against Flutter Web | [front-end](../study/front-end.md) | Lucas Boucher | P3 | Not done |
 | Mobile: Flutter | [mobile](../study/mobile.md) | Edouard Silvestre | P4 | Not done |
 
 ## Rules for every PoC
@@ -57,11 +57,11 @@ Owner: Jean-Marc Guigonon KOTTIN. Study: [persistence](../study/persistence.md).
 - The JSON read back is identical to the JSON stored.
 - The second insert of the same event is rejected by a unique constraint.
 
-## Front-end: React against Flutter Web
+## Front-end: React on Next.js against Flutter Web
 
 Owner: Lucas Boucher. Study: [front-end](../study/front-end.md).
 
-**Build** the same screen twice, once in React with TypeScript and once in Flutter Web. The screen shows one node and one link, drawn with the mouse.
+**Build** the same screen twice, once in React with TypeScript on Next.js and once in Flutter Web. The screen shows one node and one link, drawn with the mouse.
 
 **Measure**
 
@@ -69,7 +69,7 @@ Owner: Lucas Boucher. Study: [front-end](../study/front-end.md).
 2. Minutes to write the screen.
 3. An accessibility check of each build against WCAG AA, with the tool used and the number of issues found.
 
-**Check** for each build whether it meets the three constraints in the study page: WCAG AA, two languages, and drawing links with the mouse.
+**Check** for each build whether it meets the three constraints in the study page: WCAG AA, two languages, and drawing links with the mouse. For the React build, also check that the first HTML from the Next.js server holds the screen text, with scripts turned off.
 
 **Done when** both builds show the node and the link, and the measures and checks are in the study page.
 

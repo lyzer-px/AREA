@@ -62,7 +62,7 @@ Phase 5 runs in parallel with phase 4.
 | --- | --- | --- | --- | --- |
 | P1 | Roadmap and task breakdown | Liam Lequet | none | Reviewed at a Monday meeting. |
 | P2 | Proof of concept, back-end: Gin against FastAPI | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
-| P3 | Proof of concept, front-end: React against Flutter Web | Lucas Boucher | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| P3 | Proof of concept, front-end: React on Next.js against Flutter Web | Lucas Boucher | none | Every check in [poc-evidence](poc-evidence.md) passes. |
 | P4 | Proof of concept, mobile: Flutter | Edouard Silvestre | none | Every check in [poc-evidence](poc-evidence.md) passes. |
 | P5 | Proof of concept, persistence: PostgreSQL | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
 
@@ -75,7 +75,7 @@ Phase 5 runs in parallel with phase 4.
 | F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner), and a mirror of `main` on every push | Liam Lequet | F1, F7 | It runs on every pull request. The iOS build passes. The mirror has the same commit as `main`. |
 | F4 | Database migrations for the tables in [persistence](../architecture/persistence.md) | Jean-Marc Guigonon KOTTIN | F2 | The migrations apply to an empty database. |
 | F5 | HTTP API with Gin, and the OpenAPI description served | Jean-Marc Guigonon KOTTIN | F1 | The server serves the OpenAPI description. |
-| F6 | Web framework decision, using the proof of concept | Lucas Boucher | P3 | [ADR 0008](../decisions/0008-react-web-client.md) records React with TypeScript. Decided. |
+| F6 | Web framework decision, using the proof of concept | Lucas Boucher | P3 | [ADR 0008](../decisions/0008-react-web-client.md) records React with TypeScript, and [ADR 0013](../decisions/0013-nextjs-web-client.md) records Next.js on top of it. Decided. |
 | F7 | Mobile skeleton: Android and iOS apps, and a setting for the server address | Edouard Silvestre | P4 | Both apps start and keep the server address. |
 
 ## Phase 2: MVP
@@ -164,6 +164,12 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 - **Load on one member.** Jean-Marc Guigonon KOTTIN holds the backend and the database. Rebalanced on 29/11: the build of SYS-HEALTH (B16), the README (D1) and the contributing guide (D2) moved to Liam Lequet. SYS-HEALTH stays in Jean-Marc's features, so each member still owns one, see [features](features.md). The fuzzer (AREA-19, 26, 27) also moved to Liam, because it is an Area feature with no owner in this plan.
 - **Event detection.** [ADR 0004](../decisions/0004-webhooks-for-event-detection.md) uses webhooks or push where the service offers them: GitHub webhooks, Gmail Pub/Sub, and Google Calendar push. Spotify polls, because it has no webhooks. Webhooks and push need a public address, which the demo may not have.
 - **External accounts.** Google sign-in needs a Google Cloud project. Gmail and Discord need credentials before the demo.
+
+## Changes
+
+| Date | Change | Reason | Consequences |
+| --- | --- | --- | --- |
+| 30/11/2026 | The web client is built with Next.js, on React and TypeScript ([ADR 0013](../decisions/0013-nextjs-web-client.md)). | Server-side rendering of the first screen, and a session check before a protected screen is sent. | F6 stays Done and is extended by ADR 0013. P3 measures React on Next.js. The AREA-15 sub-tickets build Next.js routes, and their tests check the server HTML. The web client runs as a Node.js service in F2 and B13. No date changes. |
 
 ## Open points
 
