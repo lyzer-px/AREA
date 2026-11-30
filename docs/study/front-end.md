@@ -6,11 +6,9 @@ The mobile client is decided: Flutter, native for Android and iOS. See the [mobi
 
 | Criterion | What we check |
 | --- | --- |
-| Performance | Load time and runtime speed of the workflow builder, including with many nodes. |
-| Easy to write | How quickly the team builds screens and the node editor. |
-| Well documented | Quality of the official docs, and of the libraries the editor needs. |
-| Security | Required by the subject. Output escaping, session handling, and dependency scanning. |
-| Server-side rendering | Whether the first screen and the session check run on the server. |
+| 1. Performance | Load time and runtime speed of the workflow builder, including with many nodes. |
+| 2. Relevance to the project | How quickly the team builds screens and the node editor. Quality of the official docs, and of the libraries the editor needs. |
+| 3. Fit with the project's needs | Whether the first screen and the session check run on the server. Required by the subject: output escaping, session handling, and dependency scanning. |
 
 ## Constraints
 
@@ -24,20 +22,19 @@ Every option must meet these, whatever its score:
 
 | Criterion | React with TypeScript | Flutter Web |
 | --- | --- | --- |
-| Performance | Small first load, with code splitting. Editor speed depends on the node library (to verify). | Larger first download (to verify). Rendering is canvas-based. |
-| Easy to write | Large ecosystem and many examples. The UI is written again for the web, separate from mobile. | Same language (Dart) and widgets as the mobile client. |
-| Well documented | Official docs and many tutorials. Node-editor libraries have their own docs (to verify). | Official docs with a widget catalogue. Fewer third-party node-editor examples (to verify). |
-| Security | Output escaped by default. Token storage needs a decision. | Same token storage question. Canvas rendering affects text selection and search (to verify). |
-| Server-side rendering | With Next.js: yes. Plain React: no. | Not built in. The first screen is drawn in the browser (to verify). |
+| 1. Performance | Small first load, with code splitting. Editor speed depends on the node library (to verify). | Larger first download (to verify). Rendering is canvas-based. |
+| 2. Relevance: easy to write | Large ecosystem and many examples. The UI is written again for the web, separate from mobile. | Same language (Dart) and widgets as the mobile client. |
+| 2. Relevance: well documented | Official docs and many tutorials. Node-editor libraries have their own docs (to verify). | Official docs with a widget catalogue. Fewer third-party node-editor examples (to verify). |
+| 3. Needs: security | Output escaped by default. Token storage needs a decision. | Same token storage question. Canvas rendering affects text selection and search (to verify). |
+| 3. Needs: server-side rendering | With Next.js: yes. Plain React: no. | Not built in. The first screen is drawn in the browser (to verify). |
 
 ## Decision
 
 Decided: React with TypeScript, on Next.js ([ADR 0013](../decisions/0013-nextjs-web-client.md)).
 
-- **Performance:** small first load, and mature node-editor libraries.
-- **Well documented:** strong docs for editors and accessibility tooling (to verify).
-- **Easy to write:** large ecosystem, but the UI is written twice.
-- **Server-side rendering:** the first screen and the session check run on the server. Plain React does not render on the server.
+- **1. Performance:** small first load, and mature node-editor libraries.
+- **2. Relevance to the project:** strong docs for editors and accessibility tooling (to verify). Large ecosystem, but the UI is written twice.
+- **3. Fit with the project's needs:** the first screen and the session check run on the server. Plain React does not render on the server.
 
 Trade-off: Flutter Web would share widgets and logic with the mobile client, but the node editor would be built with fewer ready-made parts.
 
