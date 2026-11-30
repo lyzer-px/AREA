@@ -95,7 +95,18 @@ These are the official references for each step. In this run they were used from
 | Gin routes and JSON | gin-gonic.com/docs | No |
 | Gin database access | pkg.go.dev/github.com/jackc/pgx/v5 | No |
 
-### Ease of use and documentation quality
+### Ease of writing and documentation
+
+These are judgments, not test results. The documentation pages were not opened, so the documentation ratings must be checked against the official docs.
+
+| Criterion | FastAPI | Actix Web | Gin |
+| --- | --- | --- | --- |
+| Ease of writing (judgment) | Easiest of the three. Least code: 36 lines | Hardest of the three. Rust ownership and async. 62 lines | Simple language, verbose error handling. Easier than Rust (team judgment). 79 lines |
+| Documentation (judgment, to verify) | Detailed docs with tutorials | Docs and examples exist. Learning material thinner than for Go and Python (team study, to verify) | Strong official Go docs. Gin has a guide and examples |
+
+Line count does not show Go as easier than Rust in this PoC: Gin's file is 79 lines, and Actix Web's is 62. The team's reason for Go rests on its own judgment, not on this count.
+
+#### Observations from this run
 
 Recorded as observations from this run, not scored.
 
@@ -131,8 +142,21 @@ The GitHub copies are the sources published by the same projects. Checksums were
 
 The Gin source is `main.go`, with the same two routes, in the test environment. It is not committed.
 
+## Conclusion
+
+The team chose Go with Gin ([ADR 0005](../decisions/0005-gin-http-framework.md)). This benchmark covers the three reasons the team gives:
+
+| Reason | Evidence | Status |
+| --- | --- | --- |
+| Best performance | Gin had the highest request rate in this run, 23 265 req/s | Measured, one route |
+| Easier to develop than Rust | Team judgment, see the study page. The PoC line count does not show it (Gin 79 lines, Actix Web 62) | Judgment, not measured |
+| Goroutines run several workflows at once | Each request runs in its own goroutine. Concurrent workflows were not tested, since the benchmark uses one route and one client group | Design reason, not measured |
+
+The benchmark supports the choice of Go on performance. It does not show the other two reasons. The Options table in the study page still lists Rust as highest for performance. This run measured Gin above Actix Web, so the team needs to update that cell.
+
 ## Limits
 
+- Ease-of-writing and documentation ratings are judgments, not measurements.
 - The load tool and the servers share 2 vCPUs. Use the numbers to compare the options, not as absolute speeds. Go runs one process using both cores, and Actix Web uses two workers. Both compete with oha for the same cores.
 - Each server uses its framework's default worker setup. Nothing was tuned.
 - FastAPI and Gin run without a request log, to match Actix Web's default of no request log.
