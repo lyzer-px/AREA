@@ -29,7 +29,7 @@ Only Flutter has been discussed so far. The native alternative to compare is two
 Flutter, native for Android and iOS.
 
 - **One code base:** the same screens and logic for both platforms.
-- **Language:** Dart. The web client is React, so the UI is written twice ([ADR 0008](../decisions/0008-react-web-client.md)).
+- **Language:** Dart. The web client is React on Next.js, so the UI is written twice ([ADR 0008](../decisions/0008-react-web-client.md)).
 
 Trade-off: iOS builds depend on macOS, which affects the CI setup.
 

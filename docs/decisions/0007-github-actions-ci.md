@@ -24,6 +24,6 @@ CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the 
 - Release branches are cut from `dev`. A required check (`source_check`) fails any pull request into `main` that does not come from a `release-x.x.x` branch, because branch protection cannot check branch names. The check is added once the pipeline exists.
 - A fix for `main` goes through `dev`, then into a new release.
 - Images are tagged with the version of their release.
-- The server is linted with golangci-lint, the React web client with ESLint and its TypeScript rules, and the Flutter client with `flutter analyze` and `dart format --set-exit-if-changed`.
+- The server is linted with golangci-lint, the Next.js web client, built from React and TypeScript ([ADR 0013](0013-nextjs-web-client.md)), with ESLint and its TypeScript rules, and the Flutter client with `flutter analyze` and `dart format --set-exit-if-changed`.
 - The golangci-lint configuration in `server/.golangci.yml` enables `depguard`, which rejects any import that breaks the layer rules in the [overview](../architecture/overview.md#dependency-rules). A violation fails CI. **Decided.**
 - The coverage gate and the generated-client check run in the same workflow. A pull request fails when the generated clients in `web/src/api/` or `mobile/lib/api/` differ from the regenerated code ([ADR 0012](0012-generated-api-clients.md)). **Decided.**

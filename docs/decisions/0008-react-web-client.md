@@ -1,6 +1,6 @@
 # ADR 0008: React with TypeScript for the web client
 
-- **Status:** accepted
+- **Status:** accepted. Extended by [ADR 0013](0013-nextjs-web-client.md), which adds Next.js as the framework.
 - **Date:** 2026-11-29
 
 ## Context
@@ -9,7 +9,7 @@ The web client hosts the workflow builder. The builder needs a node editor with 
 
 ## Decision
 
-The web client is built with React and TypeScript.
+The web client is built with React and TypeScript. [ADR 0013](0013-nextjs-web-client.md) adds Next.js as its framework, for server-side rendering.
 
 ## Alternatives considered
 

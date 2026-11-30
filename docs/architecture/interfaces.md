@@ -677,7 +677,7 @@ classDiagram
 
 ### Web client
 
-The web client is React with TypeScript ([ADR 0008](../decisions/0008-react-web-client.md)). Its classes are grouped in layer 8 (pages and components) and layer 7 (the generated API client).
+The web client is React with TypeScript, on Next.js ([ADR 0008](../decisions/0008-react-web-client.md), [ADR 0013](../decisions/0013-nextjs-web-client.md)). Its classes are grouped in layer 8 (pages and components) and layer 7 (the generated API client). Pages that read data or check the session are server components. The editor and the run monitor are client components, since they need the browser.
 
 ```mermaid
 classDiagram
@@ -744,6 +744,10 @@ classDiagram
         class ApiClient {
             <<generated>>
         }
+        class ServerApi {
+            <<server only>>
+            +forwardSession(request)
+        }
         class OpenAPISchemas {
             <<generated>>
         }
@@ -768,6 +772,9 @@ classDiagram
     WorkflowList ..> ApiQueries
     ServiceCatalog ..> ApiQueries : GET /about.json
     ApiQueries ..> ApiClient
+    ServicesPage ..> ServerApi : session check
+    AdminPage ..> ServerApi : session and admin check
+    ServerApi ..> ApiClient : same client
     ApiClient ..> OpenAPISchemas : types
 ```
 
@@ -775,6 +782,7 @@ classDiagram
 - `LinkValidator` blocks invalid links while the user draws them. The server repeats the check in `Validate`.
 - `ReferencePicker` lists only the keys that earlier nodes on the same path publish.
 - The session is an httpOnly cookie, so no class holds the token.
+- `ServerApi` runs on the Next.js server only. It passes the user's session cookie to the HTTP API before a protected page renders. The API still enforces every rule.
 - `RunMonitor` reads the run stream with the browser's event source API.
 
 ### Mobile client
