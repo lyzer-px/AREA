@@ -13,10 +13,11 @@ The database is PostgreSQL.
 
 ## Alternatives considered
 
-MySQL or MariaDB, SQLite, and MongoDB. The comparison is in the [persistence technology selection](../study/persistence.md).
+MySQL or MariaDB, SQLite, MongoDB, and Supabase, which is hosted PostgreSQL with its own platform. The comparison, and the SQL versus NoSQL analysis, is in the [persistence technology selection](../study/persistence.md).
 
 ## Consequences
 
 - The schema is versioned as SQL files in `server/migrations/`.
 - JSON columns hold workflow documents, so queries on workflow content stay simple.
 - The persistence selection document must record the alternatives.
+- Docker Compose runs PostgreSQL 19, the latest major version.
