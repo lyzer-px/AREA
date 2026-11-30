@@ -1,6 +1,6 @@
 # Flows
 
-Five flows cross the layers: saving a workflow, running it, handling revoked access, confirming an account, and resetting a password. Each diagram names the layers it touches. Client requests enter through the HTTP API, which calls only the application layer. The application layer calls the domain, the store and the mailer. Hooks and the engine run without the HTTP API.
+Seven flows cross the layers: saving a workflow, running it, handling revoked access, signing in, subscribing to a service, confirming an account, and resetting a password. Each diagram names the layers it touches. Client requests enter through the HTTP API, which calls only the application layer. The application layer calls the domain, the store and the mailer. Hooks and the engine run without the HTTP API.
 
 ## Saving a workflow
 
@@ -36,35 +36,74 @@ sequenceDiagram
 
 The editor blocks invalid links while the user draws them. The server repeats the check, because the API can be called without the editor.
 
+## Choosing data in the editor
+
+A reaction field that takes a value from an earlier node uses a picker. **Decided.**
+
+- The picker lists the keys that the earlier nodes on the same path publish (`Publishes`), grouped by node. Nodes on other branches are not listed. **Decided.**
+- The user picks one key. The field stores it as a reference, such as `trigger.subject`. **Decided.**
+- A text field may also hold `{{ node.key }}` inside its text. **Decided.**
+
 ## Running a workflow
 
-A hook detects an Action, the engine runs the workflow, and an adapter performs each REAction. No client needs to be open.
+A hook detects an Action, the engine runs the workflow, and an adapter performs each REAction. No client needs to be open. **Decided.**
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant Ext as External service
     participant Hook as Hook
-    participant Eng as Workflow engine
+    participant Sink as Event sink
     participant Repo as Repository
+    participant Eng as Workflow engine
     participant Adp as Service adapter
 
     Ext->>Hook: Event (webhook or poll)
-    Hook->>Repo: Is this event already processed?
-    Repo-->>Hook: No
-    Hook->>Repo: Mark event as processed
-    Hook->>Eng: Start workflow run
-    Eng->>Repo: Load workflow
-    Repo-->>Eng: Workflow JSON
-    Eng->>Adp: Run each REAction in order
-    Adp->>Ext: API call
-    Ext-->>Adp: Response
-    Adp-->>Eng: Result
+    Hook->>Sink: Deliver event
+    Sink->>Repo: Claim event for this workflow
+    alt Not yet processed
+        Repo-->>Sink: Claimed
+        Sink->>Eng: Start workflow run
+        Eng->>Repo: Load workflow
+        Repo-->>Eng: Workflow JSON
+        Eng->>Adp: Run each REAction in order
+        Adp->>Ext: API call
+        Ext-->>Adp: Response
+        Adp-->>Eng: Result
+    else Already processed
+        Repo-->>Sink: Refused
+        Sink-->>Hook: Dropped, no run
+    end
 ```
 
-- If a REAction fails, the run stops and the app shows a warning to the user. No email is sent.
-- If an event arrives twice, `processed_events` stops the second run.
-- The app shows the warning live while it is open. If the app is closed, the warning is shown at the next login.
+A user starts a run from the app. The request returns at once, and the app follows the run through a stream. **Decided:** [ADR 0009](../decisions/0009-run-progress-events.md).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as Web or mobile app
+    participant API as HTTP API
+    participant Wf as Workflow use case
+    participant Hub as Run hub
+    participant Eng as Workflow engine
+
+    App->>API: Run workflow
+    API->>Wf: Run workflow
+    Wf->>Eng: Start run in the background, with the hub as observer
+    Wf-->>API: Run ID
+    API-->>App: 202 Accepted, run ID
+    App->>API: Open the event stream of the run
+    API->>Hub: Subscribe
+    Hub-->>App: Buffered events, then live events
+    Eng->>Hub: Step events (Running, Succeeded, Failed)
+    Eng->>Hub: Final event (outcome of the run)
+    Hub-->>App: Events as they happen
+```
+
+- If a REAction fails, the run stops and the app shows a warning to the user. No email is sent. **Decided.**
+- If an event arrives twice, `processed_events` stops the second run. **Decided.**
+- The app shows the warning live while it is open. If the app is closed, the warning is shown at the next login: the app calls `GET /runs?unseen=true`, shows each run, then calls `POST /runs/{id}/seen`. **Decided.**
+- A queued run sends no events until it starts. **Decided.**
 
 ## Revoked access
 
@@ -178,7 +217,60 @@ sequenceDiagram
 - The reset email is sent over SMTP, like the confirmation email. Mailpit catches it in development.
 - The link is valid for 20 minutes, as the confirmation link is. **Decided.**
 - The app gives the same answer whether or not the email has an account, so it does not reveal which emails are registered. **Decided.**
-- A reset ends the user's other sessions. **Decided.**
+- A reset ends every session of the user. **Decided.**
+
+## Signing in
+
+Each sign-in method creates a session. **Decided:** [ADR 0010](../decisions/0010-server-side-sessions.md).
+
+| Method | Requests | Rules |
+| --- | --- | --- |
+| Username and password | `POST /login` | Refused until the email is confirmed. Locked for 15 minutes after five failures in 15 minutes. **Decided.** |
+| Google | `GET /auth/google`, then `GET /auth/google/callback` | OpenID Connect, with the authorization code flow and PKCE. Never links to an existing account by email. **Decided:** [ADR 0011](../decisions/0011-google-sign-in-without-email-linking.md). |
+| Passkey | `POST /auth/passkey/begin`, then `POST /auth/passkey/finish` | WebAuthn. Refused when the sign counter does not increase. A challenge expires after five minutes. **Decided.** |
+| Logout | `POST /logout` | Deletes the session. **Decided.** |
+
+- A Google account that is already linked signs its user in. **Decided.**
+- A new Google account whose email no account uses creates a confirmed account without a password. **Decided.**
+- A new Google account whose email an existing account uses is refused. The user signs in with the password, then links Google. **Decided.**
+- A signed-in user links Google with `GET /auth/google?link=true`, and registers a passkey with `POST /account/passkeys/begin`, then `POST /account/passkeys/finish`. **Decided.**
+- The web client keeps the session in an httpOnly, Secure, SameSite cookie. The mobile app keeps it in platform secure storage and sends it as a bearer token. **Decided.**
+- A session expires 30 days after its last use. The server stores only a hash of the token. **Decided.**
+
+## Subscribing to a service
+
+Subscribing happens on the web client only. It uses OAuth 2.0 with the authorization code flow. **Decided.**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Web as Web client
+    participant API as HTTP API
+    participant Sub as Subscriptions use case
+    participant Svc as Service adapter
+    participant Prov as Provider
+    participant Repo as Repository
+
+    Web->>API: Connect service
+    API->>Sub: Connect
+    Sub-->>API: Redirect URL, with state
+    API-->>Web: Redirect to provider
+    Web->>Prov: Authorize
+    Prov-->>API: Callback with code and state
+    API->>Sub: Complete (state, code)
+    Sub->>Svc: Exchange code
+    Svc->>Prov: Token request
+    Prov-->>Svc: Access and refresh tokens
+    Svc-->>Sub: Tokens
+    Sub->>Repo: Store encrypted tokens, status Active
+    Sub-->>API: Connected
+    API-->>Web: Connected
+```
+
+- The state value is checked on the callback, so a forged callback is refused. **Decided.**
+- Tokens are encrypted before storage. **Decided.**
+- The token is refreshed before each run, as [revoked access](#revoked-access) describes. **Decided.**
+- Disconnecting deletes the tokens and disables the workflows that use the service. **Decided.**
 
 ## Screens
 

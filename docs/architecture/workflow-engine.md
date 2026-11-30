@@ -4,8 +4,7 @@ The workflow engine runs a workflow when its trigger fires. It runs on the serve
 
 Status labels used on this page:
 
-- **Decided:** required by the subject, or agreed by the team.
-- **Open:** not decided yet.
+- **Decided:** required by the subject, or agreed by the team. Every rule on this page is decided.
 - **Optional:** an idea from the team's notes. Not required by the subject, not selected.
 
 ## Responsibilities
@@ -60,6 +59,8 @@ A mail arrives. The condition checks whether its subject contains "invoice". If 
 
 A run that reaches the end of a branch has finished. Branches end the workflow (rule 4).
 
+A run has one of five statuses: Queued, Running, Succeeded, Failed, or Stopped. A queued run waits for the run before it on the same workflow. **Decided.**
+
 ## Run procedure
 
 1. A trigger fires: a hook delivers a new event, or the time block fires.
@@ -100,6 +101,7 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 ### Event triggers
 
 - A hook calls the engine with a new event. An event already processed for a workflow does not start it again. **Decided.**
+- Polled services are checked every 60 seconds. Gmail watches are renewed by a daily check. **Decided.**
 
 ### Time block
 
@@ -134,7 +136,7 @@ A run that reaches the end of a branch has finished. Branches end the workflow (
 
 ## Execution records
 
-Each run has an execution record, which the admin area links to (ENG-ADMIN). **Decided.**
+Each run has an execution record, which the admin area links to (ENG-ADMIN). It stores the workflow, the start and end times, the status, the failed node, the error text, and the time the user saw the outcome. Records are deleted 90 days after they end, as [persistence](persistence.md#rules) describes. **Decided.**
 
 ## Testing
 

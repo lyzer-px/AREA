@@ -22,4 +22,5 @@ The comparison criteria and the reasons are in the [back-end technology selectio
 
 - Only the HTTP API layer imports Gin. The domain, the engine, the hooks, and the service adapters do not depend on it.
 - Authentication runs as Gin middleware.
-- The OpenAPI description must match the routes that Gin registers. A test checks this.
+- Gin does not generate the OpenAPI description. It is written by hand in `server/internal/api/openapi.yaml`, and embedded in the binary with `go:embed`. The server serves it at `GET /openapi.yaml`.
+- A unit test in the `api` package lists the routes that Gin registers, and fails when a route is missing from the description or the description lists a route Gin does not serve. **Decided.**

@@ -13,7 +13,7 @@ Hooks must detect Actions without any client open. Some services push events to 
 - GitHub: webhooks.
 - Gmail: Google Pub/Sub watch, renewed every 7 days, with the `historyId` as cursor.
 - Google Calendar: push channel, with the `syncToken` as cursor.
-- Spotify: polling, because it offers no webhooks.
+- Spotify: polling every 60 seconds, because it offers no webhooks.
 
 ## Alternatives considered
 
@@ -21,7 +21,8 @@ Hooks must detect Actions without any client open. Some services push events to 
 
 ## Consequences
 
-- Google watches expire and must be renewed by a scheduled job.
+- Google watches expire. A daily check renews each watch that expires within two days, and the expiry is stored in `service_subscriptions`.
+- Webhooks arrive at `POST /hooks/{service}`. The route is public, so it checks each provider's signature before any other work.
 - Events can arrive more than once, so `processed_events` stores each one per workflow.
 - Polling Spotify costs one API call per check.
 - The time block is a periodic trigger, separate from webhooks.
