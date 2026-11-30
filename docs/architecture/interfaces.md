@@ -373,3 +373,483 @@ The MVP routes, served with Gin. Each one is listed in the OpenAPI description, 
 - `client.host` is the address of the caller, taken from the request.
 - `server.current_time` is the server clock, in Unix seconds.
 - Each service lists its Actions and REActions with their names and descriptions.
+
+## Class diagrams
+
+One diagram per part: the server, the web client and the mobile client. The server diagram shows the types of the sketches above. Signatures are simplified: context arguments are left out, and the sketches stay the reference. The client diagrams follow the [screens](flows.md#screens) and [ADR 0006](../decisions/0006-flutter-mobile-client.md), [ADR 0008](../decisions/0008-react-web-client.md) and [ADR 0012](../decisions/0012-generated-api-clients.md). No client code exists yet, so their class names are proposals.
+
+### Server
+
+Each namespace is one layer from the [layers table](overview.md#layers). Shared types sit outside the layers.
+
+```mermaid
+classDiagram
+    direction TB
+
+    namespace Shared {
+        class Event {
+            +Service string
+            +Action string
+            +ID string
+            +Time time.Time
+            +Values Values
+        }
+        class Connection {
+            +UserID string
+            +Service string
+            +Token OAuthToken
+        }
+        class OAuthToken {
+            +AccessToken string
+            +RefreshToken string
+            +Expiry time.Time
+        }
+    }
+
+    namespace Domain {
+        class Workflow {
+            +ID string
+            +UserID string
+            +Name string
+            +Status WorkflowStatus
+            +Nodes []Node
+        }
+        class Node {
+            +ID string
+            +Kind NodeKind
+            +Service string
+            +Name string
+            +Inputs Map~string, Input~
+            +Next []string
+        }
+        class Input {
+            +Literal any
+            +Ref string
+        }
+        class ValidationError {
+            +NodeID string
+            +Message string
+        }
+        class WorkflowStatus {
+            <<enumeration>>
+            Draft
+            Enabled
+            Disabled
+        }
+        class NodeKind {
+            <<enumeration>>
+            Trigger
+            Reaction
+            Condition
+        }
+    }
+
+    namespace Persistence {
+        class ProcessedEvents {
+            <<interface>>
+            +Claim(workflowID string, ev Event) bool, error
+        }
+    }
+
+    namespace Integration {
+        class Service {
+            <<interface>>
+            +ID() string
+            +Auth() AuthMethod
+            +Actions() []ActionSpec
+            +REActions() []REActionSpec
+            +Run(conn Connection, reaction string, in Values) Values, error
+        }
+        class ActionSpec {
+            +Name string
+            +Description string
+            +Fields []FieldSpec
+            +Publishes []string
+        }
+        class REActionSpec {
+            +Name string
+            +Description string
+            +Fields []FieldSpec
+            +Publishes []string
+        }
+        class FieldSpec {
+            +Key string
+            +Label string
+            +Type FieldType
+            +Required bool
+        }
+        class FieldType {
+            <<enumeration>>
+            Text
+            Number
+            Reference
+            Choice
+        }
+        class AuthMethod {
+            <<enumeration>>
+            AuthNone
+            AuthOAuth2
+        }
+        class Mailer {
+            <<interface>>
+            +SendConfirmation(to string, link string) error
+            +SendPasswordReset(to string, link string) error
+        }
+    }
+
+    namespace Execution {
+        class Hook {
+            <<interface>>
+            +Start(sink EventSink) error
+            +Stop() error
+        }
+        class EventSink {
+            <<interface>>
+            +Deliver(ev Event) error
+        }
+        class Engine {
+            <<interface>>
+            +Run(runID string, w Workflow, trigger Event, obs StepObserver) RunResult, error
+        }
+        class Connections {
+            <<interface>>
+            +Resolve(userID string, service string) Connection, error
+        }
+        class RunResult {
+            +Status RunStatus
+            +FailedNode string
+            +Cause error
+        }
+        class RunStatus {
+            <<enumeration>>
+            Queued
+            Running
+            Succeeded
+            Failed
+            Stopped
+        }
+        class StepObserver {
+            <<interface>>
+            +OnStep(ev StepEvent)
+        }
+        class StepEvent {
+            +RunID string
+            +NodeID string
+            +Status StepStatus
+            +Error string
+            +Time time.Time
+        }
+        class StepStatus {
+            <<enumeration>>
+            Running
+            Succeeded
+            Failed
+            Stopped
+        }
+    }
+
+    namespace Application {
+        class Workflows {
+            <<interface>>
+            +Save(userID string, w Workflow) WorkflowStatus, error
+            +Enable(userID string, workflowID string) error
+            +Run(userID string, workflowID string) string, error
+        }
+        class Runs {
+            <<interface>>
+            +Subscribe(userID string, runID string) Events
+            +Unseen(userID string) []RunSummary, error
+            +MarkSeen(userID string, runID string) error
+        }
+        class RunSummary {
+            +ID string
+            +WorkflowID string
+            +Status RunStatus
+            +FailedNode string
+            +Error string
+            +EndedAt time.Time
+        }
+        class RunHub {
+            +OnStep(ev StepEvent)
+        }
+        class Accounts {
+            <<interface>>
+            +Register(username string, email string, password string) error
+            +Confirm(token string) error
+            +Login(username string, password string) string, error
+            +Logout(sessionToken string) error
+            +SignInWithGoogle(code string, verifier string) string, error
+            +LinkGoogle(userID string, code string, verifier string) error
+            +PasskeyChallenge() []byte, error
+            +SignInWithPasskey(assertion []byte) string, error
+            +PasskeyRegistrationOptions(userID string) []byte, error
+            +RegisterPasskey(userID string, attestation []byte) error
+            +RequestPasswordReset(email string) error
+            +ResetPassword(token string, newPassword string) error
+        }
+        class Sessions {
+            <<interface>>
+            +Lookup(sessionToken string) string, error
+        }
+        class Webhooks {
+            <<interface>>
+            +Receive(service string, headers map, body []byte) error
+        }
+        class Subscriptions {
+            <<interface>>
+            +List(userID string) []Subscription, error
+            +Connect(userID string, service string) string, error
+            +Complete(state string, code string) error
+            +Disconnect(userID string, service string) error
+        }
+        class Subscription {
+            +Service string
+            +Status SubscriptionStatus
+        }
+        class SubscriptionStatus {
+            <<enumeration>>
+            Active
+            Revoked
+        }
+    }
+
+    namespace HTTPAPI {
+        class Router {
+            <<Gin only here>>
+            +Routes()
+        }
+        class AuthMiddleware {
+            +Authenticate()
+        }
+        class ServiceDiscovery {
+            +About() AboutDocument
+        }
+    }
+
+    Workflow *-- Node
+    Node --> Input : Inputs
+    Workflow --> WorkflowStatus
+    Node --> NodeKind
+    Connection *-- OAuthToken
+    RunResult --> RunStatus
+    RunSummary --> RunStatus
+    StepEvent --> StepStatus
+    Subscription --> SubscriptionStatus
+    ActionSpec *-- FieldSpec
+    REActionSpec *-- FieldSpec
+    FieldSpec --> FieldType
+    Service --> AuthMethod
+    Service ..> ActionSpec : Actions()
+    Service ..> REActionSpec : REActions()
+    Hook ..> EventSink : Start(sink)
+    EventSink ..> ProcessedEvents : Claim
+    EventSink ..> Engine : starts run
+    Engine ..> Workflow : runs
+    Engine ..> Connections : Resolve
+    Engine ..> Service : each REAction
+    Engine ..> RunResult : returns
+    Engine ..> StepObserver : reports
+    StepObserver ..> StepEvent
+    Connections ..> Connection
+    Workflows ..> Engine : Run in background
+    Workflows ..> Workflow : Save
+    Workflows ..> ValidationError : from Validate
+    Runs ..> RunHub : serves events
+    Runs ..> RunSummary
+    RunHub ..|> StepObserver : implements
+    Accounts ..> Mailer : sends email
+    Webhooks ..> EventSink : passes event
+    Router ..> Workflows
+    Router ..> Runs
+    Router ..> Accounts
+    Router ..> Subscriptions
+    Router ..> Webhooks
+    Router ..> ServiceDiscovery
+    AuthMiddleware ..> Sessions : Lookup
+    ServiceDiscovery ..> Service : Actions, REActions
+```
+
+- `Validate(w Workflow) []ValidationError` is a function, not a class. It does no I/O, so it sits in layer 1 with no dependencies.
+- The engine never imports the application layer. The application layer implements `StepObserver` with `RunHub`. The name `RunHub` is proposed here; the run-progress section calls it "the hub".
+- `EventSink` checks `ProcessedEvents` before it starts a run.
+- Only the HTTP API layer imports Gin.
+- `Events` is the `<-chan StepEvent` returned by `Subscribe`, with its cancel function and error.
+
+### Web client
+
+The web client is React with TypeScript ([ADR 0008](../decisions/0008-react-web-client.md)). Its classes are grouped in layer 8 (pages and components) and layer 7 (the generated API client).
+
+```mermaid
+classDiagram
+    direction TB
+
+    namespace Pages {
+        class LandingPage
+        class LoginPage {
+            +signInWithPassword()
+            +signInWithPasskey()
+            +signInWithGoogle()
+        }
+        class ServicesPage {
+            +connect(service)
+            +disconnect(service)
+        }
+        class AdminPage
+        class WorkflowEditorPage {
+            +save()
+            +enable()
+            +run()
+        }
+    }
+
+    namespace Components {
+        class AppShell {
+            +locale
+            +navigation
+        }
+        class WorkflowEditor {
+            +addNode(service, name)
+            +link(from, to)
+        }
+        class NodeCard
+        class ServiceCatalog {
+            +actions(service)
+            +reactions(service)
+        }
+        class FieldEditor {
+            +render(field FieldSpec)
+        }
+        class ReferencePicker {
+            +keysBefore(nodeID)
+        }
+        class LinkValidator {
+            +canLink(from, to)
+        }
+        class RunMonitor {
+            +watch(runID)
+        }
+        class WorkflowList {
+            +enable(id)
+            +disable(id)
+        }
+    }
+
+    namespace DataAccess {
+        class ApiQueries {
+            +useWorkflows()
+            +useSaveWorkflow()
+            +useSubscriptions()
+            +useAdmin()
+        }
+        class ApiClient {
+            <<generated>>
+        }
+        class OpenAPISchemas {
+            <<generated>>
+        }
+    }
+
+    LandingPage ..> AppShell
+    LoginPage ..> AppShell
+    ServicesPage ..> AppShell
+    AdminPage ..> AppShell
+    WorkflowEditorPage ..> AppShell
+    WorkflowEditorPage *-- WorkflowEditor
+    WorkflowEditorPage *-- RunMonitor
+    WorkflowEditor *-- NodeCard
+    WorkflowEditor *-- FieldEditor
+    WorkflowEditor ..> LinkValidator : checks while drawing
+    WorkflowEditor ..> ServiceCatalog : feeds sidebar
+    FieldEditor ..> ReferencePicker : Reference fields
+    LoginPage ..> ApiQueries
+    ServicesPage ..> ApiQueries
+    AdminPage ..> ApiQueries
+    WorkflowEditorPage ..> ApiQueries
+    WorkflowList ..> ApiQueries
+    ServiceCatalog ..> ApiQueries : GET /about.json
+    ApiQueries ..> ApiClient
+    ApiClient ..> OpenAPISchemas : types
+```
+
+- `WorkflowList` lists, enables, disables and monitors workflows. [Screens](flows.md#screens) names no screen for it. Where it lives is an open question.
+- `LinkValidator` blocks invalid links while the user draws them. The server repeats the check in `Validate`.
+- `ReferencePicker` lists only the keys that earlier nodes on the same path publish.
+- The session is an httpOnly cookie, so no class holds the token.
+- `RunMonitor` reads the run stream with the browser's event source API.
+
+### Mobile client
+
+The mobile client is Flutter for Android and iOS ([ADR 0006](../decisions/0006-flutter-mobile-client.md)). Its generated client comes from the OpenAPI description with the `dart-dio` generator.
+
+```mermaid
+classDiagram
+    direction TB
+
+    namespace Screens {
+        class LandingScreen
+        class LoginScreen {
+            +signInWithPassword()
+            +signInWithPasskey()
+        }
+        class WorkflowListScreen {
+            +enable(id)
+            +disable(id)
+            +run(id)
+        }
+        class RunsScreen {
+            +loadUnseen()
+            +markSeen(runID)
+        }
+        class ServerSettingsScreen {
+            +setServerAddress(url)
+        }
+    }
+
+    namespace Widgets {
+        class ReconnectNotice {
+            +show(service)
+        }
+        class RunWarning
+    }
+
+    namespace Session {
+        class SessionStore {
+            +read()
+            +write(token)
+            +clear()
+        }
+        class AuthInterceptor {
+            +addBearerToken(request)
+        }
+        class ServerSettings {
+            +baseUrl string
+        }
+    }
+
+    namespace DataAccess {
+        class ApiClient {
+            <<generated>>
+        }
+        class ApiModels {
+            <<generated>>
+        }
+    }
+
+    LandingScreen ..> LoginScreen : navigates
+    LoginScreen ..> ApiClient : sign in
+    LoginScreen ..> SessionStore : stores token
+    WorkflowListScreen *-- ReconnectNotice
+    WorkflowListScreen ..> ApiClient
+    RunsScreen *-- RunWarning
+    RunsScreen ..> ApiClient : unseen runs
+    ServerSettingsScreen ..> ServerSettings : writes
+    ServerSettings ..> ApiClient : base URL
+    ApiClient ..> AuthInterceptor : each request
+    AuthInterceptor ..> SessionStore : reads token
+    ApiClient ..> ApiModels : types
+```
+
+- The mobile client does not build workflows, so it has no editor class.
+- The session token lives in platform secure storage. `AuthInterceptor` sends it as a bearer token.
+- Subscriptions are made on the web only. `ReconnectNotice` shows the status and the reconnect notice.
+- Drafts are hidden from the mobile list, as [persistence](persistence.md) states.
