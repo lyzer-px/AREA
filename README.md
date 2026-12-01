@@ -1,5 +1,8 @@
 # AREA
 
+[![CI](https://github.com/lyzer-px/AREA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lyzer-px/AREA/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/lyzer-px/AREA?sort=semver)](https://github.com/lyzer-px/AREA/releases)
+
 AREA is a web and mobile suite that connects online services. It is inspired by IFTTT and Zapier: an event in one service starts a task in another.
 
 > Status: in development. Team project at Epitech.

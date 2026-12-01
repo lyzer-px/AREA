@@ -1,0 +1,338 @@
+# CI (AREA-1, roadmap F3, ADR 0007).
+# Lints, tests and builds the server, the web client and the mobile apps on every contribution.
+# A component is checked once its entry file exists: server/go.mod, web/package.json,
+# mobile/pubspec.yaml, and a Compose file at the root for the functional tests.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOLANGCI_LINT_VERSION: v2.15.0
+  GOTESTSUM_VERSION: v1.13.0
+  HURL_VERSION: 8.1.0
+  COVERAGE_MIN: "80"
+
+jobs:
+  detect:
+    name: detect
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.detect.outputs.server }}
+      web: ${{ steps.detect.outputs.web }}
+      mobile: ${{ steps.detect.outputs.mobile }}
+      compose: ${{ steps.detect.outputs.compose }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: detect
+        name: Detect components
+        run: |
+          present() { if [ -e "$1" ]; then echo true; else echo false; fi; }
+          compose=false
+          for f in compose.yaml compose.yml docker-compose.yml docker-compose.yaml; do
+            [ -e "$f" ] && compose=true
+          done
+          {
+            echo "server=$(present server/go.mod)"
+            echo "web=$(present web/package.json)"
+            echo "mobile=$(present mobile/pubspec.yaml)"
+            echo "compose=$compose"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  lint_job:
+    name: lint_job
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skipped components
+        run: |
+          [ "${{ needs.detect.outputs.server }}" = true ] || echo "::notice::No server/go.mod, server lint skipped."
+          [ "${{ needs.detect.outputs.web }}" = true ] || echo "::notice::No web/package.json, web lint skipped."
+          [ "${{ needs.detect.outputs.mobile }}" = true ] || echo "::notice::No mobile/pubspec.yaml, mobile lint skipped."
+
+      # Server: golangci-lint, with the depguard layer rules from server/.golangci.yml.
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Server lint (golangci-lint)
+        if: needs.detect.outputs.server == 'true'
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          working-directory: server
+
+      # Web: ESLint with the TypeScript rules (npm run lint).
+      - if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web lint (ESLint)
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+
+      # Mobile: flutter analyze.
+      - if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Mobile lint (flutter analyze)
+        if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+
+  format_check:
+    name: format_check
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache: false
+      - name: Server format (gofmt)
+        if: needs.detect.outputs.server == 'true'
+        working-directory: server
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            for f in $files; do echo "::error file=server/$f::File is not formatted. Run gofmt -w $f"; done
+            exit 1
+          fi
+          echo "Go code is formatted."
+
+      - if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web format (npm run format:check)
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts?.["format:check"] ? 0 : 1)'; then
+            npm ci
+            npm run format:check
+          else
+            echo "::notice::web/package.json has no format:check script, web format check skipped."
+          fi
+
+      - if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Mobile format (dart format)
+        if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        working-directory: mobile
+        run: dart format --output=none --set-exit-if-changed .
+
+  test_job:
+    name: test_job
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Server unit tests, with the coverage profile.
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Server unit tests
+        id: server_tests
+        if: needs.detect.outputs.server == 'true'
+        working-directory: server
+        run: |
+          go run gotest.tools/gotestsum@${GOTESTSUM_VERSION} \
+            --format testname \
+            --junitfile junit.xml \
+            --jsonfile test-results.json \
+            -- -race -covermode=atomic -coverprofile=coverage.out ./...
+
+      # report_step: publishes the results on the contribution (run summary and Checks tab).
+      - name: report_step
+        if: ${{ !cancelled() && needs.detect.outputs.server == 'true' && hashFiles('server/test-results.json') != '' }}
+        working-directory: server
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          results = {}
+          for line in open("test-results.json"):
+              e = json.loads(line)
+              if e.get("Test") and e.get("Action") in ("pass", "fail", "skip"):
+                  results[(e["Package"], e["Test"])] = e["Action"]
+          count = {a: sum(1 for v in results.values() if v == a) for a in ("pass", "fail", "skip")}
+          print("## Server unit tests\n")
+          print(f"| Passed | Failed | Skipped |\n| --- | --- | --- |\n| {count['pass']} | {count['fail']} | {count['skip']} |\n")
+          failed = sorted(k for k, v in results.items() if v == "fail")
+          if failed:
+              print("### Failed tests\n")
+              for pkg, test in failed:
+                  print(f"- `{pkg}` {test}")
+          EOF
+
+      # coverage_step: coverage.html as an artifact, then the 80% gate.
+      - name: coverage_step
+        if: ${{ !cancelled() && needs.detect.outputs.server == 'true' && hashFiles('server/coverage.out') != '' }}
+        working-directory: server
+        run: go tool cover -html=coverage.out -o coverage.html
+      - name: Upload coverage report
+        if: ${{ !cancelled() && needs.detect.outputs.server == 'true' && hashFiles('server/coverage.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            server/coverage.html
+            server/coverage.out
+            server/junit.xml
+      - name: Coverage gate
+        if: ${{ !cancelled() && needs.detect.outputs.server == 'true' && hashFiles('server/coverage.out') != '' }}
+        working-directory: server
+        run: |
+          total="$(go tool cover -func=coverage.out | awk '/^total:/ { sub("%", "", $3); print $3 }')"
+          echo "## Server coverage: ${total}% (minimum ${COVERAGE_MIN}%)" >> "$GITHUB_STEP_SUMMARY"
+          if awk -v t="$total" -v m="$COVERAGE_MIN" 'BEGIN { exit !(t + 0 < m + 0) }'; then
+            echo "::error::Server coverage is ${total}%, below the ${COVERAGE_MIN}% minimum."
+            exit 1
+          fi
+          echo "Server coverage is ${total}%."
+
+      # Web unit tests (Vitest runs once when CI=true).
+      - if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web unit tests
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+
+      # Mobile unit tests.
+      - if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Mobile unit tests
+        if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter test
+
+  functional_job:
+    name: functional_job
+    needs: detect
+    if: needs.detect.outputs.compose == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare .env
+        run: |
+          if [ -f .env.example ]; then cp .env.example .env; else touch .env; fi
+      - name: Start the stack
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Wait for GET /health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/health; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "::error::GET http://localhost:8080/health did not answer within 120 seconds."
+          exit 1
+      - name: Install Hurl
+        if: hashFiles('tests/functional/**/*.hurl') != ''
+        run: |
+          curl -fsSLo hurl.deb "https://github.com/Orange-OpenSource/hurl/releases/download/${HURL_VERSION}/hurl_${HURL_VERSION}_amd64.deb"
+          sudo apt-get install -y ./hurl.deb
+      - name: Functional tests (Hurl)
+        if: hashFiles('tests/functional/**/*.hurl') != ''
+        run: |
+          hurl --test --variable base_url=http://localhost:8080 \
+            --report-junit hurl-junit.xml \
+            $(find tests/functional -name '*.hurl' | sort)
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  build_job:
+    name: build_job
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Server build
+        if: needs.detect.outputs.server == 'true'
+        working-directory: server
+        run: go build ./...
+
+      - if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web build
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      # The release images must build on every contribution, not only at release time.
+      - name: Server image build
+        if: ${{ !cancelled() && hashFiles('server/Dockerfile') != '' }}
+        run: docker build -t area-server:ci server
+      - name: Web image build
+        if: ${{ !cancelled() && hashFiles('web/Dockerfile') != '' }}
+        run: docker build -t area-web:ci web
+
+  # apk_job and ios_job, with upload_step (AREA-7).
+  mobile:
+    name: mobile
+    needs: detect
+    if: needs.detect.outputs.mobile == 'true'
+    uses: ./.github/workflows/mobile-build.yml
+    with:
+      required: true
