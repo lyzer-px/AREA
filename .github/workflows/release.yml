@@ -1,0 +1,186 @@
+# Release automation (AREA-6, roadmap B14, SYS-RELEASE, ADR 0007).
+# - source_check: a pull request into main must come from a release-x.x.x branch.
+# - On merge of release-x.x.x into main: build and push the images tagged x.x.x,
+#   build the APK and the iOS app, and create the GitHub release x.x.x with the changelog.
+
+name: Release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, closed]
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_BRANCH_PATTERN: '^release-([0-9]+\.[0-9]+\.[0-9]+)$'
+
+jobs:
+  source_check:
+    name: source_check
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Pull requests into main must come from a branch of $GITHUB_REPOSITORY, not from $HEAD_REPO."
+            exit 1
+          fi
+          if ! [[ "$HEAD_REF" =~ $RELEASE_BRANCH_PATTERN ]]; then
+            echo "::error::Only a release-x.x.x branch can merge into main. This pull request comes from '$HEAD_REF'. Open it against dev instead."
+            exit 1
+          fi
+          echo "Source branch $HEAD_REF is a release branch (version ${BASH_REMATCH[1]})."
+
+  version:
+    name: version
+    if: github.event.action == 'closed' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+      - id: version
+        name: Read the version
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          if ! [[ "$HEAD_REF" =~ $RELEASE_BRANCH_PATTERN ]]; then
+            echo "::error::'$HEAD_REF' is not a release-x.x.x branch."
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "::error::Tag $version already exists. Bump the version in a new release branch."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version from $SHA."
+
+  mobile:
+    name: mobile
+    needs: version
+    uses: ./.github/workflows/mobile-build.yml
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+      required: true
+
+  release_job:
+    name: release_job
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        component: [server, web]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - name: Check the Dockerfile
+        run: |
+          if [ ! -f "${{ matrix.component }}/Dockerfile" ]; then
+            echo "::error::${{ matrix.component }}/Dockerfile is missing, the ${{ matrix.component }} image cannot be released."
+            exit 1
+          fi
+      - id: image
+        name: Image name
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/area-${{ matrix.component }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push ${{ matrix.component }}
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.component }}
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ needs.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ needs.version.outputs.sha }}
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+
+  publish:
+    name: publish
+    needs: [version, mobile, release_job]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      SHA: ${{ needs.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0
+
+      # changelog_step: commits since the previous release tag, no older ones.
+      - name: changelog_step
+        run: |
+          previous="$(git tag --list '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname --merged "$SHA" | head -n 1)"
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          {
+            echo "## AREA $VERSION"
+            echo
+            echo "### Images"
+            echo
+            echo "- \`ghcr.io/$owner/area-server:$VERSION\`"
+            echo "- \`ghcr.io/$owner/area-web:$VERSION\`"
+            echo
+            echo "### Mobile"
+            echo
+            echo "- Android: \`area-$VERSION.apk\`"
+            echo "- iOS (unsigned): \`area-$VERSION-ios-unsigned.ipa\`"
+            echo
+            if [ -n "$previous" ]; then
+              echo "### Changes since $previous"
+              range="$previous..$SHA"
+            else
+              echo "### Changes"
+              range="$SHA"
+            fi
+            echo
+            git log --no-merges --pretty='- %s (%h)' "$range"
+          } > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+      - name: Name the mobile builds
+        run: |
+          mv dist/area-android-apk/area.apk "area-$VERSION.apk"
+          mv dist/area-ios-build/area-ios-unsigned.ipa "area-$VERSION-ios-unsigned.ipa"
+
+      # github_release_step: release x.x.x with the images, changelog, APK and iOS build.
+      - name: github_release_step
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$VERSION" \
+            --target "$SHA" \
+            --title "$VERSION" \
+            --notes-file release-notes.md \
+            "area-$VERSION.apk" \
+            "area-$VERSION-ios-unsigned.ipa"

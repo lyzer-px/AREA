@@ -1,0 +1,102 @@
+# Android APK and iOS build (AREA-7, ADR 0006, ADR 0007).
+# Called by CI on every contribution and by the release workflow.
+
+name: Mobile build
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build. Empty builds the commit of the calling run.
+        type: string
+        default: ""
+      required:
+        description: Fail when mobile/pubspec.yaml is missing, instead of skipping.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk_job:
+    name: apk_job
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - id: present
+        name: Check for the Flutter project
+        run: |
+          if [ -f mobile/pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ inputs.required }}" = true ]; then
+            echo "::error::mobile/pubspec.yaml is missing, the APK cannot be built."; exit 1
+          fi
+          echo "::notice::No mobile/pubspec.yaml, APK build skipped."
+          echo "present=false" >> "$GITHUB_OUTPUT"
+      - if: steps.present.outputs.present == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - if: steps.present.outputs.present == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the release APK
+        if: steps.present.outputs.present == 'true'
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk ../area.apk
+      # upload_step (Android)
+      - name: upload_step
+        if: steps.present.outputs.present == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: area-android-apk
+          path: area.apk
+          if-no-files-found: error
+
+  ios_job:
+    name: ios_job
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - id: present
+        name: Check for the Flutter project
+        run: |
+          if [ -f mobile/pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ inputs.required }}" = true ]; then
+            echo "::error::mobile/pubspec.yaml is missing, the iOS app cannot be built."; exit 1
+          fi
+          echo "::notice::No mobile/pubspec.yaml, iOS build skipped."
+          echo "present=false" >> "$GITHUB_OUTPUT"
+      - if: steps.present.outputs.present == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # No signing certificate in CI: the build is unsigned, packaged as an .ipa for re-signing or sideloading.
+      - name: Build the iOS app
+        if: steps.present.outputs.present == 'true'
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry ../area-ios-unsigned.ipa Payload
+      # upload_step (iOS)
+      - name: upload_step
+        if: steps.present.outputs.present == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: area-ios-build
+          path: area-ios-unsigned.ipa
+          if-no-files-found: error
