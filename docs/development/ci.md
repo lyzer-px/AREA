@@ -54,9 +54,30 @@ The merge then:
 | Settings, Secrets and variables, Actions, Secrets | `GIT_SSH_PRIVATE_KEY`: the private key, without a passphrase |
 | Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`, or `MIRROR_URL` when it is not set: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
 | Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
-| Settings, Branches, `main` | Required checks: `source_check`, `build_job`, `test_job`, `coverage_job` |
-| Settings, Branches, `dev` | Required checks: `build_job`, `test_job`, `coverage_job` |
+| Settings, Rules, Rulesets | Import `.github/rulesets/main.json` and `.github/rulesets/dev.json` (see below) |
 
 Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mirror`. `area-mirror.pub` is the deploy key, and `area-mirror` is the secret.
+
+## Branch rules
+
+`.github/rulesets/` holds one ruleset per protected branch. Both apply to everyone, admins included.
+
+| Rule | `main` | `dev` |
+| --- | --- | --- |
+| Changes only through a pull request | yes | yes |
+| Approvals, from someone other than the last pusher | 1 | 1 |
+| Review threads resolved before merge | yes | yes |
+| Force push and deletion | blocked | blocked |
+| Merge methods | merge commit only, for the changelog | merge, squash, rebase |
+| Required checks | `source_check`, `build_job`, `test_job`, `coverage_job` | `build_job`, `test_job`, `coverage_job` |
+
+To apply them, in Settings, Rules, Rulesets, choose New ruleset, then Import a ruleset, and pick the file. Or, as a repository admin:
+
+```bash
+gh api -X POST repos/lyzer-px/AREA/rulesets --input .github/rulesets/main.json
+gh api -X POST repos/lyzer-px/AREA/rulesets --input .github/rulesets/dev.json
+```
+
+`lint_job` is not required, so lint errors never block a merge.
 
 Add `functional_job`, `mobile / apk_job` and `mobile / ios_job` to the required checks once the Compose file and the Flutter project exist. A required check that never runs blocks every merge.
