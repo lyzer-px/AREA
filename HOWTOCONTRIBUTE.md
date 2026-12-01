@@ -12,7 +12,8 @@ docker compose up --build
 ```
 
 - Server: `http://localhost:8080`
-- Web client: `http://localhost:5173`
+- Web client: `http://localhost:8081`
+- Mailpit (caught emails): `http://localhost:8025`
 - Secrets live in `.env`, never in git. `.env.example` lists every variable with an empty value.
 
 ## 2. Project layout
