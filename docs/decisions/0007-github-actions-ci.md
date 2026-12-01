@@ -18,7 +18,7 @@ CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the 
 ## Consequences
 
 - The workflow files live in `.github/workflows/`.
-- The iOS build of the Flutter client runs on a macOS runner from GitHub Actions. See the [mobile technology selection](../study/mobile.md).
+- The iOS build of the Flutter client runs on a macOS runner from GitHub Actions. See the [mobile technology selection](../selection/studies/mobile.md).
 - Each merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`, so the release job runs after the builds pass.
 - Nobody pushes to `main` or `dev` directly. Changes reach `dev` through pull requests, and `dev` never merges into `main`.
 - Release branches are cut from `dev`. A required check (`source_check`) fails any pull request into `main` that does not come from a `release-x.x.x` branch, because branch protection cannot check branch names. The check is added once the pipeline exists.

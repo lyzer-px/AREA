@@ -1,6 +1,6 @@
 # Requirements
 
-This folder says **what AREA must do and what limits our choices**. It comes before any technology choice: the choices are compared in [study](../study/) and recorded in [decisions](../decisions/).
+This folder says **what AREA must do and what limits our choices**. It comes before any technology choice: the choices are compared in [selection](../selection/README.md) and recorded in [decisions](../decisions/).
 
 | Page | Question it answers |
 | --- | --- |

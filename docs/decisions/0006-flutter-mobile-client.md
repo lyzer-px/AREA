@@ -15,7 +15,7 @@ The mobile client is built with Flutter, native for Android and iOS.
 
 - Two separate native apps: Kotlin for Android, Swift for iOS
 
-The comparison criteria and the reasons are in the [mobile technology selection](../study/mobile.md).
+The comparison criteria and the reasons are in the [mobile technology selection](../selection/studies/mobile.md).
 
 ## Consequences
 

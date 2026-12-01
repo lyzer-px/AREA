@@ -1,6 +1,6 @@
 # Front-end technology selection
 
-The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](mobile.md). This page compares the options for the web client, which hosts the workflow builder. The choice is React with TypeScript, on Next.js for server-side rendering ([ADR 0008](../decisions/0008-react-web-client.md), [ADR 0013](../decisions/0013-nextjs-web-client.md)).
+The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](mobile.md). This page compares the options for the web client, which hosts the workflow builder. The choice is React with TypeScript, on Next.js for server-side rendering ([ADR 0008](../../decisions/0008-react-web-client.md), [ADR 0013](../../decisions/0013-nextjs-web-client.md)).
 
 ## Criteria
 
@@ -30,7 +30,7 @@ Every option must meet these, whatever its score:
 
 ## Decision
 
-Decided: React with TypeScript, on Next.js ([ADR 0013](../decisions/0013-nextjs-web-client.md)).
+Decided: React with TypeScript, on Next.js ([ADR 0013](../../decisions/0013-nextjs-web-client.md)).
 
 - **1. Performance:** small first load, and mature node-editor libraries.
 - **2. Relevance to the project:** strong docs for editors and accessibility tooling (to verify). Large ecosystem, but the UI is written twice.
@@ -75,7 +75,7 @@ The criteria, in order: performance, relevance to the project, and fit with the 
 
 | Framework | 1. Performance | 2. Relevance to the project | 3. Fit with the needs |
 | --- | --- | --- | --- |
-| Flutter, chosen | Impeller precompiles its shaders at build time, so they do not compile at runtime. Flutter 3.47 was released on 12 August 2026. | About 46 % developer adoption (secondary source). Dart is a language the web client does not use. | The client is generated from OpenAPI with dart-dio ([ADR 0012](../decisions/0012-generated-api-clients.md)). |
+| Flutter, chosen | Impeller precompiles its shaders at build time, so they do not compile at runtime. Flutter 3.47 was released on 12 August 2026. | About 46 % developer adoption (secondary source). Dart is a language the web client does not use. | The client is generated from OpenAPI with dart-dio ([ADR 0012](../../decisions/0012-generated-api-clients.md)). |
 | React Native | The New Architecture is the only one since 0.82. Hermes V1 is the default engine since 0.84. Version 0.88 was released on 19 October 2026, with no user-facing breaking changes. | Shares TypeScript with the web client. | A TypeScript client could reuse the web client's generated types (to verify). |
 | Kotlin Multiplatform with Compose Multiplatform | Officially supported by Google and stable for production. Compose for iOS is stable since 1.8.0 (May 2025). | Kotlin is the Android standard. | Shares business logic. The OpenAPI client is to verify. |
 | .NET MAUI | CoreCLR is the runtime, with ReadyToRun and Native AOT as options. | C# and XAML. Support for MAUI 10 ends on 11 May 2027. | Needs C# skills. The generated client is to verify. |
@@ -88,7 +88,7 @@ Points to watch:
 
 ### Reading
 
-- Web: Next.js stays the safest choice for server rendering and the ecosystem. Nuxt and SvelteKit are solid, but they leave React, against [ADR 0013](../decisions/0013-nextjs-web-client.md). SolidStart is a high risk.
+- Web: Next.js stays the safest choice for server rendering and the ecosystem. Nuxt and SvelteKit are solid, but they leave React, against [ADR 0013](../../decisions/0013-nextjs-web-client.md). SolidStart is a high risk.
 - Mobile: Flutter stays relevant, since it is chosen and the client is generated. React Native is the only option that reuses the web client's TypeScript. MAUI and Kotlin Multiplatform need another language. Ionic reuses the web code, with a less native interface.
 
 ### Sources

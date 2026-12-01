@@ -137,19 +137,6 @@ If the selection changes, update this section and every criterion that cites it.
 | Lucas | Frontend, backend support | React, Next.js, Node.js |
 | Edouard | Frontend | React, Next.js |
 
-### Consequences
-
-| ID | Constraint | Type | Source |
-|---|---|---|---|
-| T1 | The bootstrap asks for three backend spike candidates **nobody has shipped with**. Go/Gin (Jean-Marc) and Node.js (Lucas) are already shipped, so they cannot be "new" candidates. If either is spiked, it is labelled as a *baseline* and the prior experience is stated in `spikes/DISTANCE.md`. | F | Team, Bootstrap -Three timeboxed spikes |
-| T2 | Stated preference: **backend in Go with Gin**. Recorded openly as a bias, to be confirmed or rejected by evidence, not assumed. | C | Team |
-| T3 | Nobody has shipped a mobile application. Whatever mobile technology is chosen is new to the whole team, and mobile is owned by one person (Jean-Marc, also on backend). Learning curve and documentation quality weigh heavily for mobile. | C | Team |
-| T4 | Three of four members have shipped with React. This lowers the risk of React-based options for the web client, but G2 still excludes using Next.js as a full-stack framework. | C | Team |
-| T5 | Backend capacity is about 2.5 people (Jean-Marc, Liam, part of Lucas). The backend stack must allow 5+ connectors and the engine to be built in parallel by people with different backgrounds. | C | Team |
-| T6 | Mixed machines (Linux, Windows, macOS). Builds and scripts must work on all three: containers for every build step, no host-specific tooling, consistent line endings. | F+C | Team |
-| T7 | One member uses an **Apple Silicon (ARM) Mac**. Every image we build or depend on must run on both `amd64` and `arm64` (multi-architecture images, or base images that publish both). A technology whose toolchain or images are amd64-only is eliminated. | F | Team |
-| T8 | Team database experience: **MySQL, PostgreSQL, SQLite**. Choosing one of these lowers the persistence risk. A database nobody has used must justify its learning cost against S2. | C | Team |
-
 ## 9. Schedule
 
 | ID | Constraint | Type | Source |

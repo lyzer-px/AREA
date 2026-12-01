@@ -16,7 +16,7 @@ The server is written in Go.
 - Python
 - Rust
 
-The comparison criteria and the reasons are in the [back-end technology selection](../study/back-end.md).
+The comparison criteria and the reasons are in the [back-end technology selection](../selection/studies/back-end.md).
 
 ## Consequences
 

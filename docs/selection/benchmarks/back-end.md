@@ -1,6 +1,6 @@
 # Back-end benchmark: Gin, FastAPI, Actix Web
 
-Study: [back-end](../study/back-end.md). Plan: [poc-evidence](../planning/poc-evidence.md). Run on 2026-11-30.
+Study: [back-end](../studies/back-end.md). Plan: [poc-evidence](../../planning/poc-evidence.md). Run on 2026-11-30.
 
 All three options were measured with the same route, load tool, settings and machine, in one session.
 
@@ -144,7 +144,7 @@ The Gin source is `main.go`, with the same two routes, in the test environment. 
 
 ## Conclusion
 
-The team chose Go with Gin ([ADR 0005](../decisions/0005-gin-http-framework.md)). This benchmark covers the three reasons the team gives:
+The team chose Go with Gin ([ADR 0005](../../decisions/0005-gin-http-framework.md)). This benchmark covers the three reasons the team gives:
 
 | Reason | Evidence | Status |
 | --- | --- | --- |

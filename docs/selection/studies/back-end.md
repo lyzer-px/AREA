@@ -1,6 +1,6 @@
 # Back-end technology selection
 
-The server language and HTTP framework are decided: Go with Gin ([ADR 0001](../decisions/0001-go-server.md), [ADR 0005](../decisions/0005-gin-http-framework.md)). This page compares the options against the team's criteria.
+The server language and HTTP framework are decided: Go with Gin ([ADR 0001](../../decisions/0001-go-server.md), [ADR 0005](../../decisions/0005-gin-http-framework.md)). This page compares the options against the team's criteria.
 
 ## Criteria
 
@@ -37,7 +37,7 @@ Trade-offs:
 
 ## Evidence
 
-Measured on 2026-11-30, with the same route, load tool and settings for each option. Method, commands and sources: [benchmark](../benchmark/back-end.md).
+Measured on 2026-11-30, with the same route, load tool and settings for each option. Method, commands and sources: [benchmark](../benchmarks/back-end.md).
 
 | Measure | Gin | FastAPI | Actix Web |
 | --- | --- | --- | --- |
@@ -55,11 +55,11 @@ The language and framework are decided. This section compares how each stack org
 | Question | Laravel (PHP) | Go with Gin | Rust with Actix Web | Python with FastAPI |
 | --- | --- | --- | --- | --- |
 | Structure | Imposed: routes, controllers, models, and a service container. | Chosen by the team. Gin routes and binds requests. | Chosen by the team, with modules and crates. | Chosen by the team, with routers and dependency functions. |
-| Layer rules | By convention. Nothing stops a controller from querying the database (to verify with a linter). | By packages, and by `depguard` in CI for the [layer rules](../architecture/overview.md#dependency-rules). | By crates and module visibility, which the compiler enforces. | By convention. Import linters exist (to verify). |
+| Layer rules | By convention. Nothing stops a controller from querying the database (to verify with a linter). | By packages, and by `depguard` in CI for the [layer rules](../../architecture/overview.md#dependency-rules). | By crates and module visibility, which the compiler enforces. | By convention. Import linters exist (to verify). |
 | Data access | Eloquent, an active record ORM: models save themselves. | Explicit, with a driver such as pgx, as in the proof of concept. | Explicit SQL with sqlx, as in the proof of concept. | Explicit SQL with asyncpg, as in the proof of concept. An ORM is also possible. |
 | Input checks | Validation rules in requests and models. | In the handler or the domain. Our `Validate` sits in layer 1. | Typed extractors refuse invalid input before the handler runs. | Pydantic models refuse invalid input before the handler runs. |
-| OpenAPI | Added by packages (to verify). | Written by hand or generated. Our contract is `openapi.yaml` ([ADR 0012](../decisions/0012-generated-api-clients.md)). | Added by packages (to verify). | Generated from the models. |
-| Fit with the 8 layers | Weak by default: logic tends to sit in models and controllers. Holds with discipline. | Strong: explicit imports, and the framework only in layer 6 ([ADR 0005](../decisions/0005-gin-http-framework.md)). | Strong: visibility rules. | Medium: flexible, so the rules depend on the team. |
+| OpenAPI | Added by packages (to verify). | Written by hand or generated. Our contract is `openapi.yaml` ([ADR 0012](../../decisions/0012-generated-api-clients.md)). | Added by packages (to verify). | Generated from the models. |
+| Fit with the 8 layers | Weak by default: logic tends to sit in models and controllers. Holds with discipline. | Strong: explicit imports, and the framework only in layer 6 ([ADR 0005](../../decisions/0005-gin-http-framework.md)). | Strong: visibility rules. | Medium: flexible, so the rules depend on the team. |
 | Learning curve | Low for PHP developers. | Low to medium. | High. | Low. |
 | Measured in the proof of concept | Not measured. | See the Evidence table above. | See the Evidence table above. | See the Evidence table above. |
 
@@ -67,7 +67,7 @@ Laravel 13 is the current major version. It was released on March 17, 2026, and 
 
 What it means for AREA:
 
-- The layer rules are easiest to keep in Go, where the compiler and `depguard` check the imports, as [ADR 0007](../decisions/0007-github-actions-ci.md) requires.
+- The layer rules are easiest to keep in Go, where the compiler and `depguard` check the imports, as [ADR 0007](../../decisions/0007-github-actions-ci.md) requires.
 - A Laravel back end follows the framework's conventions. The eight layers would need a linter and a review rule to hold.
 - The measured numbers compare frameworks on one route. They say nothing about how the code is organized.
 - The decision does not change: Go with Gin.
