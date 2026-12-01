@@ -1,7 +1,13 @@
+import { redirect } from 'next/navigation'
+
 export default function Admin() {
-  return (
-    <div>
-      <h1>Admin</h1>
-    </div>
-  );
+    const authenticated = false;
+    if (!authenticated) {
+        redirect('/login')
+    }
+    return (
+        <div>
+            <h1>Admin</h1>
+        </div>
+    );
 }
