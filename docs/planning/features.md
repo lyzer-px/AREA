@@ -11,7 +11,7 @@ The selection is spread across two domains: systems (SYS) and engineering (ENG).
 | SYS-RELEASE | Release automation | 2 | Every version builds, ships, and can be rolled back with one command. | Release pipelines, image tagging, and rollback. | Liam Lequet |
 | SYS-SECRETS | Secrets management | 1 | Secrets never reach git or logs, and a fresh clone runs from a complete example file. | Safe configuration across Docker Compose and CI. | Liam Lequet |
 | SYS-HEALTH | Server health checks | 1 | Operators see the state of the database, the auth providers, and the hooks in one fast endpoint. | Health reporting and timeouts. | Jean-Marc Guigonon KOTTIN |
-| ENG-ADMIN | Admin area | 2 | Admins can inspect and disable users and services, and every admin action is recorded. | Role-based access and audit trails. | Lucas Boucher |
+| ENG-ADMIN | Admin area | 2 | Admins can inspect and disable users and services, ban users, send a user a password reset or a username email, and every admin action is recorded. | Role-based access and audit trails. | Lucas Boucher |
 | ENG-TEMPLATES | Shareable workflows | 3 | Users can start from predefined templates, and copy a workflow's JSON to share it with someone else. | Portable, versioned formats, clipboard exchange, and validation. | Edouard Silvestre |
 
 Total: 9 points. The subject requires at least 8 for a group of four.
@@ -47,6 +47,8 @@ A feature counts as delivered only when all of its criteria can be observed.
 
 - An admin role exists.
 - Admins can inspect and disable users and services.
+- Admins can ban users.
+- Admins can send a user a password reset email or a username email.
 - Admin actions are recorded in an audit log.
 - Audit entries link to the execution records.
 
