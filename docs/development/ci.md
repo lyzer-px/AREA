@@ -43,9 +43,13 @@ The merge then:
 
 | Where | What |
 | --- | --- |
-| Settings, Secrets and variables, Actions, Secrets | `MIRROR_TOKEN`: a token with write access to the mirror |
-| Settings, Secrets and variables, Actions, Variables | `MIRROR_REPOSITORY`: the mirror HTTPS URL, such as `https://github.com/<org>/<repo>.git` |
+| Mirror repository, Settings, Deploy keys | The public key, with **Allow write access** checked |
+| Settings, Secrets and variables, Actions, Secrets | `MIRROR_SSH_KEY`: the private key, without a passphrase |
+| Settings, Secrets and variables, Actions, Variables | `MIRROR_REPOSITORY`: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
+| Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
 | Settings, Branches, `main` | Required checks: `source_check`, `lint_job`, `format_check`, `test_job`, `build_job` |
 | Settings, Branches, `dev` | Required checks: `lint_job`, `format_check`, `test_job`, `build_job` |
+
+Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mirror`. `area-mirror.pub` is the deploy key, and `area-mirror` is the secret.
 
 Add `functional_job`, `mobile / apk_job` and `mobile / ios_job` to the required checks once the Compose file and the Flutter project exist. A required check that never runs blocks every merge.
