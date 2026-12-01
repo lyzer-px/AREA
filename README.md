@@ -94,7 +94,8 @@ docker compose up --build
 
 | Component | Address |
 |---|---|
-| Web client | `http://localhost:5173` |
+| Web client | `http://localhost:8081` |
+| Mailpit | `http://localhost:8025` |
 | Server API | `http://localhost:8080` |
 | OpenAPI description | `http://localhost:8080/openapi.yaml` |
 
