@@ -45,7 +45,17 @@ func TestRouteRequest(t *testing.T) {
 
 // handlers stand in for the server.
 var (
-	okHandler    = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusBadRequest) })
+	okHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/health" {
+			w.WriteHeader(http.StatusBadRequest)
+		}
+	})
+	// deadHandler answers the request, then GET /health fails, as if the request killed the server.
+	deadHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" {
+			w.WriteHeader(http.StatusBadGateway)
+		}
+	})
 	errHandler   = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Error(w, "boom", http.StatusInternalServerError) })
 	panicHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { panic("nil map") })
 )
@@ -60,6 +70,7 @@ func TestCheck(t *testing.T) {
 		{name: "4xx passes", handler: okHandler, request: Request{Method: "POST", Target: "/login"}},
 		{name: "5xx saved", handler: errHandler, request: Request{Method: "POST", Target: "/login", ContentType: "application/json", Body: "{"}, wantSaved: true},
 		{name: "panic saved", handler: panicHandler, request: Request{Method: "GET", Target: "/health"}, wantSaved: true},
+		{name: "health down saved", handler: deadHandler, request: Request{Method: "POST", Target: "/login"}, wantSaved: true},
 		{name: "bad method saved", handler: okHandler, request: Request{Method: "BAD METHOD", Target: "/"}, wantSaved: true},
 	}
 	for _, tc := range tests {
