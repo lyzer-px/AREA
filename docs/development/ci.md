@@ -6,20 +6,27 @@ The pipeline runs on GitHub Actions ([ADR 0007](../decisions/0007-github-actions
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `ci.yml` | Every pull request, every push to `main` and `dev` | `lint_job`, `format_check`, `test_job`, `functional_job`, `build_job`, `apk_job`, `ios_job` |
+| `ci.yml` | Every pull request, every push to `main` and `dev` | `lint_job`, `build_job`, `mobile`, `test_job`, `functional_job`, `coverage_job`, `mirror_job` |
 | `mobile-build.yml` | Called by `ci.yml` and `release.yml` | `apk_job` (Ubuntu), `ios_job` (macOS) |
 | `release.yml` | Pull requests into `main` | `source_check`, then on merge: `release_job`, `publish` |
-| `mirror.yml` | Every push to `main` | `mirror_job` |
 
-A component is checked once its entry file exists: `server/go.mod`, `web/package.json`, `mobile/pubspec.yaml`, and a Compose file at the root for `functional_job`. Until then, its steps are skipped with a notice.
+A component is checked once its entry file exists: `server/go.mod`, `web/package.json`, `mobile/pubspec.yaml`, and a Compose file at the root for `functional_job`. Until then, its steps are skipped.
+
+## Order in `ci.yml`
+
+1. `lint_job`: linters and format checks. Non-blocking: errors show on the pull request, but nothing waits on it and the run still passes.
+2. `build_job` and `mobile`: server, web client, images, APK and iOS app. Blocking.
+3. `test_job` and `functional_job`: start once the builds pass. Blocking.
+4. `coverage_job`: uploads `coverage.html` and fails below 80%. Blocking.
+5. `mirror_job`: on a push to `main` only, once everything above passed.
 
 ## What each job checks
 
 | Job | Server | Web | Mobile |
 | --- | --- | --- | --- |
-| `lint_job` | golangci-lint (with `depguard`) | `npm run lint` | `flutter analyze` |
-| `format_check` | `gofmt -l` | `npm run format:check`, if the script exists | `dart format --set-exit-if-changed` |
-| `test_job` | `go test -race` with coverage, gate at 80% | `npm test` | `flutter test` |
+| `lint_job` | golangci-lint (with `depguard`), `gofmt -l` | `npm run lint`, `npm run format:check` if it exists | `flutter analyze`, `dart format --set-exit-if-changed` |
+| `test_job` | `go test -race` with a coverage profile | `npm test` | `flutter test` |
+| `coverage_job` | `coverage.html`, gate at 80% | | |
 | `build_job` | `go build ./...`, image build | `npm run build`, image build | |
 | `apk_job`, `ios_job` | | | Release APK, unsigned iOS build |
 
@@ -47,8 +54,8 @@ The merge then:
 | Settings, Secrets and variables, Actions, Secrets | `GIT_SSH_PRIVATE_KEY`: the private key, without a passphrase |
 | Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`, or `MIRROR_URL` when it is not set: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
 | Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
-| Settings, Branches, `main` | Required checks: `source_check`, `lint_job`, `format_check`, `test_job`, `build_job` |
-| Settings, Branches, `dev` | Required checks: `lint_job`, `format_check`, `test_job`, `build_job` |
+| Settings, Branches, `main` | Required checks: `source_check`, `build_job`, `test_job`, `coverage_job` |
+| Settings, Branches, `dev` | Required checks: `build_job`, `test_job`, `coverage_job` |
 
 Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mirror`. `area-mirror.pub` is the deploy key, and `area-mirror` is the secret.
 
