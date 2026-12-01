@@ -1,0 +1,400 @@
+# CI (AREA-1, roadmap F3, ADR 0007).
+# Order: 1. lint (non-blocking)  2. build  3. tests (after build)  4. coverage  5. mirror (push to main only).
+# A component is checked once its entry file exists: server/go.mod, web/package.json,
+# mobile/pubspec.yaml, and a Compose file at the root for the functional tests.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # Never cancel a main run: it ends with the mirror push.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GOLANGCI_LINT_VERSION: v2.15.0
+  GOTESTSUM_VERSION: v1.13.0
+  HURL_VERSION: 8.1.0
+  COVERAGE_MIN: "80"
+
+jobs:
+  detect:
+    name: detect
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.detect.outputs.server }}
+      web: ${{ steps.detect.outputs.web }}
+      mobile: ${{ steps.detect.outputs.mobile }}
+      compose: ${{ steps.detect.outputs.compose }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: detect
+        name: Detect components
+        run: |
+          present() { if [ -e "$1" ]; then echo true; else echo false; fi; }
+          compose=false
+          for f in compose.yaml compose.yml docker-compose.yml docker-compose.yaml; do
+            [ -e "$f" ] && compose=true
+          done
+          {
+            echo "server=$(present server/go.mod)"
+            echo "web=$(present web/package.json)"
+            echo "mobile=$(present mobile/pubspec.yaml)"
+            echo "compose=$compose"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  # 1. Lint and format. Non-blocking: errors show on the pull request, nothing waits on this job.
+  lint_job:
+    name: lint_job
+    needs: detect
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      # Server: golangci-lint, with the depguard layer rules from server/.golangci.yml, and gofmt.
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Server lint (golangci-lint)
+        if: needs.detect.outputs.server == 'true'
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          working-directory: server
+      - name: Server format_check (gofmt)
+        if: ${{ !cancelled() && needs.detect.outputs.server == 'true' }}
+        working-directory: server
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            for f in $files; do echo "::error file=server/$f::File is not formatted. Run gofmt -w $f"; done
+            exit 1
+          fi
+
+      # Web: ESLint with the TypeScript rules, and the format script when it exists.
+      - if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web lint (ESLint)
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+      - name: Web format_check
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: npm run format:check --if-present
+
+      # Mobile: flutter analyze and dart format.
+      - if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Mobile lint (flutter analyze)
+        if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+      - name: Mobile format_check (dart format)
+        if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        working-directory: mobile
+        run: dart format --output=none --set-exit-if-changed .
+
+  # 2. Build. Blocking.
+  build_job:
+    name: build_job
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Server build
+        if: needs.detect.outputs.server == 'true'
+        working-directory: server
+        run: go build ./...
+
+      - if: needs.detect.outputs.web == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web build
+        if: needs.detect.outputs.web == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      # The release images must build on every contribution, not only at release time.
+      - name: Server image build
+        if: hashFiles('server/Dockerfile') != ''
+        run: docker build -t area-server:ci server
+      - name: Web image build
+        if: hashFiles('web/Dockerfile') != ''
+        run: docker build -t area-web:ci web
+
+  # 2. Build, mobile: apk_job and ios_job with upload_step (AREA-7). Blocking.
+  mobile:
+    name: mobile
+    needs: detect
+    if: needs.detect.outputs.mobile == 'true'
+    uses: ./.github/workflows/mobile-build.yml
+    with:
+      required: true
+
+  # 3. Tests. Run after the builds pass. Blocking.
+  test_job:
+    name: test_job
+    needs: [detect, build_job, mobile]
+    # Runs when the builds passed or were skipped (no mobile project yet).
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Server unit tests, with the coverage profile.
+      - if: needs.detect.outputs.server == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Server unit tests
+        if: needs.detect.outputs.server == 'true'
+        working-directory: server
+        run: |
+          go run gotest.tools/gotestsum@${GOTESTSUM_VERSION} \
+            --format testname \
+            --junitfile junit.xml \
+            --jsonfile test-results.json \
+            -- -race -covermode=atomic -coverprofile=coverage.out ./...
+
+      # report_step: publishes the results on the contribution (run summary and Checks tab).
+      - name: report_step
+        if: ${{ !cancelled() && hashFiles('server/test-results.json') != '' }}
+        working-directory: server
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          results = {}
+          for line in open("test-results.json"):
+              e = json.loads(line)
+              if e.get("Test") and e.get("Action") in ("pass", "fail", "skip"):
+                  results[(e["Package"], e["Test"])] = e["Action"]
+          count = {a: sum(1 for v in results.values() if v == a) for a in ("pass", "fail", "skip")}
+          print("## Server unit tests\n")
+          print(f"| Passed | Failed | Skipped |\n| --- | --- | --- |\n| {count['pass']} | {count['fail']} | {count['skip']} |\n")
+          failed = sorted(k for k, v in results.items() if v == "fail")
+          if failed:
+              print("### Failed tests\n")
+              for pkg, test in failed:
+                  print(f"- `{pkg}` {test}")
+          EOF
+      - name: Upload the coverage profile
+        if: ${{ !cancelled() && hashFiles('server/coverage.out') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-profile
+          path: |
+            server/coverage.out
+            server/junit.xml
+
+      # Web unit tests (Vitest runs once when CI=true).
+      - if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web unit tests
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+
+      # Mobile unit tests.
+      - if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Mobile unit tests
+        if: ${{ !cancelled() && needs.detect.outputs.mobile == 'true' }}
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter test
+
+  # 3. Tests, functional: the whole stack from Docker Compose. Blocking.
+  functional_job:
+    name: functional_job
+    needs: [detect, build_job, mobile]
+    if: ${{ !cancelled() && !failure() && needs.detect.outputs.compose == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare .env
+        run: |
+          if [ -f .env.example ]; then cp .env.example .env; else touch .env; fi
+      - name: Start the stack
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Wait for GET /health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/health; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "::error::GET http://localhost:8080/health did not answer within 120 seconds."
+          exit 1
+      - name: Install Hurl
+        if: hashFiles('tests/functional/**/*.hurl') != ''
+        run: |
+          curl -fsSLo hurl.deb "https://github.com/Orange-OpenSource/hurl/releases/download/${HURL_VERSION}/hurl_${HURL_VERSION}_amd64.deb"
+          sudo apt-get install -y ./hurl.deb
+      - name: Functional tests (Hurl)
+        if: hashFiles('tests/functional/**/*.hurl') != ''
+        run: |
+          hurl --test --variable base_url=http://localhost:8080 \
+            $(find tests/functional -name '*.hurl' | sort)
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  # 4. Coverage: coverage.html as a downloadable artifact, then the 80% gate. Blocking.
+  coverage_job:
+    name: coverage_job
+    needs: [detect, test_job]
+    if: ${{ !cancelled() && !failure() && needs.detect.outputs.server == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage-profile
+          path: server
+      - name: coverage_step
+        working-directory: server
+        run: go tool cover -html=coverage.out -o coverage.html
+      - name: Upload coverage.html
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: server/coverage.html
+      - name: Coverage gate
+        working-directory: server
+        run: |
+          total="$(go tool cover -func=coverage.out | awk '/^total:/ { sub("%", "", $3); print $3 }')"
+          echo "## Server coverage: ${total}% (minimum ${COVERAGE_MIN}%)" >> "$GITHUB_STEP_SUMMARY"
+          if awk -v t="$total" -v m="$COVERAGE_MIN" 'BEGIN { exit !(t + 0 < m + 0) }'; then
+            echo "::error::Server coverage is ${total}%, below the ${COVERAGE_MIN}% minimum."
+            exit 1
+          fi
+          echo "Server coverage is ${total}%."
+
+  # 5. Mirror (AREA-3): push main, with the same commits, to the mirror once everything above passed.
+  # Secrets: GIT_SSH_PRIVATE_KEY, FULL_MIRROR_URL (or MIRROR_URL), the mirror SSH URL.
+  # Optional variable MIRROR_KNOWN_HOSTS: known_hosts lines for a mirror not on github.com.
+  mirror_job:
+    name: mirror_job
+    needs: [build_job, mobile, test_job, functional_job, coverage_job]
+    if: ${{ !cancelled() && !failure() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      # auth_step: the key comes from repository secrets only.
+      - name: auth_step
+        id: auth
+        env:
+          MIRROR_SSH_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          MIRROR_REPOSITORY: ${{ secrets.FULL_MIRROR_URL || secrets.MIRROR_URL }}
+          MIRROR_KNOWN_HOSTS: ${{ vars.MIRROR_KNOWN_HOSTS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$MIRROR_SSH_KEY" ]; then
+            echo "::error::Secret GIT_SSH_PRIVATE_KEY is not set. Add the private key in Settings > Secrets and variables > Actions > Secrets."
+            exit 1
+          fi
+          if [ -z "$MIRROR_REPOSITORY" ]; then
+            echo "::error::Secret FULL_MIRROR_URL (or MIRROR_URL) is not set. Add the mirror SSH URL, such as git@github.com:<org>/<repo>.git, in Settings > Secrets and variables > Actions > Secrets."
+            exit 1
+          fi
+          if [[ "$MIRROR_REPOSITORY" =~ ^[A-Za-z0-9._-]+@([A-Za-z0-9.-]+):[^/] ]] \
+            || [[ "$MIRROR_REPOSITORY" =~ ^ssh://[A-Za-z0-9._-]+@([A-Za-z0-9.-]+)/ ]]; then
+            host="${BASH_REMATCH[1]}"
+          else
+            echo "::error::FULL_MIRROR_URL (or MIRROR_URL) must be an SSH URL, such as git@github.com:<org>/<repo>.git."
+            exit 1
+          fi
+
+          ssh_dir="$RUNNER_TEMP/mirror-ssh"
+          mkdir -m 700 -p "$ssh_dir"
+          printf '%s\n' "$MIRROR_SSH_KEY" > "$ssh_dir/key"
+          chmod 600 "$ssh_dir/key"
+          if ! ssh-keygen -y -f "$ssh_dir/key" > /dev/null 2>&1; then
+            echo "::error::GIT_SSH_PRIVATE_KEY is not a valid private key, or it has a passphrase. Paste the whole private key, without a passphrase."
+            exit 1
+          fi
+
+          # Host key: pinned by MIRROR_KNOWN_HOSTS, or read from the GitHub API over HTTPS for github.com.
+          if [ -n "$MIRROR_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$MIRROR_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          elif [ "$host" = github.com ]; then
+            gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$ssh_dir/known_hosts"
+          else
+            echo "::error::Set the variable MIRROR_KNOWN_HOSTS to the known_hosts lines of $host (ssh-keyscan $host)."
+            exit 1
+          fi
+
+          echo "ssh_dir=$ssh_dir" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to the mirror
+        env:
+          MIRROR_REPOSITORY: ${{ secrets.FULL_MIRROR_URL || secrets.MIRROR_URL }}
+          SSH_DIR: ${{ steps.auth.outputs.ssh_dir }}
+        run: |
+          export GIT_SSH_COMMAND="ssh -i $SSH_DIR/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$SSH_DIR/known_hosts -o StrictHostKeyChecking=yes"
+          git push --force "$MIRROR_REPOSITORY" "$GITHUB_SHA:refs/heads/main"
+          remote_sha="$(git ls-remote "$MIRROR_REPOSITORY" refs/heads/main | cut -f1)"
+          if [ "$remote_sha" != "$GITHUB_SHA" ]; then
+            echo "::error::Mirror main is at $remote_sha, expected $GITHUB_SHA."
+            exit 1
+          fi
+          echo "Mirror main is at $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/mirror-ssh"
