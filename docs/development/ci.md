@@ -6,20 +6,28 @@ The pipeline runs on GitHub Actions ([ADR 0007](../decisions/0007-github-actions
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `ci.yml` | Every pull request, every push to `main` and `dev` | `lint_job`, `format_check`, `test_job`, `functional_job`, `build_job`, `apk_job`, `ios_job` |
+| `ci.yml` | Every pull request, every push to `main` and `dev` | `lint_job`, `build_job`, `mobile`, `test_job`, `functional_job`, `coverage_job`, `mirror_job` |
 | `mobile-build.yml` | Called by `ci.yml` and `release.yml` | `apk_job` (Ubuntu), `ios_job` (macOS) |
-| `release.yml` | Pull requests into `main` | `source_check`, then on merge: `release_job`, `publish` |
-| `mirror.yml` | Every push to `main` | `mirror_job` |
+| `source-check.yml` | Pull requests into `main` | `source_check` |
+| `release.yml` | Merge of a pull request into `main` | `release_job`, `publish` |
 
-A component is checked once its entry file exists: `server/go.mod`, `web/package.json`, `mobile/pubspec.yaml`, and a Compose file at the root for `functional_job`. Until then, its steps are skipped with a notice.
+A component is checked once its entry file exists: `server/go.mod`, `web/package.json`, `mobile/pubspec.yaml`, and a Compose file at the root for `functional_job`. Until then, its steps are skipped.
+
+## Order in `ci.yml`
+
+1. `lint_job`: linters and format checks. Non-blocking: errors show on the pull request, but nothing waits on it and the run still passes.
+2. `build_job` and `mobile`: server, web client, images, APK and iOS app. Blocking.
+3. `test_job` and `functional_job`: start once the builds pass. Blocking.
+4. `coverage_job`: uploads `coverage.html` and fails below 80%. Blocking.
+5. `mirror_job`: on a push to `main` only, once everything above passed.
 
 ## What each job checks
 
 | Job | Server | Web | Mobile |
 | --- | --- | --- | --- |
-| `lint_job` | golangci-lint (with `depguard`) | `npm run lint` | `flutter analyze` |
-| `format_check` | `gofmt -l` | `npm run format:check`, if the script exists | `dart format --set-exit-if-changed` |
-| `test_job` | `go test -race` with coverage, gate at 80% | `npm test` | `flutter test` |
+| `lint_job` | golangci-lint (with `depguard`), `gofmt -l` | `npm run lint`, `npm run format:check` if it exists | `flutter analyze`, `dart format --set-exit-if-changed` |
+| `test_job` | `go test -race` with a coverage profile | `npm test` | `flutter test` |
+| `coverage_job` | `coverage.html`, gate at 80% | | |
 | `build_job` | `go build ./...`, image build | `npm run build`, image build | |
 | `apk_job`, `ios_job` | | | Release APK, unsigned iOS build |
 
@@ -47,9 +55,34 @@ The merge then:
 | Settings, Secrets and variables, Actions, Secrets | `GIT_SSH_PRIVATE_KEY`: the private key, without a passphrase |
 | Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`, or `MIRROR_URL` when it is not set: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
 | Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
-| Settings, Branches, `main` | Required checks: `source_check`, `lint_job`, `format_check`, `test_job`, `build_job` |
-| Settings, Branches, `dev` | Required checks: `lint_job`, `format_check`, `test_job`, `build_job` |
+| Settings, Rules, Rulesets | Import `.github/rulesets/main.json` and `.github/rulesets/dev.json` (see below) |
 
 Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mirror`. `area-mirror.pub` is the deploy key, and `area-mirror` is the secret.
+
+## Branch rules
+
+`.github/rulesets/` holds one ruleset per protected branch. Both apply to everyone, admins included.
+
+| Rule | `main` | `dev` |
+| --- | --- | --- |
+| Direct push | blocked | blocked |
+| Changes only through a pull request | yes | yes |
+| Source branch | `release-x.x.x` only, so `dev` cannot merge | any |
+| Approvals, from someone other than the last pusher | 1 | 1 |
+| Review threads resolved before merge | yes | yes |
+| Force push and deletion | blocked | blocked |
+| Merge methods | merge commit only, for the changelog | merge, squash, rebase |
+| Required checks | `source_check`, `build_job`, `test_job`, `coverage_job` | `build_job`, `test_job`, `coverage_job` |
+
+To apply them, in Settings, Rules, Rulesets, choose New ruleset, then Import a ruleset, and pick the file. Or, as a repository admin:
+
+```bash
+gh api -X POST repos/lyzer-px/AREA/rulesets --input .github/rulesets/main.json
+gh api -X POST repos/lyzer-px/AREA/rulesets --input .github/rulesets/dev.json
+```
+
+`lint_job` is not required, so lint errors never block a merge.
+
+A ruleset cannot filter by source branch, so `source_check` does it. It runs on `pull_request_target`, from the copy of `source-check.yml` on `main`, so a pull request cannot change the check to pass.
 
 Add `functional_job`, `mobile / apk_job` and `mobile / ios_job` to the required checks once the Compose file and the Flutter project exist. A required check that never runs blocks every merge.
