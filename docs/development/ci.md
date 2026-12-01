@@ -8,7 +8,8 @@ The pipeline runs on GitHub Actions ([ADR 0007](../decisions/0007-github-actions
 | --- | --- | --- |
 | `ci.yml` | Every pull request, every push to `main` and `dev` | `lint_job`, `build_job`, `mobile`, `test_job`, `functional_job`, `coverage_job`, `mirror_job` |
 | `mobile-build.yml` | Called by `ci.yml` and `release.yml` | `apk_job` (Ubuntu), `ios_job` (macOS) |
-| `release.yml` | Pull requests into `main` | `source_check`, then on merge: `release_job`, `publish` |
+| `source-check.yml` | Pull requests into `main` | `source_check` |
+| `release.yml` | Merge of a pull request into `main` | `release_job`, `publish` |
 
 A component is checked once its entry file exists: `server/go.mod`, `web/package.json`, `mobile/pubspec.yaml`, and a Compose file at the root for `functional_job`. Until then, its steps are skipped.
 
@@ -64,7 +65,9 @@ Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mir
 
 | Rule | `main` | `dev` |
 | --- | --- | --- |
+| Direct push | blocked | blocked |
 | Changes only through a pull request | yes | yes |
+| Source branch | `release-x.x.x` only, so `dev` cannot merge | any |
 | Approvals, from someone other than the last pusher | 1 | 1 |
 | Review threads resolved before merge | yes | yes |
 | Force push and deletion | blocked | blocked |
@@ -79,5 +82,7 @@ gh api -X POST repos/lyzer-px/AREA/rulesets --input .github/rulesets/dev.json
 ```
 
 `lint_job` is not required, so lint errors never block a merge.
+
+A ruleset cannot filter by source branch, so `source_check` does it. It runs on `pull_request_target`, from the copy of `source-check.yml` on `main`, so a pull request cannot change the check to pass.
 
 Add `functional_job`, `mobile / apk_job` and `mobile / ios_job` to the required checks once the Compose file and the Flutter project exist. A required check that never runs blocks every merge.

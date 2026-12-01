@@ -1,14 +1,14 @@
 # Release automation (AREA-6, roadmap B14, SYS-RELEASE, ADR 0007).
-# - source_check: a pull request into main must come from a release-x.x.x branch.
-# - On merge of release-x.x.x into main: build and push the images tagged x.x.x,
-#   build the APK and the iOS app, and create the GitHub release x.x.x with the changelog.
+# source_check lives in source-check.yml.
+# On merge of release-x.x.x into main: build and push the images tagged x.x.x,
+# build the APK and the iOS app, and create the GitHub release x.x.x with the changelog.
 
 name: Release
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited, closed]
+    types: [closed]
 
 permissions:
   contents: read
@@ -17,26 +17,6 @@ env:
   RELEASE_BRANCH_PATTERN: '^release-([0-9]+\.[0-9]+\.[0-9]+)$'
 
 jobs:
-  source_check:
-    name: source_check
-    if: github.event.action != 'closed'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check the source branch
-        env:
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-        run: |
-          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
-            echo "::error::Pull requests into main must come from a branch of $GITHUB_REPOSITORY, not from $HEAD_REPO."
-            exit 1
-          fi
-          if ! [[ "$HEAD_REF" =~ $RELEASE_BRANCH_PATTERN ]]; then
-            echo "::error::Only a release-x.x.x branch can merge into main. This pull request comes from '$HEAD_REF'. Open it against dev instead."
-            exit 1
-          fi
-          echo "Source branch $HEAD_REF is a release branch (version ${BASH_REMATCH[1]})."
-
   version:
     name: version
     if: github.event.action == 'closed' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release-') && github.event.pull_request.head.repo.full_name == github.repository
