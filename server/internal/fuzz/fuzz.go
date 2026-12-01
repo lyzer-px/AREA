@@ -37,13 +37,14 @@ type Request struct {
 	Body        string `json:"body"`
 }
 
-// Failure is a request that crashed the server or got a 5xx, with the response.
+// Failure is a request that crashed the server, got a 5xx, or left GET /health not answering 200, with the response.
 type Failure struct {
 	Route    string  `json:"route"`
 	Request  Request `json:"request"`
 	Status   int     `json:"status"`
 	Panic    string  `json:"panic,omitempty"`
 	Response string  `json:"response"`
+	Health   int     `json:"health,omitempty"` // status of GET /health sent after the request
 }
 
 // Request builds a request for the route. Every path parameter gets param, escaped.
@@ -104,13 +105,28 @@ func Send(h http.Handler, in Request) (f Failure) {
 	return f
 }
 
-// Failed reports whether the result is a crash or a 5xx.
-func (f Failure) Failed() bool { return f.Panic != "" || f.Status >= 500 }
+// Failed reports whether the result is a crash, a 5xx, or a server that no longer answers GET /health.
+func (f Failure) Failed() bool {
+	return f.Panic != "" || f.Status >= 500 || (f.Health != 0 && f.Health != http.StatusOK)
+}
 
-// Check sends one request. On a crash or a 5xx it saves the input and the response
+// Run sends one request, then GET /health, so a request that kills the server is caught even when it got an answer.
+func Run(h http.Handler, in Request) Failure {
+	f := Send(h, in)
+	if !f.Failed() {
+		f.Health = Send(h, Request{Method: http.MethodGet, Target: "/health"}).Status
+	}
+	return f
+}
+
+func (f Failure) Error() string {
+	return fmt.Sprintf("%s %s: status %d, health %d %s", f.Request.Method, f.Request.Target, f.Status, f.Health, f.Panic)
+}
+
+// Check runs one request. On a failure it saves the input and the response
 // in dir/<route name>/<hash>.json and returns an error naming the file.
 func Check(h http.Handler, dir, name string, in Request) error {
-	f := Send(h, in)
+	f := Run(h, in)
 	if !f.Failed() {
 		return nil
 	}
@@ -127,7 +143,7 @@ func Check(h http.Handler, dir, name string, in Request) error {
 	if err := os.WriteFile(file, data, 0o644); err != nil {
 		return err
 	}
-	return fmt.Errorf("%s %s: status %d %s, saved to %s", in.Method, in.Target, f.Status, f.Panic, file)
+	return fmt.Errorf("%s, saved to %s", f.Error(), file)
 }
 
 // Replay sends a saved failure again and returns an error when it still fails.
@@ -140,8 +156,8 @@ func Replay(h http.Handler, file string) error {
 	if err := json.Unmarshal(data, &saved); err != nil {
 		return fmt.Errorf("%s: %w", file, err)
 	}
-	if f := Send(h, saved.Request); f.Failed() {
-		return fmt.Errorf("%s: %s %s still fails: status %d %s", file, saved.Request.Method, saved.Request.Target, f.Status, f.Panic)
+	if f := Run(h, saved.Request); f.Failed() {
+		return fmt.Errorf("%s: still fails: %s", file, f.Error())
 	}
 	return nil
 }

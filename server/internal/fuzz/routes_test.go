@@ -52,6 +52,10 @@ func fuzzRoute(f *testing.F, method, pattern string) {
 		if !ok {
 			t.Skip("not a valid HTTP request")
 		}
+		// A server already down would make every input look like a failure, so stop without saving.
+		if s := Send(h, Request{Method: http.MethodGet, Target: "/health"}).Status; s != http.StatusOK {
+			t.Fatalf("GET /health answered %d before this input: restart the server, then fuzz again", s)
+		}
 		if err := Check(h, failureDir, f.Name(), in); err != nil {
 			t.Fatal(err)
 		}
