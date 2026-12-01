@@ -121,3 +121,12 @@ Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decis
 - Each MVP route has one fuzz target.
 - A target sends random and malformed input, and checks that the server does not crash.
 - A failing input is saved with its response, so it can be replayed.
+
+### Run the fuzzer
+
+The harness is in `server/internal/fuzz/`. It has one target per route of the [MVP routes table](../architecture/interfaces.md#http-routes-mvp). Each target sends a random path parameter, query, content type and body. A target is skipped when `AREA_FUZZ_URL` is not set.
+
+1. Start the stack: `docker compose up --build`.
+2. From `server/`, fuzz one target: `AREA_FUZZ_URL=http://localhost:8080 go test -run '^$' -fuzz '^FuzzLogin$' -fuzztime 60s ./internal/fuzz`. Go fuzzes one target per run.
+3. A panic, a 5xx, a dropped connection (502) or a request longer than 10 seconds (504) stops the target. The input and the response are saved in `server/internal/fuzz/testdata/failures/<target>/<hash>.json`. Go also saves the input in `testdata/fuzz/<target>/`.
+4. Commit the saved files with the fix. `AREA_FUZZ_URL=http://localhost:8080 go test -run TestReplay ./internal/fuzz` sends each saved failure again, and fails while one still crashes or answers 5xx.
