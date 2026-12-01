@@ -1,8 +1,8 @@
 # Mirror of main (AREA-3, roadmap F3, ADR 0007).
 # Pushes main, with the same commits, to the team mirror repository over SSH.
 # Needs:
-#   - repository variable MIRROR_REPOSITORY: SSH URL of the mirror, e.g. git@github.com:<org>/<repo>.git
-#   - repository secret MIRROR_SSH_KEY: private key whose public key is a write deploy key on the mirror
+#   - repository secret FULL_MIRROR_URL (or MIRROR_URL): SSH URL of the mirror, e.g. git@github.com:<org>/<repo>.git
+#   - repository secret GIT_SSH_PRIVATE_KEY: private key whose public key is a write deploy key on the mirror
 #   - optional repository variable MIRROR_KNOWN_HOSTS: known_hosts lines for a mirror not on github.com
 
 name: Mirror
@@ -28,24 +28,24 @@ jobs:
       - name: auth_step
         id: auth
         env:
-          MIRROR_SSH_KEY: ${{ secrets.MIRROR_SSH_KEY }}
-          MIRROR_REPOSITORY: ${{ vars.MIRROR_REPOSITORY }}
+          MIRROR_SSH_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          MIRROR_REPOSITORY: ${{ secrets.FULL_MIRROR_URL || secrets.MIRROR_URL }}
           MIRROR_KNOWN_HOSTS: ${{ vars.MIRROR_KNOWN_HOSTS }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$MIRROR_SSH_KEY" ]; then
-            echo "::error::Secret MIRROR_SSH_KEY is not set. Add the private deploy key in Settings > Secrets and variables > Actions > Secrets."
+            echo "::error::Secret GIT_SSH_PRIVATE_KEY is not set. Add the private deploy key in Settings > Secrets and variables > Actions > Secrets."
             exit 1
           fi
           if [ -z "$MIRROR_REPOSITORY" ]; then
-            echo "::error::Variable MIRROR_REPOSITORY is not set. Add the mirror SSH URL, such as git@github.com:<org>/<repo>.git, in Settings > Secrets and variables > Actions > Variables."
+            echo "::error::Secret FULL_MIRROR_URL (or MIRROR_URL) is not set. Add the mirror SSH URL, such as git@github.com:<org>/<repo>.git, in Settings > Secrets and variables > Actions > Secrets."
             exit 1
           fi
           if [[ "$MIRROR_REPOSITORY" =~ ^[A-Za-z0-9._-]+@([A-Za-z0-9.-]+):[^/] ]] \
             || [[ "$MIRROR_REPOSITORY" =~ ^ssh://[A-Za-z0-9._-]+@([A-Za-z0-9.-]+)/ ]]; then
             host="${BASH_REMATCH[1]}"
           else
-            echo "::error::MIRROR_REPOSITORY must be an SSH URL, such as git@github.com:<org>/<repo>.git. Got '$MIRROR_REPOSITORY'."
+            echo "::error::FULL_MIRROR_URL (or MIRROR_URL) must be an SSH URL, such as git@github.com:<org>/<repo>.git."
             exit 1
           fi
 
@@ -54,7 +54,7 @@ jobs:
           printf '%s\n' "$MIRROR_SSH_KEY" > "$ssh_dir/key"
           chmod 600 "$ssh_dir/key"
           if ! ssh-keygen -y -f "$ssh_dir/key" > /dev/null 2>&1; then
-            echo "::error::MIRROR_SSH_KEY is not a valid private key, or it has a passphrase. Paste the whole private key, without a passphrase."
+            echo "::error::GIT_SSH_PRIVATE_KEY is not a valid private key, or it has a passphrase. Paste the whole private key, without a passphrase."
             exit 1
           fi
 
@@ -77,7 +77,7 @@ jobs:
 
       - name: Push main to the mirror
         env:
-          MIRROR_REPOSITORY: ${{ vars.MIRROR_REPOSITORY }}
+          MIRROR_REPOSITORY: ${{ secrets.FULL_MIRROR_URL || secrets.MIRROR_URL }}
           SSH_DIR: ${{ steps.auth.outputs.ssh_dir }}
         run: |
           export GIT_SSH_COMMAND="ssh -i $SSH_DIR/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$SSH_DIR/known_hosts -o StrictHostKeyChecking=yes"

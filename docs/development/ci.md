@@ -44,8 +44,8 @@ The merge then:
 | Where | What |
 | --- | --- |
 | Mirror repository, Settings, Deploy keys | The public key, with **Allow write access** checked |
-| Settings, Secrets and variables, Actions, Secrets | `MIRROR_SSH_KEY`: the private key, without a passphrase |
-| Settings, Secrets and variables, Actions, Variables | `MIRROR_REPOSITORY`: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
+| Settings, Secrets and variables, Actions, Secrets | `GIT_SSH_PRIVATE_KEY`: the private key, without a passphrase |
+| Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`, or `MIRROR_URL` when it is not set: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
 | Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
 | Settings, Branches, `main` | Required checks: `source_check`, `lint_job`, `format_check`, `test_job`, `build_job` |
 | Settings, Branches, `dev` | Required checks: `lint_job`, `format_check`, `test_job`, `build_job` |
