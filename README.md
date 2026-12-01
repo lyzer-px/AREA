@@ -81,8 +81,6 @@ The server is built in layers. Each layer uses only the layers below it, and the
 - Docker
 - Docker Compose
 
-> The Compose stack and the CI pipeline are still being built (AREA-56 and AREA-1). The commands below work once those land.
-
 ### Run the stack
 
 ```bash
