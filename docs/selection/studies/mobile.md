@@ -1,5 +1,14 @@
 # Mobile technology selection
 
+| | |
+|---|---|
+| **Status** | Decided - evidence not collected, scoring not done |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Edouard |
+| **Constraints** | [constraints](../../requirements/constraints.md) |
+| **Criteria** | [mobile](../criteria/mobile.md) |
+| **Decision** | [ADR 0006](../../decisions/0006-flutter-mobile-client.md) |
+
 The mobile client is decided: Flutter, native for Android and iOS. iOS is built from day 1, alongside Android. This page records the choice and the evidence still to collect.
 
 ## Criteria
@@ -53,3 +62,11 @@ Results are added to the table above.
 ## Open points
 
 - Measured results for the proof of concept, not done yet.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version. Open points resolved. | Liam |
+| 2026-11-30 | Web client reference updated to Next.js. | Liam |
+| 2026-12-01 | Moved from `docs/study/` to `docs/selection/studies/`. | Jean-Marc |

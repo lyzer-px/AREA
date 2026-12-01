@@ -1,5 +1,14 @@
 # Persistence technology selection
 
+| | |
+|---|---|
+| **Status** | Decided - evidence not collected, scoring not done |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Jean-Marc |
+| **Constraints** | [constraints](../../requirements/constraints.md) |
+| **Criteria** | [persistence](../criteria/persistence.md) |
+| **Decision** | [ADR 0002](../../decisions/0002-postgresql.md) |
+
 The database is decided: PostgreSQL ([ADR 0002](../../decisions/0002-postgresql.md)). This page compares the options against the team's criteria. It adds the hosted option Supabase, and compares SQL with NoSQL. The decision does not change.
 
 ## Criteria
@@ -96,3 +105,11 @@ Results are added to the table above.
 ## Open points
 
 - Measured results for the proof of concept, not done yet.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version, evaluated against performance, ease of writing and documentation. Open points resolved. | Liam |
+| 2026-11-30 | Supabase and SQL versus NoSQL compared, PostgreSQL 19 chosen for Docker Compose, criteria reordered. | Liam |
+| 2026-12-01 | Moved from `docs/study/` to `docs/selection/studies/`. | Jean-Marc |

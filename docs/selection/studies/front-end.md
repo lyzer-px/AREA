@@ -1,5 +1,14 @@
 # Front-end technology selection
 
+| | |
+|---|---|
+| **Status** | Decided - evidence not collected, scoring not done |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Lucas |
+| **Constraints** | [constraints](../../requirements/constraints.md) |
+| **Criteria** | [web](../criteria/web.md) |
+| **Decision** | [ADR 0008](../../decisions/0008-react-web-client.md), [ADR 0013](../../decisions/0013-nextjs-web-client.md) |
+
 The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](mobile.md). This page compares the options for the web client, which hosts the workflow builder. The choice is React with TypeScript, on Next.js for server-side rendering ([ADR 0008](../../decisions/0008-react-web-client.md), [ADR 0013](../../decisions/0013-nextjs-web-client.md)).
 
 ## Criteria
@@ -122,3 +131,11 @@ Points to watch:
 ## Open points
 
 - Measured results for the proof of concept, not done yet.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version, evaluated against performance, ease of writing and documentation. Open points resolved. | Liam |
+| 2026-11-30 | Web client moved to Next.js, session cookie decided, five web and five mobile frameworks compared, criteria reordered. | Liam |
+| 2026-12-01 | Moved from `docs/study/` to `docs/selection/studies/`. | Jean-Marc |

@@ -1,5 +1,12 @@
 # Additional features
 
+| | |
+|---|---|
+| **Status** | Selected - can be revised once, at the MVP |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Liam |
+| **Constraints** | [constraints](constraints.md), section 7 |
+
 Each group selects additional features from the catalogue. The selection is decided and justified at the Plan milestone, and can be revised once at the MVP milestone. Points come from each feature's category: 1 is small, 2 is medium, 3 is large.
 
 The selection is spread across two domains: systems (SYS) and engineering (ENG).
@@ -62,3 +69,11 @@ A feature counts as delivered only when all of its criteria can be observed.
 - Missing services are reported by name.
 - Invalid JSON is rejected.
 - The JSON format is documented and versioned.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version. Owners assigned, copy-and-paste templates added, CI and release decisions and branch model applied. | Liam |
+| 2026-12-01 | Ban and account emails added to ENG-ADMIN. | Liam |
+| 2026-12-01 | Moved from `docs/planning/features.md`. | Jean-Marc |

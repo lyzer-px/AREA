@@ -1,6 +1,12 @@
 # Back-end benchmark: Gin, FastAPI, Actix Web
 
-Study: [back-end](../studies/back-end.md). Plan: [poc-evidence](../../planning/poc-evidence.md). Run on 2026-11-30.
+| | |
+|---|---|
+| **Status** | Measured on 2026-11-30 |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Jean-Marc |
+| **Study** | [back-end](../studies/back-end.md) |
+| **Plan** | [poc-evidence](../../planning/poc-evidence.md) |
 
 All three options were measured with the same route, load tool, settings and machine, in one session.
 
@@ -168,3 +174,10 @@ The benchmark supports the choice of Go on performance. It does not show the oth
 ## Code
 
 The PoC code is not committed to the repository, as the PoC rules require. It is kept outside the repository in the test environment.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-30 | Results for FastAPI and Actix Web, then Gin with all three options run again, then judgments and reasons for choosing Go. | Liam |
+| 2026-12-01 | Moved from `docs/benchmark/` to `docs/selection/benchmarks/`. | Jean-Marc |

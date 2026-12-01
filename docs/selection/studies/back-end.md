@@ -1,5 +1,14 @@
 # Back-end technology selection
 
+| | |
+|---|---|
+| **Status** | Decided - scoring not done |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Jean-Marc |
+| **Constraints** | [constraints](../../requirements/constraints.md) |
+| **Criteria** | [backend](../criteria/backend.md) |
+| **Decision** | [ADR 0001](../../decisions/0001-go-server.md), [ADR 0005](../../decisions/0005-gin-http-framework.md) |
+
 The server language and HTTP framework are decided: Go with Gin ([ADR 0001](../../decisions/0001-go-server.md), [ADR 0005](../../decisions/0005-gin-http-framework.md)). This page compares the options against the team's criteria.
 
 ## Criteria
@@ -80,3 +89,12 @@ Sources:
 ## Open points
 
 - Team experience with each option.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version, then evaluated against performance, ease of writing and documentation. | Liam |
+| 2026-11-30 | Benchmark results for FastAPI, Actix Web and Gin added. | Liam |
+| 2026-11-30 | Comparison of the ways to organize a web API added. | Liam |
+| 2026-12-01 | Moved from `docs/study/` to `docs/selection/studies/`. | Jean-Marc |

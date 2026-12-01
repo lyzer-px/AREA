@@ -1,5 +1,12 @@
 # Coverage
 
+| | |
+|---|---|
+| **Status** | Draft - to be reviewed by the whole team |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Jean-Marc |
+| **Constraints** | [constraints](constraints.md) |
+
 This page says where each requirement is covered. The **Covered in** column names the page that says how it is met.
 
 A requirement that [constraints](constraints.md) already states appears here by its ID only. The rest are written in full, because no other page lists them.
@@ -53,3 +60,11 @@ A requirement that [constraints](constraints.md) already states appears here by 
 IDs missing from the sequences were replaced by a constraint. They are not reused.
 
 The work that meets each requirement is in the [roadmap](../planning/roadmap.md).
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version of the requirements page, aligned with the plan, the board and the ADRs. | Liam |
+| 2026-11-30 | Open architecture points decided and recorded as ADRs. | Liam |
+| 2026-12-01 | Moved from `docs/architecture/requirements.md`. Requirements already stated in the constraints are listed by ID only. | Jean-Marc |
