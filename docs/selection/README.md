@@ -20,7 +20,7 @@ This folder says **how we choose our technologies, and what we compared**. What 
 
 | Layer | Criteria | Study | Evidence | Scores | Decision |
 | --- | --- | --- | --- | --- | --- |
-| Back-end | [Draft](criteria/backend.md) | [back-end](studies/back-end/README.md) | [Rust spike](studies/back-end/rust/README.md) run. [Benchmark](studies/back-end/benchmark.md) to be redone | None | [ADR 0001](../decisions/0001-go-server.md), [ADR 0005](../decisions/0005-gin-http-framework.md) |
+| Back-end | [Draft](criteria/backend.md) | [back-end](studies/back-end/README.md) | Spikes run for [Rust](studies/back-end/rust/README.md), [Python](studies/back-end/python/README.md) and [Go](studies/back-end/go/README.md). [Benchmark](studies/back-end/benchmark.md) on `/ping` | None | [ADR 0001](../decisions/0001-go-server.md), [ADR 0005](../decisions/0005-gin-http-framework.md) |
 | Persistence | [Draft](criteria/persistence.md) | [persistence](studies/persistence/README.md) | Not done | None | [ADR 0002](../decisions/0002-postgresql.md) |
 | Web | [Draft](criteria/web.md) | [front-end](studies/front-end/README.md) | Not done | None | [ADR 0008](../decisions/0008-react-web-client.md), [ADR 0013](../decisions/0013-nextjs-web-client.md) |
 | Mobile | [Draft](criteria/mobile.md) | [mobile](studies/mobile/README.md) | Not done | None | [ADR 0006](../decisions/0006-flutter-mobile-client.md) |

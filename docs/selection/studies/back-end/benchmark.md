@@ -1,179 +1,88 @@
-# Back-end benchmark: Gin, FastAPI, Actix Web
+# Back-end benchmark: Axum, FastAPI, Gin
 
 | | |
 |---|---|
-| **Status** | To be redone - measured on 2026-11-30 |
-| **Last updated** | 2026-12-01 |
+| **Status** | Measured on 2026-12-02 - information only, not scored |
+| **Last updated** | 2026-12-02 |
 | **Owner** | Jean-Marc |
 | **Study** | [back-end](README.md) |
-| **Plan** | [poc-evidence](../../../planning/poc-evidence.md) |
+| **Spikes** | [Rust](rust/README.md), [Python](python/README.md), [Go](go/README.md) |
+| **Tools** | [bench](bench/README.md) |
 
-All three options were measured with the same route, load tool, settings and machine, in one session.
+This page measures how many requests per second each back-end spike serves, and how fast. Raw performance is deliberately not a criterion ([backend criteria](../../criteria/backend.md#deliberately-not-a-criterion)): AREA mostly waits on third-party APIs, so these numbers inform the choice but are not scored.
+
+All three servers were measured with the same route, load tool, settings and machine, in one session, from the images built in the spikes, with no code change.
 
 ## Result summary
 
-| Measure | Gin | FastAPI | Actix Web |
+| Measure (median of 3 runs) | Rust + Axum | Python + FastAPI | Go + Gin + Huma |
 | --- | --- | --- | --- |
-| Requests per second, `GET /rows/1` (median of 3 runs) | 23 265 | 2 651 | 14 226 |
-| Mean latency at 50 connections (median of 3 runs) | 2.147 ms | 18.860 ms | 3.512 ms |
-| Lines of code, whole server file (non-blank) | 79 | 36 | 62 |
-| Minutes to write both routes | Not measured | Not measured | Not measured |
+| Requests per second, `GET /ping` | 12 366 | 939 | 8 277 |
+| Mean latency at 50 connections | 4.0 ms | 53.2 ms | 6.0 ms |
+| p99 latency | 9.8 ms | 102.0 ms | 22.5 ms |
+| Memory under load (during run 3) | 19.9 MiB | 55.2 MiB | 9.1 MiB |
+| Wrong answers or errors (all runs) | 0 of 1 153 020 | 0 of 89 424 | 0 of 754 823 |
 
-Relative to FastAPI, Actix Web served about 5.4 times the requests per second and Gin about 8.8 times. Gin served about 1.6 times the requests per second of Actix Web. These numbers compare the options on one small machine. They do not predict production load.
+Rust served about 1.5 times the requests per second of Go, and about 13 times those of Python. Go served about 9 times those of Python. On this machine, the run-to-run spread was 9 to 18 %, so only differences larger than that mean something.
 
 ## Setup
 
 | Item | Value |
 | --- | --- |
-| Machine | 2 vCPU Intel Xeon @ 2.30 GHz, 1 thread per core, 7.8 GiB RAM, Linux 6.18 (sandbox VM) |
-| Database | PostgreSQL 17.9 (pgembed binaries), database `poc`, table `poc_rows`. One instance for all servers |
-| Pool | min 2, max 10 connections, in each server |
-| Request | `GET /rows/1`. The same row for every run |
-| Load tool | oha 1.17.0, run on the same machine as the servers |
-| Load settings | 50 connections. 5 s warm-up, then 3 runs of 30 s. The median is kept |
+| Machine | Laptop, Intel Core i5-5300U @ 2.30 GHz, 2 cores with 2 threads each, 7.6 GiB RAM, Linux 7.0. A desktop session and two unrelated containers were running |
+| Servers | The spike images, unchanged: `spike-rust` (`6adf2cbeff08`), `spike-python` (`6c94a85028e9`), `spike-go` (`73c7378e07e8`) |
+| Server limits | One container at a time, pinned to one physical core (`--cpuset-cpus=0,2`), with `--memory=512m` |
+| Request | `GET /ping`, which returns `{"status":"ok"}`. No database, no input |
+| Load tool | `loadgen`, a small Go program using only the standard library, written for this run ([bench](bench/README.md)). It checks the status and body of every response. No load tool was installed on the machine |
+| Load tool limits | Pinned to the other physical core (`taskset -c 1,3`) |
+| Load settings | 50 keep-alive connections. 5 s warm-up, then 3 runs of 30 s. The median is kept |
 
-The team's testing page names k6. k6 could not be downloaded in the test environment, so oha was used. A k6 run is needed to compare with the testing page.
+Each server runs with the defaults of its spike: Tokio's multi-threaded runtime for Rust, one Uvicorn process with its access log on for Python, and the Go runtime defaults with `GIN_MODE=release` and no request log for Go. Nothing was tuned.
 
 ## Commands
 
-| Server | Start command | Notes |
-| --- | --- | --- |
-| FastAPI | `.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8001 --no-access-log` | 1 process (default). Access log off |
-| Actix Web | `cargo build --release`, then `./target/release/poc-actix` (port 8003) | 2 workers (default, one per core). No request log by default |
-| Gin | `go build -o poc-gin .`, then `GIN_MODE=release ./poc-gin` (port 8002) | Go runtime default. `gin.New()` with recovery only, no request logger |
+```sh
+# from docs/selection/studies/back-end/bench/
+./run.sh
+```
 
-Load command, for each server and each run:
+For each server, `run.sh` runs:
 
-`oha -z 30s -c 50 --no-tui --output-format json http://127.0.0.1:PORT/rows/1`
+```sh
+docker run -d --name bench-<tech> --cpuset-cpus=0,2 --memory=512m -p 127.0.0.1:<port>:8080 spike-<tech>
+taskset -c 1,3 ./loadgen -url http://127.0.0.1:<port>/ping -c 50 -d 5s -body '{"status":"ok"}'     # warm-up, discarded
+taskset -c 1,3 ./loadgen -url http://127.0.0.1:<port>/ping -c 50 -d 30s -body '{"status":"ok"}'    # 3 times
+```
 
-The warm-up uses `-z 5s` with the same options and its output is discarded.
+Memory under load was read with `docker stats --no-stream` 20 s into run 3. `run.sh` does not take that reading.
 
 ## Results
 
-| Server | Run 1 (req/s) | Run 2 (req/s) | Run 3 (req/s) | Median (req/s) | Mean latency, median | Success |
-| --- | --- | --- | --- | --- | --- | --- |
-| Gin | 23 742.0 | 20 542.6 | 23 264.8 | 23 264.8 | 2.147 ms | 100 % |
-| Actix Web | 14 225.8 | 14 007.7 | 14 724.0 | 14 225.8 | 3.512 ms | 100 % |
-| FastAPI | 2 778.0 | 2 641.5 | 2 651.0 | 2 651.0 | 18.860 ms | 100 % |
+| Server | Run 1 (req/s) | Run 2 (req/s) | Run 3 (req/s) | Median (req/s) | Mean latency, median | p99, median | CPU during run 3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Rust + Axum | 12 143.7 | 12 366.0 | 13 921.1 | 12 366.0 | 4.04 ms | 9.77 ms | 131 % |
+| Go + Gin + Huma | 8 052.3 | 8 829.1 | 8 277.1 | 8 277.1 | 6.04 ms | 22.50 ms | 95 % |
+| Python + FastAPI | 1 102.7 | 932.0 | 939.3 | 939.3 | 53.16 ms | 101.95 ms | 104 % |
 
-Raw oha output for each run is in the test environment (`results/*_run*.json`). It is not committed.
-
-### Earlier run, same machine
-
-An earlier run on the same day, with FastAPI and Actix Web only, gave a median of 2 803 req/s for FastAPI and 14 602 req/s for Actix Web. The gap between the two runs is the run-to-run variation on this machine. Compare the options within the same run.
+100 % CPU is one hardware thread; the server's core has two.
 
 ## Same response check
 
-The PoC rule is that all routes return the same response to the same request.
-
-| Request | FastAPI | Actix Web | Gin | Same |
-| --- | --- | --- | --- | --- |
-| `GET /rows/1` | 200 `{"id":1,"name":"seed","value":42}` | 200, same body | 200, same body | Yes |
-| `GET /rows/999` | 404 `{"error":"not found"}` | 404, same body | 404, same body | Yes |
-| `POST /rows` with `{"name":"seed","value":42}` | 201, one new row | 201, one new row | 201, one new row | Body shape yes. `id` differs because all servers share one sequence |
-
-## Measures
-
-### Lines of code
-
-Count of non-blank lines in the server file. This includes imports, models, route handlers and setup.
-
-| Server | File | Lines |
-| --- | --- | --- |
-| FastAPI | `app.py` | 36 |
-| Actix Web | `src/main.rs` | 62 |
-| Gin | `main.go` | 79 |
-
-### Minutes to write
-
-Not measured. An AI agent wrote all the code, so the time it took does not show how long a developer would take. No value is recorded.
-
-### Documentation used per step
-
-These are the official references for each step. In this run they were used from memory and were not opened, so no page was checked line by line. Each step was checked by running the server and comparing the responses.
-
-| Step | Documentation | Opened in this run |
-| --- | --- | --- |
-| FastAPI routes, models, lifespan | fastapi.tiangolo.com (path operations, lifespan events) | No |
-| FastAPI database access | magicstack.github.io/asyncpg (pools, `fetchrow`) | No |
-| Actix Web handlers, `Data`, `Json`, `HttpServer` | actix.rs/docs | No |
-| Actix Web database access | docs.rs/sqlx (`PgPoolOptions`, `query_as`, `FromRow`) | No |
-| Gin routes and JSON | gin-gonic.com/docs | No |
-| Gin database access | pkg.go.dev/github.com/jackc/pgx/v5 | No |
-
-### Ease of writing and documentation
-
-These are judgments, not test results. The documentation pages were not opened, so the documentation ratings must be checked against the official docs.
-
-| Criterion | FastAPI | Actix Web | Gin |
-| --- | --- | --- | --- |
-| Ease of writing (judgment) | Easiest of the three. Least code: 36 lines | Hardest of the three. Rust ownership and async. 62 lines | Simple language, verbose error handling. Easier than Rust (team judgment). 79 lines |
-| Documentation (judgment, to verify) | Detailed docs with tutorials | Docs and examples exist. Learning material thinner than for Go and Python (team study, to verify) | Strong official Go docs. Gin has a guide and examples |
-
-Line count does not show Go as easier than Rust in this PoC: Gin's file is 79 lines, and Actix Web's is 62. The team's reason for Go rests on its own judgment, not on this count.
-
-#### Observations from this run
-
-Recorded as observations from this run, not scored.
-
-| Option | Observation |
-| --- | --- |
-| FastAPI | Worked on the first run. Pinned versions: FastAPI 0.165.0, asyncpg 0.32.0, uvicorn 0.55.0, pydantic 2.14.4 |
-| Actix Web | `FromRow` needed the sqlx `macros` feature. Release build took 2 m 46 s on this machine, while oha was building in parallel. Versions: actix-web 4.20.0, sqlx 0.8.6, Rust 1.97.0 |
-| Gin | Needed extra module mappings before it compiled (see below). Versions: Gin 1.10.1, pgx 5.7.5, Go 1.24.7. The latest Gin needs Go 1.25, so 1.10.1 was pinned |
-
-## Gin build and module sources
-
-Gin was built from the official module sources, with one change to how they were fetched.
-
-- The default Go module proxy (`proxy.golang.org`) and `golang.org` were blocked in the test environment. The proxy refused requests for these hosts, and later refused them entirely.
-- Modules were fetched directly from GitHub with `GOPROXY=direct`.
-- Some modules are hosted under vanity paths that the test environment could not reach. These were mapped to their GitHub repositories with `go mod replace`:
-
-| Module path | Replaced with |
-| --- | --- |
-| `golang.org/x/arch` | `github.com/golang/arch` v0.8.0 |
-| `golang.org/x/sys` | `github.com/golang/sys` v0.20.0 |
-| `golang.org/x/crypto` | `github.com/golang/crypto` v0.37.0 |
-| `golang.org/x/text` | `github.com/golang/text` v0.24.0 |
-| `golang.org/x/net` | `github.com/golang/net` v0.25.0 |
-| `golang.org/x/sync` | `github.com/golang/sync` v0.13.0 |
-| `google.golang.org/protobuf` | `github.com/protocolbuffers/protobuf-go` v1.34.1 |
-| `gopkg.in/yaml.v3` | `github.com/go-yaml/yaml` v3.0.1+incompatible |
-| `gopkg.in/check.v1` | `github.com/go-check/check` (commit 20d25e280405) |
-| `nullprogram.com/x/optparse` | `github.com/skeeto/optparse-go` v1.0.0 |
-| `rsc.io/pdf` | `github.com/rsc/pdf` v0.1.1 |
-
-The GitHub copies are the sources published by the same projects. Checksums were not checked against `sum.golang.org` (`GOSUMDB=off`), so the module hashes are not independently verified. Gin and pgx themselves are the pinned versions, Gin v1.10.1 and pgx v5.7.5.
-
-The Gin source is `main.go`, with the same two routes, in the test environment. It is not committed.
-
-## Conclusion
-
-The team chose Go with Gin ([ADR 0005](../../../decisions/0005-gin-http-framework.md)). This benchmark covers the three reasons the team gives:
-
-| Reason | Evidence | Status |
-| --- | --- | --- |
-| Best performance | Gin had the highest request rate in this run, 23 265 req/s | Measured, one route |
-| Easier to develop than Rust | Team judgment, see the study page. The PoC line count does not show it (Gin 79 lines, Actix Web 62) | Judgment, not measured |
-| Goroutines run several workflows at once | Each request runs in its own goroutine. Concurrent workflows were not tested, since the benchmark uses one route and one client group | Design reason, not measured |
-
-The benchmark supports the choice of Go on performance. It does not show the other two reasons. The Options table in the study page still lists Rust as highest for performance. This run measured Gin above Actix Web, so the team needs to update that cell.
+All three servers return `{"status":"ok"}` with status 200 on every request. Go's body ends with a newline, which `loadgen` ignores when it compares bodies.
 
 ## Limits
 
-- Ease-of-writing and documentation ratings are judgments, not measurements.
-- The load tool and the servers share 2 vCPUs. Use the numbers to compare the options, not as absolute speeds. Go runs one process using both cores, and Actix Web uses two workers. Both compete with oha for the same cores.
-- Each server uses its framework's default worker setup. Nothing was tuned.
-- FastAPI and Gin run without a request log, to match Actix Web's default of no request log.
-- Gin's modules came from GitHub mirrors with checksums not verified (see above).
-- Run-to-run variation on this machine is about 3 to 6 %, based on the two sessions. Differences smaller than that are not meaningful.
-- Malformed request bodies get different error codes: FastAPI returns 422, Actix Web returns 400, and Gin returns 400. This was not benchmarked.
-- One endpoint, one row, one machine, one day.
+- One route that does no work: no database, no input, no call to another service. It measures the framework and the runtime, not AREA's workload.
+- Defaults, not tuned. Python runs one Uvicorn process and logs every request; more workers or no access log would change its number. Rust and Go use both threads of their core.
+- The load generator runs on the same machine, on the other core. The machine also ran a desktop session, so the numbers compare the servers with each other, not as absolute speeds.
+- `loadgen` was written for this run and is not a reviewed load tool. Its numbers are not directly comparable with oha or k6.
+- One machine, one session, one day. Run-to-run spread: 14 % for Rust, 18 % for Python, 9 % for Go.
 
-## Code
+## Earlier run, 2026-11-30
 
-The PoC code is not committed to the repository, as the PoC rules require. It is kept outside the repository in the test environment.
+The previous version of this page measured another set of servers: Actix Web, FastAPI and Gin, on `GET /rows/1` reading one row from PostgreSQL, with oha 1.17.0 on a 2 vCPU virtual machine. Gin came first (23 265 req/s), then Actix Web (14 226), then FastAPI (2 651). Its code is in [`poc/`](../../../../poc/), and the full page is in git history (commit `cb41204`).
+
+Do not compare its numbers with this run: the frameworks (Actix Web, not Axum; Gin without Huma), the route, the database, the machine and the load tool all differ. The ranking of Rust and Go is reversed between the two runs, so neither run supports a claim that one of them is faster in general.
 
 ## Changelog
 
@@ -181,3 +90,4 @@ The PoC code is not committed to the repository, as the PoC rules require. It is
 |---|---|---|
 | 2026-11-30 | Results for FastAPI and Actix Web, then Gin with all three options run again, then judgments and reasons for choosing Go. | Liam |
 | 2026-12-01 | Moved from `docs/benchmark/back-end.md`. To be redone. | Jean-Marc |
+| 2026-12-02 | Redone on the three spike images (Axum, FastAPI, Gin with Huma) on `GET /ping`. The run of 2026-11-30 is summarized as history. | Jean-Marc |

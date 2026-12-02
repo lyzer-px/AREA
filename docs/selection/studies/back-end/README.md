@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | In progress - spikes and scoring not finished |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-02 |
 | **Owner** | Jean-Marc |
 | **Constraints** | [constraints](../../../requirements/constraints.md) |
 | **Criteria** | [backend](../../criteria/backend.md) |
@@ -27,9 +27,9 @@ This folder collects the evidence on each stack. It does not compare or choose: 
 
 | Stack | Language | Framework | Spike |
 | --- | --- | --- | --- |
-| [go/](go/README.md) | Go | Gin | Not run |
-| [python/](python/README.md) | Python | FastAPI | Not run |
-| [rust/](rust/README.md) | Rust | Axum | Run |
+| [go/](go/README.md) | Go | Gin, with Huma for OpenAPI | Run: 11 / 11 |
+| [python/](python/README.md) | Python | FastAPI | Run: 11 / 11 |
+| [rust/](rust/README.md) | Rust | Axum | Run: 11 / 11 |
 
 ## Pages
 
@@ -37,7 +37,8 @@ This folder collects the evidence on each stack. It does not compare or choose: 
 | --- | --- |
 | [go/](go/README.md), [python/](python/README.md), [rust/](rust/README.md) | What was tested with each stack, how to run it, and what was observed |
 | [distance.md](distance.md) | The protocol of the spikes, and how far each one went |
-| [benchmark.md](benchmark.md) | Performance measurements, to be redone |
+| [benchmark.md](benchmark.md) | Requests per second and latency of the three spikes on `GET /ping`, for information |
+| [bench/](bench/README.md) | The load generator and script that produced the benchmark |
 | [Criteria](../../criteria/backend.md) | What each stack is scored on |
 | [Scoring](../../scoring/README.md) | The comparison and the recommendation |
 
@@ -50,3 +51,4 @@ This folder collects the evidence on each stack. It does not compare or choose: 
 | 2026-11-30 | Comparison of the ways to organize a web API added. | Liam |
 | 2026-12-01 | Moved from `docs/study/back-end.md`. | Jean-Marc |
 | 2026-12-01 | Comparison and choice removed: they are done in scoring. The page presents the context, the stacks and the links. | Jean-Marc |
+| 2026-12-02 | The three spikes run. Benchmark redone on them; its tools added in `bench/`. | Jean-Marc |
