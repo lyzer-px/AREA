@@ -107,7 +107,7 @@ Sub-points to consider when scoring:
 
 **Bias warning:** the spike author's prior experience strongly affects this score (see T1, T2). Each scorer states their own experience with the candidate next to their score.
 
-**Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from `SPIKE.md`); quality of the official documentation for the problems met.
+**Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from the spike's `README.md`); quality of the official documentation for the problems met.
 
 ---
 

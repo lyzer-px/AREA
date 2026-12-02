@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft - to be locked by the whole team before any scoring |
-| **Last updated** | 2026-11-30 |
+| **Last updated** | 2026-12-01 |
 | **Owner** | Jean-Marc |
 
 ## Purpose
@@ -47,34 +47,34 @@ A score must be backed by evidence. "I think" is not evidence. Evidence comes in
 
 | Rank | Kind | Where it lives | Example |
 |---|---|---|---|
-| 1 | **Exploratory code**: something we built and ran ourselves | `spikes/<technology>/<exploration>/` | A job queue built on `SELECT ... FOR UPDATE SKIP LOCKED` with two workers, showing no job is taken twice |
-| 2 | **Measurement**: a number produced by a command we can rerun | The `SPIKE.md` of the code it was measured on | Image size, idle memory, dependency audit output |
+| 1 | **Exploratory code**: something we built and ran ourselves | `studies/<layer>/<technology>/<exploration>/` | A job queue built on `SELECT ... FOR UPDATE SKIP LOCKED` with two workers, showing no job is taken twice |
+| 2 | **Measurement**: a number produced by a command we can rerun | The `README.md` of the technology it was measured on | Image size, idle memory, dependency audit output |
 | 3 | **Documentation**: an official page, cited with its link and the date it was read | The scoring sheet, next to the score | The framework's documentation stating that output is escaped by default |
 
 Rules:
 
 - **Prefer code.** Whenever a criterion can be checked by running something, a documentation citation alone is not enough. The "evidence to collect" lines in each criteria file list what can be checked in code.
-- **One folder per technology.** All exploratory code for a technology lives under `spikes/<technology>/`, one subfolder per exploration:
-  - the **common target** reached by every candidate of the layer, checked with the same verification commands (e.g. `spikes/go/server/`), which makes the candidates comparable;
-  - any **concept** tested with that technology (e.g. `spikes/postgres/dedup/` for event deduplication with a unique constraint, `spikes/flutter/oidc-login/` for Google login with PKCE).
-- **Every technology folder is documented.** `spikes/<technology>/SPIKE.md` has one section per exploration, stating what was tested, how to run it, what was observed and what it proves. Code that no section describes does not count as evidence, because nobody else can check what it shows.
-- **Every exploration is reproducible.** Anyone in the team can run it from its `SPIKE.md`, ideally with one command (`docker compose up` or a script). Evaluators may ask to see any claim demonstrated live.
+- **One folder per technology.** All exploratory code for a technology lives under `studies/<layer>/<technology>/`, one subfolder per exploration:
+  - the **common target** reached by every candidate of the layer, checked with the same verification commands (e.g. `studies/back-end/go/server/`), which makes the candidates comparable;
+  - any **concept** tested with that technology (e.g. `studies/persistence/postgres/dedup/` for event deduplication with a unique constraint, `studies/mobile/flutter/oidc-login/` for Google login with PKCE).
+- **Every technology folder is documented.** `studies/<layer>/<technology>/README.md` has one section per exploration, stating what was tested, how to run it, what was observed and what it proves. Code that no section describes does not count as evidence, because nobody else can check what it shows.
+- **Every exploration is reproducible.** Anyone in the team can run it from its `README.md`, ideally with one command (`docker compose up` or a script). Evaluators may ask to see any claim demonstrated live.
 - **Link scores to evidence.** In a scoring sheet, each score points to the exploration, measurement or page that supports it.
 
 ### Where the files go
 
 ```
-spikes/
-  go/
-    server/              exploratory code: the common target
-    <exploration>/       exploratory code: one concept
-    SPIKE.md             what each exploration tested and showed
-  <technology>/ ...
-  DISTANCE.md            comparison of the spikes of one layer (bootstrap)
 docs/selection/
   criteria/              this folder: rules and criteria, one file per layer
-  studies/               one technology study per layer
-  benchmarks/            measured comparisons of candidates
+  studies/
+    <layer>/             back-end, front-end, mobile or persistence
+      README.md          the study of the layer
+      distance.md        comparison of the spikes of the layer (bootstrap)
+      benchmark.md       measured comparison of the candidates
+      <technology>/
+        README.md        what each exploration tested and showed
+        server/          exploratory code: the common target
+        <exploration>/   exploratory code: one concept
   scoring/
     matrix-<layer>-<member>.md   one scoring sheet per member and layer, filled alone
     MATRIX.md            merged results and divergences
@@ -102,3 +102,4 @@ The maximum is `5 x sum(weights)`. Totals are also reported as a percentage of t
 | 2026-11-30 | First draft. | Jean-Marc |
 | 2026-11-30 | Evidence section: exploratory code is the preferred evidence; added concept explorations under `spikes/concepts/`. | Jean-Marc |
 | 2026-11-30 | All explorations grouped per technology (`spikes/<technology>/<exploration>/`, one `SPIKE.md` per technology); `spikes/concepts/` dropped; added the file layout. | Jean-Marc |
+| 2026-12-01 | Spikes and benchmarks grouped per layer under `studies/<layer>/`; `SPIKE.md` becomes the `README.md` of each technology folder. | Jean-Marc |

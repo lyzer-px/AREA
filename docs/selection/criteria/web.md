@@ -91,7 +91,7 @@ Sub-points to consider when scoring:
 
 **Bias warning:** prior experience strongly drives this score. Each scorer states their own experience next to their score.
 
-**Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from `SPIKE.md`).
+**Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from the spike's `README.md`).
 
 ---
 

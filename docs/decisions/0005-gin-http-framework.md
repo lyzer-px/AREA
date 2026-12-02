@@ -16,7 +16,7 @@ The HTTP API is built with the Gin web framework for Go.
 - FastAPI (Python)
 - Actix Web (Rust)
 
-The comparison criteria and the reasons are in the [back-end technology selection](../selection/studies/back-end.md).
+The comparison criteria and the reasons are in the [back-end technology selection](../selection/studies/back-end/README.md).
 
 ## Consequences
 

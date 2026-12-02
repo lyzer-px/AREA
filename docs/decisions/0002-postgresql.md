@@ -13,7 +13,7 @@ The database is PostgreSQL.
 
 ## Alternatives considered
 
-MySQL or MariaDB, SQLite, MongoDB, and Supabase, which is hosted PostgreSQL with its own platform. The comparison, and the SQL versus NoSQL analysis, is in the [persistence technology selection](../selection/studies/persistence.md).
+MySQL or MariaDB, SQLite, MongoDB, and Supabase, which is hosted PostgreSQL with its own platform. The comparison, and the SQL versus NoSQL analysis, is in the [persistence technology selection](../selection/studies/persistence/README.md).
 
 ## Consequences
 

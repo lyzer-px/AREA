@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | Measured on 2026-11-30 |
+| **Status** | To be redone - measured on 2026-11-30 |
 | **Last updated** | 2026-12-01 |
 | **Owner** | Jean-Marc |
-| **Study** | [back-end](../studies/back-end.md) |
-| **Plan** | [poc-evidence](../../planning/poc-evidence.md) |
+| **Study** | [back-end](README.md) |
+| **Plan** | [poc-evidence](../../../planning/poc-evidence.md) |
 
 All three options were measured with the same route, load tool, settings and machine, in one session.
 
@@ -150,7 +150,7 @@ The Gin source is `main.go`, with the same two routes, in the test environment. 
 
 ## Conclusion
 
-The team chose Go with Gin ([ADR 0005](../../decisions/0005-gin-http-framework.md)). This benchmark covers the three reasons the team gives:
+The team chose Go with Gin ([ADR 0005](../../../decisions/0005-gin-http-framework.md)). This benchmark covers the three reasons the team gives:
 
 | Reason | Evidence | Status |
 | --- | --- | --- |
@@ -180,4 +180,4 @@ The PoC code is not committed to the repository, as the PoC rules require. It is
 | Date | Change | Author |
 |---|---|---|
 | 2026-11-30 | Results for FastAPI and Actix Web, then Gin with all three options run again, then judgments and reasons for choosing Go. | Liam |
-| 2026-12-01 | Moved from `docs/benchmark/` to `docs/selection/benchmarks/`. | Jean-Marc |
+| 2026-12-01 | Moved from `docs/benchmark/back-end.md`. To be redone. | Jean-Marc |

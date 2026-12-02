@@ -53,7 +53,7 @@ A requirement that [constraints](constraints.md) already states appears here by 
 | --- | --- | --- | --- |
 | D-01 | MUST | README: setup, operation, public API | [README.md](../../README.md) |
 | D-03 | MUST | Technical docs: workflow model and failure semantics, requirement coverage, decisions with alternatives | [docs](../README.md) |
-| D-04 | MUST | Three technology selection documents: front-end, back-end, persistence | [front-end](../selection/studies/front-end.md), [back-end](../selection/studies/back-end.md), [persistence](../selection/studies/persistence.md). Evidence pending in [poc-evidence](../planning/poc-evidence.md) |
+| D-04 | MUST | Three technology selection documents: front-end, back-end, persistence | [front-end](../selection/studies/front-end/README.md), [back-end](../selection/studies/back-end/README.md), [persistence](../selection/studies/persistence/README.md). Evidence pending in [poc-evidence](../planning/poc-evidence.md) |
 | D-06 | MUST | Post-mortem | [roadmap](../planning/roadmap.md) D4 |
 | D-07 | MUST | Each member explains one architectural decision they contributed to | [roadmap](../planning/roadmap.md) D5 |
 

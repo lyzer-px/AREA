@@ -74,7 +74,7 @@ Sub-points to consider when scoring:
 
 **Bias warning:** state your own experience next to your score.
 
-**Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from `SPIKE.md`).
+**Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from the spike's `README.md`).
 
 ---
 
