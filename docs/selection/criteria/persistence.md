@@ -157,7 +157,7 @@ Sub-points to consider when scoring:
 
 ## Scoring sheet template
 
-Copy into `docs/selection/scoring/matrix-persistence-<member>.md` and fill alone.
+Copy into `docs/selection/scoring/persistence/<member>.md` and fill alone.
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
@@ -176,3 +176,4 @@ Below the table, one line per score explaining it and pointing to its evidence.
 | Date | Change | Author |
 |---|---|---|
 | 2026-11-30 | First draft: 7 criteria proposed, PC5 (team experience) withdrawn, weights confirmed by Jean-Marc. | Jean-Marc |
+| 2026-12-02 | Scoring sheets moved to `scoring/persistence/<member>.md`. | Jean-Marc |

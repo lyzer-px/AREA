@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft - to be locked by the whole team before any scoring |
-| **Last updated** | 2026-11-30 |
+| **Status** | Locked on 2026-12-02 |
+| **Last updated** | 2026-12-02 |
 | **Owner** | Jean-Marc |
 | **Rules** | See [README](README.md) (weights, scores, locking) |
 | **Constraints** | [constraints](../../requirements/constraints.md) |
@@ -15,11 +15,11 @@
 | BC1 | OpenAPI contract | 3 | B2, B3, G4 |
 | BC2 | Background work | 3 | B7, B8, X9 |
 | BC3 | Security | 3 | G6, B4, B12, X8, X10 |
-| BC4 | Team learning cost | 3 | S2, S3, T1, T2, T5 |
+| BC4 | Team learning cost | 3 | S2, S3 |
 | BC5 | Auth and integration ecosystem | 2 | B5, B6, SV1 |
 | BC6 | Engine modelling | 2 | B9, B10, B11, B13, B14, B16 |
 | BC7 | Testing and tooling | 2 | B15, O3 |
-| BC8 | Container fit | 1 | O1, T7, X1, P5 |
+| BC8 | Container fit | 1 | O1, X1, P5 |
 
 Sum of weights: **19**. Maximum weighted total: **95**.
 
@@ -95,7 +95,7 @@ Sub-points to consider when scoring:
 
 **Question:** how long until **our** team (not developers in general) is productive with this stack?
 
-**Traces to:** S2 (MVP about four weeks after the start), S3 (new technology must pay for itself before the MVP), T1 and T2 (prior experience and stated preference), T5 (about 2.5 people on the backend, with different backgrounds).
+**Traces to:** S2 (MVP about four weeks after the start), S3 (new technology must pay for itself before the MVP).
 
 **Why weight 3:** with a fixed MVP date, a stack the team cannot learn in time puts the whole schedule at risk.
 
@@ -105,7 +105,7 @@ Sub-points to consider when scoring:
 | 3 | At least one member knows the language; others need about a week to contribute; the spike reached `/ping` with some struggle. |
 | 5 | Several members already know it, or the spike reached all checkpoints with clear documentation and little friction. |
 
-**Bias warning:** the spike author's prior experience strongly affects this score (see T1, T2). Each scorer states their own experience with the candidate next to their score.
+**Bias warning:** the spike author's prior experience strongly affects this score. Each scorer states their own experience with the candidate next to their score.
 
 **Evidence to collect in the spike:** checkpoints reached and skipped; main obstacles met (from the spike's `README.md`); quality of the official documentation for the problems met.
 
@@ -169,7 +169,7 @@ Sub-points to consider when scoring:
 
 **Question:** how well does the stack fit our containers and our small deployment VM?
 
-**Traces to:** O1 (Docker Compose), T7 (amd64 + arm64 images), X1 (images built and published on every merge), P5 (small VM on limited student credit).
+**Traces to:** O1 (Docker Compose), X1 (images built and published on every merge), P5 (small VM on limited student credit).
 
 **Why weight 1:** almost every modern stack runs in Docker. This criterion separates close candidates but should never decide alone.
 
@@ -185,7 +185,7 @@ Sub-points to consider when scoring:
 
 ## Scoring sheet template
 
-Copy into `docs/selection/scoring/matrix-backend-<member>.md` and fill alone.
+Copy into `docs/selection/scoring/backend/<member>.md` and fill alone.
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
@@ -206,3 +206,5 @@ Below the table, one line per score explaining it and pointing to its evidence. 
 | Date | Change | Author |
 |---|---|---|
 | 2026-11-30 | First draft: 8 criteria, weights confirmed by Jean-Marc. | Jean-Marc |
+| 2026-12-02 | References to T1, T2, T5 and T7 removed from BC4 and BC8: those constraints no longer exist. Locked before scoring. | Jean-Marc |
+| 2026-12-02 | Scoring sheets moved to `scoring/backend/<member>.md`. | Jean-Marc |

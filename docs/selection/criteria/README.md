@@ -76,7 +76,7 @@ docs/selection/
         server/          exploratory code: the common target
         <exploration>/   exploratory code: one concept
   scoring/
-    matrix-<layer>-<member>.md   one scoring sheet per member and layer, filled alone
+    <layer>/<member>.md  one scoring sheet per member and layer, filled alone
     MATRIX.md            merged results and divergences
     RECOMMENDATION.md    final recommendation (bootstrap)
 ```
@@ -91,7 +91,7 @@ The maximum is `5 x sum(weights)`. Totals are also reported as a percentage of t
 ## Rules
 
 1. **Lock before scoring.** Criteria, weights and anchors are locked (status `Locked`, with a date) before anyone scores anything. This prevents tuning the criteria to favour a technology someone already likes.
-2. **Score alone.** Each member fills their own sheet (`docs/selection/scoring/matrix-<layer>-<member>.md`) without discussing it with anyone.
+2. **Score alone.** Each member fills their own sheet (`docs/selection/scoring/<layer>/<member>.md`) without discussing it with anyone.
 3. **Divergence is a finding.** When two members' scores on the same criterion and candidate differ by more than 2 points, it is discussed and the outcome recorded in `docs/selection/scoring/MATRIX.md`. It usually means the two members were not evaluating the same thing.
 4. **Changing a locked criterion.** Allowed only with a changelog entry giving the reason, and every existing score for that criterion is redone.
 
@@ -103,3 +103,4 @@ The maximum is `5 x sum(weights)`. Totals are also reported as a percentage of t
 | 2026-11-30 | Evidence section: exploratory code is the preferred evidence; added concept explorations under `spikes/concepts/`. | Jean-Marc |
 | 2026-11-30 | All explorations grouped per technology (`spikes/<technology>/<exploration>/`, one `SPIKE.md` per technology); `spikes/concepts/` dropped; added the file layout. | Jean-Marc |
 | 2026-12-01 | Spikes and benchmarks grouped per layer under `studies/<layer>/`; `SPIKE.md` becomes the `README.md` of each technology folder. | Jean-Marc |
+| 2026-12-02 | Scoring sheets moved to `scoring/<layer>/<member>.md`. | Jean-Marc |
