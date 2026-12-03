@@ -51,6 +51,7 @@ The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The iOS b
 | `lib/app.dart` | The root widget, which holds the theme and the router |
 | `lib/router.dart` | The path of each screen, and the screen it opens |
 | `lib/screens/` | One file per screen |
+| `lib/settings/` | The server address: its check, its storage on the device, and the Riverpod provider that shares it |
 | `lib/api/` | The API client, generated from `server/internal/api/openapi.yaml`. Never edited by hand ([ADR 0012](../docs/decisions/0012-generated-api-clients.md)). Not created yet. |
 | `test/` | The tests |
 
