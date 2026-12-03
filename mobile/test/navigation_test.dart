@@ -6,6 +6,8 @@ import 'package:area/screens/server_settings_screen.dart';
 import 'package:area/screens/workflow_list_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'test_helpers.dart';
+
 final cases = <({String name, List<Finder> taps, Type screen})>[
   (
     name: 'landing to login and back',
@@ -34,9 +36,11 @@ final cases = <({String name, List<Finder> taps, Type screen})>[
 ];
 
 void main() {
+  setUp(useEmptyDeviceStorage);
+
   for (final tc in cases) {
     testWidgets('navigation: ${tc.name}', (tester) async {
-      await tester.pumpWidget(const AreaApp());
+      await tester.pumpWidget(await withServerAddressStore(const AreaApp()));
       await tester.pumpAndSettle();
 
       for (final control in tc.taps) {

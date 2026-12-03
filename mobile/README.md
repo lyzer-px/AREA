@@ -23,6 +23,8 @@ flutter run
 
 `flutter run` installs the app on the running emulator or the connected device. In the terminal, `r` reloads the code, `R` restarts the app, and `q` quits.
 
+On the first launch, set the server address on the Server address screen. From the Android emulator, a server running on the computer is at `http://10.0.2.2:8080`.
+
 ## Test and lint
 
 CI runs the same commands ([ADR 0007](../docs/decisions/0007-github-actions-ci.md)).
