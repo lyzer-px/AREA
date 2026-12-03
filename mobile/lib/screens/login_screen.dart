@@ -10,10 +10,33 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Log in')),
-      body: Center(
-        child: FilledButton(
-          onPressed: () => context.push(Routes.workflows),
-          child: const Text('Continue'),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const TextField(
+                  decoration: InputDecoration(labelText: 'Username'),
+                  autofillHints: [AutofillHints.username],
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                const TextField(
+                  decoration: InputDecoration(labelText: 'Password'),
+                  autofillHints: [AutofillHints.password],
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: 32),
+                FilledButton(
+                  onPressed: () => context.push(Routes.workflows),
+                  child: const Text('Continue'),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

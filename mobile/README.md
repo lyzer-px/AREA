@@ -23,6 +23,8 @@ flutter run
 
 `flutter run` installs the app on the running emulator or the connected device. In the terminal, `r` reloads the code, `R` restarts the app, and `q` quits.
 
+On the first launch, set the server address on the Server address screen. From the Android emulator, a server running on the computer is at `http://10.0.2.2:8080`.
+
 ## Test and lint
 
 CI runs the same commands ([ADR 0007](../docs/decisions/0007-github-actions-ci.md)).
@@ -51,6 +53,7 @@ The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The iOS b
 | `lib/app.dart` | The root widget, which holds the theme and the router |
 | `lib/router.dart` | The path of each screen, and the screen it opens |
 | `lib/screens/` | One file per screen |
+| `lib/settings/` | The server address: its check, its storage on the device, and the Riverpod provider that shares it |
 | `lib/api/` | The API client, generated from `server/internal/api/openapi.yaml`. Never edited by hand ([ADR 0012](../docs/decisions/0012-generated-api-clients.md)). Not created yet. |
 | `test/` | The tests |
 

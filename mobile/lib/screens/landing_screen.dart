@@ -8,22 +8,35 @@ class LandingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('AREA')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            FilledButton(
-              onPressed: () => context.push(Routes.login),
-              child: const Text('Log in'),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('AREA', style: textTheme.headlineLarge),
+                const SizedBox(height: 8),
+                Text(
+                  'Connect your services and automate your tasks.',
+                  style: textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                FilledButton(
+                  onPressed: () => context.push(Routes.login),
+                  child: const Text('Log in'),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: () => context.push(Routes.serverSettings),
+                  child: const Text('Server address'),
+                ),
+              ],
             ),
-            OutlinedButton(
-              onPressed: () => context.push(Routes.serverSettings),
-              child: const Text('Server address'),
-            ),
-          ],
+          ),
         ),
       ),
     );
