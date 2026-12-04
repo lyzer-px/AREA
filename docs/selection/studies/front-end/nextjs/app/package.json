@@ -1,0 +1,39 @@
+{
+  "name": "spike-web-nextjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen:api": "openapi-typescript ../../mock-api/openapi.json -o lib/api-schema.d.ts",
+    "predev": "npm run gen:api",
+    "dev": "next dev",
+    "prebuild": "npm run gen:api",
+    "build": "next build",
+    "start": "next start",
+    "pretypecheck": "npm run gen:api",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run gen:api",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@xyflow/react": "13.0.3",
+    "next": "16.5.0",
+    "next-intl": "4.16.3",
+    "openapi-fetch": "0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "jsdom": "31.0.1",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

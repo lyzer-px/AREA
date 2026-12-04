@@ -1,64 +1,100 @@
-# Front-end technology selection
+# Front-end study
 
 | | |
 |---|---|
-| **Status** | Decided - evidence not collected, scoring not done |
-| **Last updated** | 2026-12-01 |
-| **Owner** | Lucas |
+| **Status** | In progress - spikes written, not run; scoring started |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Liam |
 | **Constraints** | [constraints](../../../requirements/constraints.md) |
 | **Criteria** | [web](../../criteria/web.md) |
-| **Decision** | [ADR 0008](../../../decisions/0008-react-web-client.md), [ADR 0013](../../../decisions/0013-nextjs-web-client.md) |
+| **Decision** | [ADR 0008](../../../decisions/0008-react-web-client.md), [ADR 0013](../../../decisions/0013-nextjs-web-client.md), to be confirmed or changed by the [scoring](../../scoring/web/README.md) |
 
-The mobile client is decided: Flutter, native for Android and iOS. See the [mobile selection](../mobile/README.md). This page compares the options for the web client, which hosts the workflow builder. The choice is React with TypeScript, on Next.js for server-side rendering ([ADR 0008](../../../decisions/0008-react-web-client.md), [ADR 0013](../../../decisions/0013-nextjs-web-client.md)).
+## Context
 
-## Criteria
+The web client is one of the two clients of the HTTP API. It holds no business rule: rules live in the server (G3), and the web client is a separate codebase (G2). It has to:
 
-| Criterion | What we check |
+- host the workflow builder: nodes, their links and the data mapping are edited on the web only (W2);
+- meet WCAG 2 level AA, with an audit report (W3);
+- run the main flow in at least two languages, from registration to AREA creation (W4);
+- sign users in, with a password or with Google through OIDC (B4, B5), and keep the session in an httpOnly cookie that the API creates and checks ([ADR 0010](../../../decisions/0010-server-side-sessions.md));
+- call the API through a client generated from its OpenAPI description ([ADR 0012](../../../decisions/0012-generated-api-clients.md));
+- be built as an image on every merge, and run in Docker Compose (X1, O1).
+
+The full list is in [constraints](../../../requirements/constraints.md#4-web-client). The mobile client is studied in [mobile](../mobile/README.md).
+
+This folder collects the evidence on each candidate. The final comparison is done in [scoring](../../scoring/web/README.md).
+
+## Client-side or server-side rendering
+
+The first question is where the pages are drawn. The rest of the study compares frameworks on both sides of it.
+
+- **Client-side rendering (CSR).** The server sends the same almost empty `index.html` for every URL, with the application's script. The script draws the page, then calls the API. The image holds only static files.
+- **Server-side rendering (SSR).** A Node.js server draws each page on request, with the data it needs, and sends full HTML. The browser then takes over the page for interaction (hydration). Parts that need the browser, such as the node editor, still run only in the browser.
+
+| Point | CSR (React + Vite) | SSR (Next.js, Nuxt) | Criterion |
+|---|---|---|---|
+| First screen | Drawn after the script has loaded and the API has answered. The HTML holds no text | Sent as HTML, with its text and data | WC9, W1 |
+| Protected page without a session | The page and its code are sent with status 200. The script checks `/me`, then redirects; a loading state shows in the meantime | The server checks `/me` and answers a redirect: the page is never sent | WC9, G3 |
+| Session cookie | httpOnly, sent by the browser to `/api` on the same origin | Same, and also relayed by the server to the API on server-side calls | WC4, ADR 0010 |
+| Escaping of API data | By React | By React or Vue, on the server and in the browser | WC4 |
+| Language of the first screen | Chosen by the script; the HTML is always in the default language | Chosen on the server from a cookie; the HTML is already translated | WC6 |
+| Accessibility audit | The tool must run the script to see anything | The tool sees the content in the HTML. Both need the script for interaction | WC1 |
+| Node editor | Runs as is | Must be marked as client-only (`"use client"`, `<ClientOnly>`) | WC2 |
+| Run time in Compose | Static files behind nginx. No Node.js | A Node.js service, which also forwards `/api` | WC8 |
+| Risk against G2 | None: no server code | The server must stay a rendering layer: no rule, no database, no third-party call | G2, G3 |
+| What the team learns | React, React Router, Vite | Also: server and client components, server middleware, hydration errors | WC3 |
+| Search engines | Not needed: every page except the landing page needs a session | Same | None |
+
+### Why server-side rendering
+
+We keep server-side rendering. The protected screens (services, workflows, admin) are refused by the server before any HTML is sent, instead of being sent and then hidden by a script. The first screen arrives already drawn and already translated. Both are what [ADR 0013](../../../decisions/0013-nextjs-web-client.md) was taken for, and what criterion [WC9](../../criteria/web.md#wc9-rendering-and-session-gating-weight-2) scores. Client-side rendering cannot reach them without a server in front of the static files that checks the session. That server is what an SSR framework already is.
+
+G2 still holds, because the rendering server is limited to rendering. It draws pages, forwards `/api/*`, and relays the session cookie. It holds no business rule, never reaches PostgreSQL or a third-party service, and the API still checks every call ([ADR 0013](../../../decisions/0013-nextjs-web-client.md#consequences)). The web client stays its own codebase, image and Compose service.
+
+The cost is real, and accepted:
+
+- one more Node.js service at run time, with a larger image than static files (WC8, to measure);
+- a split between server and client components that the team must learn, and hydration errors to understand (WC3);
+- the node editor runs only in the browser, as with CSR, so it gains nothing from SSR.
+
+The risk for the API is the same either way: the API checks every call. What SSR changes is what reaches the browser, and how fast the first screen appears. This is why WC9 has weight 2, not 3.
+
+The spikes measure this choice instead of assuming it. Checkpoint F2 in [distance](distance.md) checks the session gate, and the measurements record the first-load JavaScript, the HTML sent with scripts off, and the image sizes.
+
+## Candidates studied
+
+Two SSR frameworks and one CSR framework. React + Vite is the CSR candidate, so that CSR and SSR are compared inside React, against Next.js. Nuxt is the second SSR framework, from another ecosystem (Vue).
+
+| Candidate | Rendering | Library | Spike |
+|---|---|---|---|
+| [nextjs/](nextjs/README.md) | Server | React 19 | Written, not run: - / 17 |
+| [nuxt/](nuxt/README.md) | Server | Vue 3 | Written, not run: - / 17 |
+| [react-vite/](react-vite/README.md) | Client | React 19 | Written, not run: - / 17 |
+
+The three spikes build the same screens (`/`, `/login`, `/dashboard` with the workflow list and a three-node builder) against the same [mock API](mock-api/README.md). Each uses the same generated client (`openapi-typescript` and `openapi-fetch`). The libraries differ only where the framework imposes them:
+
+| Need | Next.js | Nuxt | React + Vite |
+|---|---|---|---|
+| Node editor | React Flow (`@xyflow/react`) | Vue Flow (`@vue-flow/core`) | React Flow (`@xyflow/react`) |
+| Two languages | `next-intl` | `@nuxtjs/i18n` | `react-i18next` |
+| Session gate | `proxy.ts`, on the server | Route middleware, on the server for the first request | A component, in the browser |
+| `/api` forwarding | `proxy.ts` | A Nitro server route | Vite in development, nginx in the image |
+| Tests and lint | Vitest, Testing Library, `eslint-config-next` | Vitest, Vue Test Utils, `@nuxt/eslint`, `vuejs-accessibility` | Vitest, Testing Library, `typescript-eslint`, `jsx-a11y` |
+| Image | `node:22-alpine`, standalone server | `node:22-alpine`, `.output` | `nginx-unprivileged:alpine`, static files |
+
+## Pages
+
+| Page | What it holds |
 | --- | --- |
-| 1. Performance | Load time and runtime speed of the workflow builder, including with many nodes. |
-| 2. Relevance to the project | How quickly the team builds screens and the node editor. Quality of the official docs, and of the libraries the editor needs. |
-| 3. Fit with the project's needs | Whether the first screen and the session check run on the server. Required by the subject: output escaping, session handling, and dependency scanning. |
+| [nextjs/](nextjs/README.md), [nuxt/](nuxt/README.md), [react-vite/](react-vite/README.md) | What was built with each candidate, how to run it, and what was observed |
+| [distance.md](distance.md) | The protocol of the spikes (checkpoints F1 to F9), and how far each one went |
+| [mock-api/](mock-api/README.md) | The small API the three spikes call |
+| [Criteria](../../criteria/web.md) | What each candidate is scored on |
+| [Scoring](../../scoring/web/README.md) | The members' scoring sheets |
 
-## Constraints
+## Libraries of the current decision
 
-Every option must meet these, whatever its score:
-
-- WCAG AA on the web client.
-- At least two languages on the main flow, from registration to creating an AREA.
-- A node editor with drag and drop and linking with the mouse.
-
-## Options
-
-| Criterion | React with TypeScript | Flutter Web |
-| --- | --- | --- |
-| 1. Performance | Small first load, with code splitting. Editor speed depends on the node library (to verify). | Larger first download (to verify). Rendering is canvas-based. |
-| 2. Relevance: easy to write | Large ecosystem and many examples. The UI is written again for the web, separate from mobile. | Same language (Dart) and widgets as the mobile client. |
-| 2. Relevance: well documented | Official docs and many tutorials. Node-editor libraries have their own docs (to verify). | Official docs with a widget catalogue. Fewer third-party node-editor examples (to verify). |
-| 3. Needs: security | Output escaped by default. Token storage needs a decision. | Same token storage question. Canvas rendering affects text selection and search (to verify). |
-| 3. Needs: server-side rendering | With Next.js: yes. Plain React: no. | Not built in. The first screen is drawn in the browser (to verify). |
-
-## Decision
-
-Decided: React with TypeScript, on Next.js ([ADR 0013](../../../decisions/0013-nextjs-web-client.md)).
-
-- **1. Performance:** small first load, and mature node-editor libraries.
-- **2. Relevance to the project:** strong docs for editors and accessibility tooling (to verify). Large ecosystem, but the UI is written twice.
-- **3. Fit with the project's needs:** the first screen and the session check run on the server. Plain React does not render on the server.
-
-Trade-off: Flutter Web would share widgets and logic with the mobile client, but the node editor would be built with fewer ready-made parts.
-
-## Evidence
-
-Not done yet. The planned proof of concept builds the same screen, with one node and one link drawn with the mouse, in React on Next.js and in Flutter Web. It then:
-
-1. Measures the load time of each build.
-2. Records the time to write the screen.
-3. Runs an accessibility check on each build.
-4. Checks that, with scripts turned off, the first HTML from the Next.js server holds the screen text.
-
-Results are added to the table above.
-
-## Libraries
+[ADR 0008](../../../decisions/0008-react-web-client.md) points here. With Next.js, as decided in [ADR 0013](../../../decisions/0013-nextjs-web-client.md):
 
 - **Framework:** Next.js, with the App Router, React and TypeScript.
 - **Node editor:** React Flow, in a client component, since it needs the browser.
@@ -66,11 +102,11 @@ Results are added to the table above.
 - **Tests:** Vitest, with React Testing Library.
 - **Session token:** an httpOnly, Secure, SameSite cookie. The HTTP API sets it at sign-in, and the Next.js server relays it to the browser. It is never kept in local storage, so page scripts cannot read it.
 
+The spikes do not use TanStack Query: they fetch once per page, and it would not separate the candidates.
+
 ## Other frameworks compared
 
-The criteria, in order: performance, relevance to the project, and fit with the project's needs. No benchmark was measured for this section. The official js-framework-benchmark results were not reachable, and the front-end benchmark stays stopped. Performance is judged from each framework's architecture and release notes.
-
-### Web frameworks
+These frameworks were compared from documentation only, before the spikes. Nuxt now has a spike; the others were not kept. The criteria, in order: performance, relevance to the project, and fit with the project's needs. No benchmark was measured for this section. The official js-framework-benchmark results were not reachable. Performance is judged from each framework's architecture and release notes.
 
 | Framework | 1. Performance | 2. Relevance to the project | 3. Fit with the needs |
 | --- | --- | --- | --- |
@@ -80,25 +116,8 @@ The criteria, in order: performance, relevance to the project, and fit with the 
 | Angular | Zone.js is no longer included in new projects from Angular 21 (November 2025). | Large enterprise ecosystem. | One major release per year from Angular 22.1. |
 | SolidStart (Solid) | Fine-grained reactivity without a virtual DOM. Benchmark claims not verified. | Small ecosystem. | SolidStart is in maintenance or retired (sources differ). High risk for server rendering. |
 
-### Mobile frameworks
 
-| Framework | 1. Performance | 2. Relevance to the project | 3. Fit with the needs |
-| --- | --- | --- | --- |
-| Flutter, chosen | Impeller precompiles its shaders at build time, so they do not compile at runtime. Flutter 3.47 was released on 12 August 2026. | About 46 % developer adoption (secondary source). Dart is a language the web client does not use. | The client is generated from OpenAPI with dart-dio ([ADR 0012](../../../decisions/0012-generated-api-clients.md)). |
-| React Native | The New Architecture is the only one since 0.82. Hermes V1 is the default engine since 0.84. Version 0.88 was released on 19 October 2026, with no user-facing breaking changes. | Shares TypeScript with the web client. | A TypeScript client could reuse the web client's generated types (to verify). |
-| Kotlin Multiplatform with Compose Multiplatform | Officially supported by Google and stable for production. Compose for iOS is stable since 1.8.0 (May 2025). | Kotlin is the Android standard. | Shares business logic. The OpenAPI client is to verify. |
-| .NET MAUI | CoreCLR is the runtime, with ReadyToRun and Native AOT as options. | C# and XAML. Support for MAUI 10 ends on 11 May 2027. | Needs C# skills. The generated client is to verify. |
-| Ionic with Capacitor | Depends on the web view (analysis, not measured). | Reuses the web code. Capacitor 8.5 was released on 31 July 2026. | One web codebase for web and mobile, but the interface is less native. |
-
-Points to watch:
-
-- Capacitor 9 is in preparation. CocoaPods trunk becomes read-only on 2 December 2026, which affects iOS dependencies.
-- The constraints in this page (WCAG AA, two languages, the node editor) are not checked for the frameworks in this section.
-
-### Reading
-
-- Web: Next.js stays the safest choice for server rendering and the ecosystem. Nuxt and SvelteKit are solid, but they leave React, against [ADR 0013](../../../decisions/0013-nextjs-web-client.md). SolidStart is a high risk.
-- Mobile: Flutter stays relevant, since it is chosen and the client is generated. React Native is the only option that reuses the web client's TypeScript. MAUI and Kotlin Multiplatform need another language. Ionic reuses the web code, with a less native interface.
+**Reading:** Next.js stays the safest choice for server rendering and the ecosystem. Nuxt and SvelteKit are solid, but they leave React, against [ADR 0013](../../../decisions/0013-nextjs-web-client.md). SolidStart is a high risk.
 
 ### Sources
 
@@ -113,24 +132,13 @@ Points to watch:
 - Angular 22.1 release cycle: https://certificates.dev/blog/whats-new-in-angular-211
 - SolidStart maintenance: https://byteiota.com/solidstart-2-0-drop-vinxi-migrate-to-vite-8-now/
 - SolidStart retired, Solid 2.0 stable: https://alternativeto.net/news/2026/11/solid-2-0-reaches-stable-after-five-years-rebuilding-async-into-its-reactive-core/
-- Impeller: https://docs.flutter.dev/perf/impeller
-- Flutter 3.47 release date: https://docs.flutter.dev/release/whats-new.html
-- Flutter adoption, secondary: https://wearearch.com/blog/cross-platform-app-development
-- React Native 0.82, New Architecture only: https://reactnative.dev/blog/2025/10/08/react-native-0.82
-- React Native 0.84, Hermes V1: https://reactnative.dev/blog/tags/announcement
-- React Native 0.88: https://reactnative.dev/blog/2026/10/19/react-native-0.88
-- Kotlin Multiplatform, officially supported by Google: https://developer.android.com/kotlin/multiplatform
-- Compose Multiplatform 1.8.0, iOS stable: https://blog.jetbrains.com/kotlin/2025/05/compose-multiplatform-1-8-0-released-compose-multiplatform-for-ios-is-stable-and-production-ready/
-- .NET MAUI overview: https://learn.microsoft.com/dotnet/maui/what-is-maui
-- .NET MAUI runtime, CoreCLR and AOT: https://www.syncfusion.com/webinars/build-modern-net-maui-apps-with-net-11/
-- MAUI 10 support end, vendor page: https://capgo.app/de/alternatives/dotnet-maui/
-- Capacitor 8.5: https://ionic.io/blog/capacitor-8-5-released
-- Capacitor 9 and CocoaPods: https://ionic.io/blog/?p=6904
 - Limits of js-framework-benchmark: https://nolanlawson.com/2024/10/13/the-greatness-and-limitations-of-the-js-framework-benchmark/
 
 ## Open points
 
-- Measured results for the proof of concept, not done yet.
+- Run the three spikes, in the order given in [distance](distance.md), and fill in their results.
+- Each member fills a [scoring sheet](../../scoring/web/README.md).
+- If the scoring confirms Next.js, ADR 0013 stands. If it does not, a new ADR records the change (G7).
 
 ## Changelog
 
@@ -139,3 +147,4 @@ Points to watch:
 | 2026-11-29 | First version, evaluated against performance, ease of writing and documentation. Open points resolved. | Liam |
 | 2026-11-30 | Web client moved to Next.js, session cookie decided, five web and five mobile frameworks compared, criteria reordered. | Liam |
 | 2026-12-01 | Moved from `docs/study/front-end.md`. | Jean-Marc |
+| 2026-12-04 | Rewritten in the shape of the back-end study: context, CSR against SSR and why SSR, three candidates (Next.js, Nuxt, React + Vite) with spikes and a mock API, protocol in `distance.md`. Flutter Web dropped from the candidates: it was refused in ADR 0008, and the web criteria do not fit it. Mobile frameworks moved to the [mobile study](../mobile/README.md). | Liam |

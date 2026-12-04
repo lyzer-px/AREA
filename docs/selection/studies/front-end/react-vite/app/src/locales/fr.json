@@ -1,0 +1,19 @@
+{
+  "nav": { "home": "Accueil", "login": "Se connecter", "dashboard": "Tableau de bord" },
+  "lang": { "label": "Langue" },
+  "home": { "title": "AREA", "api": "État de l'API : {{status}}", "apiDown": "État de l'API : injoignable" },
+  "login": {
+    "title": "Connexion",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "error": "Nom d'utilisateur ou mot de passe incorrect."
+  },
+  "dashboard": {
+    "title": "Vos workflows",
+    "builder": "Éditeur de workflow",
+    "trigger": "Quand un dépôt reçoit une étoile",
+    "condition": "Si le dépôt a plus de 10 étoiles",
+    "reaction": "Publier un message sur Discord"
+  }
+}

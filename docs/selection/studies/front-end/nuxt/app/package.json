@@ -1,0 +1,38 @@
+{
+  "name": "spike-web-nuxt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "nuxt prepare",
+    "gen:api": "openapi-typescript ../../mock-api/openapi.json -o app/api-schema.d.ts",
+    "predev": "npm run gen:api",
+    "dev": "nuxt dev",
+    "prebuild": "npm run gen:api",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "pretypecheck": "npm run gen:api",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@nuxtjs/i18n": "10.8.0",
+    "@vue-flow/core": "1.48.2",
+    "nuxt": "4.7.1",
+    "openapi-fetch": "0.17.0",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "1.17.0",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-vuejs-accessibility": "2.6.3",
+    "happy-dom": "21.0.4",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.3.14"
+  }
+}

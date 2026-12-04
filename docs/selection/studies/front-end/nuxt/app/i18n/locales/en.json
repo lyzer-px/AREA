@@ -1,0 +1,19 @@
+{
+  "nav": { "home": "Home", "login": "Sign in", "dashboard": "Dashboard" },
+  "lang": { "label": "Language" },
+  "home": { "title": "AREA", "api": "API status: {status}", "apiDown": "API status: unreachable" },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "error": "Wrong username or password."
+  },
+  "dashboard": {
+    "title": "Your workflows",
+    "builder": "Workflow builder",
+    "trigger": "When a repository is starred",
+    "condition": "If the stars are above 10",
+    "reaction": "Post a message on Discord"
+  }
+}
