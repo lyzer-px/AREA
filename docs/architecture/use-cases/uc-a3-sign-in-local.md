@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-04 |
 | **Last updated** | 2026-12-04 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
@@ -87,7 +87,7 @@ Wrong password, too many attempts (alternatives 2a, 2b):
 1. The visitor enters their username and password.
 2. The server finds the account and checks the password.
 3. The server checks that the account is confirmed, enabled and not banned.
-4. The server opens a session and returns its token.
+4. The server opens a session and returns its token. The session lasts **7 days** from sign-in (see [session rules](#session-rules)).
 5. The client keeps the token and shows the user's workflows ([UC-W5](uc-w5-list-workflows.md)).
 
 ## Alternative flows
@@ -99,9 +99,16 @@ Wrong password, too many attempts (alternatives 2a, 2b):
 | 3a | The account is not confirmed | No session is opened. The message offers a new confirmation email ([UC-A2](uc-a2-confirm-account.md)). |
 | 3b | The account is disabled or banned | No session is opened, and the message says the account is not available. |
 
-## Open questions
+## Session rules
 
-- How long a session lasts, and whether it is extended while the user is active.
+| Rule | Value |
+|---|---|
+| Lifetime | 7 days from sign-in, the same for web and mobile |
+| Extension | None: activity does not extend a session. After 7 days, the user signs in again |
+| Ended early by | Signing out ([UC-A5](uc-a5-sign-out.md)), a password change ([UC-A6](uc-a6-reset-password.md)), or an admin disabling or banning the account ([UC-M2](uc-m2-disable-ban-user.md)) |
+| Storage | The server keeps a hash of the token, never the token itself |
+
+The same rules apply to sessions opened with Google ([UC-A4](uc-a4-sign-in-google.md)).
 
 ## Changelog
 
@@ -111,3 +118,4 @@ Wrong password, too many attempts (alternatives 2a, 2b):
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-04 | Validated. Sessions last 7 days from sign-in, with no extension. | Jean-Marc |
