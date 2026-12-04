@@ -21,6 +21,38 @@
 | Postconditions | An active subscription exists. Drafts that were waiting only for this service can now be completed and enabled. |
 | Traces to | B6, D1, SV2 |
 
+## Inputs
+
+From the user:
+
+```json
+{
+  "service": "github"
+}
+```
+
+From the service, after the user accepts:
+
+```json
+{
+  "code": "a1b2c3...",
+  "state": "e7d4f0..."
+}
+```
+
+## Outputs
+
+```json
+{
+  "subscription": {
+    "service": "github",
+    "status": "active",
+    "account": "jm-github",
+    "connected_at": "2026-12-04T10:15:00Z"
+  }
+}
+```
+
 ## Main flow
 
 1. The user chooses "Connect" on a service.
@@ -45,3 +77,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

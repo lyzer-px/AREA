@@ -20,6 +20,69 @@
 | Postconditions | Each event starts each workflow at most once, even after a restart. |
 | Traces to | B7, B8, D3, SV3 |
 
+## Inputs
+
+Polling, the stored position sent to the service:
+
+```json
+{
+  "service": "gmail",
+  "subscription_id": "sub_3",
+  "cursor": "historyId:91234"
+}
+```
+
+Webhook, the request received from the service:
+
+```json
+{
+  "headers": {
+    "X-Hub-Signature-256": "sha256=5d7c..."
+  },
+  "body": {
+    "action": "opened",
+    "issue": {
+      "number": 12,
+      "title": "Login fails"
+    }
+  }
+}
+```
+
+Time block, the workflow that is due:
+
+```json
+{
+  "workflow_id": "wf_9",
+  "due_at": "2026-12-04T07:00:00Z"
+}
+```
+
+## Outputs
+
+```json
+{
+  "cursor": "historyId:91240",
+  "events": [
+    {
+      "id": "18c2f0a9b",
+      "new": true
+    },
+    {
+      "id": "18c2f09e1",
+      "new": false
+    }
+  ],
+  "runs_started": [
+    {
+      "workflow_id": "wf_4",
+      "event_id": "18c2f0a9b",
+      "run_id": "run_302"
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. At its interval, the hook asks the service for the events since its stored position.
@@ -46,3 +109,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

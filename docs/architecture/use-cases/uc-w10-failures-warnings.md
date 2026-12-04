@@ -21,6 +21,54 @@
 | Postconditions | No email is sent for failures: they are shown in the app only. |
 | Traces to | D4 |
 
+## Inputs
+
+From the system, when a run fails:
+
+```json
+{
+  "kind": "run_failed",
+  "run_id": "run_301"
+}
+```
+
+From the user, when a notice is opened or dismissed:
+
+```json
+{
+  "notice_id": "n_5"
+}
+```
+
+## Outputs
+
+Notices shown to the user:
+
+```json
+{
+  "notices": [
+    {
+      "id": "n_5",
+      "kind": "run_failed",
+      "workflow": {
+        "id": "wf_7",
+        "name": "Bug issues to Discord"
+      },
+      "run_id": "run_301",
+      "at": "2026-12-04T10:15:00Z",
+      "seen": false
+    },
+    {
+      "id": "n_6",
+      "kind": "reconnect",
+      "service": "spotify",
+      "at": "2026-12-04T07:00:00Z",
+      "seen": false
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. A run fails or is stopped, or access to a service is revoked.
@@ -40,3 +88,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

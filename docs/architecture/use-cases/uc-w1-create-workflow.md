@@ -20,6 +20,65 @@
 | Postconditions | A workflow exists once it is saved: a trigger, a linear chain of reactions, and at most one condition whose two branches end the workflow. The structure has no maximum length. |
 | Traces to | B9, W2 |
 
+## Inputs
+
+The workflow as built in the editor, sent when it is saved:
+
+```json
+{
+  "name": "Bug issues to Discord",
+  "trigger": {
+    "id": "issue",
+    "service": "github",
+    "action": "new_issue",
+    "fields": {
+      "repository": "area-team/area"
+    }
+  },
+  "nodes": [
+    {
+      "id": "notify",
+      "type": "reaction",
+      "service": "discord",
+      "reaction": "send_message",
+      "fields": {
+        "channel": "dev",
+        "text": "New issue: {{ issue.title }}"
+      }
+    },
+    {
+      "id": "is_bug",
+      "type": "condition",
+      "if": {
+        "value": "{{ issue.labels }}",
+        "operator": "contains",
+        "compare_to": "bug"
+      },
+      "then": [
+        {
+          "id": "mail",
+          "type": "reaction",
+          "service": "gmail",
+          "reaction": "send_email",
+          "fields": {
+            "to": "team@example.com",
+            "subject": "Bug: {{ issue.title }}",
+            "body": "{{ issue.url }}"
+          }
+        }
+      ],
+      "else": []
+    }
+  ]
+}
+```
+
+## Outputs
+
+Nothing is stored until the workflow is saved (see UC-W3):
+
+NA
+
 ## Main flow
 
 1. The user chooses "New workflow" and names it.
@@ -43,3 +102,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -20,6 +20,30 @@
 | Postconditions | The user cannot sign in, and none of their workflows runs. |
 | Traces to | X12, X14 |
 
+## Inputs
+
+```json
+{
+  "user_id": "u_42",
+  "action": "ban",
+  "reason": "Spam through Discord reactions"
+}
+```
+
+## Outputs
+
+```json
+{
+  "user": {
+    "id": "u_42",
+    "state": "banned"
+  },
+  "sessions_ended": 2,
+  "workflows_stopped": 3,
+  "audit_entry_id": "aud_88"
+}
+```
+
 ## Main flow
 
 1. The admin opens a user ([UC-M1](uc-m1-inspect-users.md)).
@@ -44,3 +68,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

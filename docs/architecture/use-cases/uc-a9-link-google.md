@@ -21,6 +21,34 @@
 | Postconditions | The account has a local password and a linked Google identity. |
 | Traces to | B5, D1 |
 
+## Inputs
+
+From the identity provider, after the user accepts:
+
+```json
+{
+  "code": "4/0AeaYSH...",
+  "state": "f3a9c1..."
+}
+```
+
+## Outputs
+
+```json
+{
+  "identities": [
+    {
+      "provider": "local",
+      "username": "jmk"
+    },
+    {
+      "provider": "google",
+      "email": "jm@example.com"
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. The user chooses "Link Google".
@@ -47,3 +75,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -21,6 +21,35 @@
 | Postconditions | A session is open. AREA never saw the Google password. |
 | Traces to | B5, MO5, D1 |
 
+## Inputs
+
+From the identity provider, after the visitor accepts:
+
+```json
+{
+  "code": "4/0AeaYSH...",
+  "state": "f3a9c1..."
+}
+```
+
+## Outputs
+
+```json
+{
+  "session": {
+    "token": "eyJhbGciOi...",
+    "expires_at": "2026-12-11T10:15:00Z"
+  },
+  "user": {
+    "id": "u_42",
+    "username": "jmk",
+    "role": "user",
+    "language": "fr"
+  },
+  "account_created": false
+}
+```
+
 ## Main flow
 
 1. The visitor chooses "Sign in with Google".
@@ -50,3 +79,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

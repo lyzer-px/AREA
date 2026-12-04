@@ -20,6 +20,54 @@
 | Postconditions | Nothing changes. Opening a failed or stopped run marks its notice as seen ([UC-W10](uc-w10-failures-warnings.md)). |
 | Traces to | D4, MO3 |
 
+## Inputs
+
+```json
+{
+  "run_id": "run_301"
+}
+```
+
+## Outputs
+
+```json
+{
+  "run": {
+    "id": "run_301",
+    "workflow_id": "wf_7",
+    "outcome": "failed",
+    "started_at": "2026-12-04T10:15:00Z",
+    "finished_at": "2026-12-04T10:15:02Z",
+    "steps": [
+      {
+        "node": "issue",
+        "outcome": "succeeded",
+        "published": {
+          "title": "Login fails",
+          "labels": [
+            "bug"
+          ],
+          "url": "https://github.com/area-team/area/issues/12"
+        }
+      },
+      {
+        "node": "notify",
+        "outcome": "failed",
+        "error": "Discord refused the message: missing access to the channel"
+      },
+      {
+        "node": "is_bug",
+        "outcome": "not_run"
+      },
+      {
+        "node": "mail",
+        "outcome": "not_run"
+      }
+    ]
+  }
+}
+```
+
 ## Main flow
 
 1. The user opens a run.
@@ -42,3 +90,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

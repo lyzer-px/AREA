@@ -21,6 +21,24 @@
 | Postconditions | The admin never sees or sets the password. |
 | Traces to | ENG-ADMIN, X14 |
 
+## Inputs
+
+```json
+{
+  "user_id": "u_42",
+  "email": "password_reset"
+}
+```
+
+## Outputs
+
+```json
+{
+  "sent": true,
+  "audit_entry_id": "aud_90"
+}
+```
+
 ## Main flow
 
 1. The admin opens a user ([UC-M1](uc-m1-inspect-users.md)).
@@ -40,3 +58,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -20,6 +20,22 @@
 | Postconditions | The interface is in the chosen language, on the whole main flow, from registration to creating a workflow. |
 | Traces to | W4, MO4 |
 
+## Inputs
+
+```json
+{
+  "language": "fr"
+}
+```
+
+## Outputs
+
+```json
+{
+  "language": "fr"
+}
+```
+
 ## Main flow
 
 1. The person opens the language selector.
@@ -44,3 +60,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

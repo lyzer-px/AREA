@@ -20,6 +20,75 @@
 | Postconditions | The clipboard holds a portable workflow with no credentials. The workflow is unchanged. |
 | Traces to | X15, X18 |
 
+## Inputs
+
+```json
+{
+  "workflow_id": "wf_7"
+}
+```
+
+## Outputs
+
+Put in the clipboard, with no credentials or account details:
+
+```json
+{
+  "format": "area-workflow",
+  "version": 1,
+  "name": "Bug issues to Discord",
+  "services": [
+    "github",
+    "discord",
+    "gmail"
+  ],
+  "trigger": {
+    "id": "issue",
+    "service": "github",
+    "action": "new_issue",
+    "fields": {
+      "repository": "area-team/area"
+    }
+  },
+  "nodes": [
+    {
+      "id": "notify",
+      "type": "reaction",
+      "service": "discord",
+      "reaction": "send_message",
+      "fields": {
+        "channel": "dev",
+        "text": "New issue: {{ issue.title }}"
+      }
+    },
+    {
+      "id": "is_bug",
+      "type": "condition",
+      "if": {
+        "value": "{{ issue.labels }}",
+        "operator": "contains",
+        "compare_to": "bug"
+      },
+      "then": [
+        {
+          "id": "mail",
+          "type": "reaction",
+          "service": "gmail",
+          "reaction": "send_email",
+          "fields": {
+            "to": "team@example.com",
+            "subject": "Bug: {{ issue.title }}",
+            "body": "{{ issue.url }}"
+          }
+        }
+      ],
+      "else": []
+    }
+  ],
+  "checksum": "sha256:9b1f..."
+}
+```
+
 ## Main flow
 
 1. The user chooses "Copy JSON" on a workflow.
@@ -38,3 +107,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

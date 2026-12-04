@@ -20,6 +20,27 @@
 | Postconditions | No workflow using the service runs. The users' subscriptions are kept. |
 | Traces to | X12, X14 |
 
+## Inputs
+
+```json
+{
+  "service": "spotify",
+  "action": "disable",
+  "reason": "Spotify API outage"
+}
+```
+
+## Outputs
+
+```json
+{
+  "service": "spotify",
+  "enabled": false,
+  "workflows_stopped": 14,
+  "audit_entry_id": "aud_89"
+}
+```
+
 ## Main flow
 
 1. The admin opens the services of the admin area.
@@ -39,3 +60,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

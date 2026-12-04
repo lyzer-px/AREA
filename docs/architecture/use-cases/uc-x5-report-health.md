@@ -20,6 +20,33 @@
 | Postconditions | Nothing changes. The answer contains no secret, connection string or stack trace. |
 | Traces to | X9, X10 |
 
+## Inputs
+
+NA
+
+## Outputs
+
+```json
+{
+  "status": "degraded",
+  "version": "1.2.0",
+  "checks": {
+    "database": {
+      "status": "up",
+      "latency_ms": 3
+    },
+    "google_oidc": {
+      "status": "down",
+      "error": "timeout after 800 ms"
+    },
+    "hooks": {
+      "status": "up",
+      "last_tick": "2026-12-04T10:14:55Z"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The caller requests the health endpoint.
@@ -37,3 +64,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

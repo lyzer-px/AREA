@@ -20,6 +20,18 @@
 | Postconditions | The token no longer works. Sessions on other devices stay open. |
 | Traces to | B4 |
 
+## Inputs
+
+```json
+{
+  "session_token": "eyJhbGciOi..."
+}
+```
+
+## Outputs
+
+NA
+
 ## Main flow
 
 1. The user chooses "Sign out".
@@ -38,3 +50,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

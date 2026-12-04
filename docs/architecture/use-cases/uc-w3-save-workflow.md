@@ -20,6 +20,111 @@
 | Postconditions | The workflow is stored, as complete or as a draft. |
 | Traces to | B10, D2 |
 
+## Inputs
+
+```json
+{
+  "workflow": {
+    "name": "Bug issues to Discord",
+    "trigger": {
+      "id": "issue",
+      "service": "github",
+      "action": "new_issue",
+      "fields": {
+        "repository": "area-team/area"
+      }
+    },
+    "nodes": [
+      {
+        "id": "notify",
+        "type": "reaction",
+        "service": "discord",
+        "reaction": "send_message",
+        "fields": {
+          "channel": "dev",
+          "text": "New issue: {{ issue.title }}"
+        }
+      },
+      {
+        "id": "is_bug",
+        "type": "condition",
+        "if": {
+          "value": "{{ issue.labels }}",
+          "operator": "contains",
+          "compare_to": "bug"
+        },
+        "then": [
+          {
+            "id": "mail",
+            "type": "reaction",
+            "service": "gmail",
+            "reaction": "send_email",
+            "fields": {
+              "to": "team@example.com",
+              "subject": "Bug: {{ issue.title }}",
+              "body": "{{ issue.url }}"
+            }
+          }
+        ],
+        "else": []
+      }
+    ]
+  }
+}
+```
+
+## Outputs
+
+Complete:
+
+```json
+{
+  "workflow": {
+    "id": "wf_7",
+    "name": "Bug issues to Discord",
+    "state": "complete",
+    "enabled": false,
+    "missing": [],
+    "updated_at": "2026-12-04T10:15:00Z"
+  }
+}
+```
+
+Draft (alternative 4a):
+
+```json
+{
+  "workflow": {
+    "id": "wf_7",
+    "name": "Bug issues to Discord",
+    "state": "draft",
+    "enabled": false,
+    "missing": [
+      {
+        "node": "notify",
+        "field": "channel"
+      },
+      {
+        "service": "discord",
+        "reason": "not connected"
+      }
+    ],
+    "updated_at": "2026-12-04T10:15:00Z"
+  }
+}
+```
+
+Rejected (alternative 3a), nothing is stored:
+
+```json
+{
+  "error": "unknown_key",
+  "node": "notify",
+  "field": "text",
+  "key": "issue.titel"
+}
+```
+
 ## Main flow
 
 1. The user chooses "Save".
@@ -34,7 +139,7 @@
 | Step | When | What happens |
 |---|---|---|
 | 2a | The structure is invalid | The save is rejected and nothing is stored. The error names the node. |
-| 3a | A key path names an unknown key, for example `{{ gmail.subjet }}` | The save is rejected and nothing is stored. The error names the node, the field and the key. |
+| 3a | A key path names an unknown key, for example `{{ issue.titel }}` | The save is rejected and nothing is stored. The error names the node, the field and the key. |
 | 4a | A required field is empty, or a service is not connected | The workflow is stored as a **draft**, which cannot be enabled. The missing fields and services are listed. |
 | 4b | The workflow was enabled, and the change makes it a draft | It is stored as a draft and disabled, and the user is told. |
 
@@ -43,3 +148,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

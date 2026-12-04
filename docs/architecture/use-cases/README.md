@@ -9,6 +9,10 @@
 
 This page lists what each actor can do with AREA, described from outside, with no technology. Each use case later becomes one method of the server's application layer, one or more routes, and one or more screens. [n8n](https://n8n.io) served as the reference product.
 
+## Inputs and outputs
+
+Each page shows the data a use case takes in and gives back, as JSON, or NA when there is none. The values are examples, and the shapes show what data flows, not the final API format. For a signed-in actor, the session token is implied and not repeated in the inputs. Secrets such as passwords and tokens are masked.
+
 ## Actors
 
 | Actor | Who | Clients |
@@ -358,3 +362,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-04 | First version: actors and 37 use cases, with n8n as the reference product. | Jean-Marc |
 | 2026-12-04 | Links to the other architecture pages removed: those pages will be replaced. | Jean-Marc |
 | 2026-12-04 | Moved to `use-cases/README.md`. One page per use case, with its full description, linked from this page. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added to every use case page. | Jean-Marc |

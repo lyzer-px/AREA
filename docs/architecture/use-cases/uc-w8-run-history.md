@@ -20,6 +20,37 @@
 | Postconditions | Nothing changes. |
 | Traces to | D4, MO3 |
 
+## Inputs
+
+```json
+{
+  "workflow_id": "wf_7",
+  "page": 1
+}
+```
+
+## Outputs
+
+```json
+{
+  "runs": [
+    {
+      "id": "run_301",
+      "started_at": "2026-12-04T10:15:00Z",
+      "triggered_by": "Issue #12 opened",
+      "outcome": "failed"
+    },
+    {
+      "id": "run_297",
+      "started_at": "2026-12-03T16:40:00Z",
+      "triggered_by": "Issue #11 opened",
+      "outcome": "succeeded"
+    }
+  ],
+  "next_page": 2
+}
+```
+
 ## Main flow
 
 1. The user opens the history of a workflow.
@@ -42,3 +73,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

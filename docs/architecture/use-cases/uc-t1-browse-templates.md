@@ -20,6 +20,38 @@
 | Postconditions | Nothing changes. |
 | Traces to | ENG-TEMPLATES |
 
+## Inputs
+
+NA
+
+## Outputs
+
+```json
+{
+  "templates": [
+    {
+      "id": "tpl_issue_discord",
+      "name": "Bug issues to Discord",
+      "description": "Posts every new GitHub issue to a Discord channel, and emails the bugs",
+      "services": [
+        {
+          "name": "github",
+          "connected": true
+        },
+        {
+          "name": "discord",
+          "connected": false
+        },
+        {
+          "name": "gmail",
+          "connected": true
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. The user opens the templates page.
@@ -36,3 +68,4 @@ None.
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

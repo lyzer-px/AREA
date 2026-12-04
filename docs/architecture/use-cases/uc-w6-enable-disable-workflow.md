@@ -20,6 +20,25 @@
 | Postconditions | The workflow is enabled or disabled. |
 | Traces to | MO3, B7 |
 
+## Inputs
+
+```json
+{
+  "workflow_id": "wf_7",
+  "enabled": true
+}
+```
+
+## Outputs
+
+```json
+{
+  "workflow_id": "wf_7",
+  "enabled": true,
+  "watching_since": "2026-12-04T10:15:00Z"
+}
+```
+
 ## Main flow
 
 1. The user switches the workflow on.
@@ -39,3 +58,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -20,6 +20,26 @@
 | Postconditions | The app talks to the chosen server. The server takes no part in this use case. |
 | Traces to | MO2 |
 
+## Inputs
+
+```json
+{
+  "server_address": "http://192.168.1.20:8080"
+}
+```
+
+## Outputs
+
+Kept on the phone:
+
+```json
+{
+  "server_address": "http://192.168.1.20:8080",
+  "reachable": true,
+  "signed_out": false
+}
+```
+
 ## Main flow
 
 1. The visitor opens the server setting, on the sign-in screen.
@@ -45,3 +65,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -20,6 +20,50 @@
 | Postconditions | Nothing changes. |
 | Traces to | MO3 |
 
+## Inputs
+
+NA
+
+## Outputs
+
+```json
+{
+  "workflows": [
+    {
+      "id": "wf_7",
+      "name": "Bug issues to Discord",
+      "trigger": "github.new_issue",
+      "state": "complete",
+      "enabled": true,
+      "last_run": {
+        "id": "run_301",
+        "outcome": "failed",
+        "at": "2026-12-04T10:15:00Z"
+      },
+      "notices": []
+    },
+    {
+      "id": "wf_9",
+      "name": "Daily playlist",
+      "trigger": "time.every_day",
+      "state": "complete",
+      "enabled": true,
+      "last_run": {
+        "id": "run_288",
+        "outcome": "stopped",
+        "at": "2026-12-04T07:00:00Z"
+      },
+      "notices": [
+        {
+          "kind": "reconnect",
+          "service": "spotify"
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. The user opens the workflows page.
@@ -37,3 +81,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

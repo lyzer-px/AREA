@@ -20,6 +20,32 @@
 | Postconditions | A session is open. Its token authenticates every request of the client. |
 | Traces to | B4, MO5, X12 |
 
+## Inputs
+
+```json
+{
+  "username": "jmk",
+  "password": "********"
+}
+```
+
+## Outputs
+
+```json
+{
+  "session": {
+    "token": "eyJhbGciOi...",
+    "expires_at": "2026-12-11T10:15:00Z"
+  },
+  "user": {
+    "id": "u_42",
+    "username": "jmk",
+    "role": "user",
+    "language": "fr"
+  }
+}
+```
+
 ## Main flow
 
 1. The visitor enters their username and password.
@@ -46,3 +72,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

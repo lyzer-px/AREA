@@ -20,6 +20,92 @@
 | Postconditions | Either a new workflow exists, or nothing was created: the import is all or nothing. |
 | Traces to | X16, X17, X18 |
 
+## Inputs
+
+Pasted by the user:
+
+```json
+{
+  "format": "area-workflow",
+  "version": 1,
+  "name": "Bug issues to Discord",
+  "services": [
+    "github",
+    "discord",
+    "gmail"
+  ],
+  "trigger": {
+    "id": "issue",
+    "service": "github",
+    "action": "new_issue",
+    "fields": {
+      "repository": "area-team/area"
+    }
+  },
+  "nodes": [
+    {
+      "id": "notify",
+      "type": "reaction",
+      "service": "discord",
+      "reaction": "send_message",
+      "fields": {
+        "channel": "dev",
+        "text": "New issue: {{ issue.title }}"
+      }
+    },
+    {
+      "id": "is_bug",
+      "type": "condition",
+      "if": {
+        "value": "{{ issue.labels }}",
+        "operator": "contains",
+        "compare_to": "bug"
+      },
+      "then": [
+        {
+          "id": "mail",
+          "type": "reaction",
+          "service": "gmail",
+          "reaction": "send_email",
+          "fields": {
+            "to": "team@example.com",
+            "subject": "Bug: {{ issue.title }}",
+            "body": "{{ issue.url }}"
+          }
+        }
+      ],
+      "else": []
+    }
+  ],
+  "checksum": "sha256:9b1f..."
+}
+```
+
+## Outputs
+
+```json
+{
+  "workflow": {
+    "id": "wf_13",
+    "name": "Bug issues to Discord",
+    "state": "complete",
+    "enabled": false,
+    "missing": []
+  }
+}
+```
+
+Refused (alternative 4a), nothing is created:
+
+```json
+{
+  "error": "services_not_connected",
+  "services": [
+    "discord"
+  ]
+}
+```
+
 ## Main flow
 
 1. The user chooses "Import" and pastes JSON.
@@ -47,3 +133,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

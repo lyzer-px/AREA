@@ -21,6 +21,44 @@
 | Postconditions | The password is changed, and every previous session is closed. |
 | Traces to | B4 |
 
+## Inputs
+
+Request (steps 1 to 4):
+
+```json
+{
+  "email": "jm@example.com"
+}
+```
+
+New password (steps 5 to 7):
+
+```json
+{
+  "token": "7d0b2a...",
+  "new_password": "********"
+}
+```
+
+## Outputs
+
+After the request (the same whether or not an account matched):
+
+```json
+{
+  "status": "reset_email_sent"
+}
+```
+
+After the new password:
+
+```json
+{
+  "status": "password_changed",
+  "sessions_closed": 2
+}
+```
+
 ## Main flow
 
 1. The visitor chooses "Forgot password".
@@ -51,3 +89,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

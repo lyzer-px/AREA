@@ -20,6 +20,46 @@
 | Postconditions | Nothing changes. Entries can never be edited or deleted. |
 | Traces to | X14 |
 
+## Inputs
+
+```json
+{
+  "filters": {
+    "admin": "u_1",
+    "user": "u_42",
+    "action": "ban_user"
+  },
+  "page": 1
+}
+```
+
+## Outputs
+
+```json
+{
+  "entries": [
+    {
+      "id": "aud_88",
+      "at": "2026-12-04T10:15:00Z",
+      "admin": {
+        "id": "u_1",
+        "username": "admin"
+      },
+      "action": "ban_user",
+      "target": {
+        "id": "u_42",
+        "username": "jmk"
+      },
+      "reason": "Spam through Discord reactions",
+      "run_ids": [
+        "run_301"
+      ]
+    }
+  ],
+  "next_page": null
+}
+```
+
 ## Main flow
 
 1. The admin opens the audit log.
@@ -36,3 +76,4 @@ None.
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

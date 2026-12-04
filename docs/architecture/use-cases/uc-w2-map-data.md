@@ -20,6 +20,63 @@
 | Postconditions | The field holds a key path that the save checks, and the run replaces. |
 | Traces to | B11, B12 |
 
+## Inputs
+
+The field being edited:
+
+```json
+{
+  "node": "notify",
+  "field": "text"
+}
+```
+
+The key chosen:
+
+```json
+{
+  "path": "issue.title"
+}
+```
+
+## Outputs
+
+Keys offered for that field:
+
+```json
+{
+  "available": [
+    {
+      "path": "issue.title",
+      "type": "string",
+      "example": "Login fails"
+    },
+    {
+      "path": "issue.labels",
+      "type": "list of strings",
+      "example": [
+        "bug"
+      ]
+    },
+    {
+      "path": "issue.url",
+      "type": "string",
+      "example": "https://github.com/area-team/area/issues/12"
+    }
+  ]
+}
+```
+
+The field after insertion:
+
+```json
+{
+  "node": "notify",
+  "field": "text",
+  "value": "New issue: {{ issue.title }}"
+}
+```
+
 ## Main flow
 
 1. The user focuses a field of a node.
@@ -46,3 +103,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

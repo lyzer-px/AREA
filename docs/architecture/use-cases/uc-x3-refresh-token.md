@@ -21,6 +21,32 @@
 | Postconditions | The subscription holds a valid access token. |
 | Traces to | B6 |
 
+## Inputs
+
+Read from the subscription, never shown:
+
+```json
+{
+  "subscription_id": "sub_3",
+  "service": "gmail",
+  "refresh_token": "(encrypted)",
+  "expires_at": "2026-12-04T10:14:00Z"
+}
+```
+
+## Outputs
+
+Stored in the subscription:
+
+```json
+{
+  "subscription_id": "sub_3",
+  "access_token": "(encrypted)",
+  "expires_at": "2026-12-04T11:15:00Z",
+  "refresh_token_rotated": false
+}
+```
+
 ## Main flow
 
 1. The server sees that the access token has expired, or is about to.
@@ -41,3 +67,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

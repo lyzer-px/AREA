@@ -20,6 +20,44 @@
 | Postconditions | The user owns a new workflow, independent of the template. |
 | Traces to | X16 |
 
+## Inputs
+
+```json
+{
+  "template_id": "tpl_issue_discord"
+}
+```
+
+## Outputs
+
+```json
+{
+  "workflow": {
+    "id": "wf_12",
+    "name": "Bug issues to Discord",
+    "state": "draft",
+    "enabled": false,
+    "missing": [
+      {
+        "node": "notify",
+        "field": "channel"
+      }
+    ]
+  }
+}
+```
+
+Refused (alternative 2a), nothing is created:
+
+```json
+{
+  "error": "services_not_connected",
+  "services": [
+    "discord"
+  ]
+}
+```
+
 ## Main flow
 
 1. The user chooses a template.
@@ -39,3 +77,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

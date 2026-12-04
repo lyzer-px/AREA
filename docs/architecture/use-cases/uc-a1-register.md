@@ -21,6 +21,26 @@
 | Postconditions | An unconfirmed account exists. It cannot sign in until it is confirmed. |
 | Traces to | B4, D1 |
 
+## Inputs
+
+```json
+{
+  "username": "jmk",
+  "email": "jm@example.com",
+  "password": "********"
+}
+```
+
+## Outputs
+
+Same answer when the email is already used (alternative 4b):
+
+```json
+{
+  "status": "confirmation_sent"
+}
+```
+
 ## Main flow
 
 1. The visitor opens the registration form.
@@ -48,3 +68,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

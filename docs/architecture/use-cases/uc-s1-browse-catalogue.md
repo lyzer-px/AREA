@@ -20,6 +20,75 @@
 | Postconditions | Nothing changes. The clients hard-code no service: everything comes from the server. |
 | Traces to | B13 |
 
+## Inputs
+
+NA
+
+## Outputs
+
+```json
+{
+  "services": [
+    {
+      "name": "github",
+      "enabled": true,
+      "connected": true,
+      "actions": [
+        {
+          "name": "new_issue",
+          "description": "An issue is opened in a repository",
+          "fields": [
+            {
+              "name": "repository",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "publishes": [
+            {
+              "key": "title",
+              "type": "string"
+            },
+            {
+              "key": "labels",
+              "type": "list of strings"
+            },
+            {
+              "key": "url",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "reactions": [
+        {
+          "name": "create_comment",
+          "description": "Comment on an issue",
+          "fields": [
+            {
+              "name": "issue_url",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "publishes": [
+            {
+              "key": "comment_url",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. The user opens the services page.
@@ -38,3 +107,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

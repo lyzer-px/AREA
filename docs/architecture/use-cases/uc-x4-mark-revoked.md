@@ -21,6 +21,41 @@
 | Postconditions | The subscription is revoked, and nothing runs with it until the user reconnects. |
 | Traces to | B6 |
 
+## Inputs
+
+The service's answer to the refresh:
+
+```json
+{
+  "error": "invalid_grant",
+  "subscription_id": "sub_5"
+}
+```
+
+## Outputs
+
+```json
+{
+  "subscription": {
+    "id": "sub_5",
+    "service": "spotify",
+    "status": "revoked"
+  },
+  "run": {
+    "id": "run_288",
+    "outcome": "stopped",
+    "reason": "access_revoked"
+  },
+  "affected_workflows": [
+    "wf_9"
+  ],
+  "notice": {
+    "kind": "reconnect",
+    "service": "spotify"
+  }
+}
+```
+
 ## Main flow
 
 1. The service answers the refresh with `invalid_grant`: the user withdrew access, or the provider expired it.
@@ -42,3 +77,4 @@ None.
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

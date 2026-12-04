@@ -21,6 +21,68 @@
 | Postconditions | The run is recorded with every node's outcome. The user can read it ([UC-W8](uc-w8-run-history.md), [UC-W9](uc-w9-view-run.md)). |
 | Traces to | B9, B11, D4 |
 
+## Inputs
+
+From the hook:
+
+```json
+{
+  "workflow_id": "wf_7",
+  "event": {
+    "id": "gh_issue_12",
+    "data": {
+      "title": "Login fails",
+      "labels": [
+        "bug"
+      ],
+      "url": "https://github.com/area-team/area/issues/12"
+    }
+  }
+}
+```
+
+## Outputs
+
+The run record, read by UC-W9:
+
+```json
+{
+  "run": {
+    "id": "run_301",
+    "workflow_id": "wf_7",
+    "outcome": "failed",
+    "started_at": "2026-12-04T10:15:00Z",
+    "finished_at": "2026-12-04T10:15:02Z",
+    "steps": [
+      {
+        "node": "issue",
+        "outcome": "succeeded",
+        "published": {
+          "title": "Login fails",
+          "labels": [
+            "bug"
+          ],
+          "url": "https://github.com/area-team/area/issues/12"
+        }
+      },
+      {
+        "node": "notify",
+        "outcome": "failed",
+        "error": "Discord refused the message: missing access to the channel"
+      },
+      {
+        "node": "is_bug",
+        "outcome": "not_run"
+      },
+      {
+        "node": "mail",
+        "outcome": "not_run"
+      }
+    ]
+  }
+}
+```
+
 ## Main flow
 
 1. The engine creates a run record.
@@ -48,3 +110,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -20,6 +20,27 @@
 | Postconditions | The account is confirmed and can sign in. |
 | Traces to | B4 |
 
+## Inputs
+
+From the link in the email:
+
+```json
+{
+  "token": "c2f1e8..."
+}
+```
+
+## Outputs
+
+```json
+{
+  "account": {
+    "username": "jmk",
+    "status": "confirmed"
+  }
+}
+```
+
 ## Main flow
 
 1. The visitor opens the link. It opens the web client, even when the account was created on mobile.
@@ -45,3 +66,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

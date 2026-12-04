@@ -21,6 +21,44 @@
 | Postconditions | The subscription is active. The workflows are unchanged. |
 | Traces to | B6, D1 |
 
+## Inputs
+
+From the user:
+
+```json
+{
+  "service": "github"
+}
+```
+
+From the service, after the user accepts:
+
+```json
+{
+  "code": "a1b2c3...",
+  "state": "e7d4f0..."
+}
+```
+
+## Outputs
+
+```json
+{
+  "subscription": {
+    "service": "github",
+    "status": "active",
+    "account": "jm-github",
+    "reconnected_at": "2026-12-04T10:15:00Z"
+  },
+  "affected_workflows": [
+    {
+      "id": "wf_7",
+      "name": "Bug issues to Discord"
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. The user sees the notice, for example "GitHub access was lost".
@@ -50,3 +88,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

@@ -21,6 +21,30 @@
 | Postconditions | AREA holds no credentials for this service. No workflow using it can run. |
 | Traces to | B6, D1 |
 
+## Inputs
+
+```json
+{
+  "service": "github",
+  "confirmed": true
+}
+```
+
+## Outputs
+
+```json
+{
+  "service": "github",
+  "disconnected": true,
+  "disabled_workflows": [
+    {
+      "id": "wf_7",
+      "name": "Bug issues to Discord"
+    }
+  ]
+}
+```
+
 ## Main flow
 
 1. The user chooses "Disconnect".
@@ -42,3 +66,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

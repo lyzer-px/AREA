@@ -20,6 +20,19 @@
 | Postconditions | The workflow no longer exists and never runs again. |
 | Traces to | D2 |
 
+## Inputs
+
+```json
+{
+  "workflow_id": "wf_7",
+  "confirmed": true
+}
+```
+
+## Outputs
+
+NA
+
 ## Main flow
 
 1. The user chooses "Delete".
@@ -43,3 +56,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

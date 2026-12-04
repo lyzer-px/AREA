@@ -20,6 +20,77 @@
 | Postconditions | The new version is stored. The run history is kept. |
 | Traces to | B10, D2 |
 
+## Inputs
+
+```json
+{
+  "workflow_id": "wf_7",
+  "workflow": {
+    "name": "Bug issues to Discord",
+    "trigger": {
+      "id": "issue",
+      "service": "github",
+      "action": "new_issue",
+      "fields": {
+        "repository": "area-team/area"
+      }
+    },
+    "nodes": [
+      {
+        "id": "notify",
+        "type": "reaction",
+        "service": "discord",
+        "reaction": "send_message",
+        "fields": {
+          "channel": "dev",
+          "text": "New issue: {{ issue.title }}"
+        }
+      },
+      {
+        "id": "is_bug",
+        "type": "condition",
+        "if": {
+          "value": "{{ issue.labels }}",
+          "operator": "contains",
+          "compare_to": "bug"
+        },
+        "then": [
+          {
+            "id": "mail",
+            "type": "reaction",
+            "service": "gmail",
+            "reaction": "send_email",
+            "fields": {
+              "to": "team@example.com",
+              "subject": "Bug: {{ issue.title }}",
+              "body": "{{ issue.url }}"
+            }
+          }
+        ],
+        "else": []
+      }
+    ]
+  }
+}
+```
+
+## Outputs
+
+The same as UC-W3:
+
+```json
+{
+  "workflow": {
+    "id": "wf_7",
+    "name": "Bug issues to Discord",
+    "state": "complete",
+    "enabled": false,
+    "missing": [],
+    "updated_at": "2026-12-04T10:15:00Z"
+  }
+}
+```
+
 ## Main flow
 
 1. The user opens the workflow from their list ([UC-W5](uc-w5-list-workflows.md)).
@@ -39,3 +110,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |

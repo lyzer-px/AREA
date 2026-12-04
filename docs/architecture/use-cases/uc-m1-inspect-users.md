@@ -20,6 +20,63 @@
 | Postconditions | Nothing changes. Delegated tokens are never shown, even to an admin. |
 | Traces to | X11, X13 |
 
+## Inputs
+
+Search:
+
+```json
+{
+  "search": "jmk"
+}
+```
+
+Open a user:
+
+```json
+{
+  "user_id": "u_42"
+}
+```
+
+## Outputs
+
+No token is ever included:
+
+```json
+{
+  "user": {
+    "id": "u_42",
+    "username": "jmk",
+    "email": "jm@example.com",
+    "role": "user",
+    "state": "enabled",
+    "confirmed": true,
+    "identities": [
+      "local",
+      "google"
+    ],
+    "services": [
+      {
+        "name": "github",
+        "status": "active"
+      },
+      {
+        "name": "spotify",
+        "status": "revoked"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "wf_7",
+        "name": "Bug issues to Discord",
+        "enabled": true,
+        "last_run_outcome": "failed"
+      }
+    ]
+  }
+}
+```
+
 ## Main flow
 
 1. The admin opens the admin area.
@@ -37,3 +94,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
+| 2026-12-04 | Inputs and outputs added. | Jean-Marc |
