@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-04 |
 | **Last updated** | 2026-12-04 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
@@ -84,7 +84,7 @@ New link asked for (alternative 3a):
 
 1. The visitor opens the link. It opens the web client, even when the account was created on mobile.
 2. The web client sends the token from the link to the server.
-3. The server checks that the token exists, has not been used, and has not expired.
+3. The server checks that the token exists, has not been used, and has not expired. A confirmation link is valid for **24 hours**.
 4. The server marks the account as **confirmed**, and invalidates the token.
 5. The web client shows that the account is confirmed, with a link to sign in.
 
@@ -96,10 +96,6 @@ New link asked for (alternative 3a):
 | 3b | The account is already confirmed | The web client says so, and links to sign-in. |
 | 3c | The token is unknown | The confirmation is refused, with no detail. |
 
-## Open questions
-
-- How long a confirmation link stays valid.
-
 ## Changelog
 
 | Date | Change | Author |
@@ -108,3 +104,4 @@ New link asked for (alternative 3a):
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-04 | Validated. A confirmation link is valid for 24 hours. | Jean-Marc |

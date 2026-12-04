@@ -74,7 +74,7 @@ NA
 2. They enter a username, an email address and a password.
 3. They submit the form.
 4. The server checks the fields: the username is free, the email is valid, and the password meets the [password rules](#password-rules).
-5. The server creates the account as **unconfirmed**, and sends a confirmation email with a single-use link ([UC-A2](uc-a2-confirm-account.md)).
+5. The server creates the account as **unconfirmed**, and sends a confirmation email with a single-use link, valid for 24 hours ([UC-A2](uc-a2-confirm-account.md)).
 6. The client tells the visitor to check their email.
 
 ## Alternative flows
@@ -110,3 +110,4 @@ The same rules apply to every new password: at registration, and at reset ([UC-A
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-04 | Validated: a taken username is shown, a used email is not revealed. Password rules added. | Jean-Marc |
+| 2026-12-04 | The confirmation link is valid for 24 hours, as set in UC-A2. | Jean-Marc |
