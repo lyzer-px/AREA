@@ -105,3 +105,4 @@ The maximum is `5 x sum(weights)`. Totals are also reported as a percentage of t
 | 2026-12-01 | Spikes and benchmarks grouped per layer under `studies/<layer>/`; `SPIKE.md` becomes the `README.md` of each technology folder. | Jean-Marc |
 | 2026-12-02 | Scoring sheets moved to `scoring/<layer>/<member>.md`. | Jean-Marc |
 | 2026-12-04 | The web client's common target lives in `app/`, next to a shared `mock-api/` in `studies/front-end/`. | Liam |
+| 2026-12-04 | The shared `mock-api/` of the web spikes removed: the web common target is one page of text. | Liam |

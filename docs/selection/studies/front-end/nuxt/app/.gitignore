@@ -2,4 +2,3 @@ node_modules/
 .nuxt/
 .output/
 .data/
-app/api-schema.d.ts

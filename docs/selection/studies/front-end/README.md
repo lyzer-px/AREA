@@ -59,7 +59,7 @@ The cost is real, and accepted:
 
 The risk for the API is the same either way: the API checks every call. What SSR changes is what reaches the browser, and how fast the first screen appears. This is why WC9 has weight 2, not 3.
 
-The spikes measure this choice instead of assuming it. Checkpoint F2 in [distance](distance.md) checks the session gate, and the measurements record the first-load JavaScript, the HTML sent with scripts off, and the image sizes.
+The spikes check the part of this choice that a single page can show. Checkpoint F2 in [distance](distance.md) checks that the text of the page is in the HTML the server sends. The measurements record the first-load JavaScript and the image sizes. The session gate itself is not tested in code: it rests on each framework's documentation.
 
 ## Candidates studied
 
@@ -67,19 +67,16 @@ Two SSR frameworks and one CSR framework. React + Vite is the CSR candidate, so 
 
 | Candidate | Rendering | Library | Spike |
 |---|---|---|---|
-| [nextjs/](nextjs/README.md) | Server | React 19 | Written, not run: - / 17 |
-| [nuxt/](nuxt/README.md) | Server | Vue 3 | Written, not run: - / 17 |
-| [react-vite/](react-vite/README.md) | Client | React 19 | Written, not run: - / 17 |
+| [nextjs/](nextjs/README.md) | Server | React 19 | Written, not run: - / 5 |
+| [nuxt/](nuxt/README.md) | Server | Vue 3 | Written, not run: - / 5 |
+| [react-vite/](react-vite/README.md) | Client | React 19 | Written, not run: - / 5 |
 
-The three spikes build the same screens (`/`, `/login`, `/dashboard` with the workflow list and a three-node builder) against the same [mock API](mock-api/README.md). Each uses the same generated client (`openapi-typescript` and `openapi-fetch`). The libraries differ only where the framework imposes them:
+The three spikes build the same page: `/`, with a heading and one line of text. No login, no dashboard, no builder, no API. They show how each framework renders, builds, tests, lints and packages a page. The product's features (builder, accessibility, two languages, generated client) are judged from documentation in the [scoring](../../scoring/web/README.md).
 
-| Need | Next.js | Nuxt | React + Vite |
+| | Next.js | Nuxt | React + Vite |
 |---|---|---|---|
-| Node editor | React Flow (`@xyflow/react`) | Vue Flow (`@vue-flow/core`) | React Flow (`@xyflow/react`) |
-| Two languages | `next-intl` | `@nuxtjs/i18n` | `react-i18next` |
-| Session gate | `proxy.ts`, on the server | Route middleware, on the server for the first request | A component, in the browser |
-| `/api` forwarding | `proxy.ts` | A Nitro server route | Vite in development, nginx in the image |
-| Tests and lint | Vitest, Testing Library, `eslint-config-next` | Vitest, Vue Test Utils, `@nuxt/eslint`, `vuejs-accessibility` | Vitest, Testing Library, `typescript-eslint`, `jsx-a11y` |
+| Where `/` is drawn | On the server, as a server component | On the server | In the browser, by the script |
+| Tests and lint | Vitest, Testing Library, `eslint-config-next` | Vitest, Vue Test Utils, `@nuxt/eslint` | Vitest, Testing Library, `typescript-eslint` |
 | Image | `node:22-alpine`, standalone server | `node:22-alpine`, `.output` | `nginx-unprivileged:alpine`, static files |
 
 ## Pages
@@ -87,8 +84,7 @@ The three spikes build the same screens (`/`, `/login`, `/dashboard` with the wo
 | Page | What it holds |
 | --- | --- |
 | [nextjs/](nextjs/README.md), [nuxt/](nuxt/README.md), [react-vite/](react-vite/README.md) | What was built with each candidate, how to run it, and what was observed |
-| [distance.md](distance.md) | The protocol of the spikes (checkpoints F1 to F9), and how far each one went |
-| [mock-api/](mock-api/README.md) | The small API the three spikes call |
+| [distance.md](distance.md) | The protocol of the spikes (checkpoints F1 to F4), and how far each one went |
 | [Criteria](../../criteria/web.md) | What each candidate is scored on |
 | [Scoring](../../scoring/web/README.md) | The members' scoring sheets |
 
@@ -101,8 +97,6 @@ The three spikes build the same screens (`/`, `/login`, `/dashboard` with the wo
 - **API data:** TanStack Query. The editor keeps its own state in React Flow.
 - **Tests:** Vitest, with React Testing Library.
 - **Session token:** an httpOnly, Secure, SameSite cookie. The HTTP API sets it at sign-in, and the Next.js server relays it to the browser. It is never kept in local storage, so page scripts cannot read it.
-
-The spikes do not use TanStack Query: they fetch once per page, and it would not separate the candidates.
 
 ## Other frameworks compared
 
@@ -137,6 +131,7 @@ These frameworks were compared from documentation only, before the spikes. Nuxt 
 ## Open points
 
 - Run the three spikes, in the order given in [distance](distance.md), and fill in their results.
+- The builder, accessibility, two languages and the generated client are not tested in code. A later exploration (one subfolder per concept) can test them on the chosen framework.
 - Each member fills a [scoring sheet](../../scoring/web/README.md).
 - If the scoring confirms Next.js, ADR 0013 stands. If it does not, a new ADR records the change (G7).
 
@@ -148,3 +143,4 @@ These frameworks were compared from documentation only, before the spikes. Nuxt 
 | 2026-11-30 | Web client moved to Next.js, session cookie decided, five web and five mobile frameworks compared, criteria reordered. | Liam |
 | 2026-12-01 | Moved from `docs/study/front-end.md`. | Jean-Marc |
 | 2026-12-04 | Rewritten in the shape of the back-end study: context, CSR against SSR and why SSR, three candidates (Next.js, Nuxt, React + Vite) with spikes and a mock API, protocol in `distance.md`. Flutter Web dropped from the candidates: it was refused in ADR 0008, and the web criteria do not fit it. Mobile frameworks moved to the [mobile study](../mobile/README.md). | Liam |
+| 2026-12-04 | Spikes reduced to one page of text (checkpoints F1 to F4); mock API removed. | Liam |

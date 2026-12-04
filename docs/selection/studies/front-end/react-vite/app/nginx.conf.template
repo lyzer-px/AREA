@@ -1,14 +1,8 @@
-# Filled in by the nginx image at start-up: ${PORT} and ${AREA_API_URL}.
+# Filled in by the nginx image at start-up: ${PORT}.
 server {
     listen ${PORT};
     root /usr/share/nginx/html;
 
-    # Same origin for the API, so the httpOnly session cookie stays on this origin.
-    location /api/ {
-        proxy_pass ${AREA_API_URL}/;
-    }
-
-    # Every other URL gets the same index.html; the router runs in the browser.
     location / {
         try_files $uri /index.html;
     }

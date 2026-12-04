@@ -1,20 +1,7 @@
-<script setup lang="ts">
-const { locale, t } = useI18n();
-useHead({ htmlAttrs: { lang: locale } });
-</script>
-
+<!-- Rendered on the server: its text is in the HTML the server sends (checkpoint F2). -->
 <template>
-  <div>
-    <header>
-      <nav aria-label="Main">
-        <NuxtLink to="/">{{ t("nav.home") }}</NuxtLink> ·
-        <NuxtLink to="/login">{{ t("nav.login") }}</NuxtLink> ·
-        <NuxtLink to="/dashboard">{{ t("nav.dashboard") }}</NuxtLink>
-      </nav>
-      <LanguageSwitcher />
-    </header>
-    <main>
-      <NuxtPage />
-    </main>
-  </div>
+  <main>
+    <h1>AREA</h1>
+    <p>Hello from Nuxt.</p>
+  </main>
 </template>
