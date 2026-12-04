@@ -18,7 +18,7 @@
 | Preconditions | The user is editing a workflow in the builder. |
 | Trigger | The user wants to insert a value in a field. |
 | Postconditions | The field holds a key path that the save checks, and the run replaces. |
-| Traces to | B11, B12 |
+| Traces to | [B11](../../requirements/constraints.md#b11), [B12](../../requirements/constraints.md#b12) |
 
 ## Inputs
 
@@ -104,3 +104,4 @@ The field after insertion:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

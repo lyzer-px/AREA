@@ -19,7 +19,7 @@
 | Preconditions | An active subscription, about to be used by a run. |
 | Trigger | A run needs the service ([UC-X2](uc-x2-run-workflow.md)), and its access token has expired or is about to. |
 | Postconditions | The subscription holds a valid access token. |
-| Traces to | B6 |
+| Traces to | [B6](../../requirements/constraints.md#b6) |
 
 ## Inputs
 
@@ -68,3 +68,4 @@ Stored in the subscription:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

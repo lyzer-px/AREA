@@ -18,7 +18,7 @@
 | Preconditions | None. |
 | Trigger | The person opens the language selector. |
 | Postconditions | The interface is in the chosen language, on the whole main flow, from registration to creating a workflow. |
-| Traces to | W4, MO4 |
+| Traces to | [W4](../../requirements/constraints.md#w4), [MO4](../../requirements/constraints.md#mo4) |
 
 ## Inputs
 
@@ -61,3 +61,4 @@
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

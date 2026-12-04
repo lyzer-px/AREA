@@ -19,7 +19,7 @@
 | Preconditions | The trigger fired ([UC-X1](uc-x1-detect-action.md)), and the workflow is enabled. |
 | Trigger | A hook starts a run. |
 | Postconditions | The run is recorded with every node's outcome. The user can read it ([UC-W8](uc-w8-run-history.md), [UC-W9](uc-w9-view-run.md)). |
-| Traces to | B9, B11, D4 |
+| Traces to | [B9](../../requirements/constraints.md#b9), [B11](../../requirements/constraints.md#b11), [D4](../../requirements/constraints.md#d4) |
 
 ## Inputs
 
@@ -43,7 +43,7 @@ From the hook:
 
 ## Outputs
 
-The run record, read by UC-W9:
+The run record, read by [UC-W9](uc-w9-view-run.md):
 
 ```json
 {
@@ -111,3 +111,4 @@ The run record, read by UC-W9:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

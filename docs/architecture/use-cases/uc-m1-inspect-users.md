@@ -18,7 +18,7 @@
 | Preconditions | The admin is signed in with the admin role. |
 | Trigger | The admin opens the admin area. |
 | Postconditions | Nothing changes. Delegated tokens are never shown, even to an admin. |
-| Traces to | X11, X13 |
+| Traces to | [X11](../../requirements/constraints.md#x11), [X13](../../requirements/constraints.md#x13) |
 
 ## Inputs
 
@@ -95,3 +95,4 @@ No token is ever included:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

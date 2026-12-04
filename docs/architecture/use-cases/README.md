@@ -18,7 +18,7 @@ Each page shows the data a use case takes in and gives back, as JSON, or NA when
 | Actor | Who | Clients |
 |---|---|---|
 | Visitor | Someone not signed in | Web, mobile |
-| User | A signed-in account | Web for everything; mobile without building workflows (MO3) |
+| User | A signed-in account | Web for everything; mobile without building workflows ([MO3](../../requirements/constraints.md#mo3)) |
 | Admin | A user with the admin role | Web |
 | Clock | Time passing: time blocks and polling intervals | Server only |
 | External service | GitHub, Gmail, Google Calendar, Discord, Spotify: sends webhooks and answers polls | Server only |
@@ -101,55 +101,55 @@ An admin is also a user and can do everything a user can.
 
 Full description: [UC-A1](uc-a1-register.md).
 
-The visitor chooses a username, enters an email and a password, and submits. The server creates the account as unconfirmed and sends a confirmation email (UC-A2). An unconfirmed account cannot sign in. A username already taken is refused. An email already in use gets the same answer as a success, so nobody can test which emails have an account. Traces to B4, D1.
+The visitor chooses a username, enters an email and a password, and submits. The server creates the account as unconfirmed and sends a confirmation email ([UC-A2](uc-a2-confirm-account.md)). An unconfirmed account cannot sign in. A username already taken is refused. An email already in use gets the same answer as a success, so nobody can test which emails have an account. Traces to [B4](../../requirements/constraints.md#b4), [D1](../../requirements/constraints.md#d1).
 
 ### UC-A2. Confirm the account
 
 Full description: [UC-A2](uc-a2-confirm-account.md).
 
-The visitor opens the link from the confirmation email. The server checks the single-use token, marks the account as confirmed, and the visitor can sign in. An expired or already used link is refused, and the visitor can ask for a new email. Traces to B4.
+The visitor opens the link from the confirmation email. The server checks the single-use token, marks the account as confirmed, and the visitor can sign in. An expired or already used link is refused, and the visitor can ask for a new email. Traces to [B4](../../requirements/constraints.md#b4).
 
 ### UC-A3. Sign in with a username and a password
 
 Full description: [UC-A3](uc-a3-sign-in-local.md).
 
-The visitor enters a username and a password. If they match a confirmed, enabled and unbanned account, the server opens a session and returns its token. A wrong password, an unconfirmed account and a disabled account each get a clear message, and repeated failures are slowed down. Traces to B4, MO5, X12.
+The visitor enters a username and a password. If they match a confirmed, enabled and unbanned account, the server opens a session and returns its token. A wrong password, an unconfirmed account and a disabled account each get a clear message, and repeated failures are slowed down. Traces to [B4](../../requirements/constraints.md#b4), [MO5](../../requirements/constraints.md#mo5), [X12](../../requirements/constraints.md#x12).
 
 ### UC-A4. Sign in with Google
 
 Full description: [UC-A4](uc-a4-sign-in-google.md).
 
-The visitor clicks "Sign in with Google". AREA sends them to Google, which checks who they are and returns a signed proof of identity (OpenID Connect). The server finds the account linked to that Google identity, or creates one on the first sign-in, and opens a session. If the visitor cancels at Google, they come back to the sign-in screen. This is single sign-on: AREA never sees the Google password. It works on mobile as well as on the web. Traces to B5, MO5.
+The visitor clicks "Sign in with Google". AREA sends them to Google, which checks who they are and returns a signed proof of identity (OpenID Connect). The server finds the account linked to that Google identity, or creates one on the first sign-in, and opens a session. If the visitor cancels at Google, they come back to the sign-in screen. This is single sign-on: AREA never sees the Google password. It works on mobile as well as on the web. Traces to [B5](../../requirements/constraints.md#b5), [MO5](../../requirements/constraints.md#mo5).
 
 ### UC-A5. Sign out
 
 Full description: [UC-A5](uc-a5-sign-out.md).
 
-The user signs out. The server ends the session, so its token stops working, and the client forgets it. Traces to B4.
+The user signs out. The server ends the session, so its token stops working, and the client forgets it. Traces to [B4](../../requirements/constraints.md#b4).
 
 ### UC-A6. Reset a forgotten password
 
 Full description: [UC-A6](uc-a6-reset-password.md).
 
-The visitor enters their email. If an account matches, the server sends a single-use reset link; the answer is the same either way, so nobody can test which emails have an account. The visitor opens the link, chooses a new password, and every open session of the account ends. An expired or used link is refused. Traces to B4.
+The visitor enters their email. If an account matches, the server sends a single-use reset link; the answer is the same either way, so nobody can test which emails have an account. The visitor opens the link, chooses a new password, and every open session of the account ends. An expired or used link is refused. Traces to [B4](../../requirements/constraints.md#b4).
 
 ### UC-A7. Choose the language
 
 Full description: [UC-A7](uc-a7-choose-language.md).
 
-The visitor or user picks one of the supported languages. The whole interface switches, from registration to workflow creation, and the choice is kept for the next visit. Traces to W4, MO4.
+The visitor or user picks one of the supported languages. The whole interface switches, from registration to workflow creation, and the choice is kept for the next visit. Traces to [W4](../../requirements/constraints.md#w4), [MO4](../../requirements/constraints.md#mo4).
 
 ### UC-A8. Set the server address
 
 Full description: [UC-A8](uc-a8-set-server-address.md).
 
-On mobile only. The visitor types the address of the AREA server, for example `http://192.168.1.20:8080` for a laptop on the same Wi-Fi. The app calls a public endpoint to check that an AREA server answers there, then saves the address on the phone; every later call uses it. If nothing answers, the previous address is kept. Changing the address signs the user out, because their session belongs to the old server. The field is pre-filled with the production address. The server has no part in it. Traces to MO2.
+On mobile only. The visitor types the address of the AREA server, for example `http://192.168.1.20:8080` for a laptop on the same Wi-Fi. The app calls a public endpoint to check that an AREA server answers there, then saves the address on the phone; every later call uses it. If nothing answers, the previous address is kept. Changing the address signs the user out, because their session belongs to the old server. The field is pre-filled with the production address. The server has no part in it. Traces to [MO2](../../requirements/constraints.md#mo2).
 
 ### UC-A9. Link Google to an existing account
 
 Full description: [UC-A9](uc-a9-link-google.md).
 
-A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Traces to B5, D1.
+A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Traces to [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1).
 
 ## Services
 
@@ -157,25 +157,25 @@ A user who registered with a username and a password links their Google identity
 
 Full description: [UC-S1](uc-s1-browse-catalogue.md).
 
-The user sees every service AREA supports, with its Actions (events AREA can detect) and REActions (tasks AREA can perform), and which ones they have connected. The clients read the catalogue from the server and hard-code none of it. Traces to B13.
+The user sees every service AREA supports, with its Actions (events AREA can detect) and REActions (tasks AREA can perform), and which ones they have connected. The clients read the catalogue from the server and hard-code none of it. Traces to [B13](../../requirements/constraints.md#b13).
 
 ### UC-S2. Connect a service
 
 Full description: [UC-S2](uc-s2-connect-service.md).
 
-The user picks a service and clicks Connect. AREA sends them to the service's consent page, where they allow AREA to act for them. The server stores the delegated credentials, encrypted, as an active subscription. Connecting is not signing in: it gives AREA permission to act in the service, not proof of who the user is. If the user refuses consent, nothing is stored. Traces to B6, D1.
+The user picks a service and clicks Connect. AREA sends them to the service's consent page, where they allow AREA to act for them. The server stores the delegated credentials, encrypted, as an active subscription. Connecting is not signing in: it gives AREA permission to act in the service, not proof of who the user is. If the user refuses consent, nothing is stored. Traces to [B6](../../requirements/constraints.md#b6), [D1](../../requirements/constraints.md#d1).
 
 ### UC-S3. Disconnect a service
 
 Full description: [UC-S3](uc-s3-disconnect-service.md).
 
-The user disconnects a service. The server deletes the stored credentials and, where the service allows it, revokes them at the provider. The workflows that use the service cannot run any more, and the user is told which ones before confirming. Traces to B6, D1.
+The user disconnects a service. The server deletes the stored credentials and, where the service allows it, revokes them at the provider. The workflows that use the service cannot run any more, and the user is told which ones before confirming. Traces to [B6](../../requirements/constraints.md#b6), [D1](../../requirements/constraints.md#d1).
 
 ### UC-S4. Reconnect a service whose access was revoked
 
 Full description: [UC-S4](uc-s4-reconnect-service.md).
 
-AREA lost access to a service (UC-X4), for example because the user revoked it in their Google or GitHub settings. The user sees a "Reconnect" notice, goes through the service's consent page again, and the server replaces the credentials **in the same subscription** and sets it back to active. The workflows that point to it run again at their next trigger, with nothing to rebuild. If the user refuses consent, the subscription stays revoked. The notice is shown on mobile too, but reconnecting happens on the web. Traces to B6, D1.
+AREA lost access to a service ([UC-X4](uc-x4-mark-revoked.md)), for example because the user revoked it in their Google or GitHub settings. The user sees a "Reconnect" notice, goes through the service's consent page again, and the server replaces the credentials **in the same subscription** and sets it back to active. The workflows that point to it run again at their next trigger, with nothing to rebuild. If the user refuses consent, the subscription stays revoked. The notice is shown on mobile too, but reconnecting happens on the web. Traces to [B6](../../requirements/constraints.md#b6), [D1](../../requirements/constraints.md#d1).
 
 ## Workflows
 
@@ -183,61 +183,61 @@ AREA lost access to a service (UC-X4), for example because the user revoked it i
 
 Full description: [UC-W1](uc-w1-create-workflow.md).
 
-In the web builder, the user picks a trigger (an Action or a time block), then adds reactions in a chain, and at most one condition with an `if` and an `else` branch. Each node's fields are filled from what its type declares. Building workflows is not possible on mobile. Traces to B9, W2.
+In the web builder, the user picks a trigger (an Action or a time block), then adds reactions in a chain, and at most one condition with an `if` and an `else` branch. Each node's fields are filled from what its type declares. Building workflows is not possible on mobile. Traces to [B9](../../requirements/constraints.md#b9), [W2](../../requirements/constraints.md#w2).
 
 ### UC-W2. Map data between nodes
 
 Full description: [UC-W2](uc-w2-map-data.md).
 
-In a node's field, the user inserts a value published by an earlier node, such as `{{ gmail.subject }}`, by choosing it from a list of the keys available at that point. Substitution only copies data: it never evaluates code. Traces to B11, B12.
+In a node's field, the user inserts a value published by an earlier node, such as `{{ gmail.subject }}`, by choosing it from a list of the keys available at that point. Substitution only copies data: it never evaluates code. Traces to [B11](../../requirements/constraints.md#b11), [B12](../../requirements/constraints.md#b12).
 
 ### UC-W3. Save a workflow
 
 Full description: [UC-W3](uc-w3-save-workflow.md).
 
-The user saves. The server checks the structure: one trigger, a linear chain, at most one condition, and every key path pointing to a key published by an earlier node. An invalid structure is rejected, nothing is stored, and the error names the node and the field. A valid workflow with a required field still empty, or a service not yet connected, is stored as a draft, which cannot be enabled; the missing items are listed. Otherwise it is stored as complete. Traces to B10, D2.
+The user saves. The server checks the structure: one trigger, a linear chain, at most one condition, and every key path pointing to a key published by an earlier node. An invalid structure is rejected, nothing is stored, and the error names the node and the field. A valid workflow with a required field still empty, or a service not yet connected, is stored as a draft, which cannot be enabled; the missing items are listed. Otherwise it is stored as complete. Traces to [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2).
 
 ### UC-W4. Edit a workflow
 
 Full description: [UC-W4](uc-w4-edit-workflow.md).
 
-The user opens one of their workflows in the builder, changes it, and saves it again with the same checks as UC-W3. A run already in progress finishes with the version it started with. Traces to B10, D2.
+The user opens one of their workflows in the builder, changes it, and saves it again with the same checks as [UC-W3](uc-w3-save-workflow.md). A run already in progress finishes with the version it started with. Traces to [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2).
 
 ### UC-W5. List my workflows
 
 Full description: [UC-W5](uc-w5-list-workflows.md).
 
-The user sees their workflows, each with its name, trigger, state (enabled, disabled or draft), last run and any reconnect notice. Traces to MO3.
+The user sees their workflows, each with its name, trigger, state (enabled, disabled or draft), last run and any reconnect notice. Traces to [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W6. Enable or disable a workflow
 
 Full description: [UC-W6](uc-w6-enable-disable-workflow.md).
 
-The user switches a workflow on or off. Only a complete workflow can be enabled. A disabled workflow keeps its hook state but never runs. Traces to MO3.
+The user switches a workflow on or off. Only a complete workflow can be enabled. A disabled workflow keeps its hook state but never runs. Traces to [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W7. Delete a workflow
 
 Full description: [UC-W7](uc-w7-delete-workflow.md).
 
-The user deletes a workflow after confirming. It stops running, and its hook state goes with it. Traces to D2.
+The user deletes a workflow after confirming. It stops running, and its hook state goes with it. Traces to [D2](../../requirements/constraints.md#d2).
 
 ### UC-W8. View a workflow's run history
 
 Full description: [UC-W8](uc-w8-run-history.md).
 
-The user sees the past runs of a workflow, most recent first, each with its time and outcome (succeeded, failed or stopped). Traces to D4, MO3.
+The user sees the past runs of a workflow, most recent first, each with its time and outcome (succeeded, failed or stopped). Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W9. View one run
 
 Full description: [UC-W9](uc-w9-view-run.md).
 
-The user opens a run and sees each node in order: whether it ran, its outcome, the data it published, and the error if it failed. While the app is open, a run in progress updates live. Traces to D4, MO3.
+The user opens a run and sees each node in order: whether it ran, its outcome, the data it published, and the error if it failed. While the app is open, a run in progress updates live. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W10. See failures and warnings
 
 Full description: [UC-W10](uc-w10-failures-warnings.md).
 
-Failed and stopped runs, and services that need reconnecting, are shown live while the app is open, otherwise at the next sign-in, until the user has seen them. No email is sent for failures. Traces to D4.
+Failed and stopped runs, and services that need reconnecting, are shown live while the app is open, otherwise at the next sign-in, until the user has seen them. No email is sent for failures. Traces to [D4](../../requirements/constraints.md#d4).
 
 ## Templates
 
@@ -245,25 +245,25 @@ Failed and stopped runs, and services that need reconnecting, are shown live whi
 
 Full description: [UC-T1](uc-t1-browse-templates.md).
 
-The user sees the predefined templates available to every account, with what each one does and which services it needs. Traces to ENG-TEMPLATES.
+The user sees the predefined templates available to every account, with what each one does and which services it needs. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates).
 
 ### UC-T2. Add a template to my account
 
 Full description: [UC-T2](uc-t2-add-template.md).
 
-The user picks a template. The server creates a workflow bound to the user's own subscriptions. If a service it needs is not connected, the missing services are named and nothing is created. Traces to X16.
+The user picks a template. The server creates a workflow bound to the user's own subscriptions. If a service it needs is not connected, the missing services are named and nothing is created. Traces to [X16](../../requirements/constraints.md#x16).
 
 ### UC-T3. Copy a workflow's JSON
 
 Full description: [UC-T3](uc-t3-copy-json.md).
 
-The user copies a workflow to the clipboard in one action, to share it with someone. The JSON follows the documented, versioned format and contains no credentials or tokens. Traces to X15, X18.
+The user copies a workflow to the clipboard in one action, to share it with someone. The JSON follows the documented, versioned format and contains no credentials or tokens. Traces to [X15](../../requirements/constraints.md#x15), [X18](../../requirements/constraints.md#x18).
 
 ### UC-T4. Import a workflow from JSON
 
 Full description: [UC-T4](uc-t4-import-json.md).
 
-The user pastes JSON. The server checks it and binds it to the user's own subscriptions, as in UC-T2. Invalid or tampered JSON is rejected, a missing service is named, and in both cases nothing is created. Traces to X16, X17, X18.
+The user pastes JSON. The server checks it and binds it to the user's own subscriptions, as in [UC-T2](uc-t2-add-template.md). Invalid or tampered JSON is rejected, a missing service is named, and in both cases nothing is created. Traces to [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18).
 
 ## Administration
 
@@ -271,31 +271,31 @@ The user pastes JSON. The server checks it and binds it to the user's own subscr
 
 Full description: [UC-M1](uc-m1-inspect-users.md).
 
-The admin lists the users and opens one to see their account state, their connected services and their workflows, with the runs. Delegated tokens are never shown. Traces to X11, X13.
+The admin lists the users and opens one to see their account state, their connected services and their workflows, with the runs. Delegated tokens are never shown. Traces to [X11](../../requirements/constraints.md#x11), [X13](../../requirements/constraints.md#x13).
 
 ### UC-M2. Disable or ban a user
 
 Full description: [UC-M2](uc-m2-disable-ban-user.md).
 
-The admin disables or bans a user. The user can no longer sign in, and their open sessions end immediately. The action is recorded in the audit log. Traces to X12, X14.
+The admin disables or bans a user. The user can no longer sign in, and their open sessions end immediately. The action is recorded in the audit log. Traces to [X12](../../requirements/constraints.md#x12), [X14](../../requirements/constraints.md#x14).
 
 ### UC-M3. Disable a service
 
 Full description: [UC-M3](uc-m3-disable-service.md).
 
-The admin disables a service for everyone. Every workflow that depends on it stops triggering, and the service cannot be connected until it is enabled again. The action is recorded. Traces to X12, X14.
+The admin disables a service for everyone. Every workflow that depends on it stops triggering, and the service cannot be connected until it is enabled again. The action is recorded. Traces to [X12](../../requirements/constraints.md#x12), [X14](../../requirements/constraints.md#x14).
 
 ### UC-M4. Send a user an account email
 
 Full description: [UC-M4](uc-m4-send-account-email.md).
 
-The admin sends a user a password reset email or an email with their username. The admin never sees or sets the password. The action is recorded. Traces to ENG-ADMIN, X14.
+The admin sends a user a password reset email or an email with their username. The admin never sees or sets the password. The action is recorded. Traces to [ENG-ADMIN](../../requirements/features.md#eng-admin), [X14](../../requirements/constraints.md#x14).
 
 ### UC-M5. Read the audit log
 
 Full description: [UC-M5](uc-m5-audit-log.md).
 
-The admin reads every state-changing admin action: who, what, on whom and when, with links to the related execution records. Traces to X14.
+The admin reads every state-changing admin action: who, what, on whom and when, with links to the related execution records. Traces to [X14](../../requirements/constraints.md#x14).
 
 ## System
 
@@ -303,31 +303,31 @@ The admin reads every state-changing admin action: who, what, on whom and when, 
 
 Full description: [UC-X1](uc-x1-detect-action.md).
 
-With no client open, hooks watch for the events that trigger enabled workflows: by polling the service's API at an interval, by receiving a webhook, or when a time block is due. Each event is identified, and its identifier or a cursor is stored, so the same event never starts a workflow twice. Polling works for every hook; webhooks are an optimisation. Traces to B7, B8, D3, SV3.
+With no client open, hooks watch for the events that trigger enabled workflows: by polling the service's API at an interval, by receiving a webhook, or when a time block is due. Each event is identified, and its identifier or a cursor is stored, so the same event never starts a workflow twice. Polling works for every hook; webhooks are an optimisation. Traces to [B7](../../requirements/constraints.md#b7), [B8](../../requirements/constraints.md#b8), [D3](../../requirements/constraints.md#d3), [SV3](../../requirements/constraints.md#sv3).
 
 ### UC-X2. Run a workflow
 
 Full description: [UC-X2](uc-x2-run-workflow.md).
 
-When its trigger fires, the engine checks access to every service the workflow uses, then runs the nodes in order, substituting the data between them, and follows one branch of the condition. Each node's outcome is recorded. If a reaction fails, the run stops there and is marked failed. Traces to B9, B11, D4.
+When its trigger fires, the engine checks access to every service the workflow uses, then runs the nodes in order, substituting the data between them, and follows one branch of the condition. Each node's outcome is recorded. If a reaction fails, the run stops there and is marked failed. Traces to [B9](../../requirements/constraints.md#b9), [B11](../../requirements/constraints.md#b11), [D4](../../requirements/constraints.md#d4).
 
 ### UC-X3. Refresh an access token
 
 Full description: [UC-X3](uc-x3-refresh-token.md).
 
-Before a run uses a service, the server refreshes its short-lived access token with the stored refresh token, and stores the new tokens encrypted. A refresh that fails for a temporary reason (network error, provider outage) does not revoke access: the run fails with a warning. Traces to B6.
+Before a run uses a service, the server refreshes its short-lived access token with the stored refresh token, and stores the new tokens encrypted. A refresh that fails for a temporary reason (network error, provider outage) does not revoke access: the run fails with a warning. Traces to [B6](../../requirements/constraints.md#b6).
 
 ### UC-X4. Mark access as revoked
 
 Full description: [UC-X4](uc-x4-mark-revoked.md).
 
-When a refresh fails with `invalid_grant`, the user has withdrawn access, or the provider expired it. The subscription is marked revoked, the run is stopped before any reaction runs, and the affected workflows show a reconnect notice (UC-S4). Traces to B6.
+When a refresh fails with `invalid_grant`, the user has withdrawn access, or the provider expired it. The subscription is marked revoked, the run is stopped before any reaction runs, and the affected workflows show a reconnect notice ([UC-S4](uc-s4-reconnect-service.md)). Traces to [B6](../../requirements/constraints.md#b6).
 
 ### UC-X5. Report the server's health
 
 Full description: [UC-X5](uc-x5-report-health.md).
 
-A machine-readable endpoint reports the state of the database, the authentication providers and the hooks, each separately. It answers within one second even when a dependency is down, and exposes no secret. Used by deployment checks and operators. Traces to X9, X10.
+A machine-readable endpoint reports the state of the database, the authentication providers and the hooks, each separately. It answers within one second even when a dependency is down, and exposes no secret. Used by deployment checks and operators. Traces to [X9](../../requirements/constraints.md#x9), [X10](../../requirements/constraints.md#x10).
 
 ## Not included
 
@@ -340,9 +340,9 @@ These n8n features are not required by the subject or the selected features, and
 | Duplicate a workflow | Not required; copying and importing the JSON does it. Open question |
 | Delete my own account | Not required. Open question |
 | Workflow version history | Not required |
-| Sharing workflows between users, projects | Not required; sharing goes through JSON (UC-T3, UC-T4) |
-| Error workflows, failure emails | Out of scope: failures are shown in the app only (UC-W10) |
-| Code node | Forbidden: substitution never evaluates user code (B12) |
+| Sharing workflows between users, projects | Not required; sharing goes through JSON ([UC-T3](uc-t3-copy-json.md), [UC-T4](uc-t4-import-json.md)) |
+| Error workflows, failure emails | Out of scope: failures are shown in the app only ([UC-W10](uc-w10-failures-warnings.md)) |
+| Code node | Forbidden: substitution never evaluates user code ([B12](../../requirements/constraints.md#b12)) |
 | AI nodes | Out of scope |
 
 ## Open questions
@@ -350,10 +350,10 @@ These n8n features are not required by the subject or the selected features, and
 | # | Question | Use cases |
 |---|---|---|
 | 1 | Keep any of the n8n extras above: manual test run, retry, duplicate, account deletion? | UC-W, UC-A |
-| 2 | While access is revoked, do the affected workflows stay enabled (every trigger adds a stopped run), or are they paused and re-enabled on reconnect? | UC-S4, UC-X4 |
-| 3 | After a reconnect, are the events missed during the outage processed, or only new ones? | UC-S4, UC-X1 |
-| 4 | On reconnect, the user signs in to a different account at the service than before: refuse, or warn? | UC-S4 |
-| 5 | Can a user connect services from mobile, or only on the web? | UC-S2, UC-S4 |
+| 2 | While access is revoked, do the affected workflows stay enabled (every trigger adds a stopped run), or are they paused and re-enabled on reconnect? | [UC-S4](uc-s4-reconnect-service.md), [UC-X4](uc-x4-mark-revoked.md) |
+| 3 | After a reconnect, are the events missed during the outage processed, or only new ones? | [UC-S4](uc-s4-reconnect-service.md), [UC-X1](uc-x1-detect-action.md) |
+| 4 | On reconnect, the user signs in to a different account at the service than before: refuse, or warn? | [UC-S4](uc-s4-reconnect-service.md) |
+| 5 | Can a user connect services from mobile, or only on the web? | [UC-S2](uc-s2-connect-service.md), [UC-S4](uc-s4-reconnect-service.md) |
 
 ## Changelog
 
@@ -363,3 +363,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-04 | Links to the other architecture pages removed: those pages will be replaced. | Jean-Marc |
 | 2026-12-04 | Moved to `use-cases/README.md`. One page per use case, with its full description, linked from this page. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added to every use case page. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

@@ -18,7 +18,7 @@
 | Preconditions | The user is editing a workflow in the builder, and it has a trigger. |
 | Trigger | The user chooses "Save". |
 | Postconditions | The workflow is stored, as complete or as a draft. |
-| Traces to | B10, D2 |
+| Traces to | [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2) |
 
 ## Inputs
 
@@ -149,3 +149,4 @@ Rejected (alternative 3a), nothing is stored:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

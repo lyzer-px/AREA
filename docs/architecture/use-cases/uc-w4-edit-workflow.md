@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in and owns the workflow. |
 | Trigger | The user opens a workflow from their list. |
 | Postconditions | The new version is stored. The run history is kept. |
-| Traces to | B10, D2 |
+| Traces to | [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2) |
 
 ## Inputs
 
@@ -76,7 +76,7 @@
 
 ## Outputs
 
-The same as UC-W3:
+The same as [UC-W3](uc-w3-save-workflow.md):
 
 ```json
 {
@@ -111,3 +111,4 @@ The same as UC-W3:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

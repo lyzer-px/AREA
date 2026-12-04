@@ -19,7 +19,7 @@
 | Preconditions | An active subscription. |
 | Trigger | A token refresh is answered with `invalid_grant` ([UC-X3](uc-x3-refresh-token.md)). |
 | Postconditions | The subscription is revoked, and nothing runs with it until the user reconnects. |
-| Traces to | B6 |
+| Traces to | [B6](../../requirements/constraints.md#b6) |
 
 ## Inputs
 
@@ -78,3 +78,4 @@ None.
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

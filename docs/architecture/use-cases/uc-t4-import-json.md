@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in. |
 | Trigger | The user chooses "Import" and pastes JSON. |
 | Postconditions | Either a new workflow exists, or nothing was created: the import is all or nothing. |
-| Traces to | X16, X17, X18 |
+| Traces to | [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18) |
 
 ## Inputs
 
@@ -134,3 +134,4 @@ Refused (alternative 4a), nothing is created:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

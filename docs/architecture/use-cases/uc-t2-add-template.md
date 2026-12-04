@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in. |
 | Trigger | The user chooses "Use this template". |
 | Postconditions | The user owns a new workflow, independent of the template. |
-| Traces to | X16 |
+| Traces to | [X16](../../requirements/constraints.md#x16) |
 
 ## Inputs
 
@@ -78,3 +78,4 @@ Refused (alternative 2a), nothing is created:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

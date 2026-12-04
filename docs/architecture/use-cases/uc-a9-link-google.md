@@ -19,7 +19,7 @@
 | Preconditions | The user is signed in to a local account with no Google identity linked. |
 | Trigger | The user chooses "Link Google" in their account settings. |
 | Postconditions | The account has a local password and a linked Google identity. |
-| Traces to | B5, D1 |
+| Traces to | [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1) |
 
 ## Inputs
 
@@ -76,3 +76,4 @@ From the identity provider, after the user accepts:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

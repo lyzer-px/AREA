@@ -19,7 +19,7 @@
 | Preconditions | The visitor has a Google account. |
 | Trigger | The visitor chooses "Sign in with Google". |
 | Postconditions | A session is open. AREA never saw the Google password. |
-| Traces to | B5, MO5, D1 |
+| Traces to | [B5](../../requirements/constraints.md#b5), [MO5](../../requirements/constraints.md#mo5), [D1](../../requirements/constraints.md#d1) |
 
 ## Inputs
 
@@ -80,3 +80,4 @@ From the identity provider, after the visitor accepts:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

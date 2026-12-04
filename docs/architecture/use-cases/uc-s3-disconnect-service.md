@@ -19,7 +19,7 @@
 | Preconditions | The user is signed in. The service is connected. |
 | Trigger | The user chooses "Disconnect" on a service. |
 | Postconditions | AREA holds no credentials for this service. No workflow using it can run. |
-| Traces to | B6, D1 |
+| Traces to | [B6](../../requirements/constraints.md#b6), [D1](../../requirements/constraints.md#d1) |
 
 ## Inputs
 
@@ -67,3 +67,4 @@
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

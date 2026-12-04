@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in. |
 | Trigger | The user opens the templates page. |
 | Postconditions | Nothing changes. |
-| Traces to | ENG-TEMPLATES |
+| Traces to | [ENG-TEMPLATES](../../requirements/features.md#eng-templates) |
 
 ## Inputs
 
@@ -69,3 +69,4 @@ None.
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

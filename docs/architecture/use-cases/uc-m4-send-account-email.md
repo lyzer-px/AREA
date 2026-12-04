@@ -19,7 +19,7 @@
 | Preconditions | The admin is signed in with the admin role. |
 | Trigger | The admin chooses to send an email to a user. |
 | Postconditions | The admin never sees or sets the password. |
-| Traces to | ENG-ADMIN, X14 |
+| Traces to | [ENG-ADMIN](../../requirements/features.md#eng-admin), [X14](../../requirements/constraints.md#x14) |
 
 ## Inputs
 
@@ -59,3 +59,4 @@
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

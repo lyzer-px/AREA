@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in and owns the workflow. |
 | Trigger | The user chooses "Delete" on a workflow. |
 | Postconditions | The workflow no longer exists and never runs again. |
-| Traces to | D2 |
+| Traces to | [D2](../../requirements/constraints.md#d2) |
 
 ## Inputs
 
@@ -57,3 +57,4 @@ NA
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

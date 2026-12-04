@@ -12,21 +12,21 @@
 
 | ID | Criterion | Weight | Traces to |
 |---|---|---|---|
-| WC1 | Accessibility | 3 | W3 |
-| WC2 | Workflow builder support | 3 | W2 |
-| WC3 | Team learning cost | 3 | T4, S2, S3 |
-| WC4 | Security | 2 | G6, B5 |
-| WC5 | API client from OpenAPI | 2 | G4, B2 |
-| WC6 | Internationalization | 2 | W4 |
-| WC7 | *Withdrawn* (testing and tooling, see below) | - | - |
-| WC8 | Build and container fit | 1 | X1, T7, O1 |
+| [WC1](#wc1-accessibility-weight-3) | Accessibility | 3 | [W3](../../requirements/constraints.md#w3) |
+| [WC2](#wc2-workflow-builder-support-weight-3) | Workflow builder support | 3 | [W2](../../requirements/constraints.md#w2) |
+| [WC3](#wc3-team-learning-cost-weight-3) | Team learning cost | 3 | T4, [S2](../../requirements/constraints.md#s2), [S3](../../requirements/constraints.md#s3) |
+| [WC4](#wc4-security-weight-2) | Security | 2 | [G6](../../requirements/constraints.md#g6), [B5](../../requirements/constraints.md#b5) |
+| [WC5](#wc5-api-client-from-openapi-weight-2) | API client from OpenAPI | 2 | [G4](../../requirements/constraints.md#g4), [B2](../../requirements/constraints.md#b2) |
+| [WC6](#wc6-internationalization-weight-2) | Internationalization | 2 | [W4](../../requirements/constraints.md#w4) |
+| <a id="wc7"></a>WC7 | *Withdrawn* (testing and tooling, see below) | - | - |
+| [WC8](#wc8-build-and-container-fit-weight-1) | Build and container fit | 1 | [X1](../../requirements/constraints.md#x1), T7, [O1](../../requirements/constraints.md#o1) |
 
 Sum of weights: **16**. Maximum weighted total: **80**.
 
 ### Deliberately not a criterion
 
-- **Testing and tooling (WC7, withdrawn on 2026-11-30).** Every mainstream web framework (React, Vue, Svelte, Angular) uses the same tools: Vitest or Jest, ESLint, standard GitHub Actions workflows. The criterion would not separate the candidates. Constraint O3 still applies to whichever framework is chosen.
-- **Full-stack frameworks used as full-stack** (Next.js, Nuxt, SvelteKit with server logic). Not a criterion: they are filtered out by G2. Using one of them only as a static or client-side build is allowed and must be stated explicitly in the selection document.
+- **Testing and tooling ([WC7](#wc7), withdrawn on 2026-11-30).** Every mainstream web framework (React, Vue, Svelte, Angular) uses the same tools: Vitest or Jest, ESLint, standard GitHub Actions workflows. The criterion would not separate the candidates. Constraint [O3](../../requirements/constraints.md#o3) still applies to whichever framework is chosen.
+- **Full-stack frameworks used as full-stack** (Next.js, Nuxt, SvelteKit with server logic). Not a criterion: they are filtered out by [G2](../../requirements/constraints.md#g2). Using one of them only as a static or client-side build is allowed and must be stated explicitly in the selection document.
 - **Raw rendering performance.** The web client shows forms, lists and one builder for a few users. Every candidate is fast enough.
 
 ---
@@ -35,7 +35,7 @@ Sum of weights: **16**. Maximum weighted total: **80**.
 
 **Question:** how much does the framework and its ecosystem help us reach WCAG 2 level AA and prove it in an audit?
 
-**Traces to:** W3 (WCAG AA, with a committed audit report: method, tool, screens, fixes, unfixed issues).
+**Traces to:** [W3](../../requirements/constraints.md#w3) (WCAG AA, with a committed audit report: method, tool, screens, fixes, unfixed issues).
 
 **Why weight 3:** it is an explicit requirement evaluated on both clients, and retrofitting accessibility late is expensive, especially on a drag-and-drop builder.
 
@@ -59,7 +59,7 @@ Sub-points to consider when scoring:
 
 **Question:** how well can we build the workflow builder (nodes, their order, one condition with two branches, key-path mapping between nodes) with existing libraries?
 
-**Traces to:** W2 (the builder is web only; its form is free but must be justified).
+**Traces to:** [W2](../../requirements/constraints.md#w2) (the builder is web only; its form is free but must be justified).
 
 **Why weight 3:** the builder is the most complex screen in the product and the one evaluators will use. Building it without a library would take a large share of the web effort.
 
@@ -77,7 +77,7 @@ Sub-points to consider when scoring:
 
 **Question:** how long until **our** web team is productive with this framework?
 
-**Traces to:** T4 (three of four members have shipped React), S2 (MVP about four weeks after the start), S3 (new technology must pay for itself before the MVP).
+**Traces to:** T4 (three of four members have shipped React), [S2](../../requirements/constraints.md#s2) (MVP about four weeks after the start), [S3](../../requirements/constraints.md#s3) (new technology must pay for itself before the MVP).
 
 **Why weight 3:** the web client carries the builder, accessibility and i18n before the MVP. Losing a week to learning is a real schedule risk.
 
@@ -99,9 +99,9 @@ Sub-points to consider when scoring:
 
 **Question:** how well does the framework protect the browser side of the product?
 
-**Traces to:** G6 (selection must evaluate security), B5 (OIDC login with Google, which goes through the browser).
+**Traces to:** [G6](../../requirements/constraints.md#g6) (selection must evaluate security), [B5](../../requirements/constraints.md#b5) (OIDC login with Google, which goes through the browser).
 
-**Why weight 2:** business logic and secrets live on the server (G3), which limits what the web client can expose. The browser still handles login redirects and session tokens, and renders user-supplied data (workflow names, service results).
+**Why weight 2:** business logic and secrets live on the server ([G3](../../requirements/constraints.md#g3)), which limits what the web client can expose. The browser still handles login redirects and session tokens, and renders user-supplied data (workflow names, service results).
 
 Sub-points to consider when scoring:
 - output escaped by default (protection against XSS); how easy it is to bypass by mistake
@@ -123,7 +123,7 @@ Sub-points to consider when scoring:
 
 **Question:** can we generate a typed API client from the server's OpenAPI description, so the web client breaks at build time when the contract changes?
 
-**Traces to:** G4 (the OpenAPI description is the contract between client and server developers), B2 (the server serves it).
+**Traces to:** [G4](../../requirements/constraints.md#g4) (the OpenAPI description is the contract between client and server developers), [B2](../../requirements/constraints.md#b2) (the server serves it).
 
 **Why weight 2:** it turns contract drift into a compile error instead of a runtime bug, but a hand-written client is possible.
 
@@ -141,7 +141,7 @@ Sub-points to consider when scoring:
 
 **Question:** how easily can the web client run in at least two languages across the whole main flow?
 
-**Traces to:** W4 (two languages, from registration to AREA creation).
+**Traces to:** [W4](../../requirements/constraints.md#w4) (two languages, from registration to AREA creation).
 
 **Why weight 2:** required, but well-understood. Every candidate has some library; the difference is maturity and convenience.
 
@@ -159,7 +159,7 @@ Sub-points to consider when scoring:
 
 **Question:** how well does the web client fit our image pipeline and deployment?
 
-**Traces to:** X1 (server and web client images built and published on every merge), T7 (amd64 and arm64), O1 (Docker Compose).
+**Traces to:** [X1](../../requirements/constraints.md#x1) (server and web client images built and published on every merge), T7 (amd64 and arm64), [O1](../../requirements/constraints.md#o1) (Docker Compose).
 
 **Why weight 1:** a single-page app compiles to static files served by a small web server in every candidate. This separates close candidates but should never decide alone.
 
@@ -179,13 +179,13 @@ Copy into `docs/selection/scoring/web/<member>.md` and fill alone.
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
-| WC1 Accessibility | 3 | | | |
-| WC2 Workflow builder support | 3 | | | |
-| WC3 Team learning cost | 3 | | | |
-| WC4 Security | 2 | | | |
-| WC5 API client from OpenAPI | 2 | | | |
-| WC6 Internationalization | 2 | | | |
-| WC8 Build and container fit | 1 | | | |
+| [WC1](#wc1-accessibility-weight-3) Accessibility | 3 | | | |
+| [WC2](#wc2-workflow-builder-support-weight-3) Workflow builder support | 3 | | | |
+| [WC3](#wc3-team-learning-cost-weight-3) Team learning cost | 3 | | | |
+| [WC4](#wc4-security-weight-2) Security | 2 | | | |
+| [WC5](#wc5-api-client-from-openapi-weight-2) API client from OpenAPI | 2 | | | |
+| [WC6](#wc6-internationalization-weight-2) Internationalization | 2 | | | |
+| [WC8](#wc8-build-and-container-fit-weight-1) Build and container fit | 1 | | | |
 | **Weighted total (/80)** | | | | |
 
 Below the table, one line per score explaining it and pointing to its evidence. State your own prior experience with each candidate.
@@ -196,3 +196,4 @@ Below the table, one line per score explaining it and pointing to its evidence. 
 |---|---|---|
 | 2026-11-30 | First draft: 8 criteria proposed, WC7 (testing and tooling) withdrawn, weights confirmed by Jean-Marc. | Jean-Marc |
 | 2026-12-02 | Scoring sheets moved to `scoring/web/<member>.md`. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

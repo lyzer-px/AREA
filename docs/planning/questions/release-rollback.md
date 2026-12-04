@@ -1,7 +1,7 @@
 # Question: rollback after a migration
 
 - **Owner:** Liam Lequet (release and secrets)
-- **Feature:** SYS-RELEASE, rollback
+- **Feature:** [SYS-RELEASE](../../requirements/features.md#sys-release), rollback
 - **Status:** open. Recommendation below, to confirm.
 - **Brief:** [architecture questions](../architecture-questions.md)
 
@@ -11,7 +11,7 @@ Can a release roll back to the previous image after a migration has changed the 
 
 ## Why it matters
 
-SYS-RELEASE requires a rollback when a post-deploy check fails. Migrations run on startup, so the previous image may not understand the new schema. Without a plan, a rollback can leave the app unable to start.
+[SYS-RELEASE](../../requirements/features.md#sys-release) requires a rollback when a post-deploy check fails. Migrations run on startup, so the previous image may not understand the new schema. Without a plan, a rollback can leave the app unable to start.
 
 ## Options
 

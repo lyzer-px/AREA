@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in and owns the workflow. |
 | Trigger | The user switches the workflow on or off. |
 | Postconditions | The workflow is enabled or disabled. |
-| Traces to | MO3, B7 |
+| Traces to | [MO3](../../requirements/constraints.md#mo3), [B7](../../requirements/constraints.md#b7) |
 
 ## Inputs
 
@@ -59,3 +59,4 @@
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

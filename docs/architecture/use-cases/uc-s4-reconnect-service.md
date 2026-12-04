@@ -19,7 +19,7 @@
 | Preconditions | The user is signed in. A subscription is **revoked** ([UC-X4](uc-x4-mark-revoked.md)). |
 | Trigger | The user sees a "Reconnect" notice ([UC-W10](uc-w10-failures-warnings.md)) and chooses it. |
 | Postconditions | The subscription is active. The workflows are unchanged. |
-| Traces to | B6, D1 |
+| Traces to | [B6](../../requirements/constraints.md#b6), [D1](../../requirements/constraints.md#d1) |
 
 ## Inputs
 
@@ -89,3 +89,4 @@ From the service, after the user accepts:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

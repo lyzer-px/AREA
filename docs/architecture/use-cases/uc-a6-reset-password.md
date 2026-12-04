@@ -19,7 +19,7 @@
 | Preconditions | The visitor has a local account. |
 | Trigger | The visitor chooses "Forgot password", or an admin sends a reset email ([UC-M4](uc-m4-send-account-email.md)). |
 | Postconditions | The password is changed, and every previous session is closed. |
-| Traces to | B4 |
+| Traces to | [B4](../../requirements/constraints.md#b4) |
 
 ## Inputs
 
@@ -90,3 +90,4 @@ After the new password:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

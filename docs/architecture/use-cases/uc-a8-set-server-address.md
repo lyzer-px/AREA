@@ -18,7 +18,7 @@
 | Preconditions | The app is installed. |
 | Trigger | The visitor opens the server setting. |
 | Postconditions | The app talks to the chosen server. The server takes no part in this use case. |
-| Traces to | MO2 |
+| Traces to | [MO2](../../requirements/constraints.md#mo2) |
 
 ## Inputs
 
@@ -66,3 +66,4 @@ Kept on the phone:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

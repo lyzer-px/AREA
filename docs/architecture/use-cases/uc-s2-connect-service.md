@@ -19,7 +19,7 @@
 | Preconditions | The user is signed in. The service is enabled and not yet connected. |
 | Trigger | The user chooses "Connect" on a service. |
 | Postconditions | An active subscription exists. Drafts that were waiting only for this service can now be completed and enabled. |
-| Traces to | B6, D1, SV2 |
+| Traces to | [B6](../../requirements/constraints.md#b6), [D1](../../requirements/constraints.md#d1), [SV2](../../requirements/constraints.md#sv2) |
 
 ## Inputs
 
@@ -78,3 +78,4 @@ From the service, after the user accepts:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

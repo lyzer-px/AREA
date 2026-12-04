@@ -18,7 +18,7 @@
 | Preconditions | The admin is signed in with the admin role. |
 | Trigger | The admin opens the audit log. |
 | Postconditions | Nothing changes. Entries can never be edited or deleted. |
-| Traces to | X14 |
+| Traces to | [X14](../../requirements/constraints.md#x14) |
 
 ## Inputs
 
@@ -77,3 +77,4 @@ None.
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

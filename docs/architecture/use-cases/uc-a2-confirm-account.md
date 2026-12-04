@@ -18,7 +18,7 @@
 | Preconditions | An unconfirmed account exists, and its confirmation email was received. |
 | Trigger | The visitor opens the link from the confirmation email. |
 | Postconditions | The account is confirmed and can sign in. |
-| Traces to | B4 |
+| Traces to | [B4](../../requirements/constraints.md#b4) |
 
 ## Inputs
 
@@ -67,3 +67,4 @@ From the link in the email:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

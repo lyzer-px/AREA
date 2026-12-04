@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in. |
 | Trigger | The user opens the services page. |
 | Postconditions | Nothing changes. The clients hard-code no service: everything comes from the server. |
-| Traces to | B13 |
+| Traces to | [B13](../../requirements/constraints.md#b13) |
 
 ## Inputs
 
@@ -108,3 +108,4 @@ NA
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

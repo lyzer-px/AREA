@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in, on the web client. |
 | Trigger | The user chooses "New workflow". |
 | Postconditions | A workflow exists once it is saved: a trigger, a linear chain of reactions, and at most one condition whose two branches end the workflow. The structure has no maximum length. |
-| Traces to | B9, W2 |
+| Traces to | [B9](../../requirements/constraints.md#b9), [W2](../../requirements/constraints.md#w2) |
 
 ## Inputs
 
@@ -75,7 +75,7 @@ The workflow as built in the editor, sent when it is saved:
 
 ## Outputs
 
-Nothing is stored until the workflow is saved (see UC-W3):
+Nothing is stored until the workflow is saved (see [UC-W3](uc-w3-save-workflow.md)):
 
 NA
 
@@ -103,3 +103,4 @@ NA
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

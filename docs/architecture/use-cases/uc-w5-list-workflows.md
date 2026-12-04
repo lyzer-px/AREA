@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in. |
 | Trigger | The user opens the workflows page, which is the home page after sign-in. |
 | Postconditions | Nothing changes. |
-| Traces to | MO3 |
+| Traces to | [MO3](../../requirements/constraints.md#mo3) |
 
 ## Inputs
 
@@ -82,3 +82,4 @@ NA
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

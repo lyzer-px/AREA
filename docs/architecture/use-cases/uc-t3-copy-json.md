@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in and owns the workflow. |
 | Trigger | The user chooses "Copy JSON". |
 | Postconditions | The clipboard holds a portable workflow with no credentials. The workflow is unchanged. |
-| Traces to | X15, X18 |
+| Traces to | [X15](../../requirements/constraints.md#x15), [X18](../../requirements/constraints.md#x18) |
 
 ## Inputs
 
@@ -108,3 +108,4 @@ Put in the clipboard, with no credentials or account details:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

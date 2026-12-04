@@ -18,7 +18,7 @@
 | Preconditions | The admin is signed in with the admin role. |
 | Trigger | The admin chooses "Disable" or "Ban" on a user. |
 | Postconditions | The user cannot sign in, and none of their workflows runs. |
-| Traces to | X12, X14 |
+| Traces to | [X12](../../requirements/constraints.md#x12), [X14](../../requirements/constraints.md#x14) |
 
 ## Inputs
 
@@ -69,3 +69,4 @@
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

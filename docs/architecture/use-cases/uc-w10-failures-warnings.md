@@ -19,7 +19,7 @@
 | Preconditions | The user owns workflows. |
 | Trigger | A run fails or is stopped, or a service is revoked. |
 | Postconditions | No email is sent for failures: they are shown in the app only. |
-| Traces to | D4 |
+| Traces to | [D4](../../requirements/constraints.md#d4) |
 
 ## Inputs
 
@@ -89,3 +89,4 @@ Notices shown to the user:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

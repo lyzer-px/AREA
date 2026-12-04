@@ -19,7 +19,7 @@
 | Preconditions | The visitor is not signed in. |
 | Trigger | The visitor chooses "Create an account". |
 | Postconditions | An unconfirmed account exists. It cannot sign in until it is confirmed. |
-| Traces to | B4, D1 |
+| Traces to | [B4](../../requirements/constraints.md#b4), [D1](../../requirements/constraints.md#d1) |
 
 ## Inputs
 
@@ -69,3 +69,4 @@ Same answer when the email is already used (alternative 4b):
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

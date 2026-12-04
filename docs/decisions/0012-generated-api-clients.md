@@ -22,4 +22,4 @@ Layer 7, the API client, calls the server API from both clients. The server API 
 ## Consequences
 
 - A change to the API starts in `openapi.yaml`. The clients regenerate from it.
-- The service discovery check (B12 in the [roadmap](../planning/roadmap.md)) and the route check in [ADR 0005](0005-gin-http-framework.md) run on the same file.
+- The service discovery check ([B12](../planning/roadmap.md#task-b12) in the [roadmap](../planning/roadmap.md)) and the route check in [ADR 0005](0005-gin-http-framework.md) run on the same file.

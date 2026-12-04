@@ -18,7 +18,7 @@
 | Preconditions | At least one enabled workflow has this trigger. |
 | Trigger | A polling interval elapses, a webhook arrives, or a time block is due. |
 | Postconditions | Each event starts each workflow at most once, even after a restart. |
-| Traces to | B7, B8, D3, SV3 |
+| Traces to | [B7](../../requirements/constraints.md#b7), [B8](../../requirements/constraints.md#b8), [D3](../../requirements/constraints.md#d3), [SV3](../../requirements/constraints.md#sv3) |
 
 ## Inputs
 
@@ -110,3 +110,4 @@ Time block, the workflow that is due:
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

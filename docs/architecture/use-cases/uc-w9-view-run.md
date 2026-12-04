@@ -18,7 +18,7 @@
 | Preconditions | The user is signed in and owns the workflow. |
 | Trigger | The user opens a run from the history or from a notice. |
 | Postconditions | Nothing changes. Opening a failed or stopped run marks its notice as seen ([UC-W10](uc-w10-failures-warnings.md)). |
-| Traces to | D4, MO3 |
+| Traces to | [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3) |
 
 ## Inputs
 
@@ -91,3 +91,4 @@
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

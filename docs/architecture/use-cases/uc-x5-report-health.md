@@ -18,7 +18,7 @@
 | Preconditions | None. |
 | Trigger | A deployment check or an operator calls the health endpoint. |
 | Postconditions | Nothing changes. The answer contains no secret, connection string or stack trace. |
-| Traces to | X9, X10 |
+| Traces to | [X9](../../requirements/constraints.md#x9), [X10](../../requirements/constraints.md#x10) |
 
 ## Inputs
 
@@ -65,3 +65,4 @@ NA
 |---|---|---|
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
