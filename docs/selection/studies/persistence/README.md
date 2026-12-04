@@ -1,13 +1,22 @@
 # Persistence technology selection
 
-The database is decided: PostgreSQL ([ADR 0002](../decisions/0002-postgresql.md)). This page compares the options against the team's criteria. It adds the hosted option Supabase, and compares SQL with NoSQL. The decision does not change.
+| | |
+|---|---|
+| **Status** | Decided - evidence not collected, scoring not done |
+| **Last updated** | 2026-12-01 |
+| **Owner** | Jean-Marc |
+| **Constraints** | [constraints](../../../requirements/constraints.md) |
+| **Criteria** | [persistence](../../criteria/persistence.md) |
+| **Decision** | [ADR 0002](../../../decisions/0002-postgresql.md) |
+
+The database is decided: PostgreSQL ([ADR 0002](../../../decisions/0002-postgresql.md)). This page compares the options against the team's criteria. It adds the hosted option Supabase, and compares SQL with NoSQL. The decision does not change.
 
 ## Criteria
 
 | Criterion | What we check |
 | --- | --- |
 | 1. Performance | Speed of reads and writes for workflows, subscriptions, and processed events. |
-| 2. Relevance to the project | Quality of the official docs and the Go driver docs. How much effort the queries, the schema, and the migrations take for the team. Work to run the database in Docker Compose, as the [overview](../architecture/overview.md#goals) requires. Cost. |
+| 2. Relevance to the project | Quality of the official docs and the Go driver docs. How much effort the queries, the schema, and the migrations take for the team. Work to run the database in Docker Compose, as the [overview](../../../architecture/overview.md#goals) requires. Cost. |
 | 3. Fit with the project's needs | JSON workflows, links between records, and unique rules for processed events. Required by the subject: roles, TLS, and protection of stored credentials. |
 
 ## Options
@@ -38,7 +47,7 @@ Two families of databases fit the same data in different ways. The question is w
 
 What it means for AREA:
 
-- Workflows are JSON documents ([ADR 0003](../decisions/0003-one-json-document-per-workflow.md)). PostgreSQL stores them in JSONB, so the document side is covered.
+- Workflows are JSON documents ([ADR 0003](../../../decisions/0003-one-json-document-per-workflow.md)). PostgreSQL stores them in JSONB, so the document side is covered.
 - Users, identities, sessions, subscriptions, and processed events need links and unique rules. PostgreSQL enforces them in the database. MongoDB does it with unique indexes and application code.
 - The engine loads one workflow per query, so one document per workflow works in both.
 - A relational database that also stores JSON covers both sides. This supports the decision.
@@ -58,7 +67,7 @@ The schema also needs what the requirements ask for: JSON documents for workflow
 Supabase is not chosen, for three reasons:
 
 - Our goal is a full stack that starts with Docker Compose. Self-hosted Supabase runs about a dozen services, and some managed features are missing when it is self-hosted.
-- Its auth would replace the sessions and the Google sign-in we design ([ADR 0010](../decisions/0010-server-side-sessions.md), [ADR 0011](../decisions/0011-google-sign-in-without-email-linking.md)).
+- Its auth would replace the sessions and the Google sign-in we design ([ADR 0010](../../../decisions/0010-server-side-sessions.md), [ADR 0011](../../../decisions/0011-google-sign-in-without-email-linking.md)).
 - Its hosted plan costs money in production. Our data stays with us either way.
 
 Trade-off: one more container in Docker Compose, and a migration step on every schema change.
@@ -96,3 +105,11 @@ Results are added to the table above.
 ## Open points
 
 - Measured results for the proof of concept, not done yet.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-29 | First version, evaluated against performance, ease of writing and documentation. Open points resolved. | Liam |
+| 2026-11-30 | Supabase and SQL versus NoSQL compared, PostgreSQL 19 chosen for Docker Compose, criteria reordered. | Liam |
+| 2026-12-01 | Moved from `docs/study/persistence.md`. | Jean-Marc |

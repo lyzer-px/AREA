@@ -108,11 +108,11 @@ Phase 5 runs in parallel with phase 4.
 | B11 | Mobile in two languages | Edouard Silvestre | B10 | Switching language changes every screen. |
 | B12 | Service discovery: services, Actions, REActions, parameters | Jean-Marc Guigonon KOTTIN | B7 | A test fails when the endpoint and the clients disagree. |
 | B13 | Docker Compose complete, and `.env.example` complete | Liam Lequet | F2 | A fresh clone runs with `.env.example`. |
-| B14 | SYS-RELEASE: tagged images, a release named `x.x.x` on each merge of a `release-x.x.x` branch into `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | B13, F3 | Each criterion in [features](features.md) can be observed. |
+| B14 | SYS-RELEASE: tagged images, a release named `x.x.x` on each merge of a `release-x.x.x` branch into `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | B13, F3 | Each criterion in [features](../requirements/features.md) can be observed. |
 | B15 | SYS-SECRETS: secret scanning in CI, no secret in logs | Liam Lequet | F3 | The scan fails on a planted test secret. |
 | B16 | SYS-HEALTH: one endpoint for database, auth providers and hooks | Liam Lequet | F4, M3 | It answers in under one second and exposes no secret. |
 | B17 | ENG-ADMIN: admin role, inspect and disable users and services, audit log | Lucas Boucher | B1, B4 | Each admin action appears in the audit log, linked to its execution. |
-| B18 | ENG-TEMPLATES: predefined templates, copy and paste of workflow JSON, import | Edouard Silvestre | B8 | Each criterion in [features](features.md) can be observed. |
+| B18 | ENG-TEMPLATES: predefined templates, copy and paste of workflow JSON, import | Edouard Silvestre | B8 | Each criterion in [features](../requirements/features.md) can be observed. |
 | B19 | Baseline review against the subject | All | B1 to B18 | Every subject requirement is covered, or its gap is recorded. |
 
 Owner note for B7: Gmail, Discord, Google Calendar, GitHub and Spotify all belong to Lucas Boucher, following the board. The load is high, see the risks below.
@@ -161,7 +161,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 - **The MVP is 22 days away, and the server has no code yet.** The critical path is F1, then M2, M3, M6 and M7.
 - **The MVP date.** Set to 21/12, the subject's date. The baseline now has 13 days, so Templates (B18) is the first item to move out if the baseline runs late.
 - **Two reactions at the MVP.** Gmail has one REAction, so the MVP adds Discord's `post_message`.
-- **Load on one member.** Jean-Marc Guigonon KOTTIN holds the backend and the database. Rebalanced on 29/11: the build of SYS-HEALTH (B16), the README (D1) and the contributing guide (D2) moved to Liam Lequet. SYS-HEALTH stays in Jean-Marc's features, so each member still owns one, see [features](features.md). The fuzzer (AREA-19, 26, 27) also moved to Liam, because it is an Area feature with no owner in this plan.
+- **Load on one member.** Jean-Marc Guigonon KOTTIN holds the backend and the database. Rebalanced on 29/11: the build of SYS-HEALTH (B16), the README (D1) and the contributing guide (D2) moved to Liam Lequet. SYS-HEALTH stays in Jean-Marc's features, so each member still owns one, see [features](../requirements/features.md). The fuzzer (AREA-19, 26, 27) also moved to Liam, because it is an Area feature with no owner in this plan.
 - **Event detection.** [ADR 0004](../decisions/0004-webhooks-for-event-detection.md) uses webhooks or push where the service offers them: GitHub webhooks, Gmail Pub/Sub, and Google Calendar push. Spotify polls, because it has no webhooks. Webhooks and push need a public address, which the demo may not have.
 - **External accounts.** Google sign-in needs a Google Cloud project. Gmail and Discord need credentials before the demo.
 

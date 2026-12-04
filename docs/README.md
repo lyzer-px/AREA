@@ -7,7 +7,7 @@ This folder is the developer documentation for AREA, a suite that connects onlin
 Read in this order if you are new to the project:
 
 1. [Architecture overview](architecture/overview.md): goals, layers, components, and dependency rules.
-2. [Requirements](architecture/requirements.md): what the subject asks for, and where each requirement is covered.
+2. [Requirements](requirements/README.md): what AREA must do, what limits our choices, and where each requirement is covered.
 3. [Flows](architecture/flows.md): how a workflow is saved and run, and what happens when access is revoked.
 4. [Persistence](architecture/persistence.md): the database tables.
 5. [Decisions](decisions/): why things are the way they are.
@@ -16,19 +16,21 @@ Read in this order if you are new to the project:
 
 | Page | What it covers |
 | --- | --- |
+| [requirements/README.md](requirements/README.md) | Entry page of the requirements: reading order and identifiers |
+| [requirements/constraints.md](requirements/constraints.md) | What limits the technology choices, with a source for each constraint |
+| [requirements/coverage.md](requirements/coverage.md) | Where each requirement is covered |
+| [requirements/features.md](requirements/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
 | [architecture/overview.md](architecture/overview.md) | Goals, non-goals, glossary, layers, components, dependency rules, repository layout |
-| [architecture/requirements.md](architecture/requirements.md) | Subject requirements, where each one is covered, and the gaps |
 | [architecture/flows.md](architecture/flows.md) | Saving a workflow, running it, revoked access |
 | [architecture/workflow-engine.md](architecture/workflow-engine.md) | Workflow model, run outcomes and procedure, data between nodes, triggers, and open points |
 | [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
 | [architecture/persistence.md](architecture/persistence.md) | Database tables and their purpose |
 | [decisions/](decisions/) | Architecture decision records |
-| [study/](study/) | Technology selection: front-end, back-end, persistence, and mobile |
+| [selection/README.md](selection/README.md) | How technologies are chosen: criteria, studies (with their spikes and benchmarks) and scoring, with the status of each layer |
 | [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |
 | [development/testing.md](development/testing.md) | How unit tests are written and run: table-driven tests, fake services, and the tools |
 | [development/ci.md](development/ci.md) | CI and release workflows: what each job checks, how to release, and the one-time setup |
 | [development/benchmarks.md](development/benchmarks.md) | Performance benchmark results: date, machine, command, and number |
-| [planning/features.md](planning/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
 | [planning/project-management.md](planning/project-management.md) | Scrum roles, meetings, milestones, and the board |
 | [planning/roadmap.md](planning/roadmap.md) | Plan from the Plan milestone to delivery: phases, tasks, owners, baseline and bonus, risks |
 | [planning/poc-evidence.md](planning/poc-evidence.md) | Checks for each proof of concept behind the technology choices, with owners and where results go |
@@ -41,6 +43,7 @@ Not written yet: pages for each service.
 ## Conventions
 
 - All documentation is in English.
+- Each folder in `docs/` has a `README.md`, so that opening the folder always shows a page.
 - Diagrams are [Mermaid](https://mermaid.js.org/) blocks, so they render on GitHub and are reviewed like code.
 - Each architectural decision has an ADR in [decisions/](decisions/). An ADR states its status, context, decision, alternatives considered, and consequences.
 - When the code and a page disagree, fix whichever is wrong in the same pull request.
