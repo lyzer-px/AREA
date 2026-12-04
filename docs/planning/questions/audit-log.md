@@ -1,7 +1,7 @@
 # Question: audit log that an admin cannot change
 
 - **Owner:** Lucas Boucher (admin)
-- **Feature:** ENG-ADMIN, admin area (roadmap B17)
+- **Feature:** [ENG-ADMIN](../../requirements/features.md#eng-admin), admin area (roadmap [B17](../roadmap.md#task-b17))
 - **Status:** open. Recommendation below, to confirm.
 - **Brief:** [architecture questions](../architecture-questions.md)
 
@@ -11,7 +11,7 @@ Where does the audit log live, so that an admin cannot change the record of thei
 
 ## Why it matters
 
-ENG-ADMIN requires an audit log of admin actions. The log is worth little if the person it records can edit it. Anyone with write access to the database could edit the log, and an admin with that access is the case to defend against.
+[ENG-ADMIN](../../requirements/features.md#eng-admin) requires an audit log of admin actions. The log is worth little if the person it records can edit it. Anyone with write access to the database could edit the log, and an admin with that access is the case to defend against.
 
 ## Options
 

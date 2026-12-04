@@ -12,13 +12,13 @@
 
 | ID | Criterion | Weight | Traces to |
 |---|---|---|---|
-| MC1 | Android build pipeline | 3 | MO1, O1, X2, T7 |
-| MC2 | Team learning cost | 3 | T3, S2, S3 |
-| MC3 | Accessibility | 3 | MO4 |
-| MC4 | Security and mobile login | 3 | G6, MO5, B5 |
-| MC5 | API client from OpenAPI | 2 | G4, B2 |
-| MC6 | Internationalization | 2 | MO4 |
-| MC7 | *Withdrawn* (code sharing with web, see below) | - | - |
+| [MC1](#mc1-android-build-pipeline-weight-3) | Android build pipeline | 3 | [MO1](../../requirements/constraints.md#mo1), [O1](../../requirements/constraints.md#o1), [X2](../../requirements/constraints.md#x2), T7 |
+| [MC2](#mc2-team-learning-cost-weight-3) | Team learning cost | 3 | T3, [S2](../../requirements/constraints.md#s2), [S3](../../requirements/constraints.md#s3) |
+| [MC3](#mc3-accessibility-weight-3) | Accessibility | 3 | [MO4](../../requirements/constraints.md#mo4) |
+| [MC4](#mc4-security-and-mobile-login-weight-3) | Security and mobile login | 3 | [G6](../../requirements/constraints.md#g6), [MO5](../../requirements/constraints.md#mo5), [B5](../../requirements/constraints.md#b5) |
+| [MC5](#mc5-api-client-from-openapi-weight-2) | API client from OpenAPI | 2 | [G4](../../requirements/constraints.md#g4), [B2](../../requirements/constraints.md#b2) |
+| [MC6](#mc6-internationalization-weight-2) | Internationalization | 2 | [MO4](../../requirements/constraints.md#mo4) |
+| <a id="mc7"></a>MC7 | *Withdrawn* (code sharing with web, see below) | - | - |
 
 Sum of weights: **16**. Maximum weighted total: **80**.
 
@@ -28,9 +28,9 @@ Nobody in the team has shipped a mobile application, and mobile is owned by one 
 
 ### Deliberately not a criterion
 
-- **Code sharing with web (MC7, withdrawn on 2026-11-30).** Web and mobile are owned by different members and built in parallel. Both already stay consistent through the OpenAPI contract (MC5). Shared code would add coupling between the two clients without reducing project risk, and the criterion would favour one technology for a reason the project does not need.
-- **Configurable server address (MO2).** Every candidate handles a user-editable setting easily, so it would not separate them. MO2 still applies to whichever framework is chosen.
-- **iOS support.** A bonus only (MO1). It must not influence the score; it may be mentioned as a tie-breaker in the selection document.
+- **Code sharing with web ([MC7](#mc7), withdrawn on 2026-11-30).** Web and mobile are owned by different members and built in parallel. Both already stay consistent through the OpenAPI contract ([MC5](#mc5-api-client-from-openapi-weight-2)). Shared code would add coupling between the two clients without reducing project risk, and the criterion would favour one technology for a reason the project does not need.
+- **Configurable server address ([MO2](../../requirements/constraints.md#mo2)).** Every candidate handles a user-editable setting easily, so it would not separate them. [MO2](../../requirements/constraints.md#mo2) still applies to whichever framework is chosen.
+- **iOS support.** A bonus only ([MO1](../../requirements/constraints.md#mo1)). It must not influence the score; it may be mentioned as a tie-breaker in the selection document.
 - **Raw performance and animations.** The mobile client lists workflows and execution records. Every candidate is fast enough.
 
 ---
@@ -39,9 +39,9 @@ Nobody in the team has shipped a mobile application, and mobile is owned by one 
 
 **Question:** how reliably can we produce an installable Android application inside Docker and in CI, on every team machine?
 
-**Traces to:** MO1 (installable Android application), O1 (the whole product builds with Docker Compose, including the APK), X2 (a release automatically carries the APK), T7 (one member uses an ARM Mac).
+**Traces to:** [MO1](../../requirements/constraints.md#mo1) (installable Android application), [O1](../../requirements/constraints.md#o1) (the whole product builds with Docker Compose, including the APK), [X2](../../requirements/constraints.md#x2) (a release automatically carries the APK), T7 (one member uses an ARM Mac).
 
-**Why weight 3:** without a reproducible APK build, the mobile client fails O1 and the release pipeline (X2), whatever the quality of the app itself. Android build images are frequently amd64-only, which makes builds on the ARM Mac a real risk.
+**Why weight 3:** without a reproducible APK build, the mobile client fails [O1](../../requirements/constraints.md#o1) and the release pipeline ([X2](../../requirements/constraints.md#x2)), whatever the quality of the app itself. Android build images are frequently amd64-only, which makes builds on the ARM Mac a real risk.
 
 | Score | Anchor |
 |---|---|
@@ -57,7 +57,7 @@ Nobody in the team has shipped a mobile application, and mobile is owned by one 
 
 **Question:** how long until the mobile owner (and anyone helping) is productive with this framework, starting with no mobile experience?
 
-**Traces to:** T3 (nobody has shipped mobile; one owner shared with backend), S2 (MVP about four weeks after the start), S3 (new technology must pay for itself before the MVP).
+**Traces to:** T3 (nobody has shipped mobile; one owner shared with backend), [S2](../../requirements/constraints.md#s2) (MVP about four weeks after the start), [S3](../../requirements/constraints.md#s3) (new technology must pay for itself before the MVP).
 
 **Why weight 3:** the mobile owner splits time with the backend. Every day spent learning comes out of both layers.
 
@@ -82,7 +82,7 @@ Sub-points to consider when scoring:
 
 **Question:** how much does the framework help us reach WCAG 2 level AA on Android and prove it in an audit?
 
-**Traces to:** MO4 (WCAG AA on the mobile client, with the audit report required for both clients).
+**Traces to:** [MO4](../../requirements/constraints.md#mo4) (WCAG AA on the mobile client, with the audit report required for both clients).
 
 **Why weight 3:** explicit requirement, audited on both clients. Cross-platform frameworks differ a lot in how their widgets are exposed to Android's screen reader.
 
@@ -106,7 +106,7 @@ Sub-points to consider when scoring:
 
 **Question:** how well does the framework support secure login and secure storage on Android?
 
-**Traces to:** G6 (selection must evaluate security), MO5 (local and OIDC login work on mobile), B5 (OIDC with Google).
+**Traces to:** [G6](../../requirements/constraints.md#g6) (selection must evaluate security), [MO5](../../requirements/constraints.md#mo5) (local and OIDC login work on mobile), [B5](../../requirements/constraints.md#b5) (OIDC with Google).
 
 **Why weight 3:** OIDC on mobile is harder than in a browser: the login must open in the system browser, return to the app through a redirect, and protect the authorization code (PKCE). Tokens must then be stored where other apps cannot read them. A weak implementation is both a security issue and a failed requirement.
 
@@ -130,7 +130,7 @@ Sub-points to consider when scoring:
 
 **Question:** can we generate a typed API client from the server's OpenAPI description for this framework?
 
-**Traces to:** G4 (the OpenAPI description is the contract between client and server developers), B2 (the server serves it).
+**Traces to:** [G4](../../requirements/constraints.md#g4) (the OpenAPI description is the contract between client and server developers), [B2](../../requirements/constraints.md#b2) (the server serves it).
 
 **Why weight 2:** it turns contract drift into a build error, but a hand-written client remains possible for the limited set of mobile screens.
 
@@ -148,7 +148,7 @@ Sub-points to consider when scoring:
 
 **Question:** how easily can the mobile client run in at least two languages?
 
-**Traces to:** MO4 (two languages on the mobile client, like the web client).
+**Traces to:** [MO4](../../requirements/constraints.md#mo4) (two languages on the mobile client, like the web client).
 
 **Why weight 2:** required, but every candidate has a reasonable solution. The difference is convenience and maturity.
 
@@ -168,12 +168,12 @@ Copy into `docs/selection/scoring/mobile/<member>.md` and fill alone.
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
-| MC1 Android build pipeline | 3 | | | |
-| MC2 Team learning cost | 3 | | | |
-| MC3 Accessibility | 3 | | | |
-| MC4 Security and mobile login | 3 | | | |
-| MC5 API client from OpenAPI | 2 | | | |
-| MC6 Internationalization | 2 | | | |
+| [MC1](#mc1-android-build-pipeline-weight-3) Android build pipeline | 3 | | | |
+| [MC2](#mc2-team-learning-cost-weight-3) Team learning cost | 3 | | | |
+| [MC3](#mc3-accessibility-weight-3) Accessibility | 3 | | | |
+| [MC4](#mc4-security-and-mobile-login-weight-3) Security and mobile login | 3 | | | |
+| [MC5](#mc5-api-client-from-openapi-weight-2) API client from OpenAPI | 2 | | | |
+| [MC6](#mc6-internationalization-weight-2) Internationalization | 2 | | | |
 | **Weighted total (/80)** | | | | |
 
 Below the table, one line per score explaining it and pointing to its evidence. State your own prior experience with each candidate.
@@ -184,3 +184,4 @@ Below the table, one line per score explaining it and pointing to its evidence. 
 |---|---|---|
 | 2026-11-30 | First draft: 7 criteria proposed, MC7 (code sharing with web) withdrawn, weights confirmed by Jean-Marc. | Jean-Marc |
 | 2026-12-02 | Scoring sheets moved to `scoring/mobile/<member>.md`. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

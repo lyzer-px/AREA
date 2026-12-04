@@ -30,7 +30,7 @@ Other pages refer to a requirement by its ID. An ID is never reused.
 | `Q` | Open questions | [constraints](constraints.md) |
 | `F-`, `D-` | Functional and documentation requirements that no constraint states | [coverage](coverage.md) |
 
-The dash matters: `D1` is a persistence constraint, and `D-01` is a documentation requirement. The [roadmap](../planning/roadmap.md) also numbers its tasks with letters (`B1`, `D1`, `M1`), so write "roadmap B1" for a task.
+The dash matters: `D1` is a persistence constraint, and `D-01` is a documentation requirement. The [roadmap](../planning/roadmap.md) also numbers its tasks with letters (`B1`, `D1`, `M1`), so write "roadmap [B1](../planning/roadmap.md#task-b1)" for a task.
 
 ## Changing a requirement
 

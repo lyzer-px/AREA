@@ -6,7 +6,7 @@ Each member identifies at least one significant technical question to investigat
 
 **Question:** Can a release roll back to the previous image after a migration has changed the database?
 
-**Why it matters:** SYS-RELEASE requires a rollback when a post-deploy check fails. Migrations run on startup, so the previous image may not understand the new schema.
+**Why it matters:** [SYS-RELEASE](../requirements/features.md#sys-release) requires a rollback when a post-deploy check fails. Migrations run on startup, so the previous image may not understand the new schema.
 
 **Options to investigate:**
 
@@ -19,7 +19,7 @@ Each member identifies at least one significant technical question to investigat
 
 **Question:** How do we report the state of the hooks and the auth providers within one second, without adding load to them?
 
-**Why it matters:** SYS-HEALTH sets a one-second bound and forbids exposing secrets. Calling each external provider on every health request would break the bound and add load to the providers.
+**Why it matters:** [SYS-HEALTH](../requirements/features.md#sys-health) sets a one-second bound and forbids exposing secrets. Calling each external provider on every health request would break the bound and add load to the providers.
 
 **Options to investigate:**
 
@@ -32,7 +32,7 @@ Each member identifies at least one significant technical question to investigat
 
 **Question:** Where does the audit log live, so that an admin cannot change the record of their own actions?
 
-**Why it matters:** ENG-ADMIN requires an audit log of admin actions. Anyone with write access to the database could edit the log.
+**Why it matters:** [ENG-ADMIN](../requirements/features.md#eng-admin) requires an audit log of admin actions. Anyone with write access to the database could edit the log.
 
 **Options to investigate:**
 
@@ -45,7 +45,7 @@ Each member identifies at least one significant technical question to investigat
 
 **Question:** How do we version the workflow JSON, so that a template shared today still imports after the node types change?
 
-**Why it matters:** ENG-TEMPLATES requires a documented, versioned format. Node types will change during the project, and each workflow is stored as one JSON document ([ADR 0003](../decisions/0003-one-json-document-per-workflow.md)).
+**Why it matters:** [ENG-TEMPLATES](../requirements/features.md#eng-templates) requires a documented, versioned format. Node types will change during the project, and each workflow is stored as one JSON document ([ADR 0003](../decisions/0003-one-json-document-per-workflow.md)).
 
 **Options to investigate:**
 

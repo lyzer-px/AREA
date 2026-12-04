@@ -18,7 +18,7 @@ A client-only React build sends an almost empty page, runs a script, and only th
 
 ## Alternatives considered
 
-- **React with a client-only build.** The plan of ADR 0008. Simpler to build, but it renders no screen on the server, and the session is checked after the page loads.
+- **React with a client-only build.** The plan of [ADR 0008](0008-react-web-client.md). Simpler to build, but it renders no screen on the server, and the session is checked after the page loads.
 - **Flutter Web.** Unchanged from the [front-end selection](../selection/studies/front-end/README.md).
 
 ## Consequences

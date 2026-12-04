@@ -12,19 +12,19 @@
 
 | ID | Criterion | Weight | Traces to |
 |---|---|---|---|
-| PC1 | Data integrity | 3 | D3, D5, X16 |
-| PC2 | Workflow model fit | 3 | D2, B9, B11 |
-| PC3 | Security | 3 | G6, D1, X13 |
-| PC4 | Concurrency for workers | 2 | B7, D4 |
-| PC5 | *Withdrawn* (team experience, see below) | - | - |
-| PC6 | Ecosystem and migrations | 2 | D6, BC4 |
-| PC7 | Operations fit | 1 | D6, T7, P5 |
+| [PC1](#pc1-data-integrity-weight-3) | Data integrity | 3 | [D3](../../requirements/constraints.md#d3), [D5](../../requirements/constraints.md#d5), [X16](../../requirements/constraints.md#x16) |
+| [PC2](#pc2-workflow-model-fit-weight-3) | Workflow model fit | 3 | [D2](../../requirements/constraints.md#d2), [B9](../../requirements/constraints.md#b9), [B11](../../requirements/constraints.md#b11) |
+| [PC3](#pc3-security-weight-3) | Security | 3 | [G6](../../requirements/constraints.md#g6), [D1](../../requirements/constraints.md#d1), [X13](../../requirements/constraints.md#x13) |
+| [PC4](#pc4-concurrency-for-workers-weight-2) | Concurrency for workers | 2 | [B7](../../requirements/constraints.md#b7), [D4](../../requirements/constraints.md#d4) |
+| <a id="pc5"></a>PC5 | *Withdrawn* (team experience, see below) | - | - |
+| [PC6](#pc6-ecosystem-and-migrations-weight-2) | Ecosystem and migrations | 2 | [D6](../../requirements/constraints.md#d6), [BC4](backend.md#bc4-team-learning-cost-weight-3) |
+| [PC7](#pc7-operations-fit-weight-1) | Operations fit | 1 | [D6](../../requirements/constraints.md#d6), T7, [P5](../../requirements/constraints.md#p5) |
 
 Sum of weights: **14**. Maximum weighted total: **70**.
 
 ### Deliberately not a criterion
 
-- **Team experience (PC5, withdrawn on 2026-11-30).** The team has used MySQL, PostgreSQL and SQLite (T8). Candidates drawn from these three would score about the same, so the criterion would not separate them. **Condition:** if a candidate nobody in the team has used is added (for example MongoDB), its learning cost is no longer measured anywhere, and this decision must be revisited.
+- **Team experience ([PC5](#pc5), withdrawn on 2026-11-30).** The team has used MySQL, PostgreSQL and SQLite (T8). Candidates drawn from these three would score about the same, so the criterion would not separate them. **Condition:** if a candidate nobody in the team has used is added (for example MongoDB), its learning cost is no longer measured anywhere, and this decision must be revisited.
 - **Raw performance and scale.** AREA stores a few users, workflows and execution records. Any candidate handles this volume, so throughput would not separate them.
 
 ---
@@ -33,7 +33,7 @@ Sum of weights: **14**. Maximum weighted total: **70**.
 
 **Question:** can the database itself guarantee that our data stays correct, even when the application has a bug or crashes mid-operation?
 
-**Traces to:** D3 (an event must not be processed twice), D5 (the persistence model is defended), X16 (template import creates everything or nothing).
+**Traces to:** [D3](../../requirements/constraints.md#d3) (an event must not be processed twice), [D5](../../requirements/constraints.md#d5) (the persistence model is defended), [X16](../../requirements/constraints.md#x16) (template import creates everything or nothing).
 
 **Why weight 3:** duplicate events and half-written workflow runs are exactly the failures the subject asks us to prevent. A database that enforces this removes whole classes of bugs.
 
@@ -57,7 +57,7 @@ Sub-points to consider when scoring:
 
 **Question:** how naturally can we store and query workflows of variable length, their node configurations and their declared output keys?
 
-**Traces to:** D2 (variable length, no structural maximum), B9 (trigger, reactions, one optional condition with two branches), B11 (declared keys per node type).
+**Traces to:** [D2](../../requirements/constraints.md#d2) (variable length, no structural maximum), [B9](../../requirements/constraints.md#b9) (trigger, reactions, one optional condition with two branches), [B11](../../requirements/constraints.md#b11) (declared keys per node type).
 
 **Why weight 3:** the workflow model is the heart of the data design and must be defended at every milestone. A poor fit means awkward queries and fragile code for the whole project.
 
@@ -80,7 +80,7 @@ Two common shapes, which a candidate may support one or both of:
 
 **Question:** how well does the database help protect the data it holds, especially third-party tokens?
 
-**Traces to:** G6 (selection must evaluate security), D1 (stores credentials and delegated tokens), X13 (administrators must not learn third-party tokens).
+**Traces to:** [G6](../../requirements/constraints.md#g6) (selection must evaluate security), [D1](../../requirements/constraints.md#d1) (stores credentials and delegated tokens), [X13](../../requirements/constraints.md#x13) (administrators must not learn third-party tokens).
 
 **Why weight 3:** a database dump of an AREA product contains access to users' Google, GitHub and Discord accounts. Security is also required explicitly in every selection document.
 
@@ -105,7 +105,7 @@ Sub-points to consider when scoring:
 
 **Question:** can several hook workers and the HTTP server read and write at the same time without blocking each other or corrupting data?
 
-**Traces to:** B7 (hooks run in the background, next to the API), D4 (execution history is written continuously).
+**Traces to:** [B7](../../requirements/constraints.md#b7) (hooks run in the background, next to the API), [D4](../../requirements/constraints.md#d4) (execution history is written continuously).
 
 **Why weight 2:** hooks and API requests will write at the same time from the start. It matters, but our volume is small, so moderate support is enough.
 
@@ -123,7 +123,7 @@ Sub-points to consider when scoring:
 
 **Question:** how good are the drivers, query tools and migration tools in the backend languages we are considering?
 
-**Traces to:** D6 (schema changes applied reproducibly), BC4 (team learning cost on the backend side).
+**Traces to:** [D6](../../requirements/constraints.md#d6) (schema changes applied reproducibly), [BC4](backend.md#bc4-team-learning-cost-weight-3) (team learning cost on the backend side).
 
 **Why weight 2:** migrations run on every deployment and every fresh clone. Good tooling saves time, but most databases have something usable.
 
@@ -141,7 +141,7 @@ Sub-points to consider when scoring:
 
 **Question:** how easy is the database to run in our Docker Compose stack and on our small Azure VM?
 
-**Traces to:** D6 (runs in a container in Docker Compose), T7 (amd64 and arm64), P5 (small VM on limited student credit).
+**Traces to:** [D6](../../requirements/constraints.md#d6) (runs in a container in Docker Compose), T7 (amd64 and arm64), [P5](../../requirements/constraints.md#p5) (small VM on limited student credit).
 
 **Why weight 1:** the common candidates all have official images. This separates close candidates but should never decide alone.
 
@@ -161,12 +161,12 @@ Copy into `docs/selection/scoring/persistence/<member>.md` and fill alone.
 
 | Criterion | Weight | Candidate A | Candidate B | Candidate C |
 |---|---|---|---|---|
-| PC1 Data integrity | 3 | | | |
-| PC2 Workflow model fit | 3 | | | |
-| PC3 Security | 3 | | | |
-| PC4 Concurrency for workers | 2 | | | |
-| PC6 Ecosystem and migrations | 2 | | | |
-| PC7 Operations fit | 1 | | | |
+| [PC1](#pc1-data-integrity-weight-3) Data integrity | 3 | | | |
+| [PC2](#pc2-workflow-model-fit-weight-3) Workflow model fit | 3 | | | |
+| [PC3](#pc3-security-weight-3) Security | 3 | | | |
+| [PC4](#pc4-concurrency-for-workers-weight-2) Concurrency for workers | 2 | | | |
+| [PC6](#pc6-ecosystem-and-migrations-weight-2) Ecosystem and migrations | 2 | | | |
+| [PC7](#pc7-operations-fit-weight-1) Operations fit | 1 | | | |
 | **Weighted total (/70)** | | | | |
 
 Below the table, one line per score explaining it and pointing to its evidence.
@@ -177,3 +177,4 @@ Below the table, one line per score explaining it and pointing to its evidence.
 |---|---|---|
 | 2026-11-30 | First draft: 7 criteria proposed, PC5 (team experience) withdrawn, weights confirmed by Jean-Marc. | Jean-Marc |
 | 2026-12-02 | Scoring sheets moved to `scoring/persistence/<member>.md`. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

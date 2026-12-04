@@ -21,6 +21,7 @@ Read in this order if you are new to the project:
 | [requirements/coverage.md](requirements/coverage.md) | Where each requirement is covered |
 | [requirements/features.md](requirements/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
 | [architecture/overview.md](architecture/overview.md) | Goals, non-goals, glossary, layers, components, dependency rules, repository layout |
+| [architecture/use-cases/](architecture/use-cases/README.md) | Actors and use cases, with n8n as the reference product |
 | [architecture/flows.md](architecture/flows.md) | Saving a workflow, running it, revoked access |
 | [architecture/workflow-engine.md](architecture/workflow-engine.md) | Workflow model, run outcomes and procedure, data between nodes, triggers, and open points |
 | [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
