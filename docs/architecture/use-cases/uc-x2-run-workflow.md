@@ -83,6 +83,63 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 }
 ```
 
+## Data changes
+
+At the start (step 1):
+
+```json
+{
+  "created": {
+    "run": {
+      "id": "run_301",
+      "workflow_id": "wf_7",
+      "workflow_version": 2,
+      "event_id": "gh_issue_12",
+      "outcome": "running",
+      "started_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+After each node (steps 3, 4):
+
+```json
+{
+  "created": {
+    "run_step": {
+      "run_id": "run_301",
+      "node": "notify",
+      "position": 2,
+      "outcome": "failed",
+      "published": null,
+      "error": "Discord refused the message: missing access to the channel"
+    }
+  }
+}
+```
+
+At the end (step 5, alternative 3a):
+
+```json
+{
+  "updated": {
+    "run": {
+      "id": "run_301",
+      "outcome": "failed",
+      "finished_at": "2026-12-04T10:15:02Z"
+    }
+  },
+  "created": {
+    "notice": {
+      "id": "n_5",
+      "kind": "run_failed",
+      "run_id": "run_301"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The engine creates a run record.
@@ -112,3 +169,4 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

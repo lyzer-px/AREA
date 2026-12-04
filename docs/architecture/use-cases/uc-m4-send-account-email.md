@@ -39,6 +39,43 @@
 }
 ```
 
+## Data changes
+
+```json
+{
+  "created": {
+    "reset_token": {
+      "account_id": "u_42",
+      "token_hash": "(sha256)",
+      "expires_at": "2026-12-04T10:45:00Z"
+    },
+    "audit_entry": {
+      "id": "aud_90",
+      "admin_id": "u_1",
+      "action": "send_password_reset",
+      "target_account_id": "u_42",
+      "at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+Username email:
+
+```json
+{
+  "created": {
+    "audit_entry": {
+      "id": "aud_91",
+      "admin_id": "u_1",
+      "action": "send_username",
+      "target_account_id": "u_42",
+      "at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The admin opens a user ([UC-M1](uc-m1-inspect-users.md)).
@@ -60,3 +97,4 @@
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

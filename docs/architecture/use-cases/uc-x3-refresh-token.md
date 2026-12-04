@@ -47,6 +47,25 @@ Stored in the subscription:
 }
 ```
 
+## Data changes
+
+```json
+{
+  "updated": {
+    "subscription": {
+      "id": "sub_3",
+      "access_token": "(encrypted)",
+      "expires_at": "2026-12-04T11:15:00Z",
+      "refresh_token": "(encrypted, only if the service sent a new one)"
+    }
+  }
+}
+```
+
+Temporary failure (alternative 3b):
+
+NA
+
 ## Main flow
 
 1. The server sees that the access token has expired, or is about to.
@@ -69,3 +88,4 @@ Stored in the subscription:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

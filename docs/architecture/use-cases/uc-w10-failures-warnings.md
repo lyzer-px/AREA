@@ -69,6 +69,39 @@ Notices shown to the user:
 }
 ```
 
+## Data changes
+
+When a run fails (steps 1 to 3):
+
+```json
+{
+  "created": {
+    "notice": {
+      "id": "n_5",
+      "account_id": "u_42",
+      "kind": "run_failed",
+      "workflow_id": "wf_7",
+      "run_id": "run_301",
+      "created_at": "2026-12-04T10:15:00Z",
+      "seen_at": null
+    }
+  }
+}
+```
+
+When the user opens or dismisses it (step 5):
+
+```json
+{
+  "updated": {
+    "notice": {
+      "id": "n_5",
+      "seen_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. A run fails or is stopped, or access to a service is revoked.
@@ -90,3 +123,4 @@ Notices shown to the user:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

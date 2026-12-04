@@ -44,6 +44,37 @@
 }
 ```
 
+## Data changes
+
+```json
+{
+  "updated": {
+    "account": {
+      "id": "u_42",
+      "status": "banned",
+      "status_reason": "Spam through Discord reactions",
+      "status_changed_at": "2026-12-04T10:15:00Z"
+    }
+  },
+  "deleted": {
+    "session": {
+      "account_id": "u_42",
+      "note": "every session of the account"
+    }
+  },
+  "created": {
+    "audit_entry": {
+      "id": "aud_88",
+      "admin_id": "u_1",
+      "action": "ban_user",
+      "target_account_id": "u_42",
+      "reason": "Spam through Discord reactions",
+      "at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The admin opens a user ([UC-M1](uc-m1-inspect-users.md)).
@@ -70,3 +101,4 @@
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

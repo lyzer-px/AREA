@@ -106,6 +106,30 @@ Refused (alternative 4a), nothing is created:
 }
 ```
 
+## Data changes
+
+```json
+{
+  "created": {
+    "workflow": {
+      "id": "wf_13",
+      "account_id": "u_42",
+      "name": "Bug issues to Discord",
+      "definition": "(the imported JSON, without the format fields)",
+      "imported_format_version": 1,
+      "state": "complete",
+      "enabled": false,
+      "version": 1,
+      "created_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+Refused (alternatives 2a, 3a, 4a):
+
+NA
+
 ## Main flow
 
 1. The user chooses "Import" and pastes JSON.
@@ -135,3 +159,4 @@ Refused (alternative 4a), nothing is created:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

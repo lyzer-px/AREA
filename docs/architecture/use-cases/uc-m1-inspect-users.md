@@ -77,6 +77,12 @@ No token is ever included:
 }
 ```
 
+## Data changes
+
+Reading is not recorded in the audit log:
+
+NA
+
 ## Main flow
 
 1. The admin opens the admin area.
@@ -96,3 +102,4 @@ No token is ever included:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

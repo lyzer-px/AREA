@@ -41,6 +41,45 @@ From the link in the email:
 }
 ```
 
+## Data changes
+
+```json
+{
+  "updated": {
+    "account": {
+      "id": "u_42",
+      "status": "confirmed",
+      "confirmed_at": "2026-12-04T10:15:00Z"
+    }
+  },
+  "deleted": {
+    "confirmation_token": {
+      "account_id": "u_42"
+    }
+  }
+}
+```
+
+New link asked for (alternative 3a):
+
+```json
+{
+  "created": {
+    "confirmation_token": {
+      "account_id": "u_42",
+      "token_hash": "(sha256)",
+      "expires_at": "2026-12-05T10:15:00Z"
+    }
+  },
+  "deleted": {
+    "confirmation_token": {
+      "account_id": "u_42",
+      "note": "the expired one"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The visitor opens the link. It opens the web client, even when the account was created on mobile.
@@ -68,3 +107,4 @@ From the link in the email:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

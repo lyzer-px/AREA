@@ -79,6 +79,12 @@ Nothing is stored until the workflow is saved (see [UC-W3](uc-w3-save-workflow.m
 
 NA
 
+## Data changes
+
+Nothing is stored until the workflow is saved (see UC-W3):
+
+NA
+
 ## Main flow
 
 1. The user chooses "New workflow" and names it.
@@ -104,3 +110,4 @@ NA
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

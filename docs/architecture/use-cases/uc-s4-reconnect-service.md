@@ -59,6 +59,43 @@ From the service, after the user accepts:
 }
 ```
 
+## Data changes
+
+```json
+{
+  "updated": {
+    "subscription": {
+      "id": "sub_8",
+      "status": "active",
+      "access_token": "(encrypted)",
+      "refresh_token": "(encrypted)",
+      "expires_at": "2026-12-04T18:15:00Z",
+      "reconnected_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+While the user is at the service: as in UC-S2:
+
+```json
+{
+  "created": {
+    "oauth_state": {
+      "state_hash": "(sha256)",
+      "account_id": "u_42",
+      "service": "github",
+      "expires_at": "2026-12-04T10:25:00Z"
+    }
+  },
+  "deleted": {
+    "oauth_state": {
+      "state_hash": "(sha256)"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The user sees the notice, for example "GitHub access was lost".
@@ -90,3 +127,4 @@ From the service, after the user accepts:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

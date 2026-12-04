@@ -39,6 +39,46 @@
 }
 ```
 
+## Data changes
+
+Enable:
+
+```json
+{
+  "updated": {
+    "workflow": {
+      "id": "wf_7",
+      "enabled": true,
+      "enabled_at": "2026-12-04T10:15:00Z"
+    }
+  },
+  "created": {
+    "hook_state": {
+      "workflow_id": "wf_7",
+      "cursor": null,
+      "since": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+Disable (alternative 1a):
+
+```json
+{
+  "updated": {
+    "workflow": {
+      "id": "wf_7",
+      "enabled": false
+    }
+  }
+}
+```
+
+Refused (alternatives 2a, 2b):
+
+NA
+
 ## Main flow
 
 1. The user switches the workflow on.
@@ -60,3 +100,4 @@
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

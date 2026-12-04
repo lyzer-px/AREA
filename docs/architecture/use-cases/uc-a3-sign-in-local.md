@@ -46,6 +46,42 @@
 }
 ```
 
+## Data changes
+
+```json
+{
+  "created": {
+    "session": {
+      "id": "ses_91",
+      "account_id": "u_42",
+      "token_hash": "(sha256)",
+      "created_at": "2026-12-04T10:15:00Z",
+      "expires_at": "2026-12-11T10:15:00Z"
+    }
+  },
+  "updated": {
+    "account": {
+      "id": "u_42",
+      "last_sign_in_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+Wrong password, too many attempts (alternatives 2a, 2b):
+
+```json
+{
+  "updated": {
+    "sign_in_throttle": {
+      "key": "jmk",
+      "failures": 5,
+      "blocked_until": "2026-12-04T10:20:00Z"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The visitor enters their username and password.
@@ -74,3 +110,4 @@
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

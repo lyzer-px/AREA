@@ -125,6 +125,62 @@ Rejected (alternative 3a), nothing is stored:
 }
 ```
 
+## Data changes
+
+First save:
+
+```json
+{
+  "created": {
+    "workflow": {
+      "id": "wf_7",
+      "account_id": "u_42",
+      "name": "Bug issues to Discord",
+      "definition": "(the workflow JSON of the input)",
+      "state": "complete",
+      "enabled": false,
+      "version": 1,
+      "created_at": "2026-12-04T10:15:00Z",
+      "updated_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+Later saves:
+
+```json
+{
+  "updated": {
+    "workflow": {
+      "id": "wf_7",
+      "definition": "(the new JSON)",
+      "state": "complete",
+      "version": 2,
+      "updated_at": "2026-12-04T10:15:00Z"
+    }
+  }
+}
+```
+
+Enabled workflow that becomes a draft (alternative 4b):
+
+```json
+{
+  "updated": {
+    "workflow": {
+      "id": "wf_7",
+      "state": "draft",
+      "enabled": false
+    }
+  }
+}
+```
+
+Rejected (alternatives 2a, 3a):
+
+NA
+
 ## Main flow
 
 1. The user chooses "Save".
@@ -150,3 +206,4 @@ Rejected (alternative 3a), nothing is stored:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

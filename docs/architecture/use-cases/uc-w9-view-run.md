@@ -68,6 +68,20 @@
 }
 ```
 
+## Data changes
+
+```json
+{
+  "updated": {
+    "notice": {
+      "id": "n_5",
+      "seen_at": "2026-12-04T10:15:00Z",
+      "note": "only if the run had a notice"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The user opens a run.
@@ -92,3 +106,4 @@
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

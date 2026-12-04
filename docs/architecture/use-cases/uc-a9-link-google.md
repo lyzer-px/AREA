@@ -49,6 +49,21 @@ From the identity provider, after the user accepts:
 }
 ```
 
+## Data changes
+
+```json
+{
+  "created": {
+    "external_identity": {
+      "account_id": "u_42",
+      "provider": "google",
+      "subject": "109876543210",
+      "email": "jm@example.com"
+    }
+  }
+}
+```
+
 ## Main flow
 
 1. The user chooses "Link Google".
@@ -77,3 +92,4 @@ From the identity provider, after the user accepts:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

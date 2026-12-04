@@ -33,6 +33,22 @@
 
 NA
 
+## Data changes
+
+```json
+{
+  "deleted": {
+    "workflow": {
+      "id": "wf_7"
+    },
+    "hook_state": {
+      "workflow_id": "wf_7"
+    },
+    "runs": "open question: deleted too, or kept"
+  }
+}
+```
+
 ## Main flow
 
 1. The user chooses "Delete".
@@ -58,3 +74,4 @@ NA
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |

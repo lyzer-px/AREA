@@ -40,6 +40,16 @@ Kept on the phone:
 }
 ```
 
+## Data changes
+
+None on the server. Kept on the phone:
+
+```json
+{
+  "server_address": "http://192.168.1.20:8080"
+}
+```
+
 ## Main flow
 
 1. The visitor opens the server setting, on the sign-in screen.
@@ -67,3 +77,4 @@ Kept on the phone:
 | 2026-12-04 | First version. | Jean-Marc |
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-04 | Data changes added. | Jean-Marc |
