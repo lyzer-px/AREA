@@ -1,0 +1,52 @@
+# UC-A4. Sign in with Google
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Account](README.md#account) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | Visitor |
+| Other actors | Identity provider (Google) |
+| Clients | Web, mobile |
+| Goal | Open a session without a local password, with a Google account (single sign-on). |
+| Preconditions | The visitor has a Google account. |
+| Trigger | The visitor chooses "Sign in with Google". |
+| Postconditions | A session is open. AREA never saw the Google password. |
+| Traces to | B5, MO5, D1 |
+
+## Main flow
+
+1. The visitor chooses "Sign in with Google".
+2. AREA sends them to Google. On mobile, this opens the browser and then returns to the app.
+3. The visitor signs in to Google, and accepts to share their identity with AREA.
+4. Google sends them back to AREA with a signed proof of identity (OpenID Connect).
+5. The server checks the proof: its signature, its audience, and that it answers this sign-in request.
+6. The server finds the account linked to this Google identity.
+7. The server opens a session and returns its token, as in [UC-A3](uc-a3-sign-in-local.md).
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 3a | The visitor cancels at Google | They come back to the sign-in screen. Nothing changes. |
+| 5a | The proof is invalid or expired | No session is opened. |
+| 6a | No account is linked to this Google identity | The server creates an account linked to it, already confirmed because Google has verified the email, and opens a session. |
+| 6b | No account is linked, but a local account uses the same email | The accounts are not merged automatically. The visitor is asked to sign in with their password and link Google from there ([UC-A9](uc-a9-link-google.md)). |
+| 7a | The account is disabled or banned | No session is opened, as in [UC-A3](uc-a3-sign-in-local.md). |
+
+## Open questions
+
+- Alternative 6b: refuse and ask to link, as written, or merge the accounts automatically because Google verified the email.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

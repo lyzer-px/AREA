@@ -1,0 +1,44 @@
+# UC-S3. Disconnect a service
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Services](README.md#services) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | User |
+| Other actors | External service |
+| Clients | Web |
+| Goal | Stop AREA from acting for the user in a service. |
+| Preconditions | The user is signed in. The service is connected. |
+| Trigger | The user chooses "Disconnect" on a service. |
+| Postconditions | AREA holds no credentials for this service. No workflow using it can run. |
+| Traces to | B6, D1 |
+
+## Main flow
+
+1. The user chooses "Disconnect".
+2. The client lists the workflows that use this service.
+3. The user confirms.
+4. The server revokes the tokens at the service, where the service allows it.
+5. The server deletes the stored tokens and the subscription.
+6. The workflows that use the service are disabled, and marked as missing it.
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 3a | The user cancels | Nothing changes. |
+| 4a | The revocation fails at the service | The tokens are deleted anyway, and the user is told to revoke AREA in the service's settings. |
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

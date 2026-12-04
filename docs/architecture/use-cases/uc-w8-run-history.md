@@ -1,0 +1,44 @@
+# UC-W8. View a workflow's run history
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Workflows](README.md#workflows) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | User |
+| Clients | Web, mobile |
+| Goal | See what a workflow did. |
+| Preconditions | The user is signed in and owns the workflow. |
+| Trigger | The user opens a workflow's history. |
+| Postconditions | Nothing changes. |
+| Traces to | D4, MO3 |
+
+## Main flow
+
+1. The user opens the history of a workflow.
+2. The client asks the server for its runs, most recent first, a page at a time.
+3. The client shows each run with its time, what triggered it, and its outcome: succeeded, failed or stopped.
+4. The user can open a run ([UC-W9](uc-w9-view-run.md)).
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 3a | The workflow has never run | The page says so. |
+
+## Open questions
+
+- How long runs are kept.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

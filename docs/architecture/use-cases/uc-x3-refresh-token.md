@@ -1,0 +1,43 @@
+# UC-X3. Refresh an access token
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [System](README.md#system) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | Clock |
+| Other actors | External service |
+| Clients | Server |
+| Goal | Keep a valid access token while the user is away. |
+| Preconditions | An active subscription, about to be used by a run. |
+| Trigger | A run needs the service ([UC-X2](uc-x2-run-workflow.md)), and its access token has expired or is about to. |
+| Postconditions | The subscription holds a valid access token. |
+| Traces to | B6 |
+
+## Main flow
+
+1. The server sees that the access token has expired, or is about to.
+2. It sends the stored refresh token to the service.
+3. The service returns a new access token, and sometimes a new refresh token.
+4. The server stores them, encrypted, in place of the old ones.
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 1a | The access token is still valid | Nothing is refreshed. |
+| 3a | The service answers `invalid_grant` | Access was withdrawn ([UC-X4](uc-x4-mark-revoked.md)). |
+| 3b | A temporary failure: network error, provider outage | Access is not revoked. The run fails with a warning ([UC-X2](uc-x2-run-workflow.md), alternative 2b). |
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

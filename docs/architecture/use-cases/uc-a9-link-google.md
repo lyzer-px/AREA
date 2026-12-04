@@ -1,0 +1,49 @@
+# UC-A9. Link Google to an existing account
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Account](README.md#account) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | User |
+| Other actors | Identity provider (Google) |
+| Clients | Web |
+| Goal | Be able to sign in to a local account with Google as well. |
+| Preconditions | The user is signed in to a local account with no Google identity linked. |
+| Trigger | The user chooses "Link Google" in their account settings. |
+| Postconditions | The account has a local password and a linked Google identity. |
+| Traces to | B5, D1 |
+
+## Main flow
+
+1. The user chooses "Link Google".
+2. AREA sends them to Google.
+3. They sign in to Google and accept.
+4. Google sends them back with a signed proof of identity.
+5. The server checks the proof, and that this Google identity is not linked to another account.
+6. The server links the Google identity to the account.
+7. The user can now sign in either way ([UC-A3](uc-a3-sign-in-local.md) or [UC-A4](uc-a4-sign-in-google.md)).
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 3a | The user cancels at Google | Nothing changes. |
+| 5a | The Google identity is already linked to another account | The link is refused, and nothing changes. |
+
+## Open questions
+
+- Whether a user can unlink Google, and what happens if Google is their only way to sign in.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

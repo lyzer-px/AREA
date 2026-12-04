@@ -1,0 +1,38 @@
+# UC-T1. Browse the templates
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Templates](README.md#templates) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | User |
+| Clients | Web |
+| Goal | Find a ready-made workflow to start from. |
+| Preconditions | The user is signed in. |
+| Trigger | The user opens the templates page. |
+| Postconditions | Nothing changes. |
+| Traces to | ENG-TEMPLATES |
+
+## Main flow
+
+1. The user opens the templates page.
+2. The client shows the predefined templates, the same for every user: what each does, and which services it needs.
+3. Each template shows which of those services the user has connected.
+4. The user can add one to their account ([UC-T2](uc-t2-add-template.md)).
+
+## Alternative flows
+
+None.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

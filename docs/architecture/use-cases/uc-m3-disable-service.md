@@ -1,0 +1,41 @@
+# UC-M3. Disable a service
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Administration](README.md#administration) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | Admin |
+| Clients | Web |
+| Goal | Stop a service for everyone, for example when its API misbehaves. |
+| Preconditions | The admin is signed in with the admin role. |
+| Trigger | The admin chooses "Disable" on a service. |
+| Postconditions | No workflow using the service runs. The users' subscriptions are kept. |
+| Traces to | X12, X14 |
+
+## Main flow
+
+1. The admin opens the services of the admin area.
+2. They choose "Disable" on a service and confirm.
+3. The server marks the service disabled. Every workflow that depends on it stops triggering, and nobody can connect it.
+4. The catalogue shows it as unavailable ([UC-S1](uc-s1-browse-catalogue.md)).
+5. The action is recorded in the audit log.
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 2a | The admin enables the service again | Workflows that depend on it trigger again from now. The action is recorded. |
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |

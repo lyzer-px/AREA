@@ -1,0 +1,40 @@
+# UC-T3. Copy a workflow's JSON
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-04 |
+| **Owner** | Jean-Marc |
+| **Group** | [Templates](README.md#templates) |
+| **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
+
+## Summary
+
+| Field | Content |
+|---|---|
+| Actor | User |
+| Clients | Web |
+| Goal | Share a workflow with someone else. |
+| Preconditions | The user is signed in and owns the workflow. |
+| Trigger | The user chooses "Copy JSON". |
+| Postconditions | The clipboard holds a portable workflow with no credentials. The workflow is unchanged. |
+| Traces to | X15, X18 |
+
+## Main flow
+
+1. The user chooses "Copy JSON" on a workflow.
+2. The workflow is written in the documented, versioned format. Services are named; credentials, tokens and account details are left out.
+3. The JSON is put in the clipboard.
+4. The client confirms it was copied.
+
+## Alternative flows
+
+| Step | When | What happens |
+|---|---|---|
+| 3a | The browser refuses clipboard access | The JSON is shown in a box, ready to select and copy. |
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-04 | First version. | Jean-Marc |
