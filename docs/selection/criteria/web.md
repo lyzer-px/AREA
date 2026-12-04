@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft - to be locked by the whole team before any scoring |
-| **Last updated** | 2026-11-30 |
+| **Status** | Locked on 2026-12-04 - to be confirmed by the whole team |
+| **Last updated** | 2026-12-04 |
 | **Owner** | Jean-Marc |
 | **Rules** | See [README](README.md) (weights, scores, locking) |
 | **Constraints** | [constraints](../../requirements/constraints.md) |
@@ -14,19 +14,20 @@
 |---|---|---|---|
 | WC1 | Accessibility | 3 | W3 |
 | WC2 | Workflow builder support | 3 | W2 |
-| WC3 | Team learning cost | 3 | T4, S2, S3 |
+| WC3 | Team learning cost | 3 | S2, S3, team (§8) |
 | WC4 | Security | 2 | G6, B5 |
 | WC5 | API client from OpenAPI | 2 | G4, B2 |
 | WC6 | Internationalization | 2 | W4 |
 | WC7 | *Withdrawn* (testing and tooling, see below) | - | - |
-| WC8 | Build and container fit | 1 | X1, T7, O1 |
+| WC8 | Build and container fit | 1 | X1, O1, P5 |
+| WC9 | Rendering and session gating | 2 | G2, G3, W1, B5 |
 
-Sum of weights: **16**. Maximum weighted total: **80**.
+Sum of weights: **18**. Maximum weighted total: **90**.
 
 ### Deliberately not a criterion
 
 - **Testing and tooling (WC7, withdrawn on 2026-11-30).** Every mainstream web framework (React, Vue, Svelte, Angular) uses the same tools: Vitest or Jest, ESLint, standard GitHub Actions workflows. The criterion would not separate the candidates. Constraint O3 still applies to whichever framework is chosen.
-- **Full-stack frameworks used as full-stack** (Next.js, Nuxt, SvelteKit with server logic). Not a criterion: they are filtered out by G2. Using one of them only as a static or client-side build is allowed and must be stated explicitly in the selection document.
+- **Full-stack frameworks used as full-stack** (Next.js, Nuxt, SvelteKit with server logic). Not a criterion: they are filtered out by G2. A server-side rendering framework is allowed as a **rendering layer only**: its server renders pages and relays the session cookie to the HTTP API, holds no business rule, and never calls the database or a third-party service ([ADR 0013](../../decisions/0013-nextjs-web-client.md)). The web client stays a separate codebase from the server, as G2 asks. The selection document must state this limit. WC9 scores what server rendering brings.
 - **Raw rendering performance.** The web client shows forms, lists and one builder for a few users. Every candidate is fast enough.
 
 ---
@@ -77,11 +78,11 @@ Sub-points to consider when scoring:
 
 **Question:** how long until **our** web team is productive with this framework?
 
-**Traces to:** T4 (three of four members have shipped React), S2 (MVP about four weeks after the start), S3 (new technology must pay for itself before the MVP).
+**Traces to:** the team table in [constraints](../../requirements/constraints.md#8-team-constraints) (Liam, Lucas and Edouard have shipped React; Lucas and Edouard have shipped Next.js), S2 (MVP about four weeks after the start), S3 (new technology must pay for itself before the MVP).
 
 **Why weight 3:** the web client carries the builder, accessibility and i18n before the MVP. Losing a week to learning is a real schedule risk.
 
-**Note:** unlike persistence, this criterion separates the candidates here: React has been shipped by three members, while nobody has shipped Vue, Svelte or Angular.
+**Note:** unlike persistence, this criterion separates the candidates here: React has been shipped by three members and Next.js by two, while nobody has shipped Vue, Svelte or Angular.
 
 | Score | Anchor |
 |---|---|
@@ -157,19 +158,43 @@ Sub-points to consider when scoring:
 
 ## WC8. Build and container fit (weight 1)
 
-**Question:** how well does the web client fit our image pipeline and deployment?
+**Question:** how well does the web client fit our image pipeline and our small deployment VM?
 
-**Traces to:** X1 (server and web client images built and published on every merge), T7 (amd64 and arm64), O1 (Docker Compose).
+**Traces to:** X1 (server and web client images built and published on every merge), O1 (Docker Compose), P5 (small VM on limited credit).
 
-**Why weight 1:** a single-page app compiles to static files served by a small web server in every candidate. This separates close candidates but should never decide alone.
+**Why weight 1:** every candidate builds into an image, either static files behind a small web server (client-side rendering) or a Node.js server (server-side rendering). This separates close candidates but should never decide alone. Needing a Node.js server is not a fault in itself: WC9 scores what it brings, and this criterion scores what it costs.
 
 | Score | Anchor |
 |---|---|
-| 1 | Needs a running Node server in production, large image, no straightforward multi-architecture build. |
-| 3 | Static build possible with extra configuration; medium image size. |
-| 5 | Static build by default, served from a small multi-architecture image (e.g. a minimal web server image under 50 MB). |
+| 1 | Image over 500 MB, no straightforward arm64 build, or high memory use at idle. |
+| 3 | Image of a few hundred MB, arm64 build with extra configuration, moderate memory use. |
+| 5 | Small image (static files under 50 MB, or a standalone Node.js server under 200 MB), arm64 from the same Dockerfile, low memory use at idle. |
 
-**Evidence to collect in the spike:** final image size and whether it builds for both `linux/amd64` and `linux/arm64`.
+**Evidence to collect in the spike:** final image size, idle memory (`docker stats`), and whether the image builds for both `linux/amd64` and `linux/arm64`.
+
+---
+
+## WC9. Rendering and session gating (weight 2)
+
+**Question:** is the first screen rendered on the server, and is a protected page refused **before** its HTML is sent?
+
+**Traces to:** G3 (rules live in the server: the web client must not show what the API would refuse), W1 (common browsers: the first screen should not depend on a large script), B5 (the OIDC login goes through redirects, which a server can answer directly), [ADR 0013](../../decisions/0013-nextjs-web-client.md) (the reason Next.js was added), G2 (the rendering server stays a rendering layer, see above).
+
+**Why weight 2:** this is what separates client-side rendering from server-side rendering. A client-only build sends the same empty page for every URL, then checks the session in the browser, so a user without access can see a protected screen for a moment. The API still refuses every call, so the risk is what the screen reveals and how it looks, not data loss. Important, but not critical.
+
+Sub-points to consider when scoring:
+- the HTML of the first response holds the screen text (readable with scripts turned off)
+- a protected URL answers with a redirect to the login page when the session cookie is missing or refused by the API
+- the session cookie stays httpOnly: the page scripts never read it
+- the node editor, which needs the browser, still works as a client-only part of the page
+
+| Score | Anchor |
+|---|---|
+| 1 | The HTML is an empty shell for every URL; the session is checked in the browser after the page has loaded. |
+| 3 | Server rendering or a server-side guard is possible, but needs extra wiring (a separate server, a proxy rule, or a third-party plugin). |
+| 5 | Server rendering by default, with a documented server-side middleware or route guard that redirects before any protected HTML is sent, and client-only components for the parts that need the browser. |
+
+**Evidence to collect in the spike:** `curl -si /dashboard` with no cookie (redirect, or a 200 empty shell); `curl -s /login` (whether the HTML holds the login text).
 
 ---
 
@@ -186,7 +211,8 @@ Copy into `docs/selection/scoring/web/<member>.md` and fill alone.
 | WC5 API client from OpenAPI | 2 | | | |
 | WC6 Internationalization | 2 | | | |
 | WC8 Build and container fit | 1 | | | |
-| **Weighted total (/80)** | | | | |
+| WC9 Rendering and session gating | 2 | | | |
+| **Weighted total (/90)** | | | | |
 
 Below the table, one line per score explaining it and pointing to its evidence. State your own prior experience with each candidate.
 
@@ -196,3 +222,4 @@ Below the table, one line per score explaining it and pointing to its evidence. 
 |---|---|---|
 | 2026-11-30 | First draft: 8 criteria proposed, WC7 (testing and tooling) withdrawn, weights confirmed by Jean-Marc. | Jean-Marc |
 | 2026-12-02 | Scoring sheets moved to `scoring/web/<member>.md`. | Jean-Marc |
+| 2026-12-04 | WC9 (rendering and session gating, weight 2) added, to compare client-side and server-side rendering. G2 note reworded: a server-side rendering framework is allowed as a rendering layer only. WC8 anchors reworded so that a Node.js server is scored on its size, not refused. References to T4 and T7 replaced (those constraints no longer exist). Sum of weights 18, maximum 90. Locked before scoring; the team must confirm the lock. | Liam |
