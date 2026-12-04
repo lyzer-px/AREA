@@ -1,0 +1,32 @@
+# source_check (AREA-6, ADR 0007): only a release-x.x.x branch of this repository can merge into main.
+# Required check on main. pull_request_target runs this file from main, so a pull request
+# cannot edit the check to pass. It checks out no code from the pull request.
+
+name: Source check
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  source_check:
+    name: source_check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Pull requests into main must come from a branch of $GITHUB_REPOSITORY, not from $HEAD_REPO."
+            exit 1
+          fi
+          if ! [[ "$HEAD_REF" =~ ^release-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Only a release-x.x.x branch can merge into main. This pull request comes from '$HEAD_REF'. Open it against dev instead."
+            exit 1
+          fi
+          echo "Source branch $HEAD_REF is a release branch."

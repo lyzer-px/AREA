@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft - to be locked by the whole team before any scoring |
-| **Last updated** | 2026-11-30 |
+| **Status** | Locked on 2026-12-04 - to be confirmed by the whole team |
+| **Last updated** | 2026-12-04 |
 | **Owner** | Jean-Marc |
 | **Rules** | See [README](README.md) (weights, scores, locking) |
 | **Constraints** | [constraints](../../requirements/constraints.md) |
@@ -21,7 +21,7 @@
 | <a id="wc7"></a>WC7 | *Withdrawn* (testing and tooling, see below) | - | - |
 | [WC8](#wc8-build-and-container-fit-weight-1) | Build and container fit | 1 | [X1](../../requirements/constraints.md#x1), T7, [O1](../../requirements/constraints.md#o1) |
 
-Sum of weights: **16**. Maximum weighted total: **80**.
+Sum of weights: **18**. Maximum weighted total: **90**.
 
 ### Deliberately not a criterion
 
@@ -81,7 +81,7 @@ Sub-points to consider when scoring:
 
 **Why weight 3:** the web client carries the builder, accessibility and i18n before the MVP. Losing a week to learning is a real schedule risk.
 
-**Note:** unlike persistence, this criterion separates the candidates here: React has been shipped by three members, while nobody has shipped Vue, Svelte or Angular.
+**Note:** unlike persistence, this criterion separates the candidates here: React has been shipped by three members and Next.js by two, while nobody has shipped Vue, Svelte or Angular.
 
 | Score | Anchor |
 |---|---|
@@ -157,19 +157,43 @@ Sub-points to consider when scoring:
 
 ## WC8. Build and container fit (weight 1)
 
-**Question:** how well does the web client fit our image pipeline and deployment?
+**Question:** how well does the web client fit our image pipeline and our small deployment VM?
 
 **Traces to:** [X1](../../requirements/constraints.md#x1) (server and web client images built and published on every merge), T7 (amd64 and arm64), [O1](../../requirements/constraints.md#o1) (Docker Compose).
 
-**Why weight 1:** a single-page app compiles to static files served by a small web server in every candidate. This separates close candidates but should never decide alone.
+**Why weight 1:** every candidate builds into an image, either static files behind a small web server (client-side rendering) or a Node.js server (server-side rendering). This separates close candidates but should never decide alone. Needing a Node.js server is not a fault in itself: WC9 scores what it brings, and this criterion scores what it costs.
 
 | Score | Anchor |
 |---|---|
-| 1 | Needs a running Node server in production, large image, no straightforward multi-architecture build. |
-| 3 | Static build possible with extra configuration; medium image size. |
-| 5 | Static build by default, served from a small multi-architecture image (e.g. a minimal web server image under 50 MB). |
+| 1 | Image over 500 MB, no straightforward arm64 build, or high memory use at idle. |
+| 3 | Image of a few hundred MB, arm64 build with extra configuration, moderate memory use. |
+| 5 | Small image (static files under 50 MB, or a standalone Node.js server under 200 MB), arm64 from the same Dockerfile, low memory use at idle. |
 
-**Evidence to collect in the spike:** final image size and whether it builds for both `linux/amd64` and `linux/arm64`.
+**Evidence to collect in the spike:** final image size, idle memory (`docker stats`), and whether the image builds for both `linux/amd64` and `linux/arm64`.
+
+---
+
+## WC9. Rendering and session gating (weight 2)
+
+**Question:** is the first screen rendered on the server, and is a protected page refused **before** its HTML is sent?
+
+**Traces to:** G3 (rules live in the server: the web client must not show what the API would refuse), W1 (common browsers: the first screen should not depend on a large script), B5 (the OIDC login goes through redirects, which a server can answer directly), [ADR 0013](../../decisions/0013-nextjs-web-client.md) (the reason Next.js was added), G2 (the rendering server stays a rendering layer, see above).
+
+**Why weight 2:** this is what separates client-side rendering from server-side rendering. A client-only build sends the same empty page for every URL, then checks the session in the browser, so a user without access can see a protected screen for a moment. The API still refuses every call, so the risk is what the screen reveals and how it looks, not data loss. Important, but not critical.
+
+Sub-points to consider when scoring:
+- the HTML of the first response holds the screen text (readable with scripts turned off)
+- a protected URL answers with a redirect to the login page when the session cookie is missing or refused by the API
+- the session cookie stays httpOnly: the page scripts never read it
+- the node editor, which needs the browser, still works as a client-only part of the page
+
+| Score | Anchor |
+|---|---|
+| 1 | The HTML is an empty shell for every URL; the session is checked in the browser after the page has loaded. |
+| 3 | Server rendering or a server-side guard is possible, but needs extra wiring (a separate server, a proxy rule, or a third-party plugin). |
+| 5 | Server rendering by default, with a documented server-side middleware or route guard that redirects before any protected HTML is sent, and client-only components for the parts that need the browser. |
+
+**Evidence to collect in the spike:** `curl -si /dashboard` with no cookie (redirect, or a 200 empty shell); `curl -s /login` (whether the HTML holds the login text).
 
 ---
 
