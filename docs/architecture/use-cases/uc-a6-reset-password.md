@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-05 |
 | **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
@@ -63,7 +63,7 @@ After the new password:
 
 1. The visitor chooses "Forgot password".
 2. They enter their email address.
-3. If a confirmed account uses it, the server sends a single-use reset link.
+3. If a confirmed account with a password uses it, the server sends a single-use reset link, valid for **1 hour**.
 4. The client shows the same message whether or not an account matched.
 5. The visitor opens the link, which opens the web client.
 6. They choose a new password.
@@ -75,14 +75,9 @@ After the new password:
 | Step | When | What happens |
 |---|---|---|
 | 3a | No account uses this email | No email is sent. Step 4 shows the same message. |
-| 3b | The account only signs in with Google | Open question, see below. |
+| 3b | The account only signs in with Google | No reset link is sent. The server sends an email saying that this account signs in with Google, with a link to the sign-in page. Step 4 shows the same message, so the screen still reveals nothing. |
 | 7a | The token has expired or was already used | The reset is refused, and the visitor can start again from step 1. |
 | 7b | The new password breaks the [password rules](uc-a1-register.md#password-rules) | The form says which rule. The token stays valid until it expires. |
-
-## Open questions
-
-- How long a reset link stays valid.
-- Alternative 3b: send nothing, send an email saying to use Google, or let the user add a password this way.
 
 ## Changelog
 
@@ -94,3 +89,4 @@ After the new password:
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-04 | The new password follows the password rules of UC-A1. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-05 | Validated. A reset link is valid for 1 hour. An account that only signs in with Google gets an email pointing to Google sign-in instead of a link. | Jean-Marc |
