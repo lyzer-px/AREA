@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-05 |
 | **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Services](README.md#services) |
@@ -68,6 +68,7 @@ From the service, after the user accepts:
 | Step | When | What happens |
 |---|---|---|
 | 1a | The service is already connected | The user is offered to reconnect instead ([UC-S4](uc-s4-reconnect-service.md)). |
+| 1b | An admin disabled the service | "Connect" is not offered, and the server refuses the request ([UC-M3](uc-m3-disable-service.md)). Nothing is stored. |
 | 3a | The user refuses consent | They come back to AREA. Nothing is stored. |
 | 5a | The answer does not match the request, or has expired | It is refused. Nothing is stored. |
 | 5b | The code exchange fails | An error is shown. Nothing is stored. |
@@ -81,3 +82,4 @@ From the service, after the user accepts:
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-05 | Validated. A disabled service cannot be connected, as in UC-S1. | Jean-Marc |
