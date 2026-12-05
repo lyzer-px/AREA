@@ -149,7 +149,7 @@ On mobile only. The visitor types the address of the AREA server, for example `h
 
 Full description: [UC-A9](uc-a9-link-google.md).
 
-A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Traces to [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1).
+A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Unlinking is not offered in the MVP. An account created with Google can add a password only through the reset path ([UC-A6](uc-a6-reset-password.md)). Traces to [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1).
 
 ## Services
 
@@ -367,3 +367,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-04 | Data changes added to every use case page. | Jean-Marc |
 | 2026-12-05 | Data changes removed from the use case pages. | Jean-Marc |
 | 2026-12-05 | UC-A7: English and French, English by default, and the choice is stored in the account. | Jean-Marc |
+| 2026-12-05 | UC-A9: no unlinking in the MVP; an account created with Google gets a username from its email, and adds a password through the reset path. | Jean-Marc |

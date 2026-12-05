@@ -66,7 +66,7 @@ From the identity provider, after the visitor accepts:
 |---|---|---|
 | 3a | The visitor cancels at Google | They come back to the sign-in screen. Nothing changes. |
 | 5a | The proof is invalid or expired | No session is opened. |
-| 6a | No account is linked to this Google identity | The server creates an account linked to it, already confirmed because Google has verified the email, and opens a session. |
+| 6a | No account is linked to this Google identity | The server creates an account linked to it, already confirmed because Google has verified the email, and opens a session. The account has no password. Its username is made from the part of the email before the `@`, with a number added if it is taken (for example `jmk` or `jmk2`). |
 | 6b | No account is linked, a **confirmed** local account uses the same email, and Google says the email is verified | The server links the Google identity to that account automatically, and opens a session. It emails the account's address: "Google sign-in was linked to your account". See [merging by email](#merging-by-email). |
 | 6c | No account is linked, and an **unconfirmed** local account uses the same email | The unconfirmed account is deleted, with its password and its confirmation link, then the server continues as in 6a. Nobody ever signed in to it, so nothing is lost. |
 | 6d | No account is linked, a local account uses the same email, and Google says the email is **not** verified | Nothing is merged. The visitor is asked to sign in with their password and link Google from there ([UC-A9](uc-a9-link-google.md)). |
@@ -100,3 +100,4 @@ This reverses the "refuse" rule of [ADR 0011](../../decisions/0011-google-sign-i
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-05 | Validated. A Google sign-in is merged by email into a confirmed account when Google verified the email; an unconfirmed account with that email is replaced. | Jean-Marc |
 | 2026-12-05 | Links to ADR 0014, which records the merging rule. | Jean-Marc |
+| 2026-12-05 | An account created with Google gets a username made from its email, and no password. | Jean-Marc |
