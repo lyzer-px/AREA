@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [System](README.md#system) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -56,35 +56,6 @@ The service's answer to the refresh:
 }
 ```
 
-## Data changes
-
-```json
-{
-  "updated": {
-    "subscription": {
-      "id": "sub_5",
-      "status": "revoked",
-      "revoked_at": "2026-12-04T10:15:00Z"
-    },
-    "run": {
-      "id": "run_288",
-      "outcome": "stopped",
-      "finished_at": "2026-12-04T10:15:00Z"
-    }
-  },
-  "created": {
-    "notice": {
-      "id": "n_6",
-      "account_id": "u_42",
-      "kind": "reconnect",
-      "service": "spotify",
-      "created_at": "2026-12-04T10:15:00Z",
-      "seen_at": null
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The service answers the refresh with `invalid_grant`: the user withdrew access, or the provider expired it.
@@ -109,3 +80,4 @@ None.
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

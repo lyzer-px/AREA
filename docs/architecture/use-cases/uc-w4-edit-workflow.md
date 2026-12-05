@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -91,40 +91,6 @@ The same as [UC-W3](uc-w3-save-workflow.md):
 }
 ```
 
-## Data changes
-
-```json
-{
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "definition": "(the new JSON)",
-      "version": 2,
-      "updated_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Trigger changed (alternative 4b):
-
-```json
-{
-  "deleted": {
-    "hook_state": {
-      "workflow_id": "wf_7"
-    }
-  },
-  "created": {
-    "hook_state": {
-      "workflow_id": "wf_7",
-      "cursor": null,
-      "since": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The user opens the workflow from their list ([UC-W5](uc-w5-list-workflows.md)).
@@ -147,3 +113,4 @@ Trigger changed (alternative 4b):
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

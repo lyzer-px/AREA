@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Services](README.md#services) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -53,50 +53,6 @@ From the service, after the user accepts:
 }
 ```
 
-## Data changes
-
-```json
-{
-  "created": {
-    "subscription": {
-      "id": "sub_8",
-      "account_id": "u_42",
-      "service": "github",
-      "status": "active",
-      "external_account": "jm-github",
-      "access_token": "(encrypted)",
-      "refresh_token": "(encrypted)",
-      "expires_at": "2026-12-04T18:15:00Z",
-      "scopes": [
-        "repo",
-        "read:user"
-      ],
-      "connected_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-While the user is at the service (created at step 2, deleted at step 5):
-
-```json
-{
-  "created": {
-    "oauth_state": {
-      "state_hash": "(sha256)",
-      "account_id": "u_42",
-      "service": "github",
-      "expires_at": "2026-12-04T10:25:00Z"
-    }
-  },
-  "deleted": {
-    "oauth_state": {
-      "state_hash": "(sha256)"
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The user chooses "Connect" on a service.
@@ -124,3 +80,4 @@ While the user is at the service (created at step 2, deleted at step 5):
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

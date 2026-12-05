@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -125,62 +125,6 @@ Rejected (alternative 3a), nothing is stored:
 }
 ```
 
-## Data changes
-
-First save:
-
-```json
-{
-  "created": {
-    "workflow": {
-      "id": "wf_7",
-      "account_id": "u_42",
-      "name": "Bug issues to Discord",
-      "definition": "(the workflow JSON of the input)",
-      "state": "complete",
-      "enabled": false,
-      "version": 1,
-      "created_at": "2026-12-04T10:15:00Z",
-      "updated_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Later saves:
-
-```json
-{
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "definition": "(the new JSON)",
-      "state": "complete",
-      "version": 2,
-      "updated_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Enabled workflow that becomes a draft (alternative 4b):
-
-```json
-{
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "state": "draft",
-      "enabled": false
-    }
-  }
-}
-```
-
-Rejected (alternatives 2a, 3a):
-
-NA
-
 ## Main flow
 
 1. The user chooses "Save".
@@ -207,3 +151,4 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

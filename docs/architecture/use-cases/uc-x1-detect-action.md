@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [System](README.md#system) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -83,46 +83,6 @@ Time block, the workflow that is due:
 }
 ```
 
-## Data changes
-
-Polling or webhook:
-
-```json
-{
-  "updated": {
-    "hook_state": {
-      "workflow_id": "wf_4",
-      "cursor": "historyId:91240",
-      "last_checked_at": "2026-12-04T10:15:00Z"
-    }
-  },
-  "created": {
-    "processed_event": {
-      "workflow_id": "wf_4",
-      "event_id": "18c2f0a9b",
-      "received_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Time block (alternative 1b):
-
-```json
-{
-  "updated": {
-    "hook_state": {
-      "workflow_id": "wf_9",
-      "next_due_at": "2026-12-05T07:00:00Z"
-    }
-  }
-}
-```
-
-Already seen, or service unreachable (step 3, alternative 1c):
-
-NA
-
 ## Main flow
 
 1. At its interval, the hook asks the service for the events since its stored position.
@@ -152,3 +112,4 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

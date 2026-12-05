@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -49,21 +49,6 @@ From the identity provider, after the user accepts:
 }
 ```
 
-## Data changes
-
-```json
-{
-  "created": {
-    "external_identity": {
-      "account_id": "u_42",
-      "provider": "google",
-      "subject": "109876543210",
-      "email": "jm@example.com"
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The user chooses "Link Google".
@@ -93,3 +78,4 @@ From the identity provider, after the user accepts:
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

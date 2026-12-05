@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-04 |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -40,33 +40,6 @@ Same answer when the email is already used (alternative 4b):
   "status": "confirmation_sent"
 }
 ```
-
-## Data changes
-
-```json
-{
-  "created": {
-    "account": {
-      "id": "u_42",
-      "username": "jmk",
-      "email": "jm@example.com",
-      "password_hash": "(argon2id)",
-      "status": "unconfirmed",
-      "role": "user",
-      "created_at": "2026-12-04T10:15:00Z"
-    },
-    "confirmation_token": {
-      "account_id": "u_42",
-      "token_hash": "(sha256)",
-      "expires_at": "2026-12-05T10:15:00Z"
-    }
-  }
-}
-```
-
-Email already used (alternative 4b):
-
-NA
 
 ## Main flow
 
@@ -111,3 +84,4 @@ The same rules apply to every new password: at registration, and at reset ([UC-A
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-04 | Validated: a taken username is shown, a used email is not revealed. Password rules added. | Jean-Marc |
 | 2026-12-04 | The confirmation link is valid for 24 hours, as set in UC-A2. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

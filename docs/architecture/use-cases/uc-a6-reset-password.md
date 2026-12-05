@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -59,49 +59,6 @@ After the new password:
 }
 ```
 
-## Data changes
-
-After the request (steps 1 to 4):
-
-```json
-{
-  "created": {
-    "reset_token": {
-      "account_id": "u_42",
-      "token_hash": "(sha256)",
-      "expires_at": "2026-12-04T10:45:00Z"
-    }
-  }
-}
-```
-
-After the new password (steps 5 to 7):
-
-```json
-{
-  "updated": {
-    "account": {
-      "id": "u_42",
-      "password_hash": "(argon2id)",
-      "password_changed_at": "2026-12-04T10:15:00Z"
-    }
-  },
-  "deleted": {
-    "reset_token": {
-      "account_id": "u_42"
-    },
-    "session": {
-      "account_id": "u_42",
-      "note": "every session of the account"
-    }
-  }
-}
-```
-
-No account uses this email (alternative 3a):
-
-NA
-
 ## Main flow
 
 1. The visitor chooses "Forgot password".
@@ -136,3 +93,4 @@ NA
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-04 | The new password follows the password rules of UC-A1. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -39,46 +39,6 @@
 }
 ```
 
-## Data changes
-
-Enable:
-
-```json
-{
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "enabled": true,
-      "enabled_at": "2026-12-04T10:15:00Z"
-    }
-  },
-  "created": {
-    "hook_state": {
-      "workflow_id": "wf_7",
-      "cursor": null,
-      "since": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Disable (alternative 1a):
-
-```json
-{
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "enabled": false
-    }
-  }
-}
-```
-
-Refused (alternatives 2a, 2b):
-
-NA
-
 ## Main flow
 
 1. The user switches the workflow on.
@@ -101,3 +61,4 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Administration](README.md#administration) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -41,30 +41,6 @@
 }
 ```
 
-## Data changes
-
-```json
-{
-  "updated": {
-    "service": {
-      "name": "spotify",
-      "enabled": false,
-      "disabled_reason": "Spotify API outage"
-    }
-  },
-  "created": {
-    "audit_entry": {
-      "id": "aud_89",
-      "admin_id": "u_1",
-      "action": "disable_service",
-      "target_service": "spotify",
-      "reason": "Spotify API outage",
-      "at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The admin opens the services of the admin area.
@@ -87,3 +63,4 @@
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

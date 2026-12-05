@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -58,30 +58,6 @@ Refused (alternative 2a), nothing is created:
 }
 ```
 
-## Data changes
-
-```json
-{
-  "created": {
-    "workflow": {
-      "id": "wf_12",
-      "account_id": "u_42",
-      "name": "Bug issues to Discord",
-      "definition": "(the template's JSON)",
-      "template_id": "tpl_issue_discord",
-      "state": "draft",
-      "enabled": false,
-      "version": 1,
-      "created_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Refused (alternative 2a):
-
-NA
-
 ## Main flow
 
 1. The user chooses a template.
@@ -104,3 +80,4 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |

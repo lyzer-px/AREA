@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft - open questions at the end |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
 
@@ -12,8 +12,6 @@ This page lists what each actor can do with AREA, described from outside, with n
 ## Inputs and outputs
 
 Each page shows the data a use case takes in and gives back, as JSON, or NA when there is none. The values are examples, and the shapes show what data flows, not the final API format. For a signed-in actor, the session token is implied and not repeated in the inputs. Secrets such as passwords and tokens are masked.
-
-**Data changes** lists the records a use case creates, updates or deletes on the server, as JSON, or NA when it stores nothing. Outputs are what the actor gets back; data changes are what the server keeps. Emails sent and calls to services are in the main flow, not here. The record names and fields are a first draft of the database tables.
 
 ## Actors
 
@@ -367,3 +365,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-04 | Inputs and outputs added to every use case page. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added to every use case page. | Jean-Marc |
+| 2026-12-05 | Data changes removed from the use case pages. | Jean-Marc |
