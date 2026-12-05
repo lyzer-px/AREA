@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-05 |
 | **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
@@ -85,3 +85,4 @@ From the identity provider, after the user accepts:
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-05 | No unlinking in the MVP. An account created with Google adds a password only through the reset path. | Jean-Marc |
+| 2026-12-05 | Validated. | Jean-Marc |
