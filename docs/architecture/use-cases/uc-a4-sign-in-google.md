@@ -87,7 +87,7 @@ Both conditions block the attack that [ADR 0011](../../decisions/0011-google-sig
 
 With the rules above, step 3 cannot happen: the attacker's account is unconfirmed, so it is deleted (6c) rather than merged. The email sent in 6b also warns the owner if a link happens that they did not expect.
 
-This reverses the "refuse" rule of [ADR 0011](../../decisions/0011-google-sign-in-without-email-linking.md), which must be superseded by a new ADR.
+This reverses the "refuse" rule of [ADR 0011](../../decisions/0011-google-sign-in-without-email-linking.md). The decision is recorded in [ADR 0014](../../decisions/0014-google-sign-in-merges-verified-emails.md), which supersedes it.
 
 ## Changelog
 
@@ -99,3 +99,4 @@ This reverses the "refuse" rule of [ADR 0011](../../decisions/0011-google-sign-i
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-05 | Validated. A Google sign-in is merged by email into a confirmed account when Google verified the email; an unconfirmed account with that email is replaced. | Jean-Marc |
+| 2026-12-05 | Links to ADR 0014, which records the merging rule. | Jean-Marc |
