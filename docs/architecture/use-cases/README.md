@@ -137,7 +137,7 @@ The visitor enters their email. If an account matches, the server sends a single
 
 Full description: [UC-A7](uc-a7-choose-language.md).
 
-The visitor or user picks one of the supported languages. The whole interface switches, from registration to workflow creation, and the choice is kept for the next visit. Traces to [W4](../../requirements/constraints.md#w4), [MO4](../../requirements/constraints.md#mo4).
+The visitor or user picks English or French (English is the default). The whole interface switches, from registration to workflow creation, and the choice is kept on the device; for a signed-in user it is also stored in the account, so it follows them across devices and sets the language of their emails. Traces to [W4](../../requirements/constraints.md#w4), [MO4](../../requirements/constraints.md#mo4).
 
 ### UC-A8. Set the server address
 
@@ -366,3 +366,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added to every use case page. | Jean-Marc |
 | 2026-12-05 | Data changes removed from the use case pages. | Jean-Marc |
+| 2026-12-05 | UC-A7: English and French, English by default, and the choice is stored in the account. | Jean-Marc |
