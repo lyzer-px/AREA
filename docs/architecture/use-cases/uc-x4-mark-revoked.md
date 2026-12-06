@@ -46,7 +46,7 @@ The service's answer to the refresh:
     "outcome": "stopped",
     "reason": "access_revoked"
   },
-  "affected_workflows": [
+  "paused_workflows": [
     "wf_9"
   ],
   "notice": {
@@ -61,16 +61,12 @@ The service's answer to the refresh:
 1. The service answers the refresh with `invalid_grant`: the user withdrew access, or the provider expired it.
 2. The server marks the subscription **revoked**.
 3. The current run is stopped before any reaction runs.
-4. The workflows that use the service show a "Reconnect" notice.
+4. The workflows that use the service are paused, and show a "Reconnect" notice. Reconnecting enables them again ([UC-S4](uc-s4-reconnect-service.md)).
 5. The user is told ([UC-W10](uc-w10-failures-warnings.md)), and can reconnect ([UC-S4](uc-s4-reconnect-service.md)).
 
 ## Alternative flows
 
 None.
-
-## Open questions
-
-- Whether the affected workflows stay enabled (each trigger adds a stopped run) or are paused.
 
 ## Changelog
 
@@ -81,3 +77,4 @@ None.
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-05 | The workflows that use the service are paused, as decided in UC-S4. | Jean-Marc |
