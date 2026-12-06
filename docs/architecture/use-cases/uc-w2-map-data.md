@@ -83,7 +83,7 @@ The field after insertion:
 2. They open the list of available data.
 3. The builder lists the keys published by the trigger and by the earlier nodes on the same path, that is the nodes the connections pass through before this one. Each key comes with its type and an example.
 4. The user picks one.
-5. The builder inserts a key path, such as `{{ gmail.subject }}`.
+5. The builder inserts a key path, such as `{{ gmail.subject }}`. The user can add a default after `??`, such as `{{ issue.assignee ?? "nobody" }}`.
 6. When the workflow runs, the key path is replaced by the value as data. It is never evaluated as code.
 
 ## Alternative flows
@@ -92,11 +92,20 @@ The field after insertion:
 |---|---|---|
 | 3a | No earlier node publishes anything | The list is empty. |
 | 4a | The user types a key path by hand | It is checked when the workflow is saved ([UC-W3](uc-w3-save-workflow.md)). |
-| 6a | The value is missing when the workflow runs | Handled the same way every time, according to a documented model. Open question, see below. |
+| 6a | The value is missing when the workflow runs | Handled by the [missing value rules](#missing-value-rules). |
 
-## Open questions
+## Missing value rules
 
-- What happens when a value is missing at run time: empty text, a default, or a failed run.
+A value is **missing** when the key is absent from the data of the earlier node, or is `null`. The engine then applies the first case that matches:
+
+| Case | What happens |
+|---|---|
+| 1. The key path has a default, such as `{{ issue.assignee ?? "nobody" }}` | The default is used. |
+| 2. No default, and the field is optional (`"required": false` in the catalogue, [UC-S1](uc-s1-browse-catalogue.md)) | The key path is replaced by nothing. A field holding only that key path is left empty. |
+| 3. No default, and the field is required | The node fails, and the run stops there ([UC-X2](uc-x2-run-workflow.md)). |
+| 3a. The same, but the node has "continue if it fails" set ([UC-W1](uc-w1-create-workflow.md#node-settings)) | The failure is recorded, and the run goes on to the next node. |
+
+The default is plain text in quotes, written after `??`. It is read by the server, never run as code. The save checks its form ([UC-W3](uc-w3-save-workflow.md)).
 
 ## Changelog
 
@@ -108,3 +117,4 @@ The field after insertion:
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | "The same path" is defined on the connections between nodes ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-06 | Missing values: a default after `??`, an empty optional field, or a failed node. Open question closed. | Jean-Marc |

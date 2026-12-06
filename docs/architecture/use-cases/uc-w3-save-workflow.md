@@ -151,7 +151,7 @@ Rejected (alternative 3a), nothing is stored:
 
 1. The user chooses "Save".
 2. The server checks the structure against the [structure rules](#structure-rules).
-3. The server checks each key path: it must name a key published by an earlier node on the same path.
+3. The server checks each key path: it must name a key published by an earlier node on the same path. A default, if any, must be text in quotes after `??` ([missing value rules](uc-w2-map-data.md#missing-value-rules)).
 4. The server checks that every required field is filled and every service used is connected.
 5. The server stores the workflow as **complete**, and returns it.
 6. The user can enable it ([UC-W6](uc-w6-enable-disable-workflow.md)).
@@ -178,6 +178,7 @@ Moving to the "Later" column only loosens these checks. The saved workflows stay
 |---|---|---|
 | 2a | The structure is invalid | The save is rejected and nothing is stored. The error names the node. |
 | 3a | A key path names an unknown key, for example `{{ issue.titel }}` | The save is rejected and nothing is stored. The error names the node, the field and the key. |
+| 3b | A default is badly written, for example `{{ issue.assignee ?? nobody }}` without quotes | The save is rejected and nothing is stored. The error names the node and the field. |
 | 4a | A required field is empty, or a service is not connected | The workflow is stored as a **draft**, which cannot be enabled. The missing fields and services are listed. |
 | 4b | The workflow was enabled, and the change makes it a draft | It is stored as a draft and disabled, and the user is told. |
 
@@ -192,3 +193,4 @@ Moving to the "Later" column only loosens these checks. The saved workflows stay
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | The example condition holds two tests; the structure check covers the tests. | Jean-Marc |
 | 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-06 | Defaults after `??` are checked at save. | Jean-Marc |

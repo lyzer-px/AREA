@@ -46,7 +46,8 @@ The workflow as built in the editor, sent when it is saved. It is a list of node
       "fields": {
         "channel": "dev",
         "text": "New issue: {{ issue.title }}"
-      }
+      },
+      "continue_on_failure": true
     },
     {
       "id": "is_bug",
@@ -106,7 +107,7 @@ NA
 1. The user chooses "New workflow" and names it.
 2. They pick the trigger: an Action of a service, or a time block.
 3. They fill the trigger's fields, which come from the catalogue ([UC-S1](uc-s1-browse-catalogue.md)).
-4. They add a reaction after the last node: they pick a REAction and fill its fields, mapping data from earlier nodes where needed ([UC-W2](uc-w2-map-data.md)).
+4. They add a reaction after the last node: they pick a REAction and fill its fields, mapping data from earlier nodes where needed ([UC-W2](uc-w2-map-data.md)). They can set the [node settings](#node-settings).
 5. They repeat step 4 for each reaction of the chain.
 6. Optionally, they add one condition: one or more tests, whether all of them or any of them must pass, and the nodes of its `then` and `else` branches (see [condition rules](#condition-rules)).
 7. They save the workflow ([UC-W3](uc-w3-save-workflow.md)).
@@ -118,6 +119,12 @@ NA
 | 2a | The trigger's service is not connected | The user can still pick it, and is offered to connect it ([UC-S2](uc-s2-connect-service.md)). Until then, the workflow can only be saved as a draft. |
 | 6a | The user tries to add a second condition, or to nest one | The builder does not allow it. |
 | 7a | The user leaves without saving | The builder warns them that the changes will be lost. |
+
+## Node settings
+
+| Setting | Nodes | Default | Effect |
+|---|---|---|---|
+| `continue_on_failure` | Reactions | `false` | When `true`, a failure of this node is recorded, and the run goes on to the next node instead of stopping ([UC-X2](uc-x2-run-workflow.md)). In the example, a failed Discord message does not prevent the email. |
 
 ## Condition rules
 
@@ -140,3 +147,4 @@ NA
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | A condition holds one or more tests, combined with all (AND) or any (OR). | Jean-Marc |
 | 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-06 | Reaction nodes have a "continue if it fails" setting, `continue_on_failure`. | Jean-Marc |
