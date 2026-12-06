@@ -22,20 +22,22 @@
 
 ## Inputs
 
-The workflow as built in the editor, sent when it is saved:
+The workflow as built in the editor, sent when it is saved. It is a list of nodes, the trigger included, and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)):
 
 ```json
 {
+  "version": 1,
   "name": "Bug issues to Discord",
-  "trigger": {
-    "id": "issue",
-    "service": "github",
-    "action": "new_issue",
-    "fields": {
-      "repository": "area-team/area"
-    }
-  },
   "nodes": [
+    {
+      "id": "issue",
+      "type": "trigger",
+      "service": "github",
+      "action": "new_issue",
+      "fields": {
+        "repository": "area-team/area"
+      }
+    },
     {
       "id": "notify",
       "type": "reaction",
@@ -49,25 +51,45 @@ The workflow as built in the editor, sent when it is saved:
     {
       "id": "is_bug",
       "type": "condition",
-      "if": {
-        "value": "{{ issue.labels }}",
-        "operator": "contains",
-        "compare_to": "bug"
-      },
-      "then": [
+      "match": "all",
+      "tests": [
         {
-          "id": "mail",
-          "type": "reaction",
-          "service": "gmail",
-          "reaction": "send_email",
-          "fields": {
-            "to": "team@example.com",
-            "subject": "Bug: {{ issue.title }}",
-            "body": "{{ issue.url }}"
-          }
+          "value": "{{ issue.labels }}",
+          "operator": "contains",
+          "compare_to": "bug"
+        },
+        {
+          "value": "{{ issue.labels }}",
+          "operator": "does_not_contain",
+          "compare_to": "wontfix"
         }
-      ],
-      "else": []
+      ]
+    },
+    {
+      "id": "mail",
+      "type": "reaction",
+      "service": "gmail",
+      "reaction": "send_email",
+      "fields": {
+        "to": "team@example.com",
+        "subject": "Bug: {{ issue.title }}",
+        "body": "{{ issue.url }}"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "issue",
+      "to": "notify"
+    },
+    {
+      "from": "notify",
+      "to": "is_bug"
+    },
+    {
+      "from": "is_bug",
+      "output": "then",
+      "to": "mail"
     }
   ]
 }
@@ -84,9 +106,9 @@ NA
 1. The user chooses "New workflow" and names it.
 2. They pick the trigger: an Action of a service, or a time block.
 3. They fill the trigger's fields, which come from the catalogue ([UC-S1](uc-s1-browse-catalogue.md)).
-4. They add a reaction: they pick a REAction and fill its fields, mapping data from earlier nodes where needed ([UC-W2](uc-w2-map-data.md)).
+4. They add a reaction after the last node: they pick a REAction and fill its fields, mapping data from earlier nodes where needed ([UC-W2](uc-w2-map-data.md)).
 5. They repeat step 4 for each reaction of the chain.
-6. Optionally, they add one condition: a value to test, a comparison, and the nodes of its `if` and `else` branches.
+6. Optionally, they add one condition: one or more tests, whether all of them or any of them must pass, and the nodes of its `then` and `else` branches (see [condition rules](#condition-rules)).
 7. They save the workflow ([UC-W3](uc-w3-save-workflow.md)).
 
 ## Alternative flows
@@ -97,6 +119,16 @@ NA
 | 6a | The user tries to add a second condition, or to nest one | The builder does not allow it. |
 | 7a | The user leaves without saving | The builder warns them that the changes will be lost. |
 
+## Condition rules
+
+| Rule | Value |
+|---|---|
+| Number of conditions | At most one per workflow, not nested ([B9](../../requirements/constraints.md#b9)) |
+| Tests in a condition | One or more. Each test compares a value, usually mapped from an earlier node, with another value |
+| Combining the tests | `all`: every test must pass (AND). `any`: one test is enough (OR). A condition uses one or the other, never a mix |
+| Branches | `then` runs when the condition passes, `else` when it fails. Both end the workflow |
+| Later | Nested conditions are planned after the MVP. A condition is a node with two outputs, `then` and `else`, so a branch can later lead to another condition without changing the format |
+
 ## Changelog
 
 | Date | Change | Author |
@@ -106,3 +138,5 @@ NA
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-06 | A condition holds one or more tests, combined with all (AND) or any (OR). | Jean-Marc |
+| 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |

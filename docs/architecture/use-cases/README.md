@@ -368,3 +368,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-05 | Data changes removed from the use case pages. | Jean-Marc |
 | 2026-12-05 | UC-A7: English and French, English by default, and the choice is stored in the account. | Jean-Marc |
 | 2026-12-05 | UC-A9: no unlinking in the MVP; an account created with Google gets a username from its email, and adds a password through the reset path. | Jean-Marc |
+| 2026-12-06 | Workflows are written as nodes and connections (ADR 0016); a condition holds one or more tests. | Jean-Marc |

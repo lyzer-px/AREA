@@ -25,16 +25,18 @@
 ```json
 {
   "workflow": {
+    "version": 1,
     "name": "Bug issues to Discord",
-    "trigger": {
-      "id": "issue",
-      "service": "github",
-      "action": "new_issue",
-      "fields": {
-        "repository": "area-team/area"
-      }
-    },
     "nodes": [
+      {
+        "id": "issue",
+        "type": "trigger",
+        "service": "github",
+        "action": "new_issue",
+        "fields": {
+          "repository": "area-team/area"
+        }
+      },
       {
         "id": "notify",
         "type": "reaction",
@@ -48,25 +50,45 @@
       {
         "id": "is_bug",
         "type": "condition",
-        "if": {
-          "value": "{{ issue.labels }}",
-          "operator": "contains",
-          "compare_to": "bug"
-        },
-        "then": [
+        "match": "all",
+        "tests": [
           {
-            "id": "mail",
-            "type": "reaction",
-            "service": "gmail",
-            "reaction": "send_email",
-            "fields": {
-              "to": "team@example.com",
-              "subject": "Bug: {{ issue.title }}",
-              "body": "{{ issue.url }}"
-            }
+            "value": "{{ issue.labels }}",
+            "operator": "contains",
+            "compare_to": "bug"
+          },
+          {
+            "value": "{{ issue.labels }}",
+            "operator": "does_not_contain",
+            "compare_to": "wontfix"
           }
-        ],
-        "else": []
+        ]
+      },
+      {
+        "id": "mail",
+        "type": "reaction",
+        "service": "gmail",
+        "reaction": "send_email",
+        "fields": {
+          "to": "team@example.com",
+          "subject": "Bug: {{ issue.title }}",
+          "body": "{{ issue.url }}"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "issue",
+        "to": "notify"
+      },
+      {
+        "from": "notify",
+        "to": "is_bug"
+      },
+      {
+        "from": "is_bug",
+        "output": "then",
+        "to": "mail"
       }
     ]
   }
@@ -128,11 +150,27 @@ Rejected (alternative 3a), nothing is stored:
 ## Main flow
 
 1. The user chooses "Save".
-2. The server checks the structure: one trigger, a linear chain, at most one condition with two branches that end the workflow.
+2. The server checks the structure against the [structure rules](#structure-rules).
 3. The server checks each key path: it must name a key published by an earlier node on the same path.
 4. The server checks that every required field is filled and every service used is connected.
 5. The server stores the workflow as **complete**, and returns it.
 6. The user can enable it ([UC-W6](uc-w6-enable-disable-workflow.md)).
+
+## Structure rules
+
+The format can describe any graph of nodes ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). The rules of the subject ([B9](../../requirements/constraints.md#b9)) are checked here, when the workflow is saved:
+
+| Rule | MVP | Later |
+|---|---|---|
+| Trigger | Exactly one node of type `trigger`, with no connection leading to it | Unchanged |
+| Connections | Each connection joins two existing nodes, and nothing loops back | Unchanged |
+| Next node | Each node has at most one next node; a condition has at most one per output (`then`, `else`) | Several next nodes, to run reactions side by side |
+| Conditions | At most one, never after another condition | Conditions inside branches (nested) |
+| Branches | The two branches of the condition never join again, so both end the workflow | Unchanged |
+| Tests | A condition has at least one test, and `match` is `all` or `any` ([condition rules](uc-w1-create-workflow.md#condition-rules)) | Unchanged |
+| Unreachable nodes | Every node can be reached from the trigger | Unchanged |
+
+Moving to the "Later" column only loosens these checks. The saved workflows stay valid.
 
 ## Alternative flows
 
@@ -152,3 +190,5 @@ Rejected (alternative 3a), nothing is stored:
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-06 | The example condition holds two tests; the structure check covers the tests. | Jean-Marc |
+| 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |

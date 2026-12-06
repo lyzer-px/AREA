@@ -81,7 +81,7 @@ The field after insertion:
 
 1. The user focuses a field of a node.
 2. They open the list of available data.
-3. The builder lists the keys published by the trigger and by the earlier nodes on the same path, with their type and an example.
+3. The builder lists the keys published by the trigger and by the earlier nodes on the same path, that is the nodes the connections pass through before this one. Each key comes with its type and an example.
 4. The user picks one.
 5. The builder inserts a key path, such as `{{ gmail.subject }}`.
 6. When the workflow runs, the key path is replaced by the value as data. It is never evaluated as code.
@@ -107,3 +107,4 @@ The field after insertion:
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-06 | "The same path" is defined on the connections between nodes ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
