@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-05 |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -70,6 +70,7 @@ From the identity provider, after the visitor accepts:
 | 6b | No account is linked, a **confirmed** local account uses the same email, and Google says the email is verified | The server links the Google identity to that account automatically, and opens a session. It emails the account's address: "Google sign-in was linked to your account". See [merging by email](#merging-by-email). |
 | 6c | No account is linked, and an **unconfirmed** local account uses the same email | The unconfirmed account is deleted, with its password and its confirmation link, then the server continues as in 6a. Nobody ever signed in to it, so nothing is lost. |
 | 6d | No account is linked, a local account uses the same email, and Google says the email is **not** verified | Nothing is merged. The visitor is asked to sign in with their password and link Google from there ([UC-A9](uc-a9-link-google.md)). |
+| 6e | No account is linked, and a **banned** account uses the same email | Nothing is created or linked. The visitor sees the same message as in 7a ([UC-M2](uc-m2-disable-ban-user.md#disable-and-ban-rules)). |
 | 7a | The account is disabled or banned | No session is opened, as in [UC-A3](uc-a3-sign-in-local.md). |
 
 ## Merging by email
@@ -101,3 +102,4 @@ This reverses the "refuse" rule of [ADR 0011](../../decisions/0011-google-sign-i
 | 2026-12-05 | Validated. A Google sign-in is merged by email into a confirmed account when Google verified the email; an unconfirmed account with that email is replaced. | Jean-Marc |
 | 2026-12-05 | Links to ADR 0014, which records the merging rule. | Jean-Marc |
 | 2026-12-05 | An account created with Google gets a username made from its email, and no password. | Jean-Marc |
+| 2026-12-07 | A new Google identity whose email belongs to a banned account creates nothing (6e). | Jean-Marc |
