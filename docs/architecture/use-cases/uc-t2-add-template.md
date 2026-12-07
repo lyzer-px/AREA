@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -35,14 +35,15 @@
   "workflow": {
     "id": "wf_12",
     "name": "Bug issues to Discord",
-    "state": "draft",
+    "status": "draft",
     "enabled": false,
     "missing": [
       {
         "node": "notify",
         "field": "channel"
       }
-    ]
+    ],
+    "errors": []
   }
 }
 ```
@@ -81,3 +82,4 @@ Refused (alternative 2a), nothing is created:
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | `state` renamed `status` ([UC-W3](uc-w3-save-workflow.md#statuses)). | Jean-Marc |

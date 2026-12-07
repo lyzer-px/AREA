@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -105,9 +105,10 @@ The same as [UC-W3](uc-w3-save-workflow.md):
   "workflow": {
     "id": "wf_7",
     "name": "Bug issues to Discord",
-    "state": "complete",
+    "status": "complete",
     "enabled": false,
     "missing": [],
+    "errors": [],
     "updated_at": "2026-12-04T10:15:00Z"
   }
 }
@@ -137,3 +138,4 @@ The same as [UC-W3](uc-w3-save-workflow.md):
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-07 | `state` renamed `status`, and the output lists `errors` ([UC-W3](uc-w3-save-workflow.md#statuses)). | Jean-Marc |

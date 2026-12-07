@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -109,7 +109,7 @@ Pasted by the user:
   "workflow": {
     "id": "wf_13",
     "name": "Bug issues to Discord",
-    "state": "complete",
+    "status": "complete",
     "enabled": false,
     "missing": []
   }
@@ -159,3 +159,4 @@ Refused (alternative 4a), nothing is created:
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-07 | `state` renamed `status`. Unlike a save, an import with errors still creates nothing. | Jean-Marc |

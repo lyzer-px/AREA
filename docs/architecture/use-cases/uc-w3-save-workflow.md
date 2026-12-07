@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -17,7 +17,7 @@
 | Goal | Keep the workflow, ready to be enabled if it is complete. |
 | Preconditions | The user is editing a workflow in the builder, and it has a trigger. |
 | Trigger | The user chooses "Save". |
-| Postconditions | The workflow is stored, as complete or as a draft. |
+| Postconditions | The workflow is stored, with the status `complete`, `draft` or `invalid`. Only a complete workflow can be enabled. |
 | Traces to | [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2) |
 
 ## Inputs
@@ -104,9 +104,10 @@ Complete:
   "workflow": {
     "id": "wf_7",
     "name": "Bug issues to Discord",
-    "state": "complete",
+    "status": "complete",
     "enabled": false,
     "missing": [],
+    "errors": [],
     "updated_at": "2026-12-04T10:15:00Z"
   }
 }
@@ -119,7 +120,7 @@ Draft (alternative 4a):
   "workflow": {
     "id": "wf_7",
     "name": "Bug issues to Discord",
-    "state": "draft",
+    "status": "draft",
     "enabled": false,
     "missing": [
       {
@@ -131,29 +132,52 @@ Draft (alternative 4a):
         "reason": "not connected"
       }
     ],
+    "errors": [],
     "updated_at": "2026-12-04T10:15:00Z"
   }
 }
 ```
 
-Rejected (alternative 3a), nothing is stored:
+Invalid (alternatives 2a, 3a, 3b), stored but cannot be enabled:
 
 ```json
 {
-  "error": "unknown_key",
-  "node": "notify",
-  "field": "text",
-  "key": "issue.titel"
+  "workflow": {
+    "id": "wf_7",
+    "name": "Bug issues to Discord",
+    "status": "invalid",
+    "enabled": false,
+    "missing": [],
+    "errors": [
+      {
+        "error": "unknown_key",
+        "node": "notify",
+        "field": "text",
+        "key": "issue.titel"
+      }
+    ],
+    "updated_at": "2026-12-04T10:15:00Z"
+  }
+}
+```
+
+Refused (alternative 2b), nothing is stored:
+
+```json
+{
+  "error": "unreadable_workflow",
+  "reason": "unknown node type",
+  "node": "notify"
 }
 ```
 
 ## Main flow
 
 1. The user chooses "Save".
-2. The server checks the structure against the [structure rules](#structure-rules).
+2. The server checks that it can read the document, then checks the structure against the [structure rules](#structure-rules).
 3. The server checks each key path: it must name a key published by an earlier node on the same path. A default, if any, must be text in quotes after `??` ([missing value rules](uc-w2-map-data.md#missing-value-rules)).
 4. The server checks that every required field is filled and every service used is connected.
-5. The server stores the workflow as **complete**, and returns it.
+5. The server stores the workflow with the status **complete**, and returns it. The server sets the status at every save; the client never sends it (see [statuses](#statuses)).
 6. The user can enable it ([UC-W6](uc-w6-enable-disable-workflow.md)).
 
 ## Structure rules
@@ -172,15 +196,26 @@ The format can describe any graph of nodes ([ADR 0016](../../decisions/0016-work
 
 Moving to the "Later" column only loosens these checks. The saved workflows stay valid.
 
+## Statuses
+
+| Status | When | Can be enabled |
+|---|---|---|
+| `complete` | No problem found | Yes ([UC-W6](uc-w6-enable-disable-workflow.md)) |
+| `draft` | Something is **missing**: a required field is empty, or a service is not connected. Listed in `missing` | No |
+| `invalid` | Something is **wrong**: the structure breaks a rule, a key path names an unknown key, or a default is badly written. Listed in `errors` | No |
+
+When a workflow has both kinds of problem, its status is `invalid`, and both lists are filled. `enabled` is separate from the status: it says whether the user switched the workflow on.
+
 ## Alternative flows
 
 | Step | When | What happens |
 |---|---|---|
-| 2a | The structure is invalid | The save is rejected and nothing is stored. The error names the node. |
-| 3a | A key path names an unknown key, for example `{{ issue.titel }}` | The save is rejected and nothing is stored. The error names the node, the field and the key. |
-| 3b | A default is badly written, for example `{{ issue.assignee ?? nobody }}` without quotes | The save is rejected and nothing is stored. The error names the node and the field. |
-| 4a | A required field is empty, or a service is not connected | The workflow is stored as a **draft**, which cannot be enabled. The missing fields and services are listed. |
-| 4b | The workflow was enabled, and the change makes it a draft | It is stored as a draft and disabled, and the user is told. |
+| 2a | The structure breaks a [structure rule](#structure-rules) | The workflow is stored as **invalid**. The error names the rule and the node. |
+| 2b | The document cannot be read: not JSON, an unknown node type, a value of the wrong type, too large, or a workflow of another user | The save is refused, and nothing is stored. The builder keeps the user's changes on screen. |
+| 3a | A key path names an unknown key, for example `{{ issue.titel }}` | The workflow is stored as **invalid**. The error names the node, the field and the key. |
+| 3b | A default is badly written, for example `{{ issue.assignee ?? nobody }}` without quotes | The workflow is stored as **invalid**. The error names the node and the field. |
+| 4a | A required field is empty, or a service is not connected | The workflow is stored as a **draft**. The missing fields and services are listed. |
+| 4b | The workflow was enabled, and the change makes it a draft or invalid | It is stored with that status and disabled, and the user is told. |
 
 ## Changelog
 
@@ -194,3 +229,4 @@ Moving to the "Later" column only loosens these checks. The saved workflows stay
 | 2026-12-06 | The example condition holds two tests; the structure check covers the tests. | Jean-Marc |
 | 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-06 | Defaults after `??` are checked at save. | Jean-Marc |
+| 2026-12-07 | A workflow with errors is stored as `invalid` instead of being rejected. Only unreadable documents are refused. `state` renamed `status`; problems are listed in `missing` and `errors`. | Jean-Marc |

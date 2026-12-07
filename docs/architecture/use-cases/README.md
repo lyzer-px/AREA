@@ -195,7 +195,7 @@ In a node's field, the user inserts a value published by an earlier node, such a
 
 Full description: [UC-W3](uc-w3-save-workflow.md).
 
-The user saves. The server checks the structure: one trigger, a linear chain, at most one condition, and every key path pointing to a key published by an earlier node. An invalid structure is rejected, nothing is stored, and the error names the node and the field. A valid workflow with a required field still empty, or a service not yet connected, is stored as a draft, which cannot be enabled; the missing items are listed. Otherwise it is stored as complete. Traces to [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2).
+The user saves. The server checks the structure and every key path. A workflow with an error, such as an unknown key, is stored as **invalid**; one with a required field still empty, or a service not yet connected, is stored as a **draft**. Neither can be enabled, and the problems are listed. Otherwise it is stored as **complete**. Only a document the server cannot read is refused, with nothing stored. Traces to [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2).
 
 ### UC-W4. Edit a workflow
 
@@ -207,7 +207,7 @@ The user opens one of their workflows in the builder, changes it, and saves it a
 
 Full description: [UC-W5](uc-w5-list-workflows.md).
 
-The user sees their workflows, each with its name, trigger, state (enabled, disabled or draft), last run and any reconnect notice. Traces to [MO3](../../requirements/constraints.md#mo3).
+The user sees their workflows, each with its name, trigger, status (complete, draft or invalid), whether it is enabled, last run and any reconnect notice. Traces to [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W6. Enable or disable a workflow
 
@@ -369,3 +369,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-05 | UC-A7: English and French, English by default, and the choice is stored in the account. | Jean-Marc |
 | 2026-12-05 | UC-A9: no unlinking in the MVP; an account created with Google gets a username from its email, and adds a password through the reset path. | Jean-Marc |
 | 2026-12-06 | Workflows are written as nodes and connections (ADR 0016); a condition holds one or more tests. | Jean-Marc |
+| 2026-12-07 | A workflow with errors is saved as `invalid` and cannot be enabled, like a draft. | Jean-Marc |
