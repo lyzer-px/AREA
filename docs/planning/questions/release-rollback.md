@@ -22,7 +22,7 @@ Can a release roll back to the previous image after a migration has changed the 
 
 ## Recommendation
 
-Use expand-and-contract for every schema change. Take a backup before each deployment as a safety net. The migration tool is golang-migrate, as the persistence study records.
+Use expand-and-contract for every schema change. Take a backup before each deployment as a safety net. The migration tool is Goose, as the [backend chapter](../../architecture/backend/project-structure.md) records.
 
 Rule for the project: a migration must not break the image of the previous release.
 
