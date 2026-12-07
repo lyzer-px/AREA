@@ -20,12 +20,12 @@ A requirement that [constraints](constraints.md) already states appears here by 
 | [B5](constraints.md#b5) | [flows](../architecture/flows.md#signing-in), [GOOGLE_IDENTITIES](../architecture/data-model/data-dictionary.md#google_identities) |
 | [B6](constraints.md#b6), [D1](constraints.md#d1) | [flows](../architecture/flows.md#subscribing-to-a-service), [SUBSCRIPTIONS](../architecture/data-model/data-dictionary.md#subscriptions), [workflow-engine](../architecture/workflow-engine.md#access) |
 | [B7](constraints.md#b7), [B8](constraints.md#b8), [D3](constraints.md#d3) | [flows](../architecture/flows.md#running-a-workflow), [TRIGGER_STATES](../architecture/data-model/data-dictionary.md#trigger_states), [PROCESSED_EVENTS](../architecture/data-model/data-dictionary.md#processed_events) |
-| [B9](constraints.md#b9) | [overview](../architecture/overview.md#glossary), [workflow-engine](../architecture/workflow-engine.md#workflow-model) |
+| [B9](constraints.md#b9) | [UC-W3 structure rules](../architecture/use-cases/uc-w3-save-workflow.md#structure-rules), [glossary](../architecture/backend/README.md#glossary), [workflow-engine](../architecture/workflow-engine.md#workflow-model) |
 | [B10](constraints.md#b10) | [flows](../architecture/flows.md#saving-a-workflow), [workflow-engine](../architecture/workflow-engine.md#errors) |
 | [B13](constraints.md#b13) | [interfaces](../architecture/interfaces.md#service-discovery) |
 | [B14](constraints.md#b14) | [HOWTOCONTRIBUTE.md](../../HOWTOCONTRIBUTE.md) |
 | [D5](constraints.md#d5) | [data model](../architecture/data-model/README.md) |
-| [W3](constraints.md#w3), [W4](constraints.md#w4), [MO4](constraints.md#mo4) | [overview](../architecture/overview.md#clients). The audit is [roadmap](../planning/roadmap.md) [D3](../planning/roadmap.md#task-d3) |
+| [W3](constraints.md#w3), [W4](constraints.md#w4), [MO4](constraints.md#mo4) | [UC-A7](../architecture/use-cases/uc-a7-choose-language.md). The audit is [roadmap](../planning/roadmap.md) [D3](../planning/roadmap.md#task-d3) |
 | [MO1](constraints.md#mo1) | [ADR 0006](../decisions/0006-flutter-mobile-client.md), [ADR 0007](../decisions/0007-github-actions-ci.md) |
 | [MO3](constraints.md#mo3) | [flows](../architecture/flows.md#screens) |
 | [O1](constraints.md#o1) | [README](../../README.md), [ADR 0001](../decisions/0001-go-server.md) |

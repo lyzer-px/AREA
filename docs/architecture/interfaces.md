@@ -380,7 +380,7 @@ One diagram per part: the server, the web client and the mobile client. The serv
 
 ### Server
 
-Each namespace is one layer from the [layers table](overview.md#layers). Shared types sit outside the layers.
+Each namespace is one layer from the [layers](backend/layers.md). Shared types sit outside the layers.
 
 ```mermaid
 classDiagram

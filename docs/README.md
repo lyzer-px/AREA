@@ -22,7 +22,6 @@ Read in this order if you are new to the project:
 | [requirements/coverage.md](requirements/coverage.md) | Where each requirement is covered |
 | [requirements/features.md](requirements/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
 | [architecture/README.md](architecture/README.md) | Entry page of the architecture: chapters, reading order, and the pages being replaced |
-| [architecture/overview.md](architecture/overview.md) | Goals, non-goals, glossary, layers, components, dependency rules, repository layout |
 | [architecture/use-cases/](architecture/use-cases/README.md) | Actors and use cases, with n8n as the reference product |
 | [architecture/data-model/](architecture/data-model/README.md) | Data model (MERISE): data dictionary, business rules, MCD and MLD |
 | [architecture/backend/](architecture/backend/README.md) | Backend: the developer's guide to the server |

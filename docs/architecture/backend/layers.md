@@ -1,15 +1,15 @@
-# 4.2 Layers
+# 3.2 Layers
 
 | | |
 |---|---|
 | **Status** | Draft |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [4. Backend](README.md) |
+| **Chapter** | [3. Backend](README.md) |
 
 ## The layers
 
-Each layer is a set of folders ([4.1](project-structure.md#the-server-folder)). A layer only calls the layers below it, never the ones above.
+Each layer is a set of folders ([3.1](project-structure.md#the-server-folder)). A layer only calls the layers below it, never the ones above.
 
 ```mermaid
 flowchart TB
@@ -71,13 +71,13 @@ flowchart TB
 | L6 | Models are never sent to a client. Handlers copy what the client needs into a response type, so a field such as `password_hash` cannot leak | Review |
 | L7 | `graph/` imports the standard library only | `depguard` |
 | L8 | Only `services/` and `oauth/` call external APIs | `depguard` and review |
-| L9 | A repository file writes only the tables it is named after ([4.3](components.md#table-ownership)) | Review |
+| L9 | A repository file writes only the tables it is named after ([3.3](components.md#table-ownership)) | Review |
 
-These rules replace the [dependency rules](../overview.md#dependency-rules) of the former overview. The `depguard` settings live in `server/.golangci.yml` ([ADR 0007](../../decisions/0007-github-actions-ci.md)).
+The `depguard` settings live in `server/.golangci.yml` ([ADR 0007](../../decisions/0007-github-actions-ci.md)).
 
 ## One use case through the layers
 
-[UC-W6](../use-cases/uc-w6-enable-disable-workflow.md), "Enable a workflow", in each layer. Simplified: the real use case also starts watching for the trigger's Action (4.6).
+[UC-W6](../use-cases/uc-w6-enable-disable-workflow.md), "Enable a workflow", in each layer. Simplified: the real use case also starts watching for the trigger's Action (3.6).
 
 **Model** (`models/workflow.go`): the `WORKFLOWS` table of the [MLD](../data-model/mld.md#workflows), as a struct.
 
@@ -229,7 +229,7 @@ Each layer has its own errors, and each one translates the errors of the layer b
 
 - **Repositories** return `ErrNotFound` or `ErrDuplicate`, or the database error as it is.
 - **Use cases** return one of the kinds below, from `usecases/errors.go`.
-- **Handlers** turn the kind into a status code and a problem-details body ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Huma's format). The body is described in 4.9.
+- **Handlers** turn the kind into a status code and a problem-details body ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Huma's format). The body is described in 3.9.
 
 | Kind | Meaning | Status |
 |---|---|---|

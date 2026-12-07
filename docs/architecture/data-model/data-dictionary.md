@@ -1,13 +1,13 @@
-# 3.1 Data dictionary
+# 2.1 Data dictionary
 
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [3. Data model](README.md) |
+| **Chapter** | [2. Data model](README.md) |
 
-All attributes across all entities, their type, meaning, and nullability. Entities and relationships are derived from this dictionary in [3.3 MCD](mcd.md). The rules (RG) are in [3.2 Business rules](business-rules.md).
+All attributes across all entities, their type, meaning, and nullability. Entities and relationships are derived from this dictionary in [2.3 MCD](mcd.md). The rules (RG) are in [2.2 Business rules](business-rules.md).
 
 ## Accounts
 
@@ -259,4 +259,4 @@ Entries are never changed or deleted ([RG35](business-rules.md#rg35)). They copy
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
 | 2026-12-07 | Validated. Processed events are kept 15 days. | Jean-Marc |
-| 2026-12-07 | Chapter renumbered from 4 to 3: the backend chapter takes number 4. | Jean-Marc |
+| 2026-12-07 | Chapter renumbered from 4 to 2: the overview chapter is removed, and the backend chapter takes number 3. | Jean-Marc |
