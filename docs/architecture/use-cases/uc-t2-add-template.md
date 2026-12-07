@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
@@ -83,3 +83,4 @@ Refused (alternative 2a), nothing is created:
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | `state` renamed `status` ([UC-W3](uc-w3-save-workflow.md#statuses)). | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |
