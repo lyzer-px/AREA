@@ -1,0 +1,48 @@
+# Architecture
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Last updated** | 2026-12-07 |
+| **Owner** | Jean-Marc |
+| **Sources** | [requirements](../requirements/README.md), [decisions](../decisions/) |
+
+## Purpose
+
+This folder describes how AREA is built: what it does for each actor, the data it stores, how its modules are split, and how they talk to each other. The [requirements](../requirements/README.md) say what AREA must do; the [decisions](../decisions/) say why each choice was made; these pages say what the result looks like.
+
+The architecture is being rewritten, one chapter at a time, starting from the use cases. Each chapter is built from the ones before it.
+
+## Chapters
+
+| # | Chapter | Content | Status |
+|---|---|---|---|
+| 1 | Overview | Goals, glossary, layers and components | To be rewritten. The current version is [overview.md](overview.md) |
+| 2 | [Use cases](use-cases/README.md) | Actors, and one page per use case with its flow, inputs and outputs, with n8n as the reference product | 36 of 40 validated |
+| 3 | Flows | Sequence diagrams of the main use cases across the modules | To be rewritten. The current version is [flows.md](flows.md) |
+| 4 | [Data model](data-model/README.md) | MERISE: data dictionary, business rules, MCD and MLD | Draft |
+| 5 | Module architecture | The server's modules, what each one owns, and the interfaces between them, including the one every service module implements | Not started. Replaces [interfaces.md](interfaces.md) and [workflow-engine.md](workflow-engine.md) |
+| 6 | Class diagrams | The main types of each module | Not started |
+
+## Reading order
+
+1. [Use cases](use-cases/README.md): what each actor can do, and what the system does on its own.
+2. [Data model](data-model/README.md): what is stored, and the rules the data follows.
+3. The [decisions](../decisions/) the chapters link to, when a choice needs its reasons.
+
+## Pages to be replaced
+
+These pages were written before the use cases. They are kept until the chapter that replaces them is written, and may disagree with the validated use cases. When they do, the use cases win.
+
+| Page | Replaced by | Known differences |
+|---|---|---|
+| [overview.md](overview.md) | Chapter 1 | |
+| [flows.md](flows.md) | Chapter 3 | Google sign-in refuses to merge accounts by email, as in the superseded [ADR 0011](../decisions/0011-google-sign-in-without-email-linking.md); [UC-A4](use-cases/uc-a4-sign-in-google.md) merges verified emails ([ADR 0014](../decisions/0014-google-sign-in-merges-verified-emails.md)) |
+| [workflow-engine.md](workflow-engine.md) | Chapter 5 | Workflows as an ordered list of nodes; they are now a graph of nodes and connections ([ADR 0016](../decisions/0016-workflows-as-graphs.md)) |
+| [interfaces.md](interfaces.md) | Chapter 5 | |
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-07 | First version: chapters, reading order, and the pages to be replaced. | Jean-Marc |

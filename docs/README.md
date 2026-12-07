@@ -6,7 +6,7 @@ This folder is the developer documentation for AREA, a suite that connects onlin
 
 Read in this order if you are new to the project:
 
-1. [Architecture overview](architecture/overview.md): goals, layers, components, and dependency rules.
+1. [Architecture](architecture/README.md): the chapters of the architecture, and where to start.
 2. [Requirements](requirements/README.md): what AREA must do, what limits our choices, and where each requirement is covered.
 3. [Flows](architecture/flows.md): how a workflow is saved and run, and what happens when access is revoked.
 4. [Data model](architecture/data-model/README.md): the data dictionary, business rules, MCD and MLD.
@@ -20,6 +20,7 @@ Read in this order if you are new to the project:
 | [requirements/constraints.md](requirements/constraints.md) | What limits the technology choices, with a source for each constraint |
 | [requirements/coverage.md](requirements/coverage.md) | Where each requirement is covered |
 | [requirements/features.md](requirements/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
+| [architecture/README.md](architecture/README.md) | Entry page of the architecture: chapters, reading order, and the pages being replaced |
 | [architecture/overview.md](architecture/overview.md) | Goals, non-goals, glossary, layers, components, dependency rules, repository layout |
 | [architecture/use-cases/](architecture/use-cases/README.md) | Actors and use cases, with n8n as the reference product |
 | [architecture/data-model/](architecture/data-model/README.md) | Data model (MERISE): data dictionary, business rules, MCD and MLD |
