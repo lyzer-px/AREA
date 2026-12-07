@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -148,3 +148,4 @@ NA
 | 2026-12-06 | A condition holds one or more tests, combined with all (AND) or any (OR). | Jean-Marc |
 | 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-06 | Reaction nodes have a "continue if it fails" setting, `continue_on_failure`. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |

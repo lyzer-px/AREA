@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -118,3 +118,4 @@ The default is plain text in quotes, written after `??`. It is read by the serve
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | "The same path" is defined on the connections between nodes ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-06 | Missing values: a default after `??`, an empty optional field, or a failed node. Open question closed. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |
