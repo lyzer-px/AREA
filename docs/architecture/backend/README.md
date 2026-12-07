@@ -127,7 +127,7 @@ The words used in this chapter, and in the code.
 | 3.3 | [Components](components.md) | Each functional area: its responsibility, its use cases, its tables, its files in each layer | Draft |
 | 3.4 | [Class model](class-model.md) | The main classes of each area, their relationships and descriptions, including the contract every service implements and how to add an Action | Draft |
 | 3.5 | [Runtime flows](runtime-flows.md) | What happens when the server runs: workflow, subscription, run and step states, from an event to a finished run, tokens, sign-in, OAuth, background work, stopping. State, activity and sequence diagrams | Draft |
-| 3.6 | HTTP API | Route groups, authentication, errors, OpenAPI, `/about.json` | Not started |
+| 3.6 | [HTTP API](http-api.md) | Conventions, authentication, every route by group, errors, OpenAPI, `/about.json`, `/health` | Draft |
 | 3.7 | Security | Passwords, sessions, tokens, signatures, logs | Not started |
 | 3.8 | Configuration and deployment | Environment variables, Docker, boot sequence | Not started |
 | 3.9 | Testing | What is tested at each layer, and how | Not started |
@@ -137,7 +137,7 @@ The words used in this chapter, and in the code.
 | You want to… | Read |
 |---|---|
 | Find your way in the code | [3.1 Project structure](project-structure.md), then [3.3 Components](components.md) |
-| Add an endpoint | [3.2 Layers](layers.md), then 3.6 HTTP API |
+| Add an endpoint | [3.2 Layers](layers.md), then [3.6 HTTP API](http-api.md#adding-an-endpoint) |
 | Add a service, an Action or a REAction | [3.4 Class model](class-model.md#catalogue-and-services) |
 | Understand why a run failed | [3.4 Class model](class-model.md#triggers-and-runs), then [3.5 Runtime flows](runtime-flows.md#from-an-event-to-a-finished-run) |
 | Change a table | The [MLD](../data-model/mld.md), then the owner of the table in [3.3 Components](components.md#table-ownership) |
@@ -151,3 +151,4 @@ The words used in this chapter, and in the code.
 | 2026-12-07 | Principles and glossary added, from the former overview page. | Jean-Marc |
 | 2026-12-07 | Pages 3.4 to 3.8 merged into two: 3.4 Class model and 3.5 Runtime flows. Later pages renumbered 3.6 to 3.9. | Jean-Marc |
 | 2026-12-07 | 3.5 Runtime flows drafted. | Jean-Marc |
+| 2026-12-08 | 3.6 HTTP API drafted. | Jean-Marc |

@@ -229,7 +229,7 @@ Each layer has its own errors, and each one translates the errors of the layer b
 
 - **Repositories** return `ErrNotFound` or `ErrDuplicate`, or the database error as it is.
 - **Use cases** return one of the kinds below, from `usecases/errors.go`.
-- **Handlers** turn the kind into a status code and a problem-details body ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Huma's format). The body is described in 3.6.
+- **Handlers** turn the kind into a status code and a problem-details body ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Huma's format). The body is described in [3.6](http-api.md#errors).
 
 | Kind | Meaning | Status |
 |---|---|---|
@@ -268,3 +268,4 @@ flowchart LR
 | 2026-12-07 | First version: the four layers, their rules, an example through each layer, middleware, errors and transactions. | Jean-Marc |
 | 2026-12-07 | Layers follow the folders: entry, interface, business logic, data access, data. Example rewritten with Huma and GORM; errors translated at each layer. | Jean-Marc |
 | 2026-12-07 | Links to 3.5 Runtime flows. | Jean-Marc |
+| 2026-12-08 | Link to 3.6 HTTP API for the error body. | Jean-Marc |

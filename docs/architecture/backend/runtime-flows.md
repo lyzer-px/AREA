@@ -557,13 +557,13 @@ sequenceDiagram
     participant S as usecases.SignIn
     participant DB as PostgreSQL
 
-    V->>H: POST /passkeys/sign-in/begin
+    V->>H: POST /auth/passkey/begin
     H->>S: begin
     S->>DB: insert PASSKEY_CHALLENGES, no user, expires in 5 minutes
     S-->>V: challenge, AREA's domain
     V->>B: pick a passkey, fingerprint or PIN
     B-->>V: signed challenge, credential id, counter
-    V->>H: POST /passkeys/sign-in/finish
+    V->>H: POST /auth/passkey/finish
     H->>S: WithPasskey(assertion)
     S->>DB: delete the challenge, single use (RG39)
     S->>DB: PASSKEYS by credential id
@@ -732,3 +732,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version: lifecycles of workflows, subscriptions, runs and steps; saving and enabling a workflow; detecting an Action; from an event to a run; tokens; the three sign-ins; connecting and disconnecting a service; background work; stopping the server. | Jean-Marc |
+| 2026-12-08 | Passkey sign-in paths aligned with 3.6 HTTP API. | Jean-Marc |
