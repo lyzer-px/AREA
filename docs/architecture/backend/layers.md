@@ -77,7 +77,7 @@ The `depguard` settings live in `server/.golangci.yml` ([ADR 0007](../../decisio
 
 ## One use case through the layers
 
-[UC-W6](../use-cases/uc-w6-enable-disable-workflow.md), "Enable a workflow", in each layer. Simplified: the real use case also starts watching for the trigger's Action (3.6).
+[UC-W6](../use-cases/uc-w6-enable-disable-workflow.md), "Enable a workflow", in each layer. Simplified: the real use case also starts watching for the trigger's Action (3.5).
 
 **Model** (`models/workflow.go`): the `WORKFLOWS` table of the [MLD](../data-model/mld.md#workflows), as a struct.
 
@@ -229,7 +229,7 @@ Each layer has its own errors, and each one translates the errors of the layer b
 
 - **Repositories** return `ErrNotFound` or `ErrDuplicate`, or the database error as it is.
 - **Use cases** return one of the kinds below, from `usecases/errors.go`.
-- **Handlers** turn the kind into a status code and a problem-details body ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Huma's format). The body is described in 3.9.
+- **Handlers** turn the kind into a status code and a problem-details body ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), Huma's format). The body is described in 3.6.
 
 | Kind | Meaning | Status |
 |---|---|---|

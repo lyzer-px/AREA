@@ -95,10 +95,10 @@ server/
 │   │   └── errors.go               The error kinds: NotFound, Invalid, Conflict… (3.2)
 │   ├── engine/                     Running workflows (UC-X2): queue, 20 workers, steps, progress hub
 │   ├── triggers/                   Detecting Actions (UC-X1): webhook dispatch, polling, clock, duplicates
-│   ├── scheduler/                  Jobs on a timer: polling ticks, token refresh, watch renewal, cleanup (3.8)
+│   ├── scheduler/                  Jobs on a timer: polling ticks, token refresh, watch renewal, cleanup (3.5)
 │   ├── graph/                      The workflow document: nodes, connections, parsing, structure rules. Pure
 │   ├── catalog/                    The service contract, the registry, the sync of the SERVICES table
-│   ├── services/                   One package per external service (3.5)
+│   ├── services/                   One package per external service (3.4)
 │   │   ├── github/
 │   │   ├── gmail/
 │   │   ├── gcalendar/
@@ -144,7 +144,7 @@ server/
 
 ## Configuration
 
-`config/config.go` reads every setting from the environment once, at startup, and stops the server with a clear message when one is missing or wrong. In development, a `.env` file fills the environment; `.env.example` lists every variable with a safe value. The full list is in 3.11.
+`config/config.go` reads every setting from the environment once, at startup, and stops the server with a clear message when one is missing or wrong. In development, a `.env` file fills the environment; `.env.example` lists every variable with a safe value. The full list is in 3.8.
 
 | Variable | Use |
 |---|---|
@@ -173,7 +173,7 @@ flowchart TD
     OPENAPI --> O1["Print the OpenAPI description,<br/>with no database"]
 ```
 
-In Docker, the container runs `migrate up`, then `serve` ([3.11](README.md#pages)). CI runs `openapi` to regenerate the clients and compares them with the committed ones ([ADR 0012](../../decisions/0012-generated-api-clients.md)).
+In Docker, the container runs `migrate up`, then `serve` ([3.8](README.md#pages)). CI runs `openapi` to regenerate the clients and compares them with the committed ones ([ADR 0012](../../decisions/0012-generated-api-clients.md)).
 
 ## Where new code goes
 

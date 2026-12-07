@@ -19,7 +19,7 @@ The architecture is being rewritten, one chapter at a time, starting from the us
 |---|---|---|---|
 | 1 | [Use cases](use-cases/README.md) | Actors, and one page per use case with its flow, inputs and outputs, with n8n as the reference product | Validated: 41 use cases |
 | 2 | [Data model](data-model/README.md) | MERISE: data dictionary, business rules, MCD and MLD | Validated |
-| 3 | [Backend](backend/README.md) | The developer's guide to the server: principles, glossary, tech stack, project structure, layers, components, class diagrams, services, workflow engine, sequence diagrams, background work, HTTP API, security, deployment, testing | In progress: 3.1 to 3.3 drafted |
+| 3 | [Backend](backend/README.md) | The developer's guide to the server: principles, glossary, tech stack, project structure, layers, components, class diagrams, services, workflow engine, sequence diagrams, background work, HTTP API, security, deployment, testing | In progress: 3.1 to 3.4 drafted |
 | 4 | Frontend | The web and mobile clients, and the generated API client | Not started |
 
 ## Reading order
@@ -35,9 +35,9 @@ These pages were written before the use cases. They are kept until the chapter t
 
 | Page | Replaced by | Known differences |
 |---|---|---|
-| [flows.md](flows.md) | Chapter 3: sequences (3.7) | Google sign-in refuses to merge accounts by email, as in the superseded [ADR 0011](../decisions/0011-google-sign-in-without-email-linking.md); [UC-A4](use-cases/uc-a4-sign-in-google.md) merges verified emails ([ADR 0014](../decisions/0014-google-sign-in-merges-verified-emails.md)) |
-| [workflow-engine.md](workflow-engine.md) | Chapter 3: workflow engine (3.6) | Workflows as an ordered list of nodes; they are now a graph of nodes and connections ([ADR 0016](../decisions/0016-workflows-as-graphs.md)) |
-| [interfaces.md](interfaces.md) | Chapter 3: components, class diagrams, services, HTTP API (3.3 to 3.5, 3.9) | Its folders, hand-written `openapi.yaml` and interfaces predate the new layout ([3.1](backend/project-structure.md)) and [ADR 0019](../decisions/0019-openapi-generated-with-huma.md) |
+| [flows.md](flows.md) | Chapter 3: runtime flows (3.5) | Google sign-in refuses to merge accounts by email, as in the superseded [ADR 0011](../decisions/0011-google-sign-in-without-email-linking.md); [UC-A4](use-cases/uc-a4-sign-in-google.md) merges verified emails ([ADR 0014](../decisions/0014-google-sign-in-merges-verified-emails.md)) |
+| [workflow-engine.md](workflow-engine.md) | Chapter 3: class model and runtime flows (3.4, 3.5) | Workflows as an ordered list of nodes; they are now a graph of nodes and connections ([ADR 0016](../decisions/0016-workflows-as-graphs.md)) |
+| [interfaces.md](interfaces.md) | Chapter 3: components, class model, HTTP API (3.3, 3.4, 3.6) | Its folders, hand-written `openapi.yaml` and interfaces predate the new layout ([3.1](backend/project-structure.md)) and [ADR 0019](../decisions/0019-openapi-generated-with-huma.md) |
 
 ## Changelog
 

@@ -46,7 +46,7 @@ Shared by several components:
 | Package | Role |
 |---|---|
 | `graph/` | The workflow document of [ADR 0016](../../decisions/0016-workflows-as-graphs.md): nodes, connections, parsing, and the structure rules of [UC-W3](../use-cases/uc-w3-save-workflow.md). Pure, used by `workflows`, `templates` and `engine` |
-| `services/<id>/` | One per external service, implementing the contract of `catalog` (3.5) |
+| `services/<id>/` | One per external service, implementing the contract of `catalog` ([3.4](class-model.md#catalogue-and-services)) |
 | `auth/`, `oauth/`, `mail/`, `logger/`, `config/` | Technical support with no business rules ([3.1](project-structure.md#the-server-folder)) |
 
 ## How the components call each other
@@ -176,7 +176,7 @@ Deleting rows is the one exception: `ON DELETE CASCADE` in the [MLD](../data-mod
 - **Owns** the runs and their steps.
 - **Runs** each event through the workflow's graph, on at most 20 workers for the whole server. Records each step and the outcome, streams progress, and deletes records after 15 days.
 - **Uses** `workflows` to load the graph, `catalog` for each REAction's handler, `connections` for tokens, and `notices` when a run fails, stops or ends partial.
-- The details are in 3.6.
+- The details are in [3.4](class-model.md#triggers-and-runs) and 3.5.
 
 ### `notices`
 

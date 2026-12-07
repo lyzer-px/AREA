@@ -51,7 +51,7 @@ flowchart LR
 The server has two kinds of entry points:
 
 - **Requests**: a client, a webhook or a callback calls the HTTP API, and the call ends with a response.
-- **Background work**: the server acts on its own, without a client waiting. It detects Actions, runs workflows, refreshes tokens and deletes old records (3.8).
+- **Background work**: the server acts on its own, without a client waiting. It detects Actions, runs workflows, refreshes tokens and deletes old records (3.5).
 
 ## Principles
 
@@ -59,10 +59,10 @@ The server has two kinds of entry points:
 |---|---|---|
 | P1 | **All the logic is in the server.** The web and mobile clients only show data and collect input, through one HTTP API | [3.2 Layers](layers.md) |
 | P2 | **Only the server reaches PostgreSQL and the external services.** A client, including the Next.js server of the web client, only calls the HTTP API ([ADR 0013](../../decisions/0013-nextjs-web-client.md)) | [The server at a glance](#the-server-at-a-glance) |
-| P3 | **Adding a service touches its own package and one registry line.** Nothing else lists the services: the catalogue, `/about.json` and the editor read the registry ([UC-S1](../use-cases/uc-s1-browse-catalogue.md#identifiers)) | 3.5 Services |
-| P4 | **Secrets come from the environment.** They never appear in the repository, in logs, or in the health report | [3.1](project-structure.md#configuration), 3.10 Security |
+| P3 | **Adding a service touches its own package and one registry line.** Nothing else lists the services: the catalogue, `/about.json` and the editor read the registry ([UC-S1](../use-cases/uc-s1-browse-catalogue.md#identifiers)) | [3.4 Class model](class-model.md#catalogue-and-services) |
+| P4 | **Secrets come from the environment.** They never appear in the repository, in logs, or in the health report | [3.1](project-structure.md#configuration), 3.7 Security |
 | P5 | **Failures are shown in the app.** The server records them as notices; it does not email the user about a failed run ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) | [3.3 Components](components.md) |
-| P6 | **The whole stack starts with Docker Compose**, the server on port 8080 | 3.11 Configuration and deployment |
+| P6 | **The whole stack starts with Docker Compose**, the server on port 8080 | 3.8 Configuration and deployment |
 
 ## Tech stack
 
@@ -125,24 +125,21 @@ The words used in this chapter, and in the code.
 | 3.1 | [Project structure](project-structure.md) | The stack, the folders of `server/` by layer, the commands, and where new code goes | Draft |
 | 3.2 | [Layers](layers.md) | The layers, their rules, and how a request crosses them | Draft |
 | 3.3 | [Components](components.md) | Each functional area: its responsibility, its use cases, its tables, its files in each layer | Draft |
-| 3.4 | Class diagrams | The types of each component | Not started |
-| 3.5 | Services | How a service plugs in, one table per service, and how to add an Action | Not started |
-| 3.6 | Workflow engine | From an event to a finished run | Not started |
-| 3.7 | Sequences | The main flows across components, as sequence diagrams | Not started |
-| 3.8 | Background work | What runs without a client, and when | Not started |
-| 3.9 | HTTP API | Route groups, authentication, errors, OpenAPI, `/about.json` | Not started |
-| 3.10 | Security | Passwords, sessions, tokens, signatures, logs | Not started |
-| 3.11 | Configuration and deployment | Environment variables, Docker, boot sequence | Not started |
-| 3.12 | Testing | What is tested at each layer, and how | Not started |
+| 3.4 | [Class model](class-model.md) | The main classes of each area, their relationships and descriptions, including the contract every service implements and how to add an Action | Draft |
+| 3.5 | Runtime flows | What happens when the server runs: workflow and run states, from an event to a finished run, sign-in, OAuth, revoked access, background work. State, activity and sequence diagrams | Not started |
+| 3.6 | HTTP API | Route groups, authentication, errors, OpenAPI, `/about.json` | Not started |
+| 3.7 | Security | Passwords, sessions, tokens, signatures, logs | Not started |
+| 3.8 | Configuration and deployment | Environment variables, Docker, boot sequence | Not started |
+| 3.9 | Testing | What is tested at each layer, and how | Not started |
 
 ## Reading guide
 
 | You want to… | Read |
 |---|---|
 | Find your way in the code | [3.1 Project structure](project-structure.md), then [3.3 Components](components.md) |
-| Add an endpoint | [3.2 Layers](layers.md), then 3.9 HTTP API |
-| Add a service, an Action or a REAction | 3.5 Services |
-| Understand why a run failed | 3.6 Workflow engine, then 3.7 Sequences |
+| Add an endpoint | [3.2 Layers](layers.md), then 3.6 HTTP API |
+| Add a service, an Action or a REAction | [3.4 Class model](class-model.md#catalogue-and-services) |
+| Understand why a run failed | [3.4 Class model](class-model.md#triggers-and-runs), then 3.5 Runtime flows |
 | Change a table | The [MLD](../data-model/mld.md), then the owner of the table in [3.3 Components](components.md#table-ownership) |
 
 ## Changelog
@@ -152,3 +149,4 @@ The words used in this chapter, and in the code.
 | 2026-12-07 | First version: the server at a glance, tech stack, pages and reading guide. | Jean-Marc |
 | 2026-12-07 | Tech stack: Huma, Cobra, GORM, Goose, `x/oauth2`, `time.Ticker`. | Jean-Marc |
 | 2026-12-07 | Principles and glossary added, from the former overview page. | Jean-Marc |
+| 2026-12-07 | Pages 3.4 to 3.8 merged into two: 3.4 Class model and 3.5 Runtime flows. Later pages renumbered 3.6 to 3.9. | Jean-Marc |
