@@ -22,4 +22,4 @@ A password reset must end the user's sessions ([flows](../architecture/flows.md#
 
 - Each request that needs a session looks up its token hash. The auth middleware (layer 6) calls `Sessions.Lookup` in the application layer.
 - Password, Google and passkey sign-in all create sessions the same way.
-- The `sessions` table is part of the MVP ([persistence](../architecture/persistence.md#tables)).
+- The `sessions` table is part of the MVP ([data dictionary](../architecture/data-model/data-dictionary.md#sessions)).

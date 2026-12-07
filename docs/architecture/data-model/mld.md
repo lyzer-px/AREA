@@ -37,7 +37,27 @@ ACCOUNT_TOKENS(id, #user_id, purpose, token_hash, created_at, expires_at, used_a
   FK: #user_id → USERS(id) ON DELETE CASCADE
   UK: token_hash
   CHECK: purpose IN ('confirm_email', 'reset_password')
+
+PASSKEYS(id, #user_id, credential_id, public_key, sign_count, name, created_at, last_used_at)
+  PK: id
+  FK: #user_id → USERS(id) ON DELETE CASCADE
+  UK: credential_id
+  CHECK: sign_count >= 0
+
+PASSKEY_CHALLENGES(id, #user_id, purpose, challenge, expires_at)
+  PK: id
+  FK: #user_id → USERS(id) ON DELETE CASCADE
+  UK: challenge
+  CHECK: purpose IN ('register', 'sign_in')
+  CHECK: (purpose = 'register') = (user_id IS NOT NULL)
+
+SIGN_IN_LOCKS(identifier, failed_count, window_started_at, locked_until)
+  PK: identifier
+  CHECK: identifier = lower(identifier)
+  CHECK: failed_count >= 0
 ```
+
+The limit of 10 passkeys per account ([RG37](business-rules.md#rg37)) is checked by the server when a passkey is added.
 
 ## Services
 
@@ -135,7 +155,9 @@ Besides the primary and unique keys:
 | RUNS | `(workflow_id, started_at)` | The run history of a workflow ([UC-W8](../use-cases/uc-w8-run-history.md)) |
 | RUNS | `finished_at` | The daily deletion after 15 days ([RG28](business-rules.md#rg28)) |
 | NOTICES | `(user_id, seen_at)` | The unseen notices at sign-in ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) |
-| SESSIONS, ACCOUNT_TOKENS | `expires_at` | Deleting expired rows |
+| SESSIONS, ACCOUNT_TOKENS, PASSKEY_CHALLENGES | `expires_at` | Deleting expired rows |
+| PASSKEYS | `user_id` | The user's list of passkeys ([UC-A10](../use-cases/uc-a10-add-passkey.md)) |
+| SIGN_IN_LOCKS | `window_started_at` | Deleting windows older than 15 minutes that are not locked |
 | AUDIT_ENTRIES | `created_at`, `target_user_id` | The audit log and its filters ([UC-M5](../use-cases/uc-m5-audit-log.md)) |
 
 ## Changelog
@@ -143,3 +165,4 @@ Besides the primary and unique keys:
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
+| 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |

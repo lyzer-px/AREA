@@ -136,7 +136,7 @@ A run has one of five statuses: Queued, Running, Succeeded, Failed, or Stopped. 
 
 ## Execution records
 
-Each run has an execution record, which the admin area links to (ENG-ADMIN). It stores the workflow, the start and end times, the status, the failed node, the error text, and the time the user saw the outcome. Records are deleted 90 days after they end, as [persistence](persistence.md#rules) describes. **Decided.**
+Each run has an execution record, which the admin area links to (ENG-ADMIN). It stores the workflow, the start and end times, the status, the failed node, the error text, and the time the user saw the outcome. Records are deleted 90 days after they end, as [data model](data-model/business-rules.md#rg28) describes. **Decided.**
 
 ## Testing
 

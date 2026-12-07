@@ -34,7 +34,7 @@ flowchart LR
     G(["Identity provider"])
 
     subgraph AREA
-        ACC["Account<br/>UC-A1 to UC-A9"]
+        ACC["Account<br/>UC-A1 to UC-A11"]
         SRV["Services<br/>UC-S1 to UC-S4"]
         WF["Workflows<br/>UC-W1 to UC-W10"]
         TPL["Templates<br/>UC-T1 to UC-T5"]
@@ -66,6 +66,8 @@ An admin is also a user and can do everything a user can.
 | [UC-A7](uc-a7-choose-language.md) | Choose the language | Visitor, User | Web, mobile |
 | [UC-A8](uc-a8-set-server-address.md) | Set the server address | Visitor | Mobile |
 | [UC-A9](uc-a9-link-google.md) | Link Google to an existing account | User | Web |
+| [UC-A10](uc-a10-add-passkey.md) | Add a passkey | User | Web |
+| [UC-A11](uc-a11-sign-in-passkey.md) | Sign in with a passkey | Visitor | Web |
 | [UC-S1](uc-s1-browse-catalogue.md) | Browse the catalogue | User | Web, mobile |
 | [UC-S2](uc-s2-connect-service.md) | Connect a service | User | Web |
 | [UC-S3](uc-s3-disconnect-service.md) | Disconnect a service | User | Web |
@@ -114,7 +116,7 @@ The visitor opens the link from the confirmation email. The server checks the si
 
 Full description: [UC-A3](uc-a3-sign-in-local.md).
 
-The visitor enters a username and a password. If they match a confirmed, enabled and unbanned account, the server opens a session and returns its token. A wrong password, an unconfirmed account and a disabled account each get a clear message, and repeated failures are slowed down. Traces to [B4](../../requirements/constraints.md#b4), [MO5](../../requirements/constraints.md#mo5), [X12](../../requirements/constraints.md#x12).
+The visitor enters a username and a password. If they match a confirmed, enabled and unbanned account, the server opens a session and returns its token. A wrong password, an unconfirmed account and a disabled account each get a clear message, and 5 failures in 15 minutes lock password sign-in for that username for 15 minutes. Traces to [B4](../../requirements/constraints.md#b4), [MO5](../../requirements/constraints.md#mo5), [X12](../../requirements/constraints.md#x12).
 
 ### UC-A4. Sign in with Google
 
@@ -151,6 +153,18 @@ On mobile only. The visitor types the address of the AREA server, for example `h
 Full description: [UC-A9](uc-a9-link-google.md).
 
 A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Unlinking is not offered in the MVP. An account created with Google can add a password only through the reset path ([UC-A6](uc-a6-reset-password.md)). Traces to [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1).
+
+### UC-A10. Add a passkey
+
+Full description: [UC-A10](uc-a10-add-passkey.md).
+
+A signed-in user registers a passkey from their device or password manager, confirmed with a fingerprint, face or PIN. AREA keeps only its public key. Up to 10 per account; a passkey can be removed. Web only. Traces to [F-04](../../requirements/coverage.md#f-04).
+
+### UC-A11. Sign in with a passkey
+
+Full description: [UC-A11](uc-a11-sign-in-passkey.md).
+
+The visitor picks a passkey saved for AREA and confirms on their device. The server checks the signature with the stored public key, and opens a session with the same rules as a password sign-in. Traces to [F-04](../../requirements/coverage.md#f-04).
 
 ## Services
 
@@ -381,3 +395,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-07 | UC-W9: published data is neither shown nor kept in run records. | Jean-Marc |
 | 2026-12-07 | Templates and imports open in the builder, and nothing is stored before saving. New UC-T5: users create their own templates. | Jean-Marc |
 | 2026-12-07 | UC-X1: webhooks first; polling triggers have a poll times setting (ADR 0017). | Jean-Marc |
+| 2026-12-07 | New UC-A10 and UC-A11: passkeys. UC-A3 gets precise lockout rules. | Jean-Marc |

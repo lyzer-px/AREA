@@ -16,6 +16,8 @@ erDiagram
    USERS ||--o| GOOGLE_IDENTITIES : "signs in with"
    USERS ||--o{ SESSIONS : "opens"
    USERS ||--o{ ACCOUNT_TOKENS : "receives"
+   USERS ||--o{ PASSKEYS : "signs in with"
+   USERS |o--o{ PASSKEY_CHALLENGES : "is asked"
    USERS ||--o{ SUBSCRIPTIONS : "connects"
    SERVICES ||--o{ SUBSCRIPTIONS : "is connected through"
    USERS ||--o{ WORKFLOWS : "owns"
@@ -66,6 +68,29 @@ erDiagram
       timestamptz created_at
       timestamptz expires_at
       timestamptz used_at
+   }
+   PASSKEYS {
+      uuid id PK
+      uuid user_id FK
+      bytea credential_id UK
+      bytea public_key
+      bigint sign_count
+      varchar name
+      timestamptz created_at
+      timestamptz last_used_at
+   }
+   PASSKEY_CHALLENGES {
+      uuid id PK
+      uuid user_id FK "null: sign-in"
+      varchar purpose
+      bytea challenge UK
+      timestamptz expires_at
+   }
+   SIGN_IN_LOCKS {
+      varchar identifier PK "username typed"
+      smallint failed_count
+      timestamptz window_started_at
+      timestamptz locked_until
    }
    SERVICES {
       varchar id PK "fixed key, e.g. github"
@@ -179,6 +204,8 @@ erDiagram
 | Relationship | Reads as |
 |---|---|
 | USERS – GOOGLE_IDENTITIES | A user has zero or one Google identity; an identity belongs to exactly one user ([RG6](business-rules.md#rg6)) |
+| USERS – PASSKEYS | A user has zero to 10 passkeys; a passkey belongs to exactly one user ([RG37](business-rules.md#rg37)) |
+| SIGN_IN_LOCKS | No relationship: a lock is kept per username typed, even one no account has ([RG40](business-rules.md#rg40)) |
 | USERS – SUBSCRIPTIONS – SERVICES | A user connects zero or more services, at most once each ([RG14](business-rules.md#rg14)) |
 | WORKFLOWS – TRIGGER_STATES | A workflow has zero or one trigger state: none until its trigger first runs |
 | USERS – TEMPLATES | A template has zero or one owner: none for a predefined template ([RG30](business-rules.md#rg30)) |
@@ -192,3 +219,4 @@ erDiagram
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
+| 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |

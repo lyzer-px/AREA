@@ -16,15 +16,15 @@ A requirement that [constraints](constraints.md) already states appears here by 
 | Constraint | Covered in |
 | --- | --- |
 | [B2](constraints.md#b2), [B3](constraints.md#b3) | [interfaces](../architecture/interfaces.md#http-routes-mvp), [ADR 0005](../decisions/0005-gin-http-framework.md) |
-| [B4](constraints.md#b4) | [flows](../architecture/flows.md#confirming-an-account), [persistence](../architecture/persistence.md#tables) |
-| [B5](constraints.md#b5) | [flows](../architecture/flows.md#signing-in), [persistence](../architecture/persistence.md#tables) |
-| [B6](constraints.md#b6), [D1](constraints.md#d1) | [flows](../architecture/flows.md#subscribing-to-a-service), [persistence](../architecture/persistence.md#tables), [workflow-engine](../architecture/workflow-engine.md#access) |
-| [B7](constraints.md#b7), [B8](constraints.md#b8), [D3](constraints.md#d3) | [flows](../architecture/flows.md#running-a-workflow), [persistence](../architecture/persistence.md#tables) |
+| [B4](constraints.md#b4) | [flows](../architecture/flows.md#confirming-an-account), [USERS](../architecture/data-model/data-dictionary.md#users), [ACCOUNT_TOKENS](../architecture/data-model/data-dictionary.md#account_tokens) |
+| [B5](constraints.md#b5) | [flows](../architecture/flows.md#signing-in), [GOOGLE_IDENTITIES](../architecture/data-model/data-dictionary.md#google_identities) |
+| [B6](constraints.md#b6), [D1](constraints.md#d1) | [flows](../architecture/flows.md#subscribing-to-a-service), [SUBSCRIPTIONS](../architecture/data-model/data-dictionary.md#subscriptions), [workflow-engine](../architecture/workflow-engine.md#access) |
+| [B7](constraints.md#b7), [B8](constraints.md#b8), [D3](constraints.md#d3) | [flows](../architecture/flows.md#running-a-workflow), [TRIGGER_STATES](../architecture/data-model/data-dictionary.md#trigger_states), [PROCESSED_EVENTS](../architecture/data-model/data-dictionary.md#processed_events) |
 | [B9](constraints.md#b9) | [overview](../architecture/overview.md#glossary), [workflow-engine](../architecture/workflow-engine.md#workflow-model) |
 | [B10](constraints.md#b10) | [flows](../architecture/flows.md#saving-a-workflow), [workflow-engine](../architecture/workflow-engine.md#errors) |
 | [B13](constraints.md#b13) | [interfaces](../architecture/interfaces.md#service-discovery) |
 | [B14](constraints.md#b14) | [HOWTOCONTRIBUTE.md](../../HOWTOCONTRIBUTE.md) |
-| [D5](constraints.md#d5) | [persistence](../architecture/persistence.md) |
+| [D5](constraints.md#d5) | [data model](../architecture/data-model/README.md) |
 | [W3](constraints.md#w3), [W4](constraints.md#w4), [MO4](constraints.md#mo4) | [overview](../architecture/overview.md#clients). The audit is [roadmap](../planning/roadmap.md) [D3](../planning/roadmap.md#task-d3) |
 | [MO1](constraints.md#mo1) | [ADR 0006](../decisions/0006-flutter-mobile-client.md), [ADR 0007](../decisions/0007-github-actions-ci.md) |
 | [MO3](constraints.md#mo3) | [flows](../architecture/flows.md#screens) |
@@ -38,7 +38,7 @@ A requirement that [constraints](constraints.md) already states appears here by 
 
 | ID | Level | Requirement | Covered in |
 | --- | --- | --- | --- |
-| <a id="f-04"></a>F-04 | MUST | Sign in with a passkey | [flows](../architecture/flows.md#signing-in), [persistence](../architecture/persistence.md#tables) |
+| <a id="f-04"></a>F-04 | MUST | Sign in with a passkey | [UC-A10](../architecture/use-cases/uc-a10-add-passkey.md), [UC-A11](../architecture/use-cases/uc-a11-sign-in-passkey.md), [PASSKEYS](../architecture/data-model/data-dictionary.md#passkeys) |
 | <a id="f-06"></a>F-06 | MUST | Each service exposes Actions and REActions | [interfaces](../architecture/interfaces.md#service-adapter), [services](../services/README.md) |
 | <a id="f-08"></a>F-08 | MUST | Incomplete workflows are drafts that cannot run | [flows](../architecture/flows.md#saving-a-workflow), [workflow-engine](../architecture/workflow-engine.md#errors) |
 | <a id="f-09"></a>F-09 | MUST | Stop a run on failure and show a warning in the app | [flows](../architecture/flows.md#running-a-workflow), [workflow-engine](../architecture/workflow-engine.md#run-outcomes) |

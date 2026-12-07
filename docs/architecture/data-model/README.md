@@ -18,7 +18,7 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | Section | Page | Content |
 |---|---|---|
 | 4.1 | [Data dictionary](data-dictionary.md) | Every attribute of every entity: type, meaning, nullability |
-| 4.2 | [Business rules](business-rules.md) | The rules (règles de gestion) the data must follow, RG1 to RG36 |
+| 4.2 | [Business rules](business-rules.md) | The rules (règles de gestion) the data must follow, RG1 to RG41 |
 | 4.3 | [MCD](mcd.md) | Modèle conceptuel de données: entities and relationships |
 | 4.4 | [MLD](mld.md) | Modèle logique de données: tables, keys and constraints |
 
@@ -33,6 +33,7 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | Names | Tables in capitals and plural in these pages (`USERS`); in SQL, the same names in lower case (`users`) |
 | Secrets | Passwords are hashed with Argon2id. Session and link tokens are stored as SHA-256 hashes. Service tokens are encrypted with AES-256-GCM, with a key kept outside the database |
 | Enumerations | Stored as short text with a `CHECK` constraint listing the allowed values |
+| Migrations | SQL files in `server/migrations/`, applied in order. Each table of the [MLD](mld.md) is created by a migration |
 | Workflows | One JSON document per workflow ([ADR 0003](../../decisions/0003-one-json-document-per-workflow.md)), shaped as nodes and connections ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)) |
 
 ## Not stored in the database
@@ -42,7 +43,6 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | The catalogue: Actions, REActions, their fields and published keys | Server code | Defined with each service's code, the same on every installation ([UC-S1](../use-cases/uc-s1-browse-catalogue.md#identifiers)). Only the services' enabled state is stored ([SERVICES](data-dictionary.md#services)) |
 | The mobile app's server address | The phone | [UC-A8](../use-cases/uc-a8-set-server-address.md): the server takes no part |
 | The language of a visitor | The device | Stored in the account only once the user signs in ([UC-A7](../use-cases/uc-a7-choose-language.md)) |
-| Failed sign-in counters | Server memory | Only used to slow down repeated attempts for a while ([UC-A3](../use-cases/uc-a3-sign-in-local.md), 2b) |
 | Run progress events | Server memory, for five minutes | [ADR 0009](../../decisions/0009-run-progress-events.md). The outcome is kept in the run record |
 | The data published by nodes | Passed from node to node during a run, then dropped | [UC-X2](../use-cases/uc-x2-run-workflow.md), [UC-W9](../use-cases/uc-w9-view-run.md) |
 
@@ -57,3 +57,4 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
+| 2026-12-07 | Passkeys and sign-in locks are stored; failed sign-in counters move from memory to the database. Migrations convention added. From the former persistence page. | Jean-Marc |

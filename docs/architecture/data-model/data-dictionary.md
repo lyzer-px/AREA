@@ -60,6 +60,40 @@ Single-use links sent by email: account confirmation and password reset.
 | expires_at | TIMESTAMPTZ | 24 hours after `created_at` for `confirm_email`, 1 hour for `reset_password` ([RG12](business-rules.md#rg12)) | No |
 | used_at | TIMESTAMPTZ | When the link was used. Null while unused ([RG13](business-rules.md#rg13)) | Yes |
 
+<a id="passkeys"></a>**PASSKEYS**
+
+| Attribute | Type | Description | Nullable |
+|---|---|---|---|
+| id | UUID (PK) | Unique identifier | No |
+| user_id | UUID (FK → USERS) | Account the passkey signs in to. Up to 10 per account ([RG37](business-rules.md#rg37)) | No |
+| credential_id | BYTEA | The passkey's id, chosen by the device, unique ([RG37](business-rules.md#rg37)) | No |
+| public_key | BYTEA | The passkey's public key, used to check signatures. The private key is never sent to AREA | No |
+| sign_count | BIGINT | Last sign counter received ([RG38](business-rules.md#rg38)) | No |
+| name | VARCHAR(50) | Name given by the user, such as `Laptop` | No |
+| created_at | TIMESTAMPTZ | When the passkey was added ([UC-A10](../use-cases/uc-a10-add-passkey.md)) | No |
+| last_used_at | TIMESTAMPTZ | Last sign-in with it ([UC-A11](../use-cases/uc-a11-sign-in-passkey.md)) | Yes: null until first used |
+
+<a id="passkey_challenges"></a>**PASSKEY_CHALLENGES**
+
+| Attribute | Type | Description | Nullable |
+|---|---|---|---|
+| id | UUID (PK) | Unique identifier | No |
+| user_id | UUID (FK → USERS) | The user adding a passkey | Yes: null for a sign-in, where the user is not known yet |
+| purpose | VARCHAR(10) | `register` or `sign_in` | No |
+| challenge | BYTEA | Random value the device must sign, unique | No |
+| expires_at | TIMESTAMPTZ | 5 minutes after creation ([RG39](business-rules.md#rg39)) | No |
+
+<a id="sign_in_locks"></a>**SIGN_IN_LOCKS**
+
+Failed password sign-ins, counted per username typed, whether an account has it or not ([RG40](business-rules.md#rg40)).
+
+| Attribute | Type | Description | Nullable |
+|---|---|---|---|
+| identifier | VARCHAR(30) (PK) | The username typed, in lower case | No |
+| failed_count | SMALLINT | Failed attempts in the current window | No |
+| window_started_at | TIMESTAMPTZ | First failure of the current 15-minute window | No |
+| locked_until | TIMESTAMPTZ | End of the lock | Yes: null while not locked |
+
 ## Services
 
 <a id="services"></a>**SERVICES**
@@ -223,3 +257,4 @@ Entries are never changed or deleted ([RG35](business-rules.md#rg35)). They copy
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
+| 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |

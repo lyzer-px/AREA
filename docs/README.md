@@ -9,7 +9,7 @@ Read in this order if you are new to the project:
 1. [Architecture overview](architecture/overview.md): goals, layers, components, and dependency rules.
 2. [Requirements](requirements/README.md): what AREA must do, what limits our choices, and where each requirement is covered.
 3. [Flows](architecture/flows.md): how a workflow is saved and run, and what happens when access is revoked.
-4. [Persistence](architecture/persistence.md): the database tables.
+4. [Data model](architecture/data-model/README.md): the data dictionary, business rules, MCD and MLD.
 5. [Decisions](decisions/): why things are the way they are.
 
 ## Contents
@@ -26,7 +26,6 @@ Read in this order if you are new to the project:
 | [architecture/flows.md](architecture/flows.md) | Saving a workflow, running it, revoked access |
 | [architecture/workflow-engine.md](architecture/workflow-engine.md) | Workflow model, run outcomes and procedure, data between nodes, triggers, and open points |
 | [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
-| [architecture/persistence.md](architecture/persistence.md) | Database tables and their purpose |
 | [decisions/](decisions/) | Architecture decision records |
 | [selection/README.md](selection/README.md) | How technologies are chosen: criteria, studies (with their spikes and benchmarks) and scoring, with the status of each layer |
 | [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |

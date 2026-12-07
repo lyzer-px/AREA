@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-04 |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -59,7 +59,7 @@
 | Step | When | What happens |
 |---|---|---|
 | 2a | The username is unknown, or the password is wrong | The same message for both: "Wrong username or password". No session is opened. |
-| 2b | Too many failed attempts | Further attempts for that account or address are slowed down for a while. |
+| 2b | Too many failed attempts | Password sign-in for that username is locked for a while ([lockout rules](#lockout-rules)). The message says "Too many attempts, try again in 15 minutes". No session is opened. |
 | 3a | The account is not confirmed | No session is opened. The message offers a new confirmation email ([UC-A2](uc-a2-confirm-account.md)). |
 | 3b | The account is disabled or banned | No session is opened, and the message says the account is not available. |
 
@@ -72,7 +72,20 @@
 | Ended early by | Signing out ([UC-A5](uc-a5-sign-out.md)), a password change ([UC-A6](uc-a6-reset-password.md)), or an admin disabling or banning the account ([UC-M2](uc-m2-disable-ban-user.md)) |
 | Storage | The server keeps a hash of the token, never the token itself |
 
-The same rules apply to sessions opened with Google ([UC-A4](uc-a4-sign-in-google.md)).
+The same rules apply to sessions opened with Google ([UC-A4](uc-a4-sign-in-google.md)) and with a passkey ([UC-A11](uc-a11-sign-in-passkey.md)).
+
+## Lockout rules
+
+| Rule | Value |
+|---|---|
+| Limit | **5** failed attempts within **15 minutes** for the same username |
+| Lock | Password sign-in for that username is refused for **15 minutes**, even with the right password |
+| Unknown usernames | Counted and locked the same way, so the lock does not reveal whether an account exists |
+| Reset of the count | A successful sign-in, and a password reset ([UC-A6](uc-a6-reset-password.md)) |
+| Other ways to sign in | Not locked: the owner can still sign in with Google ([UC-A4](uc-a4-sign-in-google.md)) or a passkey ([UC-A11](uc-a11-sign-in-passkey.md)), or reset their password |
+| Storage | In the database, so a restart does not clear a lock |
+
+Someone can lock another person's password sign-in on purpose by failing 5 times. The lock is short and leaves the other ways open, so this costs the owner little.
 
 ## Changelog
 
@@ -84,3 +97,4 @@ The same rules apply to sessions opened with Google ([UC-A4](uc-a4-sign-in-googl
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-04 | Validated. Sessions last 7 days from sign-in, with no extension. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | Lockout: 5 failed attempts in 15 minutes lock password sign-in for that username for 15 minutes, from the former persistence page. Passkey sessions follow the same rules. | Jean-Marc |

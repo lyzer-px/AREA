@@ -28,6 +28,14 @@ The rules the stored data must follow. Each rule links to the use case or decisi
 - <a id="rg12"></a>**RG12** — A confirmation link is valid 24 hours; a reset link, 1 hour ([UC-A2](../use-cases/uc-a2-confirm-account.md), [UC-A6](../use-cases/uc-a6-reset-password.md)).
 - <a id="rg13"></a>**RG13** — A confirmation or reset link can be used once. Using it sets `used_at`.
 
+## Passkeys and lockout
+
+- <a id="rg37"></a>**RG37** — A passkey belongs to one account, and an account has at most 10 passkeys. Only its public key is stored ([UC-A10](../use-cases/uc-a10-add-passkey.md#passkey-rules)).
+- <a id="rg38"></a>**RG38** — A passkey sign-in is refused when the sign counter did not increase while both the stored and the received values are above zero ([UC-A11](../use-cases/uc-a11-sign-in-passkey.md), 5c).
+- <a id="rg39"></a>**RG39** — A passkey challenge is single-use and valid 5 minutes.
+- <a id="rg40"></a>**RG40** — 5 failed password sign-ins within 15 minutes for the same username lock password sign-in for that username for 15 minutes, whether an account has it or not ([UC-A3](../use-cases/uc-a3-sign-in-local.md#lockout-rules)).
+- <a id="rg41"></a>**RG41** — A successful password sign-in and a password reset clear the count and the lock of that username. Google and passkey sign-ins are never locked.
+
 ## Services
 
 - <a id="rg14"></a>**RG14** — A user has at most one connection per service ([UC-S2](../use-cases/uc-s2-connect-service.md), 1a).
@@ -71,3 +79,4 @@ The rules the stored data must follow. Each rule links to the use case or decisi
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
+| 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |

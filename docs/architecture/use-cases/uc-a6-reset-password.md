@@ -67,7 +67,7 @@ After the new password:
 4. The client shows the same message whether or not an account matched.
 5. The visitor opens the link, which opens the web client.
 6. They choose a new password.
-7. The server checks the token, sets the new password, invalidates the token, and ends every open session of the account.
+7. The server checks the token, sets the new password, invalidates the token, ends every open session of the account, and clears any sign-in lock ([UC-A3](uc-a3-sign-in-local.md#lockout-rules)). Passkeys are kept.
 8. The visitor can sign in with the new password ([UC-A3](uc-a3-sign-in-local.md)).
 
 ## Alternative flows
@@ -92,3 +92,4 @@ After the new password:
 | 2026-12-05 | Validated. A reset link is valid for 1 hour. An account that only signs in with Google gets an email pointing to Google sign-in instead of a link. | Jean-Marc |
 | 2026-12-05 | An account that only signs in with Google gets a reset link too: it is how such an account adds a password. | Jean-Marc |
 | 2026-12-07 | The reset email also reminds the username, which serves as "Forgot username". | Jean-Marc |
+| 2026-12-07 | A reset clears the sign-in lock, and keeps the passkeys. | Jean-Marc |
