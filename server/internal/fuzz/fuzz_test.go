@@ -138,7 +138,7 @@ func TestRemote(t *testing.T) {
 		}
 		if r.URL.Path == "/drop" {
 			conn, _, _ := w.(http.Hijacker).Hijack()
-			conn.Close()
+			_ = conn.Close()
 			return
 		}
 		gotType = r.Header.Get("Content-Type")

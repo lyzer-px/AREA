@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"database/sql"
+	"errors"
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" driver
 	"github.com/pressly/goose/v3"
@@ -30,12 +31,12 @@ func migration(use, short string, run func(*sql.DB, string, ...goose.OptionsFunc
 		Use:   use,
 		Short: short,
 		Args:  cobra.NoArgs,
-		RunE: func(*cobra.Command, []string) error {
+		RunE: func(*cobra.Command, []string) (err error) {
 			db, err := sql.Open("pgx", cfg.DatabaseURL)
 			if err != nil {
 				return err
 			}
-			defer db.Close()
+			defer func() { err = errors.Join(err, db.Close()) }()
 
 			goose.SetBaseFS(migrations.FS)
 			if err := goose.SetDialect("postgres"); err != nil {
