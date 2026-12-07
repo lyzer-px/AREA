@@ -56,9 +56,18 @@ Same answer when the email is already used (alternative 4b):
 |---|---|---|
 | 4a | The username is already taken | The form says so and asks for another one. Nothing is created. |
 | 4b | The email already belongs to an account | The client shows the same message as in step 6, so nobody can test which emails have an account. The email sent to that address says an account already exists, and links to sign-in and password reset. Nothing is created. |
-| 4c | A field is invalid, or the password breaks the [password rules](#password-rules) | Each wrong field is marked with the reason, for example "At least 12 characters". Nothing is created. |
+| 4c | A field is invalid, the username breaks the [username rules](#username-rules), or the password breaks the [password rules](#password-rules) | Each wrong field is marked with the reason, for example "At least 12 characters". Nothing is created. |
 | 4d | The email belongs to a banned account ([UC-M2](uc-m2-disable-ban-user.md#disable-and-ban-rules)) | The client shows the same message as in step 6. No email is sent, and nothing is created. |
 | 5a | The email cannot be sent | The account is still created. The visitor can ask for a new confirmation email ([UC-A2](uc-a2-confirm-account.md), alternative 3a). |
+
+## Username rules
+
+| Rule | Value |
+|---|---|
+| Length | 3 to 30 characters |
+| Characters | Letters `a` to `z` and `A` to `Z`, digits, `_`, `.` and `-` |
+| Uniqueness | Unique without regard to case: `JMK` and `jmk` cannot both exist |
+| Display | Shown as typed; compared in lower case |
 
 ## Password rules
 
@@ -87,3 +96,4 @@ The same rules apply to every new password: at registration, and at reset ([UC-A
 | 2026-12-04 | The confirmation link is valid for 24 hours, as set in UC-A2. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | A banned email cannot register again; the screen does not reveal it (4d). | Jean-Marc |
+| 2026-12-07 | Username rules: 3 to 30 characters, letters, digits, `_`, `.` and `-`, unique without regard to case. | Jean-Marc |

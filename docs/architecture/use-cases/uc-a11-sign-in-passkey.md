@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
@@ -87,3 +87,4 @@ The same as [UC-A3](uc-a3-sign-in-local.md):
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, from the passkey rules of the former persistence page. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |

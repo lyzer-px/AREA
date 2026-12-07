@@ -34,7 +34,7 @@ flowchart LR
     G(["Identity provider"])
 
     subgraph AREA
-        ACC["Account<br/>UC-A1 to UC-A11"]
+        ACC["Account<br/>UC-A1 to UC-A12"]
         SRV["Services<br/>UC-S1 to UC-S4"]
         WF["Workflows<br/>UC-W1 to UC-W10"]
         TPL["Templates<br/>UC-T1 to UC-T5"]
@@ -68,6 +68,7 @@ An admin is also a user and can do everything a user can.
 | [UC-A9](uc-a9-link-google.md) | Link Google to an existing account | User | Web |
 | [UC-A10](uc-a10-add-passkey.md) | Add a passkey | User | Web |
 | [UC-A11](uc-a11-sign-in-passkey.md) | Sign in with a passkey | Visitor | Web |
+| [UC-A12](uc-a12-delete-account.md) | Delete my account | User | Web, mobile |
 | [UC-S1](uc-s1-browse-catalogue.md) | Browse the catalogue | User | Web, mobile |
 | [UC-S2](uc-s2-connect-service.md) | Connect a service | User | Web |
 | [UC-S3](uc-s3-disconnect-service.md) | Disconnect a service | User | Web |
@@ -165,6 +166,12 @@ A signed-in user registers a passkey from their device or password manager, conf
 Full description: [UC-A11](uc-a11-sign-in-passkey.md).
 
 The visitor picks a passkey saved for AREA and confirms on their device. The server checks the signature with the stored public key, and opens a session with the same rules as a password sign-in. Traces to [F-04](../../requirements/coverage.md#f-04).
+
+### UC-A12. Delete my account
+
+Full description: [UC-A12](uc-a12-delete-account.md).
+
+The user confirms with their password, Google or a passkey. The server revokes the service tokens, then deletes the account and everything it owns, at once and for good. Only the audit entries remain, with their copied names. The last admin cannot delete their account. Traces to [D1](../../requirements/constraints.md#d1).
 
 ## Services
 
@@ -396,3 +403,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-07 | Templates and imports open in the builder, and nothing is stored before saving. New UC-T5: users create their own templates. | Jean-Marc |
 | 2026-12-07 | UC-X1: webhooks first; polling triggers have a poll times setting (ADR 0017). | Jean-Marc |
 | 2026-12-07 | New UC-A10 and UC-A11: passkeys. UC-A3 gets precise lockout rules. | Jean-Marc |
+| 2026-12-07 | New UC-A12: delete my account. UC-A8, UC-A10, UC-A11 and UC-T4 validated: every use case is validated. | Jean-Marc |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Chapter** | [4. Data model](README.md) |
@@ -220,3 +220,4 @@ erDiagram
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |

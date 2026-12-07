@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Chapter** | [4. Data model](README.md) |
@@ -19,6 +19,7 @@ USERS(id, username, email, password_hash, role, state, confirmed_at, language, c
   CHECK: state IN ('active', 'disabled', 'banned')
   CHECK: language IN ('en', 'fr')
   CHECK: char_length(username) BETWEEN 3 AND 30
+  CHECK: username ~ '^[A-Za-z0-9_.-]+$'
 
 GOOGLE_IDENTITIES(id, #user_id, subject, email, linked_at)
   PK: id
@@ -154,6 +155,7 @@ Besides the primary and unique keys:
 | SUBSCRIPTIONS | `watch_expires_at` | The daily renewal of push watches ([ADR 0004](../../decisions/0004-webhooks-for-event-detection.md)) |
 | RUNS | `(workflow_id, started_at)` | The run history of a workflow ([UC-W8](../use-cases/uc-w8-run-history.md)) |
 | RUNS | `finished_at` | The daily deletion after 15 days ([RG28](business-rules.md#rg28)) |
+| PROCESSED_EVENTS | `processed_at` | The daily deletion after 15 days ([RG25](business-rules.md#rg25)) |
 | NOTICES | `(user_id, seen_at)` | The unseen notices at sign-in ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) |
 | SESSIONS, ACCOUNT_TOKENS, PASSKEY_CHALLENGES | `expires_at` | Deleting expired rows |
 | PASSKEYS | `user_id` | The user's list of passkeys ([UC-A10](../use-cases/uc-a10-add-passkey.md)) |
@@ -166,3 +168,4 @@ Besides the primary and unique keys:
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
+| 2026-12-07 | Validated. Username characters checked; index for deleting processed events. | Jean-Marc |

@@ -18,9 +18,9 @@ The architecture is being rewritten, one chapter at a time, starting from the us
 | # | Chapter | Content | Status |
 |---|---|---|---|
 | 1 | Overview | Goals, glossary, layers and components | To be rewritten. The current version is [overview.md](overview.md) |
-| 2 | [Use cases](use-cases/README.md) | Actors, and one page per use case with its flow, inputs and outputs, with n8n as the reference product | 36 of 40 validated |
+| 2 | [Use cases](use-cases/README.md) | Actors, and one page per use case with its flow, inputs and outputs, with n8n as the reference product | Validated: 41 use cases |
 | 3 | Flows | Sequence diagrams of the main use cases across the modules | To be rewritten. The current version is [flows.md](flows.md) |
-| 4 | [Data model](data-model/README.md) | MERISE: data dictionary, business rules, MCD and MLD | Draft |
+| 4 | [Data model](data-model/README.md) | MERISE: data dictionary, business rules, MCD and MLD | Validated |
 | 5 | Module architecture | The server's modules, what each one owns, and the interfaces between them, including the one every service module implements | Not started. Replaces [interfaces.md](interfaces.md) and [workflow-engine.md](workflow-engine.md) |
 | 6 | Class diagrams | The main types of each module | Not started |
 
@@ -46,3 +46,4 @@ These pages were written before the use cases. They are kept until the chapter t
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version: chapters, reading order, and the pages to be replaced. | Jean-Marc |
+| 2026-12-07 | All use cases and the data model validated. | Jean-Marc |

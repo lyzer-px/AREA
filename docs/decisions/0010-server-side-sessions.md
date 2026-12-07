@@ -1,6 +1,6 @@
 # ADR 0010: Server-side sessions
 
-- **Status:** accepted
+- **Status:** accepted. The session lifetime is superseded by [ADR 0018](0018-sessions-last-seven-days.md).
 - **Date:** 2026-11-30
 
 ## Context
@@ -11,7 +11,7 @@ A password reset must end the user's sessions ([flows](../architecture/flows.md#
 
 - Each sign-in creates a session with a random 256-bit token. The server stores only the SHA-256 hash of the token, in the `sessions` table.
 - The web client keeps the token in an httpOnly, Secure, SameSite cookie. The mobile app keeps it in platform secure storage and sends it as a bearer token.
-- A session expires 30 days after its last use. `POST /logout` deletes it.
+- ~~A session expires 30 days after its last use.~~ Superseded by [ADR 0018](0018-sessions-last-seven-days.md): a session lasts 7 days from sign-in. `POST /logout` deletes it.
 - A password reset deletes every session of the user.
 
 ## Alternatives considered

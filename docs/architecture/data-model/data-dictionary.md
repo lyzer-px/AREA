@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Chapter** | [4. Data model](README.md) |
@@ -16,7 +16,7 @@ All attributes across all entities, their type, meaning, and nullability. Entiti
 | Attribute | Type | Description | Nullable |
 |---|---|---|---|
 | id | UUID (PK) | Unique identifier | No |
-| username | VARCHAR(30) | Sign-in and display name, unique without regard to case ([RG1](business-rules.md#rg1)). Generated from the email for accounts created with Google ([RG5](business-rules.md#rg5)) | No |
+| username | VARCHAR(30) | Sign-in and display name, unique without regard to case ([RG1](business-rules.md#rg1), [UC-A1](../use-cases/uc-a1-register.md#username-rules)). Generated from the email for accounts created with Google ([RG5](business-rules.md#rg5)) | No |
 | email | VARCHAR(254) | Email address, unique without regard to case ([RG2](business-rules.md#rg2)) | No |
 | password_hash | VARCHAR(255) | Argon2id hash ([RG3](business-rules.md#rg3)). Never returned, never logged | Yes: null for an account that only signs in with Google ([RG5](business-rules.md#rg5)) |
 | role | VARCHAR(10) | `user` or `admin` | No |
@@ -163,7 +163,7 @@ What a workflow's trigger remembers between two events. Dropped when the trigger
 |---|---|---|---|
 | workflow_id | UUID (PK, FK → WORKFLOWS) | Workflow the event was handled for | No |
 | event_id | VARCHAR(255) (PK) | The event's identifier at the service, such as GitHub's delivery id ([RG25](business-rules.md#rg25)) | No |
-| processed_at | TIMESTAMPTZ | When the event started a run | No |
+| processed_at | TIMESTAMPTZ | When the event started a run. The row is deleted 15 days later ([RG25](business-rules.md#rg25)) | No |
 
 <a id="templates"></a>**TEMPLATES**
 
@@ -258,3 +258,4 @@ Entries are never changed or deleted ([RG35](business-rules.md#rg35)). They copy
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
+| 2026-12-07 | Validated. Processed events are kept 15 days. | Jean-Marc |

@@ -67,7 +67,7 @@
 
 | Rule | Value |
 |---|---|
-| Lifetime | 7 days from sign-in, the same for web and mobile |
+| Lifetime | 7 days from sign-in, the same for web and mobile ([ADR 0018](../../decisions/0018-sessions-last-seven-days.md)) |
 | Extension | None: activity does not extend a session. After 7 days, the user signs in again |
 | Ended early by | Signing out ([UC-A5](uc-a5-sign-out.md)), a password change ([UC-A6](uc-a6-reset-password.md)), or an admin disabling or banning the account ([UC-M2](uc-m2-disable-ban-user.md)) |
 | Storage | The server keeps a hash of the token, never the token itself |
@@ -98,3 +98,4 @@ Someone can lock another person's password sign-in on purpose by failing 5 times
 | 2026-12-04 | Validated. Sessions last 7 days from sign-in, with no extension. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | Lockout: 5 failed attempts in 15 minutes lock password sign-in for that username for 15 minutes, from the former persistence page. Passkey sessions follow the same rules. | Jean-Marc |
+| 2026-12-07 | Session lifetime recorded in ADR 0018. | Jean-Marc |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Sources** | [use cases](../use-cases/README.md), [decisions](../../decisions/) |
@@ -18,7 +18,7 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | Section | Page | Content |
 |---|---|---|
 | 4.1 | [Data dictionary](data-dictionary.md) | Every attribute of every entity: type, meaning, nullability |
-| 4.2 | [Business rules](business-rules.md) | The rules (règles de gestion) the data must follow, RG1 to RG41 |
+| 4.2 | [Business rules](business-rules.md) | The rules (règles de gestion) the data must follow, RG1 to RG43 |
 | 4.3 | [MCD](mcd.md) | Modèle conceptuel de données: entities and relationships |
 | 4.4 | [MLD](mld.md) | Modèle logique de données: tables, keys and constraints |
 
@@ -46,11 +46,14 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | Run progress events | Server memory, for five minutes | [ADR 0009](../../decisions/0009-run-progress-events.md). The outcome is kept in the run record |
 | The data published by nodes | Passed from node to node during a run, then dropped | [UC-X2](../use-cases/uc-x2-run-workflow.md), [UC-W9](../use-cases/uc-w9-view-run.md) |
 
-## Open questions
+## Decisions taken
 
-- **Session lifetime.** [ADR 0010](../../decisions/0010-server-side-sessions.md) says a session expires 30 days after its last use. [UC-A3](../use-cases/uc-a3-sign-in-local.md#session-rules) was validated later with 7 days from sign-in and no extension. This model follows UC-A3; ADR 0010 needs a new ADR that supersedes it on that point.
-- **Username format.** No use case fixes it. This model proposes 3 to 30 characters, letters, digits, `_`, `.` and `-`, unique without regard to case ([RG1](business-rules.md#rg1)).
-- **Deleting an account.** Several rules say what happens to data "when the account is deleted", but no use case deletes an account yet. The keys of the [MLD](mld.md) are ready for it.
+| Question | Decision |
+|---|---|
+| Session lifetime | 7 days from sign-in, no extension ([ADR 0018](../../decisions/0018-sessions-last-seven-days.md), superseding that part of [ADR 0010](../../decisions/0010-server-side-sessions.md)) |
+| Username format | 3 to 30 characters, letters, digits, `_`, `.` and `-`, unique without regard to case ([UC-A1](../use-cases/uc-a1-register.md#username-rules)) |
+| Deleting an account | [UC-A12](../use-cases/uc-a12-delete-account.md), with [RG42](business-rules.md#rg42) and [RG43](business-rules.md#rg43) |
+| Processed events | Kept 15 days ([RG25](business-rules.md#rg25)) |
 
 ## Changelog
 
@@ -58,3 +61,4 @@ Every table and rule comes from a validated use case or an accepted decision, an
 |---|---|---|
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in locks are stored; failed sign-in counters move from memory to the database. Migrations convention added. From the former persistence page. | Jean-Marc |
+| 2026-12-07 | Validated. The open questions are decided: ADR 0018, username rules, UC-A12, processed events kept 15 days. | Jean-Marc |

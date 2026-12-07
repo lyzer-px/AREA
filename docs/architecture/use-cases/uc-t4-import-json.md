@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
@@ -212,7 +212,7 @@ Rejected (alternatives 2a, 3a), nothing is loaded:
 1. The user chooses "Import" and pastes JSON.
 2. The client sends it to the server to be checked. Nothing is stored.
 3. The server checks it as a save would ([UC-W3](uc-w3-save-workflow.md)): JSON in a supported version of the format, known node types, services, Actions and REActions, the [structure rules](uc-w3-save-workflow.md#structure-rules), the key paths and the defaults.
-4. The builder opens, filled with the workflow. It names the services that are not connected, with a way to connect them ([UC-S2](uc-s2-connect-service.md)).
+4. The builder opens, filled with the workflow. The name comes from the JSON, and the user can change it before saving. The builder names the services that are not connected, with a way to connect them ([UC-S2](uc-s2-connect-service.md)).
 5. The user can change it, then saves it ([UC-W3](uc-w3-save-workflow.md)). It is stored disabled.
 
 ## Alternative flows
@@ -236,3 +236,4 @@ Rejected (alternatives 2a, 3a), nothing is loaded:
 | 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-07 | `state` renamed `status`. Unlike a save, an import with errors still creates nothing. | Jean-Marc |
 | 2026-12-07 | The pasted JSON is checked like a save and opens in the builder; invalid JSON is rejected. No checksum. Nothing is stored until the user saves. | Jean-Marc |
+| 2026-12-07 | Validated. The imported workflow keeps its name, which the user can change. | Jean-Marc |

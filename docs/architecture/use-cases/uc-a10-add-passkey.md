@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
@@ -60,6 +60,7 @@ From the browser, after the device created the passkey (WebAuthn):
 5. The server checks the challenge, that it was signed for AREA's domain, and that this passkey is not already registered.
 6. The server stores the passkey: its id, its public key and its sign counter ([passkey rules](#passkey-rules)).
 7. The passkey appears in the user's list, and can be used to sign in ([UC-A11](uc-a11-sign-in-passkey.md)).
+8. The server emails the account's address: "A passkey named Laptop was added to your account", with a link to the list of passkeys.
 
 ## Alternative flows
 
@@ -78,7 +79,7 @@ From the browser, after the device created the passkey (WebAuthn):
 | Stored | The passkey's id, its public key, its sign counter, its name, and when it was added and last used. Never a private key |
 | Challenge | Random, single-use, valid 5 minutes |
 | Clients | Web only for now. A passkey is tied to AREA's domain, and the mobile app can point to any server address ([UC-A8](uc-a8-set-server-address.md)), so the app cannot be tied to one domain |
-| A password reset ([UC-A6](uc-a6-reset-password.md)) | Keeps the passkeys |
+| A password reset ([UC-A6](uc-a6-reset-password.md)) | Keeps the passkeys. This is why step 8 warns the owner of each new passkey: someone who used a session briefly could otherwise add one and keep access after a reset |
 | A ban ([UC-M2](uc-m2-disable-ban-user.md)) | Keeps them, but a banned account cannot sign in |
 
 ## Changelog
@@ -86,3 +87,4 @@ From the browser, after the device created the passkey (WebAuthn):
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version, from the passkey table of the former persistence page. | Jean-Marc |
+| 2026-12-07 | Validated. The owner is emailed when a passkey is added. | Jean-Marc |
