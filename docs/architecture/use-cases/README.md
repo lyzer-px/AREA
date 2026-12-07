@@ -225,7 +225,7 @@ The user deletes a workflow after confirming. It stops running, and its hook sta
 
 Full description: [UC-W8](uc-w8-run-history.md).
 
-The user sees the past runs of a workflow, most recent first, each with its time and outcome (succeeded, failed or stopped). Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
+The user sees the past runs of a workflow, most recent first, each with its time and outcome (succeeded, partial, failed or stopped). Runs are kept 15 days. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W9. View one run
 
@@ -370,3 +370,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-05 | UC-A9: no unlinking in the MVP; an account created with Google gets a username from its email, and adds a password through the reset path. | Jean-Marc |
 | 2026-12-06 | Workflows are written as nodes and connections (ADR 0016); a condition holds one or more tests. | Jean-Marc |
 | 2026-12-07 | A workflow with errors is saved as `invalid` and cannot be enabled, like a draft. | Jean-Marc |
+| 2026-12-07 | UC-W8: run records are kept 15 days. | Jean-Marc |

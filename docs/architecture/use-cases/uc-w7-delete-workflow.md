@@ -60,7 +60,7 @@ A run record is a **snapshot**: it holds a copy of what it needs, taken when the
 
 - Deleting a workflow does not touch its run records. A run in progress (4a) still writes its record.
 - The record never changes after the run ends.
-- The records are deleted with the user's account, and when they reach the retention limit ([UC-W8](uc-w8-run-history.md)).
+- The records are deleted with the user's account, and 15 days after the run ends ([UC-W8](uc-w8-run-history.md#retention)).
 
 ## Changelog
 
@@ -73,3 +73,4 @@ A run record is a **snapshot**: it holds a copy of what it needs, taken when the
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | The run records of a deleted workflow are kept, as snapshots that do not depend on the workflow. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-07 | The retention limit is 15 days (UC-W8). | Jean-Marc |
