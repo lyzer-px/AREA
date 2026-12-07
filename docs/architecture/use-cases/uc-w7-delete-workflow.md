@@ -56,7 +56,7 @@ A run record is a **snapshot**: it holds a copy of what it needs, taken when the
 |---|---|
 | The workflow id and name, copied | To show which workflow it was, once the workflow is gone |
 | The node ids, service ids and REAction ids of each step, copied | To show what each step did, even if the workflow or the catalogue changes |
-| The outcome, times, errors and published data of each step | The trace itself |
+| What triggered the run, and the outcome, times and error of each step | The trace itself. The data published by the nodes is not kept ([UC-X2](uc-x2-run-workflow.md)) |
 
 - Deleting a workflow does not touch its run records. A run in progress (4a) still writes its record.
 - The record never changes after the run ends.
@@ -74,3 +74,4 @@ A run record is a **snapshot**: it holds a copy of what it needs, taken when the
 | 2026-12-07 | The run records of a deleted workflow are kept, as snapshots that do not depend on the workflow. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-07 | The retention limit is 15 days (UC-W8). | Jean-Marc |
+| 2026-12-07 | Run records keep no published data. | Jean-Marc |

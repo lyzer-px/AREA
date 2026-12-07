@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -35,32 +35,38 @@
   "run": {
     "id": "run_301",
     "workflow_id": "wf_7",
+    "workflow_name": "Bug issues to Discord",
+    "triggered_by": "Issue #12 opened",
     "outcome": "failed",
     "started_at": "2026-12-04T10:15:00Z",
     "finished_at": "2026-12-04T10:15:02Z",
     "steps": [
       {
         "node": "issue",
+        "service": "github",
+        "action": "new_issue",
         "outcome": "succeeded",
-        "published": {
-          "title": "Login fails",
-          "labels": [
-            "bug"
-          ],
-          "url": "https://github.com/area-team/area/issues/12"
-        }
+        "started_at": "2026-12-04T10:15:00Z",
+        "finished_at": "2026-12-04T10:15:01Z"
       },
       {
         "node": "notify",
+        "service": "discord",
+        "reaction": "send_message",
         "outcome": "failed",
+        "started_at": "2026-12-04T10:15:01Z",
+        "finished_at": "2026-12-04T10:15:02Z",
         "error": "Discord refused the message: missing access to the channel"
       },
       {
         "node": "is_bug",
+        "type": "condition",
         "outcome": "not_run"
       },
       {
         "node": "mail",
+        "service": "gmail",
+        "reaction": "send_email",
         "outcome": "not_run"
       }
     ]
@@ -71,7 +77,7 @@
 ## Main flow
 
 1. The user opens a run.
-2. The client shows each node in order: whether it ran, its outcome, the data it published, and the error if it failed.
+2. The client shows each node in order: its service and Action or REAction, whether it ran, its outcome, its times, and the error if it failed. The data published by the nodes is **not** shown, and not kept in the run record ([UC-X2](uc-x2-run-workflow.md)).
 3. For the condition, it shows which branch was followed.
 
 ## Alternative flows
@@ -80,10 +86,7 @@
 |---|---|---|
 | 2a | The run is in progress | The view updates live as each node finishes. |
 | 2b | The run was stopped | The view says why, for example a revoked service, and links to the reconnect action ([UC-S4](uc-s4-reconnect-service.md)). |
-
-## Open questions
-
-- Whether published data that may be sensitive, such as an email body, is shown in full.
+| 2c | The run is partial | The failed nodes are marked, and the view shows that the run went on after them ([UC-W1](uc-w1-create-workflow.md#node-settings)). |
 
 ## Changelog
 
@@ -94,3 +97,4 @@
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | Validated. Published data is not shown: only what triggered the run, and each step's outcome, times and error. | Jean-Marc |

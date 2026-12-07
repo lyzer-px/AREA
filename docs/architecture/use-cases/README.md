@@ -231,7 +231,7 @@ The user sees the past runs of a workflow, most recent first, each with its time
 
 Full description: [UC-W9](uc-w9-view-run.md).
 
-The user opens a run and sees each node in order: whether it ran, its outcome, the data it published, and the error if it failed. While the app is open, a run in progress updates live. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
+The user opens a run and sees each node in order: whether it ran, its outcome, and the error if it failed. The data published by the nodes is not shown. While the app is open, a run in progress updates live. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W10. See failures and warnings
 
@@ -371,3 +371,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-06 | Workflows are written as nodes and connections (ADR 0016); a condition holds one or more tests. | Jean-Marc |
 | 2026-12-07 | A workflow with errors is saved as `invalid` and cannot be enabled, like a draft. | Jean-Marc |
 | 2026-12-07 | UC-W8: run records are kept 15 days. | Jean-Marc |
+| 2026-12-07 | UC-W9: published data is neither shown nor kept in run records. | Jean-Marc |

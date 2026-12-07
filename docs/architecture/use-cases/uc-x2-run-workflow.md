@@ -51,6 +51,7 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
     "id": "run_301",
     "workflow_id": "wf_7",
     "workflow_name": "Bug issues to Discord",
+    "triggered_by": "Issue #12 opened",
     "outcome": "failed",
     "started_at": "2026-12-04T10:15:00Z",
     "finished_at": "2026-12-04T10:15:02Z",
@@ -59,14 +60,7 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
         "node": "issue",
         "service": "github",
         "action": "new_issue",
-        "outcome": "succeeded",
-        "published": {
-          "title": "Login fails",
-          "labels": [
-            "bug"
-          ],
-          "url": "https://github.com/area-team/area/issues/12"
-        }
+        "outcome": "succeeded"
       },
       {
         "node": "notify",
@@ -95,7 +89,7 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 
 1. The engine creates a run record.
 2. It checks access to every service the workflow uses, refreshing tokens where needed ([UC-X3](uc-x3-refresh-token.md)).
-3. It follows the connections from the trigger. For each node, it replaces the key paths with values from earlier nodes, performs the REAction, and records the outcome and the published data.
+3. It follows the connections from the trigger. For each node, it replaces the key paths with values from earlier nodes, performs the REAction, and records the outcome. The published data is passed to the next nodes during the run, but not kept in the run record.
 4. At the condition, it evaluates it and follows one branch.
 5. When the last node of the path is done, it marks the run **succeeded**, or **partial** if a node failed and the run went on (3c).
 
@@ -125,3 +119,4 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-06 | Runs follow the connections. Missing values follow the UC-W2 rules. A node with `continue_on_failure` lets the run go on, which ends as partial. | Jean-Marc |
 | 2026-12-07 | The run record copies the workflow name, so it stays readable after the workflow is deleted ([UC-W7](uc-w7-delete-workflow.md#run-records-after-deletion)). | Jean-Marc |
+| 2026-12-07 | The run record keeps what triggered the run, and no published data ([UC-W9](uc-w9-view-run.md)). | Jean-Marc |
