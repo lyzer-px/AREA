@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-05 |
-| **Last updated** | 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Account](README.md#account) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -63,7 +63,7 @@ After the new password:
 
 1. The visitor chooses "Forgot password".
 2. They enter their email address.
-3. If a confirmed account with a password uses it, the server sends a single-use reset link, valid for **1 hour**.
+3. If a confirmed account with a password uses it, the server sends a single-use reset link, valid for **1 hour**. The email also reminds the account's username, so a user who forgot it can sign in again on their own.
 4. The client shows the same message whether or not an account matched.
 5. The visitor opens the link, which opens the web client.
 6. They choose a new password.
@@ -91,3 +91,4 @@ After the new password:
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-05 | Validated. A reset link is valid for 1 hour. An account that only signs in with Google gets an email pointing to Google sign-in instead of a link. | Jean-Marc |
 | 2026-12-05 | An account that only signs in with Google gets a reset link too: it is how such an account adds a password. | Jean-Marc |
+| 2026-12-07 | The reset email also reminds the username, which serves as "Forgot username". | Jean-Marc |
