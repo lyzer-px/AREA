@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
@@ -63,3 +63,4 @@
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | Only a workflow with the status `complete` can be enabled; `draft` and `invalid` are refused. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |
