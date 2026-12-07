@@ -176,7 +176,7 @@ Deleting rows is the one exception: `ON DELETE CASCADE` in the [MLD](../data-mod
 - **Owns** the runs and their steps.
 - **Runs** each event through the workflow's graph, on at most 20 workers for the whole server. Records each step and the outcome, streams progress, and deletes records after 15 days.
 - **Uses** `workflows` to load the graph, `catalog` for each REAction's handler, `connections` for tokens, and `notices` when a run fails, stops or ends partial.
-- The details are in [3.4](class-model.md#triggers-and-runs) and 3.5.
+- The details are in [3.4](class-model.md#triggers-and-runs) and [3.5](runtime-flows.md#from-an-event-to-a-finished-run).
 
 ### `notices`
 
@@ -269,3 +269,4 @@ The audit entries about the user stay: they copied the usernames and have no for
 |---|---|---|
 | 2026-12-07 | First version: ten components, their calls, table ownership, how one component calls another, and account deletion across components. | Jean-Marc |
 | 2026-12-07 | Components are areas across the layer folders: files of each component in each layer; calls wired in `cmd/serve.go`. | Jean-Marc |
+| 2026-12-07 | Links to 3.5 Runtime flows. | Jean-Marc |

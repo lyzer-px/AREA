@@ -19,7 +19,7 @@ The architecture is being rewritten, one chapter at a time, starting from the us
 |---|---|---|---|
 | 1 | [Use cases](use-cases/README.md) | Actors, and one page per use case with its flow, inputs and outputs, with n8n as the reference product | Validated: 41 use cases |
 | 2 | [Data model](data-model/README.md) | MERISE: data dictionary, business rules, MCD and MLD | Validated |
-| 3 | [Backend](backend/README.md) | The developer's guide to the server: principles, glossary, tech stack, project structure, layers, components, class diagrams, services, workflow engine, sequence diagrams, background work, HTTP API, security, deployment, testing | In progress: 3.1 to 3.4 drafted |
+| 3 | [Backend](backend/README.md) | The developer's guide to the server: principles, glossary, tech stack, project structure, layers, components, class diagrams, services, workflow engine, sequence diagrams, background work, HTTP API, security, deployment, testing | In progress: 3.1 to 3.5 drafted |
 | 4 | Frontend | The web and mobile clients, and the generated API client | Not started |
 
 ## Reading order
@@ -47,3 +47,4 @@ These pages were written before the use cases. They are kept until the chapter t
 | 2026-12-07 | All use cases and the data model validated. | Jean-Marc |
 | 2026-12-07 | Chapters reorganised: the backend chapter (4) holds the flows and class diagrams; the data model becomes chapter 3; a frontend chapter (5) is planned. | Jean-Marc |
 | 2026-12-07 | The overview chapter is removed: its server parts moved to the backend chapter (principles, glossary, configuration), the rest is dropped. Chapters renumbered 1 to 4. | Jean-Marc |
+| 2026-12-07 | Backend: 3.5 Runtime flows drafted. | Jean-Marc |

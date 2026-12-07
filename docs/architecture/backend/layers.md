@@ -77,7 +77,7 @@ The `depguard` settings live in `server/.golangci.yml` ([ADR 0007](../../decisio
 
 ## One use case through the layers
 
-[UC-W6](../use-cases/uc-w6-enable-disable-workflow.md), "Enable a workflow", in each layer. Simplified: the real use case also starts watching for the trigger's Action (3.5).
+[UC-W6](../use-cases/uc-w6-enable-disable-workflow.md), "Enable a workflow", in each layer. Simplified: the real use case also starts watching for the trigger's Action ([3.5](runtime-flows.md#enabling-a-workflow)).
 
 **Model** (`models/workflow.go`): the `WORKFLOWS` table of the [MLD](../data-model/mld.md#workflows), as a struct.
 
@@ -267,3 +267,4 @@ flowchart LR
 |---|---|---|
 | 2026-12-07 | First version: the four layers, their rules, an example through each layer, middleware, errors and transactions. | Jean-Marc |
 | 2026-12-07 | Layers follow the folders: entry, interface, business logic, data access, data. Example rewritten with Huma and GORM; errors translated at each layer. | Jean-Marc |
+| 2026-12-07 | Links to 3.5 Runtime flows. | Jean-Marc |

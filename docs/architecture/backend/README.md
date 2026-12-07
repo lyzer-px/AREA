@@ -51,7 +51,7 @@ flowchart LR
 The server has two kinds of entry points:
 
 - **Requests**: a client, a webhook or a callback calls the HTTP API, and the call ends with a response.
-- **Background work**: the server acts on its own, without a client waiting. It detects Actions, runs workflows, refreshes tokens and deletes old records (3.5).
+- **Background work**: the server acts on its own, without a client waiting. It detects Actions, runs workflows, refreshes tokens and deletes old records ([3.5](runtime-flows.md#background-work)).
 
 ## Principles
 
@@ -126,7 +126,7 @@ The words used in this chapter, and in the code.
 | 3.2 | [Layers](layers.md) | The layers, their rules, and how a request crosses them | Draft |
 | 3.3 | [Components](components.md) | Each functional area: its responsibility, its use cases, its tables, its files in each layer | Draft |
 | 3.4 | [Class model](class-model.md) | The main classes of each area, their relationships and descriptions, including the contract every service implements and how to add an Action | Draft |
-| 3.5 | Runtime flows | What happens when the server runs: workflow and run states, from an event to a finished run, sign-in, OAuth, revoked access, background work. State, activity and sequence diagrams | Not started |
+| 3.5 | [Runtime flows](runtime-flows.md) | What happens when the server runs: workflow, subscription, run and step states, from an event to a finished run, tokens, sign-in, OAuth, background work, stopping. State, activity and sequence diagrams | Draft |
 | 3.6 | HTTP API | Route groups, authentication, errors, OpenAPI, `/about.json` | Not started |
 | 3.7 | Security | Passwords, sessions, tokens, signatures, logs | Not started |
 | 3.8 | Configuration and deployment | Environment variables, Docker, boot sequence | Not started |
@@ -139,7 +139,7 @@ The words used in this chapter, and in the code.
 | Find your way in the code | [3.1 Project structure](project-structure.md), then [3.3 Components](components.md) |
 | Add an endpoint | [3.2 Layers](layers.md), then 3.6 HTTP API |
 | Add a service, an Action or a REAction | [3.4 Class model](class-model.md#catalogue-and-services) |
-| Understand why a run failed | [3.4 Class model](class-model.md#triggers-and-runs), then 3.5 Runtime flows |
+| Understand why a run failed | [3.4 Class model](class-model.md#triggers-and-runs), then [3.5 Runtime flows](runtime-flows.md#from-an-event-to-a-finished-run) |
 | Change a table | The [MLD](../data-model/mld.md), then the owner of the table in [3.3 Components](components.md#table-ownership) |
 
 ## Changelog
@@ -150,3 +150,4 @@ The words used in this chapter, and in the code.
 | 2026-12-07 | Tech stack: Huma, Cobra, GORM, Goose, `x/oauth2`, `time.Ticker`. | Jean-Marc |
 | 2026-12-07 | Principles and glossary added, from the former overview page. | Jean-Marc |
 | 2026-12-07 | Pages 3.4 to 3.8 merged into two: 3.4 Class model and 3.5 Runtime flows. Later pages renumbered 3.6 to 3.9. | Jean-Marc |
+| 2026-12-07 | 3.5 Runtime flows drafted. | Jean-Marc |

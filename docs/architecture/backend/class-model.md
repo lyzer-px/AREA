@@ -11,7 +11,7 @@
 
 This page shows what the server is made of: its main classes, what each one holds, and how they relate. Go has no classes: a "class" here is a struct or an interface, and a method is a function on it. Names are those of the code, with their package as a prefix in the tables.
 
-The page shows the static view. What happens when the server runs (event to run, sign-in, OAuth…) is in 3.5 Runtime flows.
+The page shows the static view. What happens when the server runs (event to run, sign-in, OAuth…) is in [3.5 Runtime flows](runtime-flows.md).
 
 ## How to read the diagrams
 
@@ -416,6 +416,7 @@ classDiagram
         +Token(user, service) string
         +MarkRevoked(subscription)
         +RefreshDue()
+        +RenewWatches()
     }
     class Flow {
         <<use case>>
@@ -451,7 +452,7 @@ classDiagram
 | Class | Kind | Description |
 |---|---|---|
 | `models.Subscription` | Model | A user's account at one service, at most one per service ([UC-S2](../use-cases/uc-s2-connect-service.md)). Tokens are stored encrypted. `WatchID` is the push watch of Gmail or Calendar, renewed before `WatchExpiresAt` |
-| `usecases.Connections` | Use case | Connects, disconnects and reconnects services ([UC-S2](../use-cases/uc-s2-connect-service.md) to [S4](../use-cases/uc-s4-reconnect-service.md)). `Token` returns a valid access token and refreshes it when needed, one refresh at a time per subscription ([UC-X3](../use-cases/uc-x3-refresh-token.md)). `MarkRevoked` follows [UC-X4](../use-cases/uc-x4-mark-revoked.md) |
+| `usecases.Connections` | Use case | Connects, disconnects and reconnects services ([UC-S2](../use-cases/uc-s2-connect-service.md) to [S4](../use-cases/uc-s4-reconnect-service.md)). `Token` returns a valid access token and refreshes it when needed, one refresh at a time per subscription ([UC-X3](../use-cases/uc-x3-refresh-token.md)). `MarkRevoked` follows [UC-X4](../use-cases/uc-x4-mark-revoked.md). `RefreshDue` and `RenewWatches` are called by the scheduler ([3.5](runtime-flows.md#background-work)) |
 | `oauth.Flow` | Use case | The OAuth 2.0 authorization code flow, from `golang.org/x/oauth2`, shared by Google sign-in and every service |
 | `auth.Cipher` | Class | AES-256-GCM with the key from `AREA_ENCRYPTION_KEY` |
 | `Notices`, `Watches` | Interface | What `Connections` needs from `notices` and `triggers`: the reconnect notice, and stopping the webhooks and watches of a disconnected service |
@@ -739,6 +740,8 @@ classDiagram
 | `engine.ProgressHub` | Class | Streams step events to the run's owner as Server-Sent Events, and keeps them 5 minutes after the run ([ADR 0009](../../decisions/0009-run-progress-events.md)) |
 | `models.Notice` | Model | A message for the user: a run that failed, stopped or ended partial, or a service to reconnect ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) |
 
+Not shown in the diagrams: each use case that owns rows with a lifetime (`SignIn`, `Accounts`, `Triggers`, the runs) has a `PurgeExpired(now)` method, which the cleanup job calls ([3.5](runtime-flows.md#background-work)).
+
 ## Administration
 
 ```mermaid
@@ -802,3 +805,4 @@ classDiagram
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version: overview, accounts, catalogue and services, connections, workflows and templates, triggers and runs, administration. | Jean-Marc |
+| 2026-12-07 | `Connections.RenewWatches` and the `PurgeExpired` methods added, for the scheduled jobs of 3.5. | Jean-Marc |
