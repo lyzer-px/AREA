@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [System](README.md#system) |
@@ -127,3 +127,4 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 | 2026-12-07 | The run record keeps what triggered the run, and no published data ([UC-W9](uc-w9-view-run.md)). | Jean-Marc |
 | 2026-12-07 | Failed runs are never retried. | Jean-Marc |
 | 2026-12-07 | Runs of the same workflow may overlap, as in n8n. At most 20 runs at once on the server; the others wait. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |

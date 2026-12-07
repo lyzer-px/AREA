@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [System](README.md#system) |
@@ -76,3 +76,4 @@ Stored in the subscription:
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | A refresh runs once at a time per subscription, because runs can overlap (UC-X2). | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |
