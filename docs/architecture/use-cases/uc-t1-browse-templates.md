@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -35,15 +35,15 @@ NA
       "description": "Posts every new GitHub issue to a Discord channel, and emails the bugs",
       "services": [
         {
-          "name": "github",
+          "id": "github",
           "connected": true
         },
         {
-          "name": "discord",
+          "id": "discord",
           "connected": false
         },
         {
-          "name": "gmail",
+          "id": "gmail",
           "connected": true
         }
       ]
@@ -72,3 +72,4 @@ None.
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | Validated. Services are named by their `id`, as in UC-S1. | Jean-Marc |
