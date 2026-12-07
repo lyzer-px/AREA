@@ -1,4 +1,4 @@
-# UC-T2. Add a template to my account
+# UC-T2. Start a workflow from a template
 
 | | |
 |---|---|
@@ -14,11 +14,11 @@
 |---|---|
 | Actor | User |
 | Clients | Web |
-| Goal | Get a working workflow from a template, with my own services. |
+| Goal | Start a workflow from a template, then adapt it before saving it. |
 | Preconditions | The user is signed in. |
 | Trigger | The user chooses "Use this template". |
-| Postconditions | The user owns a new workflow, independent of the template. |
-| Traces to | [X16](../../requirements/constraints.md#x16) |
+| Postconditions | Nothing is stored until the user saves. The saved workflow belongs to the user and does not depend on the template. |
+| Traces to | [X16](../../requirements/constraints.md#x16), [ENG-TEMPLATES](../../requirements/features.md#eng-templates) |
 
 ## Inputs
 
@@ -30,48 +30,110 @@
 
 ## Outputs
 
+Loaded into the builder, not stored. The name is left empty, and the services the template needs are listed with whether they are connected:
+
 ```json
 {
   "workflow": {
-    "id": "wf_12",
-    "name": "Bug issues to Discord",
-    "status": "draft",
-    "enabled": false,
-    "missing": [
+    "name": "",
+    "nodes": [
       {
-        "node": "notify",
-        "field": "channel"
+        "id": "issue",
+        "type": "trigger",
+        "service": "github",
+        "action": "new_issue",
+        "fields": {
+          "repository": "area-team/area"
+        }
+      },
+      {
+        "id": "notify",
+        "type": "reaction",
+        "service": "discord",
+        "reaction": "send_message",
+        "fields": {
+          "channel": "dev",
+          "text": "New issue: {{ issue.title }}"
+        }
+      },
+      {
+        "id": "is_bug",
+        "type": "condition",
+        "match": "all",
+        "tests": [
+          {
+            "value": "{{ issue.labels }}",
+            "operator": "contains",
+            "compare_to": "bug"
+          },
+          {
+            "value": "{{ issue.labels }}",
+            "operator": "does_not_contain",
+            "compare_to": "wontfix"
+          }
+        ]
+      },
+      {
+        "id": "mail",
+        "type": "reaction",
+        "service": "gmail",
+        "reaction": "send_email",
+        "fields": {
+          "to": "team@example.com",
+          "subject": "Bug: {{ issue.title }}",
+          "body": "{{ issue.url }}"
+        }
       }
     ],
-    "errors": []
-  }
-}
-```
-
-Refused (alternative 2a), nothing is created:
-
-```json
-{
-  "error": "services_not_connected",
+    "connections": [
+      {
+        "from": "issue",
+        "to": "notify"
+      },
+      {
+        "from": "notify",
+        "to": "is_bug"
+      },
+      {
+        "from": "is_bug",
+        "output": "then",
+        "to": "mail"
+      }
+    ]
+  },
   "services": [
-    "discord"
+    {
+      "id": "github",
+      "connected": true
+    },
+    {
+      "id": "discord",
+      "connected": false
+    },
+    {
+      "id": "gmail",
+      "connected": true
+    }
   ]
 }
 ```
 
 ## Main flow
 
-1. The user chooses a template.
-2. The server checks that every service it needs is connected.
-3. The server creates a workflow from it, bound to the user's own subscriptions, and disabled.
-4. The builder opens it, so the user can fill the fields that are personal, such as a channel or a repository.
-5. The user saves it ([UC-W3](uc-w3-save-workflow.md)) and enables it ([UC-W6](uc-w6-enable-disable-workflow.md)).
+1. The user chooses "Use this template" ([UC-T1](uc-t1-browse-templates.md)).
+2. The client opens the builder, filled with the template's nodes and connections. Nothing is stored yet.
+3. The name field is empty, with the template's name shown as a suggestion. The user must give the workflow a name before saving.
+4. The builder shows which services are not connected, with a way to connect them ([UC-S2](uc-s2-connect-service.md)).
+5. The user can change anything, as in [UC-W1](uc-w1-create-workflow.md): fill personal fields such as a channel, add or remove nodes.
+6. The user saves ([UC-W3](uc-w3-save-workflow.md)). The workflow is stored, disabled, with the status the save gives it.
 
 ## Alternative flows
 
 | Step | When | What happens |
 |---|---|---|
-| 2a | A service is not connected | The missing services are named, with a way to connect them ([UC-S2](uc-s2-connect-service.md)). Nothing is created. |
+| 4a | A service is not connected | It is named in the builder. The user can connect it, or save anyway: the workflow is then a **draft** ([UC-W3](uc-w3-save-workflow.md#statuses)). |
+| 6a | The name is still empty | The builder does not save, and asks for a name. |
+| 6b | The user leaves without saving | Nothing was stored, so nothing remains. The builder warns them first, as in [UC-W1](uc-w1-create-workflow.md). |
 
 ## Changelog
 
@@ -84,3 +146,5 @@ Refused (alternative 2a), nothing is created:
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | `state` renamed `status` ([UC-W3](uc-w3-save-workflow.md#statuses)). | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-07 | A template opens in the builder; nothing is stored until the user names the workflow and saves it. A missing service no longer blocks: it makes a draft. | Jean-Marc |
+| 2026-12-07 | Renamed "Start a workflow from a template". | Jean-Marc |

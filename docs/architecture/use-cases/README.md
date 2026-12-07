@@ -37,7 +37,7 @@ flowchart LR
         ACC["Account<br/>UC-A1 to UC-A9"]
         SRV["Services<br/>UC-S1 to UC-S4"]
         WF["Workflows<br/>UC-W1 to UC-W10"]
-        TPL["Templates<br/>UC-T1 to UC-T4"]
+        TPL["Templates<br/>UC-T1 to UC-T5"]
         ADM["Administration<br/>UC-M1 to UC-M5"]
         SYS["System<br/>UC-X1 to UC-X5"]
     end
@@ -81,9 +81,10 @@ An admin is also a user and can do everything a user can.
 | [UC-W9](uc-w9-view-run.md) | View one run | User | Web, mobile |
 | [UC-W10](uc-w10-failures-warnings.md) | See failures and warnings | User | Web, mobile |
 | [UC-T1](uc-t1-browse-templates.md) | Browse the templates | User | Web |
-| [UC-T2](uc-t2-add-template.md) | Add a template to my account | User | Web |
+| [UC-T2](uc-t2-add-template.md) | Start a workflow from a template | User | Web |
 | [UC-T3](uc-t3-copy-json.md) | Copy a workflow's JSON | User | Web |
 | [UC-T4](uc-t4-import-json.md) | Import a workflow from JSON | User | Web |
+| [UC-T5](uc-t5-create-template.md) | Create my own template | User | Web |
 | [UC-M1](uc-m1-inspect-users.md) | Inspect users and their workflows | Admin | Web |
 | [UC-M2](uc-m2-disable-ban-user.md) | Disable or ban a user | Admin | Web |
 | [UC-M3](uc-m3-disable-service.md) | Disable a service | Admin | Web |
@@ -245,13 +246,13 @@ Failed and stopped runs, and services that need reconnecting, are shown live whi
 
 Full description: [UC-T1](uc-t1-browse-templates.md).
 
-The user sees the predefined templates available to every account, with what each one does and which services it needs. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates).
+The user sees the predefined templates available to every account, and the templates they made themselves, with what each one does and which services it needs. They can delete their own. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates).
 
-### UC-T2. Add a template to my account
+### UC-T2. Start a workflow from a template
 
 Full description: [UC-T2](uc-t2-add-template.md).
 
-The user picks a template. The server creates a workflow bound to the user's own subscriptions. If a service it needs is not connected, the missing services are named and nothing is created. Traces to [X16](../../requirements/constraints.md#x16).
+The user picks a template, and the builder opens filled with it. Nothing is stored yet. The user must name the workflow, can change it, and saves it; a service that is not connected makes it a draft. Traces to [X16](../../requirements/constraints.md#x16).
 
 ### UC-T3. Copy a workflow's JSON
 
@@ -263,7 +264,13 @@ The user copies a workflow to the clipboard in one action, to share it with some
 
 Full description: [UC-T4](uc-t4-import-json.md).
 
-The user pastes JSON. The server checks it and binds it to the user's own subscriptions, as in [UC-T2](uc-t2-add-template.md). Invalid or tampered JSON is rejected, a missing service is named, and in both cases nothing is created. Traces to [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18).
+The user pastes JSON. The server checks it as a save would; invalid JSON is rejected and nothing is loaded. Valid JSON opens in the builder, where the user can change it, then saves it. Traces to [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18).
+
+### UC-T5. Create my own template
+
+Full description: [UC-T5](uc-t5-create-template.md).
+
+The user saves one of their workflows as a template, with a name and a description. The template is a copy without credentials, visible only to them, and listed with the other templates. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates), [X15](../../requirements/constraints.md#x15).
 
 ## Administration
 
@@ -372,3 +379,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-07 | A workflow with errors is saved as `invalid` and cannot be enabled, like a draft. | Jean-Marc |
 | 2026-12-07 | UC-W8: run records are kept 15 days. | Jean-Marc |
 | 2026-12-07 | UC-W9: published data is neither shown nor kept in run records. | Jean-Marc |
+| 2026-12-07 | Templates and imports open in the builder, and nothing is stored before saving. New UC-T5: users create their own templates. | Jean-Marc |
