@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -14,15 +14,15 @@
 |---|---|
 | Actor | User |
 | Clients | Web |
-| Goal | Create a workflow from JSON someone shared. |
+| Goal | Build a workflow from JSON someone shared. |
 | Preconditions | The user is signed in. |
 | Trigger | The user chooses "Import" and pastes JSON. |
-| Postconditions | Either a new workflow exists, or nothing was created: the import is all or nothing. |
+| Postconditions | Valid JSON opens in the builder; invalid JSON is rejected. Nothing is stored until the user saves. |
 | Traces to | [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18) |
 
 ## Inputs
 
-Pasted by the user:
+Pasted by the user, as produced by [UC-T3](uc-t3-copy-json.md):
 
 ```json
 {
@@ -34,15 +34,16 @@ Pasted by the user:
     "discord",
     "gmail"
   ],
-  "trigger": {
-    "id": "issue",
-    "service": "github",
-    "action": "new_issue",
-    "fields": {
-      "repository": "area-team/area"
-    }
-  },
   "nodes": [
+    {
+      "id": "issue",
+      "type": "trigger",
+      "service": "github",
+      "action": "new_issue",
+      "fields": {
+        "repository": "area-team/area"
+      }
+    },
     {
       "id": "notify",
       "type": "reaction",
@@ -56,101 +57,172 @@ Pasted by the user:
     {
       "id": "is_bug",
       "type": "condition",
-      "if": {
-        "value": "{{ issue.labels }}",
-        "operator": "contains",
-        "compare_to": "bug"
-      },
-      "then": [
+      "match": "all",
+      "tests": [
         {
-          "id": "mail",
-          "type": "reaction",
-          "service": "gmail",
-          "reaction": "send_email",
-          "fields": {
-            "to": "team@example.com",
-            "subject": "Bug: {{ issue.title }}",
-            "body": "{{ issue.url }}"
-          }
+          "value": "{{ issue.labels }}",
+          "operator": "contains",
+          "compare_to": "bug"
+        },
+        {
+          "value": "{{ issue.labels }}",
+          "operator": "does_not_contain",
+          "compare_to": "wontfix"
         }
-      ],
-      "else": []
+      ]
+    },
+    {
+      "id": "mail",
+      "type": "reaction",
+      "service": "gmail",
+      "reaction": "send_email",
+      "fields": {
+        "to": "team@example.com",
+        "subject": "Bug: {{ issue.title }}",
+        "body": "{{ issue.url }}"
+      }
     }
   ],
-  "checksum": "sha256:9b1f..."
+  "connections": [
+    {
+      "from": "issue",
+      "to": "notify"
+    },
+    {
+      "from": "notify",
+      "to": "is_bug"
+    },
+    {
+      "from": "is_bug",
+      "output": "then",
+      "to": "mail"
+    }
+  ]
 }
 ```
 
 ## Outputs
 
+Loaded into the builder, not stored:
+
 ```json
 {
   "workflow": {
-    "id": "wf_13",
     "name": "Bug issues to Discord",
-    "state": "complete",
-    "enabled": false,
-    "missing": []
-  }
-}
-```
-
-Refused (alternative 4a), nothing is created:
-
-```json
-{
-  "error": "services_not_connected",
+    "nodes": [
+      {
+        "id": "issue",
+        "type": "trigger",
+        "service": "github",
+        "action": "new_issue",
+        "fields": {
+          "repository": "area-team/area"
+        }
+      },
+      {
+        "id": "notify",
+        "type": "reaction",
+        "service": "discord",
+        "reaction": "send_message",
+        "fields": {
+          "channel": "dev",
+          "text": "New issue: {{ issue.title }}"
+        }
+      },
+      {
+        "id": "is_bug",
+        "type": "condition",
+        "match": "all",
+        "tests": [
+          {
+            "value": "{{ issue.labels }}",
+            "operator": "contains",
+            "compare_to": "bug"
+          },
+          {
+            "value": "{{ issue.labels }}",
+            "operator": "does_not_contain",
+            "compare_to": "wontfix"
+          }
+        ]
+      },
+      {
+        "id": "mail",
+        "type": "reaction",
+        "service": "gmail",
+        "reaction": "send_email",
+        "fields": {
+          "to": "team@example.com",
+          "subject": "Bug: {{ issue.title }}",
+          "body": "{{ issue.url }}"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "issue",
+        "to": "notify"
+      },
+      {
+        "from": "notify",
+        "to": "is_bug"
+      },
+      {
+        "from": "is_bug",
+        "output": "then",
+        "to": "mail"
+      }
+    ]
+  },
   "services": [
-    "discord"
+    {
+      "id": "github",
+      "connected": true
+    },
+    {
+      "id": "discord",
+      "connected": false
+    },
+    {
+      "id": "gmail",
+      "connected": true
+    }
   ]
 }
 ```
 
-## Data changes
+Rejected (alternatives 2a, 3a), nothing is loaded:
 
 ```json
 {
-  "created": {
-    "workflow": {
-      "id": "wf_13",
-      "account_id": "u_42",
-      "name": "Bug issues to Discord",
-      "definition": "(the imported JSON, without the format fields)",
-      "imported_format_version": 1,
-      "state": "complete",
-      "enabled": false,
-      "version": 1,
-      "created_at": "2026-12-04T10:15:00Z"
+  "error": "invalid_workflow",
+  "errors": [
+    {
+      "error": "unknown_key",
+      "node": "notify",
+      "field": "text",
+      "key": "issue.titel"
     }
-  }
+  ]
 }
 ```
-
-Refused (alternatives 2a, 3a, 4a):
-
-NA
 
 ## Main flow
 
 1. The user chooses "Import" and pastes JSON.
-2. The server checks that it is valid JSON in a supported version of the format.
-3. The server checks the workflow as a save would ([UC-W3](uc-w3-save-workflow.md)), and that it was not tampered with.
-4. The server checks that every service it names is connected.
-5. The server creates the workflow, bound to the user's own subscriptions, and disabled.
-6. The builder opens it.
+2. The client sends it to the server to be checked. Nothing is stored.
+3. The server checks it as a save would ([UC-W3](uc-w3-save-workflow.md)): JSON in a supported version of the format, known node types, services, Actions and REActions, the [structure rules](uc-w3-save-workflow.md#structure-rules), the key paths and the defaults.
+4. The builder opens, filled with the workflow. The name comes from the JSON, and the user can change it before saving. The builder names the services that are not connected, with a way to connect them ([UC-S2](uc-s2-connect-service.md)).
+5. The user can change it, then saves it ([UC-W3](uc-w3-save-workflow.md)). It is stored disabled.
 
 ## Alternative flows
 
 | Step | When | What happens |
 |---|---|---|
-| 2a | Not JSON, or not the format | Rejected with the reason. Nothing is created. |
-| 2b | An older version of the format | Handled according to the documented version policy. |
-| 3a | Invalid structure, or tampered content | Rejected with the reason. Nothing is created. |
-| 4a | A service is not connected | The missing services are named. Nothing is created. |
-
-## Open questions
-
-- How tampering is detected, for example with a checksum in the file.
+| 2a | Not JSON, or not the format | Rejected with the reason. Nothing is loaded. |
+| 3a | The workflow breaks a rule, or names an unknown key, service, Action or REAction | Rejected, with the list of errors. Nothing is loaded. Unlike a save, an import with errors is never kept as **invalid** ([X17](../../requirements/constraints.md#x17)). |
+| 3b | An older version of the format | Read according to the documented version policy ([X18](../../requirements/constraints.md#x18)). |
+| 4a | A service is not connected | It is named in the builder. Saving without connecting it gives a **draft** ([UC-W3](uc-w3-save-workflow.md#statuses)). |
 
 ## Changelog
 
@@ -160,3 +232,8 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-07 | `state` renamed `status`. Unlike a save, an import with errors still creates nothing. | Jean-Marc |
+| 2026-12-07 | The pasted JSON is checked like a save and opens in the builder; invalid JSON is rejected. No checksum. Nothing is stored until the user saves. | Jean-Marc |
+| 2026-12-07 | Validated. The imported workflow keeps its name, which the user can change. | Jean-Marc |

@@ -73,7 +73,7 @@ Phase 5 runs in parallel with phase 4.
 | <a id="task-f1"></a>F1 | Go module and shared types | Jean-Marc Guigonon KOTTIN | none | `go build ./...` passes in `server/`. |
 | <a id="task-f2"></a>F2 | Docker Compose: server, web client, PostgreSQL, Mailpit | Liam Lequet | [F1](#task-f1) | One command starts all four. |
 | <a id="task-f3"></a>F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner), and a mirror of `main` on every push | Liam Lequet | [F1](#task-f1), [F7](#task-f7) | It runs on every pull request. The iOS build passes. The mirror has the same commit as `main`. |
-| <a id="task-f4"></a>F4 | Database migrations for the tables in [persistence](../architecture/persistence.md) | Jean-Marc Guigonon KOTTIN | [F2](#task-f2) | The migrations apply to an empty database. |
+| <a id="task-f4"></a>F4 | Database migrations for the tables in the [MLD](../architecture/data-model/mld.md) | Jean-Marc Guigonon KOTTIN | [F2](#task-f2) | The migrations apply to an empty database. |
 | <a id="task-f5"></a>F5 | HTTP API with Gin, and the OpenAPI description served | Jean-Marc Guigonon KOTTIN | [F1](#task-f1) | The server serves the OpenAPI description. |
 | <a id="task-f6"></a>F6 | Web framework decision, using the proof of concept | Lucas Boucher | [P3](#task-p3) | [ADR 0008](../decisions/0008-react-web-client.md) records React with TypeScript, and [ADR 0013](../decisions/0013-nextjs-web-client.md) records Next.js on top of it. Decided. |
 | <a id="task-f7"></a>F7 | Mobile skeleton: Android and iOS apps, and a setting for the server address | Edouard Silvestre | [P4](#task-p4) | Both apps start and keep the server address. |
@@ -131,7 +131,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 
 | Item | Source | Constraint | Note |
 | --- | --- | --- | --- |
-| Passkeys | Notes, login options | Not in the subject | Needs a passkey table. |
+| Passkeys | Notes, login options | Not in the subject | [UC-A10](../architecture/use-cases/uc-a10-add-passkey.md), [UC-A11](../architecture/use-cases/uc-a11-sign-in-passkey.md), table [PASSKEYS](../architecture/data-model/data-dictionary.md#passkeys). |
 | Password reset | [Flows](../architecture/flows.md#resetting-a-password) | Not required by the subject | Already designed. |
 | Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
 | Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |

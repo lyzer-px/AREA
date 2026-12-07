@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -33,7 +33,7 @@ NA
       "id": "wf_7",
       "name": "Bug issues to Discord",
       "trigger": "github.new_issue",
-      "state": "complete",
+      "status": "complete",
       "enabled": true,
       "last_run": {
         "id": "run_301",
@@ -46,7 +46,7 @@ NA
       "id": "wf_9",
       "name": "Daily playlist",
       "trigger": "time.every_day",
-      "state": "complete",
+      "status": "complete",
       "enabled": true,
       "last_run": {
         "id": "run_288",
@@ -64,15 +64,11 @@ NA
 }
 ```
 
-## Data changes
-
-NA
-
 ## Main flow
 
 1. The user opens the workflows page.
 2. The client asks the server for the user's workflows.
-3. The client shows each one with its name, trigger, state (enabled, disabled or draft), last run outcome, and any notice such as "Reconnect GitHub".
+3. The client shows each one with its name, trigger, status (`complete`, `draft` or `invalid`), whether it is enabled, last run outcome, and any notice such as "Reconnect GitHub".
 
 ## Alternative flows
 
@@ -88,3 +84,6 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | `state` renamed `status`, which can also be `invalid`; whether it is enabled is shown separately. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-05 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Services](README.md#services) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -22,66 +22,41 @@
 
 ## Inputs
 
-NA
+Catalogue: NA.
+
+One service (step 5): its name, in the URL.
+
+```json
+{
+  "service": "github"
+}
+```
 
 ## Outputs
+
+The catalogue (step 3), one summary per service:
 
 ```json
 {
   "services": [
     {
-      "name": "github",
+      "id": "github",
+      "name": "GitHub",
+      "description": "Issues, pull requests and repositories",
       "enabled": true,
       "connected": true,
       "actions": [
         {
-          "name": "new_issue",
-          "description": "An issue is opened in a repository",
-          "fields": [
-            {
-              "name": "repository",
-              "type": "string",
-              "required": true
-            }
-          ],
-          "publishes": [
-            {
-              "key": "title",
-              "type": "string"
-            },
-            {
-              "key": "labels",
-              "type": "list of strings"
-            },
-            {
-              "key": "url",
-              "type": "string"
-            }
-          ]
+          "id": "new_issue",
+          "name": "New issue",
+          "description": "An issue is opened in a repository"
         }
       ],
       "reactions": [
         {
-          "name": "create_comment",
-          "description": "Comment on an issue",
-          "fields": [
-            {
-              "name": "issue_url",
-              "type": "string",
-              "required": true
-            },
-            {
-              "name": "text",
-              "type": "string",
-              "required": true
-            }
-          ],
-          "publishes": [
-            {
-              "key": "comment_url",
-              "type": "string"
-            }
-          ]
+          "id": "create_comment",
+          "name": "Create a comment",
+          "description": "Comment on an issue"
         }
       ]
     }
@@ -89,22 +64,96 @@ NA
 }
 ```
 
-## Data changes
+One service (step 6), with the fields each Action and REAction takes and the keys it publishes:
 
-NA
+```json
+{
+  "id": "github",
+  "name": "GitHub",
+  "description": "Issues, pull requests and repositories",
+  "enabled": true,
+  "connected": true,
+  "actions": [
+    {
+      "id": "new_issue",
+      "name": "New issue",
+      "description": "An issue is opened in a repository",
+      "detection": "webhook",
+      "fields": [
+        {
+          "name": "repository",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "publishes": [
+        {
+          "key": "title",
+          "type": "string"
+        },
+        {
+          "key": "labels",
+          "type": "list of strings"
+        },
+        {
+          "key": "url",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "create_comment",
+      "name": "Create a comment",
+      "description": "Comment on an issue",
+      "fields": [
+        {
+          "name": "issue_url",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "publishes": [
+        {
+          "key": "comment_url",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}
+```
 
 ## Main flow
 
 1. The user opens the services page.
 2. The client asks the server for the catalogue.
-3. The server returns every service, with its Actions (events AREA can detect) and REActions (tasks AREA can perform), each with its fields and the keys it publishes.
+3. The server returns a summary of every service: its id, name and description, whether it is enabled and connected, and the names and descriptions of its Actions (events AREA can detect) and REActions (tasks AREA can perform).
 4. The client shows them, and marks the services the user has connected.
+5. The user opens one service, and the client asks the server for it.
+6. The server returns the full service: for each Action and REAction, the fields it takes and the keys it publishes. Each Action also says how it is detected, `webhook` or `polling` ([UC-X1](uc-x1-detect-action.md#how-each-service-is-watched)). The workflow editor uses the same answer ([UC-W1](uc-w1-create-workflow.md)).
+
+## Identifiers
+
+| Item | Identifier | Used by |
+|---|---|---|
+| Service | `id`, a fixed text key such as `github` | Connecting ([UC-S2](uc-s2-connect-service.md)), reconnecting ([UC-S4](uc-s4-reconnect-service.md)), disabling ([UC-M3](uc-m3-disable-service.md)), and the nodes of a workflow ([UC-W3](uc-w3-save-workflow.md)) |
+| Action, REAction | `id`, a fixed text key such as `new_issue`, unique within its service | The nodes of a workflow ([UC-W3](uc-w3-save-workflow.md)) |
+
+The ids are defined with the services in the server code, not generated by the database, so they are the same on every AREA installation. A workflow copied as JSON ([UC-T3](uc-t3-copy-json.md)) can then be imported anywhere ([UC-T4](uc-t4-import-json.md)). The `name` is only for display, and may be translated.
 
 ## Alternative flows
 
 | Step | When | What happens |
 |---|---|---|
 | 3a | An admin disabled a service | It is shown as unavailable and cannot be connected ([UC-M3](uc-m3-disable-service.md)). |
+| 5a | The service does not exist | The server answers "not found". |
 
 ## Changelog
 
@@ -114,3 +163,8 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-05 | The catalogue returns a summary of each service; the fields and published keys come with one service ([ADR 0015](../../decisions/0015-rest-api-with-openapi.md)). | Jean-Marc |
+| 2026-12-05 | Services, Actions and REActions carry an `id`, used by the other requests; `name` is for display. | Jean-Marc |
+| 2026-12-05 | Validated. | Jean-Marc |
+| 2026-12-07 | Each Action says how it is detected: `webhook` or `polling`. | Jean-Marc |

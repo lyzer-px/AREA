@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Workflows](README.md#workflows) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -26,16 +26,18 @@
 {
   "workflow_id": "wf_7",
   "workflow": {
+    "version": 1,
     "name": "Bug issues to Discord",
-    "trigger": {
-      "id": "issue",
-      "service": "github",
-      "action": "new_issue",
-      "fields": {
-        "repository": "area-team/area"
-      }
-    },
     "nodes": [
+      {
+        "id": "issue",
+        "type": "trigger",
+        "service": "github",
+        "action": "new_issue",
+        "fields": {
+          "repository": "area-team/area"
+        }
+      },
       {
         "id": "notify",
         "type": "reaction",
@@ -49,25 +51,45 @@
       {
         "id": "is_bug",
         "type": "condition",
-        "if": {
-          "value": "{{ issue.labels }}",
-          "operator": "contains",
-          "compare_to": "bug"
-        },
-        "then": [
+        "match": "all",
+        "tests": [
           {
-            "id": "mail",
-            "type": "reaction",
-            "service": "gmail",
-            "reaction": "send_email",
-            "fields": {
-              "to": "team@example.com",
-              "subject": "Bug: {{ issue.title }}",
-              "body": "{{ issue.url }}"
-            }
+            "value": "{{ issue.labels }}",
+            "operator": "contains",
+            "compare_to": "bug"
+          },
+          {
+            "value": "{{ issue.labels }}",
+            "operator": "does_not_contain",
+            "compare_to": "wontfix"
           }
-        ],
-        "else": []
+        ]
+      },
+      {
+        "id": "mail",
+        "type": "reaction",
+        "service": "gmail",
+        "reaction": "send_email",
+        "fields": {
+          "to": "team@example.com",
+          "subject": "Bug: {{ issue.title }}",
+          "body": "{{ issue.url }}"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "issue",
+        "to": "notify"
+      },
+      {
+        "from": "notify",
+        "to": "is_bug"
+      },
+      {
+        "from": "is_bug",
+        "output": "then",
+        "to": "mail"
       }
     ]
   }
@@ -83,44 +105,11 @@ The same as [UC-W3](uc-w3-save-workflow.md):
   "workflow": {
     "id": "wf_7",
     "name": "Bug issues to Discord",
-    "state": "complete",
+    "status": "complete",
     "enabled": false,
     "missing": [],
+    "errors": [],
     "updated_at": "2026-12-04T10:15:00Z"
-  }
-}
-```
-
-## Data changes
-
-```json
-{
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "definition": "(the new JSON)",
-      "version": 2,
-      "updated_at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Trigger changed (alternative 4b):
-
-```json
-{
-  "deleted": {
-    "hook_state": {
-      "workflow_id": "wf_7"
-    }
-  },
-  "created": {
-    "hook_state": {
-      "workflow_id": "wf_7",
-      "cursor": null,
-      "since": "2026-12-04T10:15:00Z"
-    }
   }
 }
 ```
@@ -147,3 +136,7 @@ Trigger changed (alternative 4b):
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-07 | `state` renamed `status`, and the output lists `errors` ([UC-W3](uc-w3-save-workflow.md#statuses)). | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -42,15 +42,16 @@ Put in the clipboard, with no credentials or account details:
     "discord",
     "gmail"
   ],
-  "trigger": {
-    "id": "issue",
-    "service": "github",
-    "action": "new_issue",
-    "fields": {
-      "repository": "area-team/area"
-    }
-  },
   "nodes": [
+    {
+      "id": "issue",
+      "type": "trigger",
+      "service": "github",
+      "action": "new_issue",
+      "fields": {
+        "repository": "area-team/area"
+      }
+    },
     {
       "id": "notify",
       "type": "reaction",
@@ -64,34 +65,49 @@ Put in the clipboard, with no credentials or account details:
     {
       "id": "is_bug",
       "type": "condition",
-      "if": {
-        "value": "{{ issue.labels }}",
-        "operator": "contains",
-        "compare_to": "bug"
-      },
-      "then": [
+      "match": "all",
+      "tests": [
         {
-          "id": "mail",
-          "type": "reaction",
-          "service": "gmail",
-          "reaction": "send_email",
-          "fields": {
-            "to": "team@example.com",
-            "subject": "Bug: {{ issue.title }}",
-            "body": "{{ issue.url }}"
-          }
+          "value": "{{ issue.labels }}",
+          "operator": "contains",
+          "compare_to": "bug"
+        },
+        {
+          "value": "{{ issue.labels }}",
+          "operator": "does_not_contain",
+          "compare_to": "wontfix"
         }
-      ],
-      "else": []
+      ]
+    },
+    {
+      "id": "mail",
+      "type": "reaction",
+      "service": "gmail",
+      "reaction": "send_email",
+      "fields": {
+        "to": "team@example.com",
+        "subject": "Bug: {{ issue.title }}",
+        "body": "{{ issue.url }}"
+      }
     }
   ],
-  "checksum": "sha256:9b1f..."
+  "connections": [
+    {
+      "from": "issue",
+      "to": "notify"
+    },
+    {
+      "from": "notify",
+      "to": "is_bug"
+    },
+    {
+      "from": "is_bug",
+      "output": "then",
+      "to": "mail"
+    }
+  ]
 }
 ```
-
-## Data changes
-
-NA
 
 ## Main flow
 
@@ -114,3 +130,7 @@ NA
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-07 | No checksum: an import is checked like a save, and invalid JSON is rejected ([UC-T4](uc-t4-import-json.md)). | Jean-Marc |

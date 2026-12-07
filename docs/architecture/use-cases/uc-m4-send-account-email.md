@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Administration](README.md#administration) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -39,47 +39,10 @@
 }
 ```
 
-## Data changes
-
-```json
-{
-  "created": {
-    "reset_token": {
-      "account_id": "u_42",
-      "token_hash": "(sha256)",
-      "expires_at": "2026-12-04T10:45:00Z"
-    },
-    "audit_entry": {
-      "id": "aud_90",
-      "admin_id": "u_1",
-      "action": "send_password_reset",
-      "target_account_id": "u_42",
-      "at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
-Username email:
-
-```json
-{
-  "created": {
-    "audit_entry": {
-      "id": "aud_91",
-      "admin_id": "u_1",
-      "action": "send_username",
-      "target_account_id": "u_42",
-      "at": "2026-12-04T10:15:00Z"
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The admin opens a user ([UC-M1](uc-m1-inspect-users.md)).
-2. They choose to send a password reset email, or an email with the username.
+2. They choose to send a password reset email, or an email with the username. Both go to the address on the account, never to an address given by the person asking for help.
 3. They confirm.
 4. The server sends the email to the user's address. A reset email continues as [UC-A6](uc-a6-reset-password.md), from step 5.
 5. The action is recorded in the audit log.
@@ -88,7 +51,13 @@ Username email:
 
 | Step | When | What happens |
 |---|---|---|
+| 2a | The account is disabled or banned ([UC-M2](uc-m2-disable-ban-user.md#disable-and-ban-rules)) | Neither email is offered: the user could not sign in anyway. The admin re-enables the account first, if that is the decision. |
 | 4a | The email cannot be sent | The admin sees the error. The attempt is recorded. |
+| 4b | A reset email to an account that only signs in with Google | It follows [UC-A6](uc-a6-reset-password.md), alternative 3b: the link adds a password, and the email says the account signs in with Google. |
+
+## Notes
+
+- Users can also recover their username on their own: the "Forgot password" email reminds it ([UC-A6](uc-a6-reset-password.md)). The username email is for users who ask support directly.
 
 ## Changelog
 
@@ -98,3 +67,5 @@ Username email:
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | Validated. Both emails go to the address on the account. Not offered for disabled or banned accounts. A reset for a Google-only account follows UC-A6 3b. | Jean-Marc |

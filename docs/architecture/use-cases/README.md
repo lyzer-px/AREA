@@ -1,9 +1,9 @@
-# Use cases
+# 2. Use cases
 
 | | |
 |---|---|
 | **Status** | Draft - open questions at the end |
-| **Last updated** | 2026-12-04 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
 
@@ -12,8 +12,6 @@ This page lists what each actor can do with AREA, described from outside, with n
 ## Inputs and outputs
 
 Each page shows the data a use case takes in and gives back, as JSON, or NA when there is none. The values are examples, and the shapes show what data flows, not the final API format. For a signed-in actor, the session token is implied and not repeated in the inputs. Secrets such as passwords and tokens are masked.
-
-**Data changes** lists the records a use case creates, updates or deletes on the server, as JSON, or NA when it stores nothing. Outputs are what the actor gets back; data changes are what the server keeps. Emails sent and calls to services are in the main flow, not here. The record names and fields are a first draft of the database tables.
 
 ## Actors
 
@@ -36,10 +34,10 @@ flowchart LR
     G(["Identity provider"])
 
     subgraph AREA
-        ACC["Account<br/>UC-A1 to UC-A9"]
+        ACC["Account<br/>UC-A1 to UC-A12"]
         SRV["Services<br/>UC-S1 to UC-S4"]
         WF["Workflows<br/>UC-W1 to UC-W10"]
-        TPL["Templates<br/>UC-T1 to UC-T4"]
+        TPL["Templates<br/>UC-T1 to UC-T5"]
         ADM["Administration<br/>UC-M1 to UC-M5"]
         SYS["System<br/>UC-X1 to UC-X5"]
     end
@@ -68,6 +66,9 @@ An admin is also a user and can do everything a user can.
 | [UC-A7](uc-a7-choose-language.md) | Choose the language | Visitor, User | Web, mobile |
 | [UC-A8](uc-a8-set-server-address.md) | Set the server address | Visitor | Mobile |
 | [UC-A9](uc-a9-link-google.md) | Link Google to an existing account | User | Web |
+| [UC-A10](uc-a10-add-passkey.md) | Add a passkey | User | Web |
+| [UC-A11](uc-a11-sign-in-passkey.md) | Sign in with a passkey | Visitor | Web |
+| [UC-A12](uc-a12-delete-account.md) | Delete my account | User | Web, mobile |
 | [UC-S1](uc-s1-browse-catalogue.md) | Browse the catalogue | User | Web, mobile |
 | [UC-S2](uc-s2-connect-service.md) | Connect a service | User | Web |
 | [UC-S3](uc-s3-disconnect-service.md) | Disconnect a service | User | Web |
@@ -83,9 +84,10 @@ An admin is also a user and can do everything a user can.
 | [UC-W9](uc-w9-view-run.md) | View one run | User | Web, mobile |
 | [UC-W10](uc-w10-failures-warnings.md) | See failures and warnings | User | Web, mobile |
 | [UC-T1](uc-t1-browse-templates.md) | Browse the templates | User | Web |
-| [UC-T2](uc-t2-add-template.md) | Add a template to my account | User | Web |
+| [UC-T2](uc-t2-add-template.md) | Start a workflow from a template | User | Web |
 | [UC-T3](uc-t3-copy-json.md) | Copy a workflow's JSON | User | Web |
 | [UC-T4](uc-t4-import-json.md) | Import a workflow from JSON | User | Web |
+| [UC-T5](uc-t5-create-template.md) | Create my own template | User | Web |
 | [UC-M1](uc-m1-inspect-users.md) | Inspect users and their workflows | Admin | Web |
 | [UC-M2](uc-m2-disable-ban-user.md) | Disable or ban a user | Admin | Web |
 | [UC-M3](uc-m3-disable-service.md) | Disable a service | Admin | Web |
@@ -115,7 +117,7 @@ The visitor opens the link from the confirmation email. The server checks the si
 
 Full description: [UC-A3](uc-a3-sign-in-local.md).
 
-The visitor enters a username and a password. If they match a confirmed, enabled and unbanned account, the server opens a session and returns its token. A wrong password, an unconfirmed account and a disabled account each get a clear message, and repeated failures are slowed down. Traces to [B4](../../requirements/constraints.md#b4), [MO5](../../requirements/constraints.md#mo5), [X12](../../requirements/constraints.md#x12).
+The visitor enters a username and a password. If they match a confirmed, enabled and unbanned account, the server opens a session and returns its token. A wrong password, an unconfirmed account and a disabled account each get a clear message, and 5 failures in 15 minutes lock password sign-in for that username for 15 minutes. Traces to [B4](../../requirements/constraints.md#b4), [MO5](../../requirements/constraints.md#mo5), [X12](../../requirements/constraints.md#x12).
 
 ### UC-A4. Sign in with Google
 
@@ -139,7 +141,7 @@ The visitor enters their email. If an account matches, the server sends a single
 
 Full description: [UC-A7](uc-a7-choose-language.md).
 
-The visitor or user picks one of the supported languages. The whole interface switches, from registration to workflow creation, and the choice is kept for the next visit. Traces to [W4](../../requirements/constraints.md#w4), [MO4](../../requirements/constraints.md#mo4).
+The visitor or user picks English or French (English is the default). The whole interface switches, from registration to workflow creation, and the choice is kept on the device; for a signed-in user it is also stored in the account, so it follows them across devices and sets the language of their emails. Traces to [W4](../../requirements/constraints.md#w4), [MO4](../../requirements/constraints.md#mo4).
 
 ### UC-A8. Set the server address
 
@@ -151,7 +153,25 @@ On mobile only. The visitor types the address of the AREA server, for example `h
 
 Full description: [UC-A9](uc-a9-link-google.md).
 
-A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Traces to [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1).
+A user who registered with a username and a password links their Google identity, so they can then sign in either way. The Google identity must not already belong to another account. Unlinking is not offered in the MVP. An account created with Google can add a password only through the reset path ([UC-A6](uc-a6-reset-password.md)). Traces to [B5](../../requirements/constraints.md#b5), [D1](../../requirements/constraints.md#d1).
+
+### UC-A10. Add a passkey
+
+Full description: [UC-A10](uc-a10-add-passkey.md).
+
+A signed-in user registers a passkey from their device or password manager, confirmed with a fingerprint, face or PIN. AREA keeps only its public key. Up to 10 per account; a passkey can be removed. Web only. Traces to [F-04](../../requirements/coverage.md#f-04).
+
+### UC-A11. Sign in with a passkey
+
+Full description: [UC-A11](uc-a11-sign-in-passkey.md).
+
+The visitor picks a passkey saved for AREA and confirms on their device. The server checks the signature with the stored public key, and opens a session with the same rules as a password sign-in. Traces to [F-04](../../requirements/coverage.md#f-04).
+
+### UC-A12. Delete my account
+
+Full description: [UC-A12](uc-a12-delete-account.md).
+
+The user confirms with their password, Google or a passkey. The server revokes the service tokens, then deletes the account and everything it owns, at once and for good. Only the audit entries remain, with their copied names. The last admin cannot delete their account. Traces to [D1](../../requirements/constraints.md#d1).
 
 ## Services
 
@@ -197,7 +217,7 @@ In a node's field, the user inserts a value published by an earlier node, such a
 
 Full description: [UC-W3](uc-w3-save-workflow.md).
 
-The user saves. The server checks the structure: one trigger, a linear chain, at most one condition, and every key path pointing to a key published by an earlier node. An invalid structure is rejected, nothing is stored, and the error names the node and the field. A valid workflow with a required field still empty, or a service not yet connected, is stored as a draft, which cannot be enabled; the missing items are listed. Otherwise it is stored as complete. Traces to [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2).
+The user saves. The server checks the structure and every key path. A workflow with an error, such as an unknown key, is stored as **invalid**; one with a required field still empty, or a service not yet connected, is stored as a **draft**. Neither can be enabled, and the problems are listed. Otherwise it is stored as **complete**. Only a document the server cannot read is refused, with nothing stored. Traces to [B10](../../requirements/constraints.md#b10), [D2](../../requirements/constraints.md#d2).
 
 ### UC-W4. Edit a workflow
 
@@ -209,7 +229,7 @@ The user opens one of their workflows in the builder, changes it, and saves it a
 
 Full description: [UC-W5](uc-w5-list-workflows.md).
 
-The user sees their workflows, each with its name, trigger, state (enabled, disabled or draft), last run and any reconnect notice. Traces to [MO3](../../requirements/constraints.md#mo3).
+The user sees their workflows, each with its name, trigger, status (complete, draft or invalid), whether it is enabled, last run and any reconnect notice. Traces to [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W6. Enable or disable a workflow
 
@@ -227,13 +247,13 @@ The user deletes a workflow after confirming. It stops running, and its hook sta
 
 Full description: [UC-W8](uc-w8-run-history.md).
 
-The user sees the past runs of a workflow, most recent first, each with its time and outcome (succeeded, failed or stopped). Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
+The user sees the past runs of a workflow, most recent first, each with its time and outcome (succeeded, partial, failed or stopped). Runs are kept 15 days. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W9. View one run
 
 Full description: [UC-W9](uc-w9-view-run.md).
 
-The user opens a run and sees each node in order: whether it ran, its outcome, the data it published, and the error if it failed. While the app is open, a run in progress updates live. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
+The user opens a run and sees each node in order: whether it ran, its outcome, and the error if it failed. The data published by the nodes is not shown. While the app is open, a run in progress updates live. Traces to [D4](../../requirements/constraints.md#d4), [MO3](../../requirements/constraints.md#mo3).
 
 ### UC-W10. See failures and warnings
 
@@ -247,13 +267,13 @@ Failed and stopped runs, and services that need reconnecting, are shown live whi
 
 Full description: [UC-T1](uc-t1-browse-templates.md).
 
-The user sees the predefined templates available to every account, with what each one does and which services it needs. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates).
+The user sees the predefined templates available to every account, and the templates they made themselves, with what each one does and which services it needs. They can delete their own. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates).
 
-### UC-T2. Add a template to my account
+### UC-T2. Start a workflow from a template
 
 Full description: [UC-T2](uc-t2-add-template.md).
 
-The user picks a template. The server creates a workflow bound to the user's own subscriptions. If a service it needs is not connected, the missing services are named and nothing is created. Traces to [X16](../../requirements/constraints.md#x16).
+The user picks a template, and the builder opens filled with it. Nothing is stored yet. The user must name the workflow, can change it, and saves it; a service that is not connected makes it a draft. Traces to [X16](../../requirements/constraints.md#x16).
 
 ### UC-T3. Copy a workflow's JSON
 
@@ -265,7 +285,13 @@ The user copies a workflow to the clipboard in one action, to share it with some
 
 Full description: [UC-T4](uc-t4-import-json.md).
 
-The user pastes JSON. The server checks it and binds it to the user's own subscriptions, as in [UC-T2](uc-t2-add-template.md). Invalid or tampered JSON is rejected, a missing service is named, and in both cases nothing is created. Traces to [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18).
+The user pastes JSON. The server checks it as a save would; invalid JSON is rejected and nothing is loaded. Valid JSON opens in the builder, where the user can change it, then saves it. Traces to [X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17), [X18](../../requirements/constraints.md#x18).
+
+### UC-T5. Create my own template
+
+Full description: [UC-T5](uc-t5-create-template.md).
+
+The user saves one of their workflows as a template, with a name and a description. The template is a copy without credentials, visible only to them, and listed with the other templates. Traces to [ENG-TEMPLATES](../../requirements/features.md#eng-templates), [X15](../../requirements/constraints.md#x15).
 
 ## Administration
 
@@ -305,7 +331,7 @@ The admin reads every state-changing admin action: who, what, on whom and when, 
 
 Full description: [UC-X1](uc-x1-detect-action.md).
 
-With no client open, hooks watch for the events that trigger enabled workflows: by polling the service's API at an interval, by receiving a webhook, or when a time block is due. Each event is identified, and its identifier or a cursor is stored, so the same event never starts a workflow twice. Polling works for every hook; webhooks are an optimisation. Traces to [B7](../../requirements/constraints.md#b7), [B8](../../requirements/constraints.md#b8), [D3](../../requirements/constraints.md#d3), [SV3](../../requirements/constraints.md#sv3).
+With no client open, hooks watch for the events that trigger enabled workflows: by receiving a webhook or a push, by polling the service at the poll times set on the trigger, or when a time block is due. Each event is identified, and its identifier or a cursor is stored, so the same event never starts a workflow twice. Polling works for every hook; webhooks are an optimisation. Traces to [B7](../../requirements/constraints.md#b7), [B8](../../requirements/constraints.md#b8), [D3](../../requirements/constraints.md#d3), [SV3](../../requirements/constraints.md#sv3).
 
 ### UC-X2. Run a workflow
 
@@ -367,3 +393,15 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-04 | Inputs and outputs added to every use case page. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added to every use case page. | Jean-Marc |
+| 2026-12-05 | Data changes removed from the use case pages. | Jean-Marc |
+| 2026-12-05 | UC-A7: English and French, English by default, and the choice is stored in the account. | Jean-Marc |
+| 2026-12-05 | UC-A9: no unlinking in the MVP; an account created with Google gets a username from its email, and adds a password through the reset path. | Jean-Marc |
+| 2026-12-06 | Workflows are written as nodes and connections (ADR 0016); a condition holds one or more tests. | Jean-Marc |
+| 2026-12-07 | A workflow with errors is saved as `invalid` and cannot be enabled, like a draft. | Jean-Marc |
+| 2026-12-07 | UC-W8: run records are kept 15 days. | Jean-Marc |
+| 2026-12-07 | UC-W9: published data is neither shown nor kept in run records. | Jean-Marc |
+| 2026-12-07 | Templates and imports open in the builder, and nothing is stored before saving. New UC-T5: users create their own templates. | Jean-Marc |
+| 2026-12-07 | UC-X1: webhooks first; polling triggers have a poll times setting (ADR 0017). | Jean-Marc |
+| 2026-12-07 | New UC-A10 and UC-A11: passkeys. UC-A3 gets precise lockout rules. | Jean-Marc |
+| 2026-12-07 | New UC-A12: delete my account. UC-A8, UC-A10, UC-A11 and UC-T4 validated: every use case is validated. | Jean-Marc |
+| 2026-12-07 | Chapter number 2 added to the title. | Jean-Marc |

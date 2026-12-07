@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-04 |
+| **Status** | Validated on 2026-12-05 |
+| **Last updated** | 2026-12-05 |
 | **Owner** | Jean-Marc |
 | **Group** | [Services](README.md#services) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -45,25 +45,6 @@
 }
 ```
 
-## Data changes
-
-```json
-{
-  "deleted": {
-    "subscription": {
-      "id": "sub_8"
-    }
-  },
-  "updated": {
-    "workflow": {
-      "id": "wf_7",
-      "enabled": false,
-      "state": "draft"
-    }
-  }
-}
-```
-
 ## Main flow
 
 1. The user chooses "Disconnect".
@@ -88,3 +69,5 @@
 | 2026-12-04 | Inputs and outputs added. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
+| 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-05 | Validated. | Jean-Marc |
