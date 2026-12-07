@@ -125,6 +125,7 @@ NA
 | Setting | Nodes | Default | Effect |
 |---|---|---|---|
 | `continue_on_failure` | Reactions | `false` | When `true`, a failure of this node is recorded, and the run goes on to the next node instead of stopping ([UC-X2](uc-x2-run-workflow.md)). In the example, a failed Discord message does not prevent the email. |
+| `poll` | Triggers whose Action is detected by polling | Every minute | When the trigger checks the service: every X minutes or hours, every day at a time, or every week on a day ([poll times](uc-x1-detect-action.md#poll-times)). Not shown for webhook Actions. |
 
 ## Condition rules
 
@@ -149,3 +150,4 @@ NA
 | 2026-12-06 | The workflow is written as a list of nodes and the connections between them ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-06 | Reaction nodes have a "continue if it fails" setting, `continue_on_failure`. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-07 | Polling triggers have a `poll` setting (poll times). | Jean-Marc |

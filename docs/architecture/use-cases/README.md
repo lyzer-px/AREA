@@ -310,7 +310,7 @@ The admin reads every state-changing admin action: who, what, on whom and when, 
 
 Full description: [UC-X1](uc-x1-detect-action.md).
 
-With no client open, hooks watch for the events that trigger enabled workflows: by polling the service's API at an interval, by receiving a webhook, or when a time block is due. Each event is identified, and its identifier or a cursor is stored, so the same event never starts a workflow twice. Polling works for every hook; webhooks are an optimisation. Traces to [B7](../../requirements/constraints.md#b7), [B8](../../requirements/constraints.md#b8), [D3](../../requirements/constraints.md#d3), [SV3](../../requirements/constraints.md#sv3).
+With no client open, hooks watch for the events that trigger enabled workflows: by receiving a webhook or a push, by polling the service at the poll times set on the trigger, or when a time block is due. Each event is identified, and its identifier or a cursor is stored, so the same event never starts a workflow twice. Polling works for every hook; webhooks are an optimisation. Traces to [B7](../../requirements/constraints.md#b7), [B8](../../requirements/constraints.md#b8), [D3](../../requirements/constraints.md#d3), [SV3](../../requirements/constraints.md#sv3).
 
 ### UC-X2. Run a workflow
 
@@ -380,3 +380,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-07 | UC-W8: run records are kept 15 days. | Jean-Marc |
 | 2026-12-07 | UC-W9: published data is neither shown nor kept in run records. | Jean-Marc |
 | 2026-12-07 | Templates and imports open in the builder, and nothing is stored before saving. New UC-T5: users create their own templates. | Jean-Marc |
+| 2026-12-07 | UC-X1: webhooks first; polling triggers have a poll times setting (ADR 0017). | Jean-Marc |
