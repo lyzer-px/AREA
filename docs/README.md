@@ -10,7 +10,8 @@ Read in this order if you are new to the project:
 2. [Requirements](requirements/README.md): what AREA must do, what limits our choices, and where each requirement is covered.
 3. [Flows](architecture/flows.md): how a workflow is saved and run, and what happens when access is revoked.
 4. [Data model](architecture/data-model/README.md): the data dictionary, business rules, MCD and MLD.
-5. [Decisions](decisions/): why things are the way they are.
+5. [Backend](architecture/backend/README.md): how the server is built.
+6. [Decisions](decisions/): why things are the way they are.
 
 ## Contents
 
@@ -24,6 +25,7 @@ Read in this order if you are new to the project:
 | [architecture/overview.md](architecture/overview.md) | Goals, non-goals, glossary, layers, components, dependency rules, repository layout |
 | [architecture/use-cases/](architecture/use-cases/README.md) | Actors and use cases, with n8n as the reference product |
 | [architecture/data-model/](architecture/data-model/README.md) | Data model (MERISE): data dictionary, business rules, MCD and MLD |
+| [architecture/backend/](architecture/backend/README.md) | Backend: the developer's guide to the server |
 | [architecture/flows.md](architecture/flows.md) | Saving a workflow, running it, revoked access |
 | [architecture/workflow-engine.md](architecture/workflow-engine.md) | Workflow model, run outcomes and procedure, data between nodes, triggers, and open points |
 | [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |

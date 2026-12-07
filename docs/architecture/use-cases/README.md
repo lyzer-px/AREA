@@ -1,4 +1,4 @@
-# Use cases
+# 2. Use cases
 
 | | |
 |---|---|
@@ -404,3 +404,4 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-07 | UC-X1: webhooks first; polling triggers have a poll times setting (ADR 0017). | Jean-Marc |
 | 2026-12-07 | New UC-A10 and UC-A11: passkeys. UC-A3 gets precise lockout rules. | Jean-Marc |
 | 2026-12-07 | New UC-A12: delete my account. UC-A8, UC-A10, UC-A11 and UC-T4 validated: every use case is validated. | Jean-Marc |
+| 2026-12-07 | Chapter number 2 added to the title. | Jean-Marc |

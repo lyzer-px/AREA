@@ -1,11 +1,11 @@
-# 4.4 MLD (modèle logique de données)
+# 3.4 MLD (modèle logique de données)
 
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [4. Data model](README.md) |
+| **Chapter** | [3. Data model](README.md) |
 
 The tables derived from the [MCD](mcd.md). Each foreign key is marked with `#`. `ON DELETE` says what happens to the row when the row it points to is deleted. `UK` with `lower(...)` means unique without regard to case.
 
@@ -169,3 +169,4 @@ Besides the primary and unique keys:
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
 | 2026-12-07 | Validated. Username characters checked; index for deleting processed events. | Jean-Marc |
+| 2026-12-07 | Chapter renumbered from 4 to 3: the backend chapter takes number 4. | Jean-Marc |

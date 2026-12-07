@@ -1,13 +1,13 @@
-# 4.2 Business rules (règles de gestion)
+# 3.2 Business rules (règles de gestion)
 
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [4. Data model](README.md) |
+| **Chapter** | [3. Data model](README.md) |
 
-The rules the stored data must follow. Each rule links to the use case or decision it comes from. The attributes are described in [4.1 Data dictionary](data-dictionary.md).
+The rules the stored data must follow. Each rule links to the use case or decision it comes from. The attributes are described in [3.1 Data dictionary](data-dictionary.md).
 
 ## Accounts
 
@@ -86,3 +86,4 @@ The rules the stored data must follow. Each rule links to the use case or decisi
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
 | 2026-12-07 | Validated. RG1 follows the username rules of UC-A1; RG10 cites ADR 0018; processed events are kept 15 days (RG25); passkey email (RG37); account deletion (RG42, RG43). | Jean-Marc |
+| 2026-12-07 | Chapter renumbered from 4 to 3: the backend chapter takes number 4. | Jean-Marc |

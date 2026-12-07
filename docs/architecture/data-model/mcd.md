@@ -1,13 +1,13 @@
-# 4.3 MCD (modèle conceptuel de données)
+# 3.3 MCD (modèle conceptuel de données)
 
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [4. Data model](README.md) |
+| **Chapter** | [3. Data model](README.md) |
 
-Entities, attributes, and relationships derived from the [data dictionary](data-dictionary.md). Nullability, exact lengths, and descriptions are not repeated here: see [4.1](data-dictionary.md) for those.
+Entities, attributes, and relationships derived from the [data dictionary](data-dictionary.md). Nullability, exact lengths, and descriptions are not repeated here: see [3.1](data-dictionary.md) for those.
 
 Solid lines are relationships kept by a foreign key. Dashed lines are **copies**: the record keeps the other entity's id and name, without a foreign key, so it survives that entity's deletion ([RG26](business-rules.md#rg26), [RG36](business-rules.md#rg36)).
 
@@ -221,3 +221,4 @@ erDiagram
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-07 | Chapter renumbered from 4 to 3: the backend chapter takes number 4. | Jean-Marc |
