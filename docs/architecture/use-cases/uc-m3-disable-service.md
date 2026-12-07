@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Administration](README.md#administration) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -53,7 +53,7 @@
 
 | Step | When | What happens |
 |---|---|---|
-| 2a | The admin enables the service again | Workflows that depend on it trigger again from now. The action is recorded. |
+| 2a | The admin enables the service again | Workflows that depend on it trigger again from now. Events that happened meanwhile are not processed. A workflow also blocked by something else, such as another disabled service or a revoked one, stays stopped, as in [UC-S4](uc-s4-reconnect-service.md). The action is recorded. |
 
 ## Changelog
 
@@ -64,3 +64,4 @@
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | Validated. Re-enabling a service follows the same rules as reconnecting (UC-S4): missed events are not processed, and workflows blocked by something else stay stopped. | Jean-Marc |

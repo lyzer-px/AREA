@@ -72,6 +72,7 @@
 | Removal | The server deletes the expired records once a day. They disappear from the history |
 | Deleted workflows | Their run records follow the same rule ([UC-W7](uc-w7-delete-workflow.md#run-records-after-deletion)) |
 | Deleted accounts | All their run records are deleted with the account |
+| Linked from the audit log | Kept as long as the audit entry, as evidence for the admin action ([UC-M5](uc-m5-audit-log.md)), unless the account is deleted |
 
 ## Changelog
 
@@ -83,3 +84,4 @@
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | Validated. Run records are kept 15 days after the run ends. Runs can also be partial. | Jean-Marc |
+| 2026-12-07 | Run records linked from an audit entry are kept past 15 days (UC-M5). | Jean-Marc |

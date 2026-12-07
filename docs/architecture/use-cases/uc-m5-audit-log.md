@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
-| **Last updated** | 2026-12-05 |
+| **Status** | Validated on 2026-12-07 |
+| **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Administration](README.md#administration) |
 | **Requirements** | [constraints](../../requirements/constraints.md), [features](../../requirements/features.md) |
@@ -65,11 +65,13 @@
 1. The admin opens the audit log.
 2. They see every state-changing admin action, most recent first: who did it, what, to whom, and when.
 3. They can filter by admin, by user and by action.
-4. An entry links to the related run records, where there are some.
+4. An entry links to the related run records, where there are some. Those run records are kept as long as the entry, past the usual 15 days ([UC-W8](uc-w8-run-history.md#retention)), because they are the evidence for the action.
 
 ## Alternative flows
 
-None.
+| Step | When | What happens |
+|---|---|---|
+| 4a | A linked run record no longer exists, because the user's account was deleted | The entry stays, with the run id and the copied usernames. The link says the run is no longer available. |
 
 ## Changelog
 
@@ -80,3 +82,4 @@ None.
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
+| 2026-12-07 | Validated. Run records linked from an audit entry are kept as long as the entry. | Jean-Marc |
