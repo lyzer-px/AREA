@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
 | **Group** | [Templates](README.md#templates) |
@@ -77,3 +77,4 @@
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-07 | First version. | Jean-Marc |
+| 2026-12-07 | Validated. | Jean-Marc |
