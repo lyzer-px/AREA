@@ -377,12 +377,12 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 
 ## `/health`
 
-[UC-X5](../use-cases/uc-x5-report-health.md). Each check runs in parallel with its own time limit, 800 ms, so the answer always comes within one second ([X10](../../requirements/constraints.md#x10)).
+[UC-X5](../use-cases/uc-x5-report-health.md), following the [health brief](../../planning/questions/health-reporting.md): the request only reads local state and pings the database. The providers are checked by a background job ([3.5](runtime-flows.md#background-work)), and `/health` gives their last result, so a slow provider cannot slow it down and the health checks add no load to the providers. The database ping has a 500 ms limit, so the answer always comes within one second ([X10](../../requirements/constraints.md#x10)).
 
 | Check | Up when |
 |---|---|
-| `database` | `SELECT 1` answers |
-| `google_oidc` | Google's discovery document answers |
+| `database` | `SELECT 1` answers within 500 ms, at each request |
+| `google_oidc` | Google's discovery document answered at the last check, less than 2 minutes ago. The result carries `checked_at` |
 | `hooks` | The scheduler ticked in the last minute, and the engine's workers are running |
 
 | Overall `status` | When | HTTP status |
@@ -391,7 +391,7 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | `degraded` | The database is up, something else is down | 200 |
 | `down` | The database is down | 503 |
 
-`version` is the release, from the build ([X3](../../requirements/constraints.md#x3)). The answer never holds a connection string, a secret or a stack trace. The deployment check (3.8) and Docker's health check call it.
+`version` is the release, from the build ([X3](../../requirements/constraints.md#x3)). The answer never holds a connection string, a secret or a stack trace. The deployment check calls it ([3.8](configuration-and-deployment.md#deploying-a-release)).
 
 ## Adding an endpoint
 
@@ -417,3 +417,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-08 | First version: conventions, authentication, routes by group, mobile Google sign-in, errors, OpenAPI, `/about.json`, `/health`, adding an endpoint. | Jean-Marc |
+| 2026-12-08 | `/health` answers from cached provider results, as the health brief recommends. | Jean-Marc |

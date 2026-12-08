@@ -60,9 +60,9 @@ The server has two kinds of entry points:
 | P1 | **All the logic is in the server.** The web and mobile clients only show data and collect input, through one HTTP API | [3.2 Layers](layers.md) |
 | P2 | **Only the server reaches PostgreSQL and the external services.** A client, including the Next.js server of the web client, only calls the HTTP API ([ADR 0013](../../decisions/0013-nextjs-web-client.md)) | [The server at a glance](#the-server-at-a-glance) |
 | P3 | **Adding a service touches its own package and one registry line.** Nothing else lists the services: the catalogue, `/about.json` and the editor read the registry ([UC-S1](../use-cases/uc-s1-browse-catalogue.md#identifiers)) | [3.4 Class model](class-model.md#catalogue-and-services) |
-| P4 | **Secrets come from the environment.** They never appear in the repository, in logs, or in the health report | [3.1](project-structure.md#configuration), 3.7 Security |
+| P4 | **Secrets come from the environment.** They never appear in the repository, in logs, or in the health report | [3.8](configuration-and-deployment.md#environment-variables), 3.7 Security |
 | P5 | **Failures are shown in the app.** The server records them as notices; it does not email the user about a failed run ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) | [3.3 Components](components.md) |
-| P6 | **The whole stack starts with Docker Compose**, the server on port 8080 | 3.8 Configuration and deployment |
+| P6 | **The whole stack starts with Docker Compose**, the server on port 8080 | [3.8 Configuration and deployment](configuration-and-deployment.md) |
 
 ## Tech stack
 
@@ -129,7 +129,7 @@ The words used in this chapter, and in the code.
 | 3.5 | [Runtime flows](runtime-flows.md) | What happens when the server runs: workflow, subscription, run and step states, from an event to a finished run, tokens, sign-in, OAuth, background work, stopping. State, activity and sequence diagrams | Draft |
 | 3.6 | [HTTP API](http-api.md) | Conventions, authentication, every route by group, errors, OpenAPI, `/about.json`, `/health` | Draft |
 | 3.7 | Security | Passwords, sessions, tokens, signatures, logs | Not started |
-| 3.8 | Configuration and deployment | Environment variables, Docker, boot sequence | Not started |
+| 3.8 | [Configuration and deployment](configuration-and-deployment.md) | Environments, the Compose stack, environment variables, the server image, boot sequence, production, deploying and rolling back, logs | Draft |
 | 3.9 | Testing | What is tested at each layer, and how | Not started |
 
 ## Reading guide
@@ -152,3 +152,4 @@ The words used in this chapter, and in the code.
 | 2026-12-07 | Pages 3.4 to 3.8 merged into two: 3.4 Class model and 3.5 Runtime flows. Later pages renumbered 3.6 to 3.9. | Jean-Marc |
 | 2026-12-07 | 3.5 Runtime flows drafted. | Jean-Marc |
 | 2026-12-08 | 3.6 HTTP API drafted. | Jean-Marc |
+| 2026-12-08 | 3.8 Configuration and deployment drafted. | Jean-Marc |

@@ -638,7 +638,7 @@ flowchart TD
 
 ## Background work
 
-The server does five kinds of work on its own. Each **job** is a goroutine in `scheduler/` with its own `time.Ticker`, started by `serve` and stopped with it. A job calls a use case, like a handler does ([L4](layers.md#rules)).
+The server does six kinds of work on its own. Each **job** is a goroutine in `scheduler/` with its own `time.Ticker`, started by `serve` and stopped with it. A job calls a use case, like a handler does ([L4](layers.md#rules)).
 
 | Job | Every | Calls | Does | Rules |
 |---|---|---|---|---|
@@ -646,6 +646,7 @@ The server does five kinds of work on its own. Each **job** is a goroutine in `s
 | Clock | 15 s | `Triggers.FireClocks` | Fires the time blocks that are due | [UC-X1](../use-cases/uc-x1-detect-action.md) |
 | Token refresh | 5 min | `Connections.RefreshDue` | Refreshes the tokens that expire within 10 minutes, so most runs never wait for a refresh | [UC-X3](../use-cases/uc-x3-refresh-token.md) |
 | Watch renewal | 1 h | `Connections.RenewWatches` | Renews the Gmail and Calendar push watches that expire within 24 hours | [UC-X1](../use-cases/uc-x1-detect-action.md#how-each-service-is-watched) |
+| Provider check | 1 min | `Health.CheckProviders` | Checks Google's discovery document, with a 5 s limit, and keeps the result for `/health` | [UC-X5](../use-cases/uc-x5-report-health.md), [3.6](http-api.md#health) |
 | Cleanup | 1 h | `PurgeExpired` of each owner | Deletes what has expired, each owner in its own tables ([L9](layers.md#rules)): sessions, email links and passkey challenges (`SignIn`, `Accounts`), ended locks, processed events after 15 days (`Triggers`, [RG25](../data-model/business-rules.md#rg25)), runs after 15 days unless an audit entry keeps them (runs, [RG28](../data-model/business-rules.md#rg28), [RG36](../data-model/business-rules.md#rg36)) | [Data model](../data-model/business-rules.md) |
 
 The 15-second tick is not the poll time: it is how often the server **looks** for due triggers. A trigger set to "every minute" is checked between 60 and 75 seconds after the previous check.
@@ -733,3 +734,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 |---|---|---|
 | 2026-12-07 | First version: lifecycles of workflows, subscriptions, runs and steps; saving and enabling a workflow; detecting an Action; from an event to a run; tokens; the three sign-ins; connecting and disconnecting a service; background work; stopping the server. | Jean-Marc |
 | 2026-12-08 | Passkey sign-in paths aligned with 3.6 HTTP API. | Jean-Marc |
+| 2026-12-08 | Provider check job added, for `/health`. | Jean-Marc |

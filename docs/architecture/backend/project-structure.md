@@ -144,7 +144,7 @@ server/
 
 ## Configuration
 
-`config/config.go` reads every setting from the environment once, at startup, and stops the server with a clear message when one is missing or wrong. In development, a `.env` file fills the environment; `.env.example` lists every variable with a safe value. The full list is in 3.8.
+`config/config.go` reads every setting from the environment once, at startup, and stops the server with a clear message when one is missing or wrong. In development, a `.env` file fills the environment; `.env.example` lists every variable with a safe value. The full list is in [3.8](configuration-and-deployment.md#environment-variables).
 
 | Variable | Use |
 |---|---|
@@ -173,7 +173,7 @@ flowchart TD
     OPENAPI --> O1["Print the OpenAPI description,<br/>with no database"]
 ```
 
-In Docker, the container runs `migrate up`, then `serve` ([3.8](README.md#pages)). CI runs `openapi` to regenerate the clients and compares them with the committed ones ([ADR 0012](../../decisions/0012-generated-api-clients.md)).
+In Docker Compose, a one-shot `migrate` service runs `migrate up`, and `server` runs `serve` once it has succeeded ([3.8](configuration-and-deployment.md#boot-sequence)). CI runs `openapi` to regenerate the clients and compares them with the committed ones ([ADR 0012](../../decisions/0012-generated-api-clients.md)).
 
 ## Where new code goes
 
@@ -219,3 +219,4 @@ A new table always comes with a Goose migration first, then its model. The migra
 | 2026-12-07 | First version: split by component, the folder tree, where new code goes. | Jean-Marc |
 | 2026-12-07 | Folders follow the layers: `cmd/` with Cobra, `handlers/` with Gin and Huma, `usecases/`, `repositories/`, `models/` with GORM, `migrations/` with Goose. Stack table and commands added. | Jean-Marc |
 | 2026-12-07 | Configuration variables added, from the former overview page. | Jean-Marc |
+| 2026-12-08 | Migrations run as their own Compose service; links to 3.8. | Jean-Marc |
