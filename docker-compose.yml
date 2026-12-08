@@ -1,5 +1,5 @@
 # AREA stack (AREA-56, roadmap F2 and B13): cp .env.example .env && docker compose up --build
-# Non-secret values fall back to dev defaults, so a fresh clone runs with an empty .env.
+# .env.example holds a safe development value for every variable the server requires.
 
 name: area
 
