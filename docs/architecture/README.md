@@ -19,7 +19,7 @@ The architecture is being rewritten, one chapter at a time, starting from the us
 |---|---|---|---|
 | 1 | [Use cases](use-cases/README.md) | Actors, and one page per use case with its flow, inputs and outputs, with n8n as the reference product | Validated: 41 use cases |
 | 2 | [Data model](data-model/README.md) | MERISE: data dictionary, business rules, MCD and MLD | Validated |
-| 3 | [Backend](backend/README.md) | The developer's guide to the server: principles, glossary, tech stack, project structure, layers, components, class diagrams, services, workflow engine, sequence diagrams, background work, HTTP API, security, deployment, testing | In progress: 3.1 to 3.6 and 3.8 drafted |
+| 3 | [Backend](backend/README.md) | The developer's guide to the server: principles, glossary, tech stack, project structure, layers, components, class diagrams, services, workflow engine, sequence diagrams, background work, HTTP API, security, deployment, testing | In progress: 3.1 to 3.8 drafted |
 | 4 | Frontend | The web and mobile clients, and the generated API client | Not started |
 
 ## Reading order
@@ -41,3 +41,4 @@ The architecture is being rewritten, one chapter at a time, starting from the us
 | 2026-12-08 | Backend: 3.6 HTTP API drafted. | Jean-Marc |
 | 2026-12-08 | Backend: 3.8 Configuration and deployment drafted. | Jean-Marc |
 | 2026-12-08 | The former flows, interfaces and workflow engine pages are deleted: the backend chapter replaces them. | Jean-Marc |
+| 2026-12-08 | Backend: 3.7 Security drafted. | Jean-Marc |

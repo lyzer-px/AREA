@@ -732,7 +732,7 @@ Jobs still in the queue when the server stops are lost: their events are already
 | # | Point | Proposal |
 |---|---|---|
 | 1 | Queued runs live in memory: a stop or a crash loses the events waiting in the queue | Accept it for the MVP: the queue is empty most of the time, and 20 workers drain it fast. Later, the queue can be a table read with `FOR UPDATE SKIP LOCKED` |
-| 2 | Where the OAuth `state` and the PKCE verifier are kept between the redirect and the callback | A short-lived (10 minutes), signed, `HttpOnly` cookie, as above. No table needed. To be confirmed in 3.7 Security |
+| 2 | Where the OAuth `state` and the PKCE verifier are kept between the redirect and the callback | Settled: a signed `area_oauth` cookie, valid 10 minutes, with `state`, the PKCE verifier and the user who started the flow ([3.7](security.md#oauth-flows)) |
 | 3 | The periods (15 s, 5 min, 1 h), the batch size (100) and the stop delays (10 s, 30 s) | Defaults in `config/`, to adjust after measuring. Only the 20 workers come from a use case |
 | 4 | `Connections.RenewWatches` and the `PurgeExpired` methods are new | Added to [3.4](class-model.md) |
 
@@ -744,3 +744,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-08 | Passkey sign-in paths aligned with 3.6 HTTP API. | Jean-Marc |
 | 2026-12-08 | Provider check job added, for `/health`. | Jean-Marc |
 | 2026-12-08 | Time block rules and the 30-second limit on each REAction, from the former workflow engine page. | Jean-Marc |
+| 2026-12-08 | OAuth state open point settled in 3.7 Security. | Jean-Marc |

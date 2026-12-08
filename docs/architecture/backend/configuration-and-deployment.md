@@ -92,7 +92,7 @@ flowchart LR
 |---|---|---|---|---|
 | `DATABASE_URL` | Yes | Built by Compose from the three `POSTGRES_*` | Yes, holds the password | The PostgreSQL connection. The server reads only this one |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | | `area`, `area`, `area` | The password | Read by the `db` image to create the database, and by Compose to build `DATABASE_URL` |
-| `AREA_ENCRYPTION_KEY` | Yes | None | Yes | AES-256-GCM key for service tokens: 32 random bytes in base64 (`openssl rand -base64 32`). Changing it makes every stored token unreadable |
+| `AREA_ENCRYPTION_KEY` | Yes | None | Yes | 32 random bytes in base64 (`openssl rand -base64 32`). The keys for service tokens, the OAuth cookie and the webhook secrets are derived from it ([3.7](security.md#keys)). Changing it makes every stored token unreadable |
 | `AREA_PUBLIC_URL` | Yes | `http://localhost:8081` | | The web client's address: email links, redirects after OAuth, the CORS origin and the `Origin` check ([3.6](http-api.md#authentication)) |
 | `AREA_SERVER_URL` | Yes | `http://localhost:8080` | | **New.** The server's public address: the OAuth callback URLs and the webhook URL registered at the services (`AREA_SERVER_URL/hooks/github`) |
 | `AREA_API_URL` | Web only | `http://server:8080` | | How the Next.js server reaches the API inside Compose ([ADR 0013](../../decisions/0013-nextjs-web-client.md)). Not read by the server |
@@ -101,7 +101,7 @@ flowchart LR
 | `SMTP_FROM` | Yes | `AREA <no-reply@area.local>` | | Sender of the account emails |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google sign-in | None | The secret | Google sign-in. When empty, the server starts and `/auth/google` answers 503: local sign-in still works ([SV2](../../requirements/constraints.md#sv2)) |
 | `LOG_LEVEL` | | `info` | | **New.** `debug`, `info`, `warn` or `error` |
-| `<SERVICE>_CLIENT_ID`, `<SERVICE>_CLIENT_SECRET`, and the service's own keys | For that service | None | The secrets | **Added with each service**: for example `GITHUB_CLIENT_ID`, `GITHUB_WEBHOOK_SECRET`, `SPOTIFY_CLIENT_ID`. A service whose variables are empty is not registered, and `/about.json` leaves it out |
+| `<SERVICE>_CLIENT_ID`, `<SERVICE>_CLIENT_SECRET`, and the service's own keys | For that service | None | The secrets | **Added with each service**: for example `GITHUB_CLIENT_ID`, `SPOTIFY_CLIENT_ID`. Webhook secrets are not variables: they are derived from `AREA_ENCRYPTION_KEY` ([3.7](security.md#keys)). A service whose variables are empty is not registered, and `/about.json` leaves it out |
 
 Each new variable goes into `.env.example` in the same pull request, with a comment and a safe value ([X7](../../requirements/constraints.md#x7)).
 
@@ -276,7 +276,7 @@ The brief names golang-migrate, from the [persistence study](../../selection/stu
 ## Logs
 
 - **Format**: JSON lines on standard output, with `log/slog`. Docker keeps them: `docker compose logs server`. Each line has `time`, `level`, `msg`, and where relevant `request_id`, `user_id`, `workflow_id`, `run_id`, `job`.
-- **Never logged**: request and response bodies, headers, tokens, passwords, `DATABASE_URL`, the encryption key ([X8](../../requirements/constraints.md#x8)). `logger/` removes any attribute whose name holds `token`, `password`, `secret` or `key`, as a second line of defence. The details are in 3.7 Security.
+- **Never logged**: request and response bodies, headers, tokens, passwords, `DATABASE_URL`, the encryption key ([X8](../../requirements/constraints.md#x8)). `logger/` removes any attribute whose name holds `token`, `password`, `secret` or `key`, as a second line of defence. The details are in [3.7](security.md#secrets-and-logs).
 - **The first line** of `serve` gives the version and which services are registered, never a variable's value.
 - **Rotation**: Docker's `json-file` driver with `max-size: 10m` and `max-file: 5`, set in `compose.prod.yaml`, so the logs cannot fill the VM's disk ([P5](../../requirements/constraints.md#p5)).
 
@@ -297,3 +297,4 @@ The brief names golang-migrate, from the [persistence study](../../selection/stu
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-08 | First version: environments, the stack, environment variables, the server image, the boot sequence, production, deployment and rollback, logs. | Jean-Marc |
+| 2026-12-08 | Keys derived from `AREA_ENCRYPTION_KEY`; links to 3.7. | Jean-Marc |

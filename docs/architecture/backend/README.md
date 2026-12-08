@@ -60,7 +60,7 @@ The server has two kinds of entry points:
 | P1 | **All the logic is in the server.** The web and mobile clients only show data and collect input, through one HTTP API | [3.2 Layers](layers.md) |
 | P2 | **Only the server reaches PostgreSQL and the external services.** A client, including the Next.js server of the web client, only calls the HTTP API ([ADR 0013](../../decisions/0013-nextjs-web-client.md)) | [The server at a glance](#the-server-at-a-glance) |
 | P3 | **Adding a service touches its own package and one registry line.** Nothing else lists the services: the catalogue, `/about.json` and the editor read the registry ([UC-S1](../use-cases/uc-s1-browse-catalogue.md#identifiers)) | [3.4 Class model](class-model.md#catalogue-and-services) |
-| P4 | **Secrets come from the environment.** They never appear in the repository, in logs, or in the health report | [3.8](configuration-and-deployment.md#environment-variables), 3.7 Security |
+| P4 | **Secrets come from the environment.** They never appear in the repository, in logs, or in the health report | [3.8](configuration-and-deployment.md#environment-variables), [3.7](security.md#secrets-and-logs) |
 | P5 | **Failures are shown in the app.** The server records them as notices; it does not email the user about a failed run ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) | [3.3 Components](components.md) |
 | P6 | **The whole stack starts with Docker Compose**, the server on port 8080 | [3.8 Configuration and deployment](configuration-and-deployment.md) |
 
@@ -80,7 +80,7 @@ The server has two kinds of entry points:
 | Passwords | Argon2id (`golang.org/x/crypto/argon2`) | [Data model](../data-model/README.md#conventions) |
 | Service tokens | AES-256-GCM, key from `AREA_ENCRYPTION_KEY` | [Data model](../data-model/README.md#conventions) |
 | Passkeys | WebAuthn (`go-webauthn/webauthn`) | Proposed |
-| OAuth 2.0 | `golang.org/x/oauth2`, for Google sign-in and service connections | Proposed |
+| OAuth 2.0 | `golang.org/x/oauth2`, for Google sign-in and service connections; `coreos/go-oidc` to check Google's ID tokens | Proposed |
 | Scheduling | `time.Ticker` and goroutines | Proposed |
 | Workflows | One JSON document, a graph of nodes and connections | [ADR 0003](../../decisions/0003-one-json-document-per-workflow.md), [ADR 0016](../../decisions/0016-workflows-as-graphs.md) |
 | Event detection | Webhooks and push first, polling where there is none, the clock for time blocks | [ADR 0004](../../decisions/0004-webhooks-for-event-detection.md), [ADR 0017](../../decisions/0017-polling-triggers-with-poll-times.md) |
@@ -128,7 +128,7 @@ The words used in this chapter, and in the code.
 | 3.4 | [Class model](class-model.md) | The main classes of each area, their relationships and descriptions, including the contract every service implements and how to add an Action | Draft |
 | 3.5 | [Runtime flows](runtime-flows.md) | What happens when the server runs: workflow, subscription, run and step states, from an event to a finished run, tokens, sign-in, OAuth, background work, stopping. State, activity and sequence diagrams | Draft |
 | 3.6 | [HTTP API](http-api.md) | Conventions, authentication, every route by group, errors, OpenAPI, `/about.json`, `/health` | Draft |
-| 3.7 | Security | Passwords, sessions, tokens, signatures, logs | Not started |
+| 3.7 | [Security](security.md) | What is protected, threats, passwords, tokens, sessions, OAuth, service tokens, keys, hooks, authorization, audit, input, secrets, limits | Draft |
 | 3.8 | [Configuration and deployment](configuration-and-deployment.md) | Environments, the Compose stack, environment variables, the server image, boot sequence, production, deploying and rolling back, logs | Draft |
 | 3.9 | Testing | What is tested at each layer, and how | Not started |
 
@@ -153,3 +153,4 @@ The words used in this chapter, and in the code.
 | 2026-12-07 | 3.5 Runtime flows drafted. | Jean-Marc |
 | 2026-12-08 | 3.6 HTTP API drafted. | Jean-Marc |
 | 2026-12-08 | 3.8 Configuration and deployment drafted. | Jean-Marc |
+| 2026-12-08 | 3.7 Security drafted; `go-oidc` added to the tech stack. | Jean-Marc |
