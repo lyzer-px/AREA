@@ -29,16 +29,6 @@ The architecture is being rewritten, one chapter at a time, starting from the us
 3. [Backend](backend/README.md): how the server is built.
 4. The [decisions](../decisions/) the chapters link to, when a choice needs its reasons.
 
-## Pages to be replaced
-
-These pages were written before the use cases. They are kept until the chapter that replaces them is written, and may disagree with the validated use cases. When they do, the use cases win.
-
-| Page | Replaced by | Known differences |
-|---|---|---|
-| [flows.md](flows.md) | Chapter 3: runtime flows (3.5) | Google sign-in refuses to merge accounts by email, as in the superseded [ADR 0011](../decisions/0011-google-sign-in-without-email-linking.md); [UC-A4](use-cases/uc-a4-sign-in-google.md) merges verified emails ([ADR 0014](../decisions/0014-google-sign-in-merges-verified-emails.md)) |
-| [workflow-engine.md](workflow-engine.md) | Chapter 3: class model and runtime flows (3.4, 3.5) | Workflows as an ordered list of nodes; they are now a graph of nodes and connections ([ADR 0016](../decisions/0016-workflows-as-graphs.md)) |
-| [interfaces.md](interfaces.md) | Chapter 3: components, class model, HTTP API (3.3, 3.4, 3.6) | Its folders, hand-written `openapi.yaml` and interfaces predate the new layout ([3.1](backend/project-structure.md)) and [ADR 0019](../decisions/0019-openapi-generated-with-huma.md) |
-
 ## Changelog
 
 | Date | Change | Author |
@@ -50,3 +40,4 @@ These pages were written before the use cases. They are kept until the chapter t
 | 2026-12-07 | Backend: 3.5 Runtime flows drafted. | Jean-Marc |
 | 2026-12-08 | Backend: 3.6 HTTP API drafted. | Jean-Marc |
 | 2026-12-08 | Backend: 3.8 Configuration and deployment drafted. | Jean-Marc |
+| 2026-12-08 | The former flows, interfaces and workflow engine pages are deleted: the backend chapter replaces them. | Jean-Marc |

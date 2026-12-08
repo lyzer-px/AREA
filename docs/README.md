@@ -8,10 +8,9 @@ Read in this order if you are new to the project:
 
 1. [Architecture](architecture/README.md): the chapters of the architecture, and where to start.
 2. [Requirements](requirements/README.md): what AREA must do, what limits our choices, and where each requirement is covered.
-3. [Flows](architecture/flows.md): how a workflow is saved and run, and what happens when access is revoked.
-4. [Data model](architecture/data-model/README.md): the data dictionary, business rules, MCD and MLD.
-5. [Backend](architecture/backend/README.md): how the server is built.
-6. [Decisions](decisions/): why things are the way they are.
+3. [Data model](architecture/data-model/README.md): the data dictionary, business rules, MCD and MLD.
+4. [Backend](architecture/backend/README.md): how the server is built.
+5. [Decisions](decisions/): why things are the way they are.
 
 ## Contents
 
@@ -21,13 +20,10 @@ Read in this order if you are new to the project:
 | [requirements/constraints.md](requirements/constraints.md) | What limits the technology choices, with a source for each constraint |
 | [requirements/coverage.md](requirements/coverage.md) | Where each requirement is covered |
 | [requirements/features.md](requirements/features.md) | Selected additional features, their learning rationale, and acceptance criteria |
-| [architecture/README.md](architecture/README.md) | Entry page of the architecture: chapters, reading order, and the pages being replaced |
+| [architecture/README.md](architecture/README.md) | Entry page of the architecture: chapters and reading order |
 | [architecture/use-cases/](architecture/use-cases/README.md) | Actors and use cases, with n8n as the reference product |
 | [architecture/data-model/](architecture/data-model/README.md) | Data model (MERISE): data dictionary, business rules, MCD and MLD |
 | [architecture/backend/](architecture/backend/README.md) | Backend: the developer's guide to the server |
-| [architecture/flows.md](architecture/flows.md) | Saving a workflow, running it, revoked access |
-| [architecture/workflow-engine.md](architecture/workflow-engine.md) | Workflow model, run outcomes and procedure, data between nodes, triggers, and open points |
-| [architecture/interfaces.md](architecture/interfaces.md) | Functions exposed between modules: services, hooks, engine, nodes (proposed) |
 | [decisions/](decisions/) | Architecture decision records |
 | [selection/README.md](selection/README.md) | How technologies are chosen: criteria, studies (with their spikes and benchmarks) and scoring, with the status of each layer |
 | [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |

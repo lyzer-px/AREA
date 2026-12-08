@@ -1,12 +1,12 @@
 # Adding a service
 
-This guide shows how to add a service to AREA. Each service is one module, in `server/internal/services/<name>/`. The contracts it implements are in [interfaces](../architecture/interfaces.md#service-adapter) and [hook](../architecture/interfaces.md#hook).
+This guide shows how to add a service to AREA. Each service is one module, in `server/internal/services/<name>/`. The contract it implements is in [3.4 Class model](../architecture/backend/class-model.md#catalogue-and-services).
 
 A service has five parts: the module, its hook, the tests, the registry line, and its service page.
 
 ## Before you start
 
-- Read the [interfaces](../architecture/interfaces.md) and the [revoked access flow](../architecture/flows.md#revoked-access).
+- Read the [service contract](../architecture/backend/class-model.md#catalogue-and-services) and [tokens during a run](../architecture/backend/runtime-flows.md#tokens-during-a-run).
 - List the Actions (events the service can detect) and the REActions (tasks it can perform) you need.
 - Check the auth method: none, or OAuth 2.0.
 - Check whether the service sends webhooks. If not, the hook polls.

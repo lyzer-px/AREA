@@ -294,6 +294,13 @@ Each workflow has its own `TriggerState`, so two workflows on the same playlist 
 
 `FireClocks` works like `PollDue`, without a service: for each due `TriggerState`, it builds one event whose id is the due time (`timeblock:wf_11:2026-12-07T07:00:00Z`), calls `deliver`, and stores the next due time. Using the due time as the id means a restart in the middle cannot fire the same block twice.
 
+| Rule | Value |
+|---|---|
+| Units | Minutes, hours, days, months and years, with an integer value, such as "every 2 days" |
+| Stored as | The unit and the value, in the trigger node of the workflow's graph. The next due time is in `TRIGGER_STATES` |
+| Next due time | Calendar arithmetic in the trigger's time zone: "every month" from 31 January gives the last day of February, not 30 days later |
+| Missed while the server was down | Skipped, not caught up: when a due time is more than one tick late, `FireClocks` moves to the next due time in the future without firing |
+
 ## From an event to a finished run
 
 The whole path, across the three parts that handle it. `deliver` decides whether the event starts a run; the engine decides when; the execution walks the graph.
@@ -359,6 +366,7 @@ Points worth knowing:
 - **Claim, then submit.** The insert in `PROCESSED_EVENTS` is what makes a webhook delivered twice start one run ([B8](../../requirements/constraints.md#b8)). It is a plain insert that fails on the unique pair (workflow, event id), so two deliveries arriving at the same moment cannot both win.
 - **`values` lives only in memory**, keyed by node id, for the length of the run. It is never stored ([RG27](../data-model/business-rules.md#rg27)).
 - **Each step is written when it ends**, and its event is sent to the `ProgressHub`, which streams it to the owner's open run page ([ADR 0009](../../decisions/0009-run-progress-events.md)).
+- **Each REAction call has 30 seconds.** `Execution` gives `Run` a context with a 30-second deadline; a call that takes longer fails its step, like any other error.
 - **No transaction spans the run.** A run can last minutes and calls external services; each write (the run, each step, the outcome) is its own short statement.
 
 In Go, a worker of the engine is a goroutine that takes jobs until the server stops. The limit of 20 is the number of workers:
@@ -735,3 +743,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-07 | First version: lifecycles of workflows, subscriptions, runs and steps; saving and enabling a workflow; detecting an Action; from an event to a run; tokens; the three sign-ins; connecting and disconnecting a service; background work; stopping the server. | Jean-Marc |
 | 2026-12-08 | Passkey sign-in paths aligned with 3.6 HTTP API. | Jean-Marc |
 | 2026-12-08 | Provider check job added, for `/health`. | Jean-Marc |
+| 2026-12-08 | Time block rules and the 30-second limit on each REAction, from the former workflow engine page. | Jean-Marc |

@@ -592,7 +592,7 @@ classDiagram
 | `models.Workflow` | Model | One user's workflow. `Definition` is the graph, stored as JSON ([ADR 0003](../../decisions/0003-one-json-document-per-workflow.md)). `Status` comes from the last check; `Enabled` is the user's switch, possible only when `complete` ([RG21](../data-model/business-rules.md#rg21)) |
 | `graph.Graph` | Value | The document of [ADR 0016](../../decisions/0016-workflows-as-graphs.md): flat `Nodes`, a list of `Connections`, and `Version`. `Next` follows a connection from a node, for one output |
 | `graph.Node` and its kinds | Value | A trigger (one Action, with its `Poll` setting when the Action is polled), a reaction (one REAction, with `ContinueOnFailure`) or a condition. In JSON, one object with a `type` field |
-| `graph.ConditionNode`, `graph.Test` | Value | Tests combined with `all` or `any`; `then` and `else` are the outputs of its connections ([condition rules](../use-cases/uc-w1-create-workflow.md#condition-rules)) |
+| `graph.ConditionNode`, `graph.Test` | Value | Tests combined with `all` or `any`; `then` and `else` are the outputs of its connections ([condition rules](../use-cases/uc-w1-create-workflow.md#condition-rules)). `Operator` is one of the text operators: `is`, `is_not`, `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`. The last two ignore `CompareTo`. The comparison is on text only: no code is ever evaluated ([B12](../../requirements/constraints.md#b12)) |
 | `graph.Connection` | Value | A link from one node to the next. `Output` is `then` or `else` from a condition, empty otherwise |
 | `graph.PollSetting` | Value | When a polling trigger checks its service ([ADR 0017](../../decisions/0017-polling-triggers-with-poll-times.md)). Every minute by default, which is also the minimum |
 | `models.Problem` | Value | One entry of `missing` or `errors`, pointing at a node and a field ([UC-W3](../use-cases/uc-w3-save-workflow.md#statuses)) |
@@ -806,3 +806,4 @@ classDiagram
 |---|---|---|
 | 2026-12-07 | First version: overview, accounts, catalogue and services, connections, workflows and templates, triggers and runs, administration. | Jean-Marc |
 | 2026-12-07 | `Connections.RenewWatches` and the `PurgeExpired` methods added, for the scheduled jobs of 3.5. | Jean-Marc |
+| 2026-12-08 | Condition operators listed, from the former workflow engine page. | Jean-Marc |

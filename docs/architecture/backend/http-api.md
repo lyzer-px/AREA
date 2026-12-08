@@ -410,7 +410,6 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 1 | [ADR 0009](../../decisions/0009-run-progress-events.md) names `GET /runs?unseen=true` and `POST /runs/{id}/seen`. Since then, the data model has a `NOTICES` table, which also holds the reconnect notices | `GET /notices` and `POST /notices/{id}/seen`, as above. ADR 0009's routes need a note pointing here. Its `POST /workflows/{id}/run` is left out: a manual run is not in the MVP ([open question](../use-cases/README.md)) |
 | 2 | UC-W10 shows a notice "at once" when the app is open | The clients ask `GET /notices?unseen=true` every 30 seconds while open. A per-user event stream can replace this later |
 | 3 | The cookie works when the web client and the API share a site (`localhost`, or two subdomains of one domain). Two unrelated domains would need `SameSite=None` | One domain with two subdomains in production. To be fixed in 3.8 |
-| 4 | The paths replace those of the old [interfaces page](../interfaces.md#http-routes-mvp) (`/login`, `/register`, `/subscriptions/{name}`…) | These are the paths from now on |
 
 ## Changelog
 
@@ -418,3 +417,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 |---|---|---|
 | 2026-12-08 | First version: conventions, authentication, routes by group, mobile Google sign-in, errors, OpenAPI, `/about.json`, `/health`, adding an endpoint. | Jean-Marc |
 | 2026-12-08 | `/health` answers from cached provider results, as the health brief recommends. | Jean-Marc |
+| 2026-12-08 | Open point on the former interfaces page removed: that page is deleted. | Jean-Marc |
