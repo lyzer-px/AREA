@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/url"
 	"os"
 	"strconv"
@@ -47,15 +48,24 @@ var logLevels = map[string]slog.Level{
 func Load() (*Config, error) {
 	var problems []error
 	bad := func(name, rule string) { problems = append(problems, fmt.Errorf("%s: %s", name, rule)) }
-	required := func(name string) string {
+	// mustGetenv records a missing variable instead of exiting, so every problem is reported at once.
+	mustGetenv := func(name string) string {
 		v := os.Getenv(name)
 		if v == "" {
 			bad(name, "required")
 		}
 		return v
 	}
+	port := func(name string) int {
+		v := mustGetenv(name)
+		p, err := strconv.Atoi(v)
+		if v != "" && (err != nil || p < 1 || p > 65535) {
+			bad(name, "must be an integer from 1 to 65535")
+		}
+		return p
+	}
 	baseURL := func(name string) string {
-		v := required(name)
+		v := mustGetenv(name)
 		if u, err := url.Parse(v); v != "" && (err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || strings.HasSuffix(v, "/")) {
 			bad(name, "must be an absolute http or https URL with no trailing slash")
 		}
@@ -63,31 +73,25 @@ func Load() (*Config, error) {
 	}
 
 	c := &Config{
-		DatabaseURL:        required("DATABASE_URL"),
+		DatabaseURL:        postgresURL(mustGetenv("POSTGRES_USER"), mustGetenv("POSTGRES_PASSWORD"), mustGetenv("POSTGRES_HOST"), port("POSTGRES_PORT"), mustGetenv("POSTGRES_DB")),
 		PublicURL:          baseURL("AREA_PUBLIC_URL"),
 		ServerURL:          baseURL("AREA_SERVER_URL"),
-		SMTPHost:           required("SMTP_HOST"),
+		SMTPHost:           mustGetenv("SMTP_HOST"),
+		SMTPPort:           port("SMTP_PORT"),
 		SMTPUsername:       os.Getenv("SMTP_USERNAME"),
 		SMTPPassword:       os.Getenv("SMTP_PASSWORD"),
-		SMTPFrom:           required("SMTP_FROM"),
+		SMTPFrom:           mustGetenv("SMTP_FROM"),
 		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
 		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
 		Version:            version,
 	}
 
-	if v := required("AREA_ENCRYPTION_KEY"); v != "" {
+	if v := mustGetenv("AREA_ENCRYPTION_KEY"); v != "" {
 		key, err := base64.StdEncoding.DecodeString(v)
 		if err != nil || len(key) != 32 {
 			bad("AREA_ENCRYPTION_KEY", "must be 32 bytes in base64 (openssl rand -base64 32)")
 		}
 		c.EncryptionKey = key
-	}
-	if v := required("SMTP_PORT"); v != "" {
-		port, err := strconv.Atoi(v)
-		if err != nil || port < 1 || port > 65535 {
-			bad("SMTP_PORT", "must be an integer from 1 to 65535")
-		}
-		c.SMTPPort = port
 	}
 	level, ok := logLevels[os.Getenv("LOG_LEVEL")]
 	if !ok {
@@ -102,6 +106,16 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("invalid configuration:\n%w", errors.Join(problems...))
 	}
 	return c, nil
+}
+
+// postgresURL builds the connection URL from its parts; UserPassword escapes special characters in the password.
+func postgresURL(user, password, host string, port int, db string) string {
+	return (&url.URL{
+		Scheme: "postgres",
+		User:   url.UserPassword(user, password),
+		Host:   net.JoinHostPort(host, strconv.Itoa(port)),
+		Path:   "/" + db,
+	}).String()
 }
 
 // LogValue hides the secrets, so logging the configuration never prints one.

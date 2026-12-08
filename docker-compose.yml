@@ -14,7 +14,8 @@ services:
     env_file: .env
     environment:
       <<: *db
-      DATABASE_URL: postgres://${POSTGRES_USER:-area}:${POSTGRES_PASSWORD:-area}@db:5432/${POSTGRES_DB:-area}?sslmode=disable
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
       AREA_PUBLIC_URL: ${AREA_PUBLIC_URL:-http://localhost:8081}
       # SMTP_HOST: ${SMTP_HOST:-mailpit}
       # SMTP_PORT: ${SMTP_PORT:-1025}

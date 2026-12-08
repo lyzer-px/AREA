@@ -17,7 +17,11 @@ var (
 func setEnv(t *testing.T, changes map[string]string) {
 	t.Helper()
 	env := map[string]string{
-		"DATABASE_URL":         "postgres://area:db-secret@localhost:5432/area?sslmode=disable",
+		"POSTGRES_USER":        "area",
+		"POSTGRES_PASSWORD":    "db-secret",
+		"POSTGRES_HOST":        "localhost",
+		"POSTGRES_PORT":        "5432",
+		"POSTGRES_DB":          "area",
 		"AREA_ENCRYPTION_KEY":  key32,
 		"AREA_PUBLIC_URL":      "http://localhost:8081",
 		"AREA_SERVER_URL":      "https://api.example.com",
@@ -39,13 +43,13 @@ func setEnv(t *testing.T, changes map[string]string) {
 }
 
 func TestLoadValid(t *testing.T) {
-	setEnv(t, nil)
+	setEnv(t, map[string]string{"POSTGRES_PASSWORD": "p@ss/w:rd"})
 	c, err := Load()
 	if err != nil {
 		t.Fatalf("Load() error: %v", err)
 	}
 	if len(c.EncryptionKey) != 32 || c.SMTPPort != 1025 || c.LogLevel != slog.LevelInfo ||
-		c.PublicURL != "http://localhost:8081" || c.SMTPFrom != "AREA <no-reply@area.local>" || c.Version == "" {
+		c.PublicURL != "http://localhost:8081" || c.DatabaseURL != "postgres://area:p%40ss%2Fw%3Ard@localhost:5432/area" || c.SMTPFrom != "AREA <no-reply@area.local>" || c.Version == "" {
 		t.Fatalf("Load() = %+v", c)
 	}
 }
@@ -56,7 +60,8 @@ func TestLoad(t *testing.T) {
 		env     map[string]string
 		wantErr []string // the variables the error must name; none: Load must succeed
 	}{
-		{"missing variables are all listed", map[string]string{"DATABASE_URL": "", "SMTP_HOST": ""}, []string{"DATABASE_URL", "SMTP_HOST"}},
+		{"missing variables are all listed", map[string]string{"POSTGRES_HOST": "", "POSTGRES_PASSWORD": "", "SMTP_HOST": ""}, []string{"POSTGRES_HOST", "POSTGRES_PASSWORD", "SMTP_HOST"}},
+		{"database port not a number", map[string]string{"POSTGRES_PORT": "abc"}, []string{"POSTGRES_PORT"}},
 		{"key not base64", map[string]string{"AREA_ENCRYPTION_KEY": "not base64!"}, []string{"AREA_ENCRYPTION_KEY"}},
 		{"key of 16 bytes", map[string]string{"AREA_ENCRYPTION_KEY": key16}, []string{"AREA_ENCRYPTION_KEY"}},
 		{"URL with no scheme", map[string]string{"AREA_PUBLIC_URL": "localhost:8081"}, []string{"AREA_PUBLIC_URL"}},
