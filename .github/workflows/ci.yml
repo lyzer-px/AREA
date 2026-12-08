@@ -152,8 +152,9 @@ jobs:
       - name: Server image build
         if: hashFiles('server/Dockerfile') != ''
         run: docker build -t area-server:ci server
+      # Like the other web checks: only once web/package.json exists, since the Dockerfile runs npm ci.
       - name: Web image build
-        if: hashFiles('web/Dockerfile') != ''
+        if: needs.detect.outputs.web == 'true' && hashFiles('web/Dockerfile') != ''
         run: docker build -t area-web:ci web
 
   # 2. Build, mobile: apk_job and ios_job with upload_step (AREA-7). Blocking.
