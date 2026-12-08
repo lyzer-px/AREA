@@ -4,18 +4,33 @@ package handlers
 import (
 	"log/slog"
 
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humagin"
 	"github.com/gin-gonic/gin"
 
 	"github.com/lyzer-px/AREA/server/config"
+	"github.com/lyzer-px/AREA/server/internal/handlers/middleware"
 )
 
-// Deps holds what the handlers need.
+// Deps holds what the handlers need: the use cases, as they are written, and the configuration.
 type Deps struct {
 	Config *config.Config
 	Log    *slog.Logger
 }
 
 // NewRouter builds the HTTP handler of the server.
-func NewRouter(Deps) *gin.Engine {
-	return gin.New()
+func NewRouter(deps Deps) *gin.Engine {
+	engine, _ := newAPI(deps)
+	// One registerX(api, …) call per route group goes here, as the groups are written.
+	return engine
+}
+
+// newAPI builds the Gin engine with its middleware, and the Huma API on it.
+func newAPI(deps Deps) (*gin.Engine, huma.API) {
+	gin.SetMode(gin.ReleaseMode) // no debug banner or route listing in the logs
+	engine := gin.New()
+	// The order is fixed (3.2): the id first, so the other two can log it.
+	engine.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
+	engine.NoRoute(middleware.NoRoute)
+	return engine, humagin.New(engine, huma.DefaultConfig("AREA", deps.Config.Version))
 }

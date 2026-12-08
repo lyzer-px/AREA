@@ -46,7 +46,7 @@ func serve(ctx context.Context, h http.Handler) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	ln, err := net.Listen("tcp", ":8080")
+	ln, err := net.Listen("tcp", ":8080") //nolint:gosec // G102: in a container the server must answer on every interface
 	if err != nil {
 		return err
 	}
