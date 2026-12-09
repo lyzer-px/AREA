@@ -48,7 +48,7 @@ func newAPI(deps Deps) (*gin.Engine, huma.API) {
 	if deps.Config.Env == "prod" {
 		gin.SetMode(gin.ReleaseMode)
 	}
-	gin.DefaultWriter = os.Stderr // Gin's lines next to slog's
+	gin.DefaultWriter = os.Stdout // Gin's lines next to slog's (3.8 Logs: standard output)
 	router := gin.New()
 	// Not gin.Logger(): it writes the query string, tokens included.
 	router.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true}))
