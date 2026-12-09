@@ -7,6 +7,9 @@ import (
 	"gorm.io/gorm/logger"
 )
 
+// DB is GORM's handle, named here so the packages that may not import GORM (3.2, L2) can hold one.
+type DB = gorm.DB
+
 // Open connects to PostgreSQL and checks the connection.
 func Open(url string) (*gorm.DB, error) {
 	// GORM's own logger prints queries with their values: the server logs through slog instead.
