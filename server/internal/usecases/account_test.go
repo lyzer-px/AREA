@@ -21,11 +21,13 @@ import (
 
 const testPublicURL = "http://web.test"
 
-// store is an in-memory USERS and ACCOUNT_TOKENS, behind the repository interfaces of Accounts.
+// store is an in-memory USERS, ACCOUNT_TOKENS, SESSIONS and SIGN_IN_LOCKS, behind the repository interfaces of Accounts.
 type store struct {
-	mu     sync.Mutex
-	users  []*models.User
-	tokens []*models.AccountToken
+	mu       sync.Mutex
+	users    []*models.User
+	tokens   []*models.AccountToken
+	sessions map[uuid.UUID]int // open sessions by user
+	locks    map[string]bool   // locked usernames, in lower case
 }
 
 type fakeTx struct{}
@@ -82,6 +84,36 @@ func (s fakeUsers) Confirm(_ context.Context, id uuid.UUID, now time.Time) error
 	return nil
 }
 
+func (s fakeUsers) SetPasswordHash(_ context.Context, id uuid.UUID, hash string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, u := range s.users {
+		if u.ID == id {
+			u.PasswordHash = &hash
+		}
+	}
+	return nil
+}
+
+type fakeSessions struct{ *store }
+
+func (s fakeSessions) DeleteAllFor(_ context.Context, userID uuid.UUID) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := s.sessions[userID]
+	delete(s.sessions, userID)
+	return n, nil
+}
+
+type fakeLocks struct{ *store }
+
+func (s fakeLocks) Clear(_ context.Context, username string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.locks, strings.ToLower(username))
+	return nil
+}
+
 type fakeTokens struct{ *store }
 
 func (s fakeTokens) InvalidateFor(_ context.Context, userID uuid.UUID, purpose string) error {
@@ -130,14 +162,14 @@ func (s fakeTokens) Create(_ context.Context, userID uuid.UUID, purpose string, 
 // newTestAccounts returns Accounts on an empty store, a fake mailer, a clock the test moves, and the logs.
 func newTestAccounts(t *testing.T, existing ...models.User) (*Accounts, *store, *mail.Fake, *time.Time, *bytes.Buffer) {
 	t.Helper()
-	s := &store{}
+	s := &store{sessions: map[uuid.UUID]int{}, locks: map[string]bool{}}
 	for _, u := range existing {
 		c := u
 		s.users = append(s.users, &c)
 	}
 	fake := &mail.Fake{}
 	var logs bytes.Buffer
-	a := NewAccounts(fakeTx{}, fakeUsers{s}, fakeTokens{s}, fake, slog.New(slog.NewJSONHandler(&logs, nil)), testPublicURL)
+	a := NewAccounts(fakeTx{}, fakeUsers{s}, fakeTokens{s}, fakeSessions{s}, fakeLocks{s}, fake, slog.New(slog.NewJSONHandler(&logs, nil)), testPublicURL)
 	now := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
 	a.now = func() time.Time { return now }
 	return a, s, fake, &now, &logs
@@ -278,24 +310,25 @@ func TestPerAddress(t *testing.T) {
 	start := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
 	l := &perAddress{interval: time.Minute, last: map[string]time.Time{}}
 	steps := []struct {
-		name    string
-		address string
-		after   time.Duration // since start
-		want    bool
+		name          string
+		kind, address string
+		after         time.Duration // since start
+		want          bool
 	}{
-		{"first email", "jm@example.com", 0, true},
-		{"same address, other case", "JM@example.com", 30 * time.Second, false},
-		{"another address", "ada@example.com", 30 * time.Second, true},
-		{"a minute later", "jm@example.com", time.Minute, true},
-		{"right after", "jm@example.com", time.Minute + time.Second, false},
+		{"first email", mailConfirmation, "jm@example.com", 0, true},
+		{"same address, other case", mailConfirmation, "JM@example.com", 30 * time.Second, false},
+		{"same address, another kind", mailReset, "jm@example.com", 30 * time.Second, true},
+		{"another address", mailConfirmation, "ada@example.com", 30 * time.Second, true},
+		{"a minute later", mailConfirmation, "jm@example.com", time.Minute, true},
+		{"right after", mailConfirmation, "jm@example.com", time.Minute + time.Second, false},
 	}
 	for _, s := range steps { // the rows run in order: each depends on the ones before
-		if got := l.allow(s.address, start.Add(s.after)); got != s.want {
+		if got := l.allow(s.kind, s.address, start.Add(s.after)); got != s.want {
 			t.Fatalf("%s: allow = %v, want %v", s.name, got, s.want)
 		}
 	}
-	l.allow("other@example.com", start.Add(2*time.Minute)) // the next prune: ada's entry is 90 s old
-	if _, ok := l.last["ada@example.com"]; ok {
+	l.allow(mailConfirmation, "other@example.com", start.Add(2*time.Minute)) // the next prune: ada's entry is 90 s old
+	if _, ok := l.last[mailConfirmation+" ada@example.com"]; ok {
 		t.Error("an entry older than the interval was kept after a prune")
 	}
 }
