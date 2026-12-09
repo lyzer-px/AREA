@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-08 |
+| **Last updated** | 2026-12-09 |
 | **Owner** | Jean-Marc |
 | **Chapter** | [3. Backend](README.md) |
 
@@ -283,9 +283,9 @@ The status comes from the error kind of the use case ([3.2](layers.md#errors)). 
 | 401 | No valid session, wrong password, wrong hook signature | `not_signed_in`, `wrong_credentials`, `bad_signature` |
 | 403 | Signed in but not allowed; a cross-site request; an account not confirmed or not active | `admin_only`, `cross_site_request`, `account_not_confirmed`, `account_unavailable` |
 | 404 | Not found, **or owned by someone else** | `not_found` |
-| 409 | The state forbids it, or the value is taken | `username_taken`, `service_already_connected`, `last_admin` |
+| 409 | The state forbids it, or the value is taken | `username_taken`, `already_confirmed`, `service_already_connected`, `last_admin` |
 | 413 | Body over 1 MiB | `request_too_large` |
-| 422 | The input breaks a rule | `invalid_input`, `workflow_not_complete`, `service_revoked`, `service_disabled`, `import_invalid` |
+| 422 | The input breaks a rule | `invalid_input`, `link_invalid`, `link_expired`, `workflow_not_complete`, `service_revoked`, `service_disabled`, `import_invalid` |
 | 429 | Too many attempts | `too_many_attempts`, with `Retry-After` |
 | 502 | An external service did not answer | `service_unavailable` |
 | 500 | Anything else, logged with the request id | `internal_error` |
@@ -419,3 +419,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-08 | `/health` answers from cached provider results, as the health brief recommends. | Jean-Marc |
 | 2026-12-08 | Open point on the former interfaces page removed: that page is deleted. | Jean-Marc |
 | 2026-12-08 | Links to 3.7 Security. | Jean-Marc |
+| 2026-12-09 | Error codes of the confirmation link (UC-A2): `link_invalid` and `link_expired` (422), `already_confirmed` (409). | Liam |

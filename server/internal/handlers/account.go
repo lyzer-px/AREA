@@ -12,6 +12,8 @@ import (
 // Accounts is what the account routes need from usecases.Accounts.
 type Accounts interface {
 	Register(ctx context.Context, username, email, password string) error
+	Confirm(ctx context.Context, token string) error
+	ResendConfirmation(ctx context.Context, email string) error
 }
 
 type registerInput struct {
@@ -48,6 +50,56 @@ func registerAccount(api huma.API, deps Deps) {
 		Errors:        []int{http.StatusConflict, http.StatusUnprocessableEntity},
 	}, func(ctx context.Context, in *registerInput) (*confirmationSentOutput, error) {
 		if err := deps.Accounts.Register(ctx, in.Body.Username, in.Body.Email, in.Body.Password); err != nil {
+			return nil, middleware.ToHTTPError(ctx, err)
+		}
+		return confirmationSent(), nil
+	})
+}
+
+type confirmInput struct {
+	Body struct {
+		Token string `json:"token" example:"c2f1e8…" doc:"The token of the link in the confirmation email"`
+	}
+}
+
+// registerConfirmAccount adds POST /account/confirm (UC-A2). The token comes in the body only: no GET acts on a
+// token, so a link opened by an email scanner does nothing (3.7 Tokens).
+func registerConfirmAccount(api huma.API, deps Deps) {
+	huma.Register(api, huma.Operation{
+		OperationID:   "confirm-account",
+		Method:        http.MethodPost,
+		Path:          "/account/confirm",
+		Summary:       "Confirm an account",
+		Description:   "Confirms the account of a confirmation link, which works once, for 24 hours. `link_expired`: ask for a new link. `already_confirmed` (409): sign in. `link_invalid`: the link is unknown, used, or replaced by a newer one. Needs no session.",
+		Tags:          []string{"Account"},
+		DefaultStatus: http.StatusNoContent,
+		Errors:        []int{http.StatusConflict, http.StatusUnprocessableEntity},
+	}, func(ctx context.Context, in *confirmInput) (*struct{}, error) {
+		if err := deps.Accounts.Confirm(ctx, in.Body.Token); err != nil {
+			return nil, middleware.ToHTTPError(ctx, err)
+		}
+		return nil, nil
+	})
+}
+
+type resendInput struct {
+	Body struct {
+		Email string `json:"email" example:"jm@example.com" doc:"The email of the account to confirm"`
+	}
+}
+
+// registerResendConfirmation adds POST /account/confirm/resend (UC-A2 3a).
+func registerResendConfirmation(api huma.API, deps Deps) {
+	huma.Register(api, huma.Operation{
+		OperationID:   "resend-confirmation",
+		Method:        http.MethodPost,
+		Path:          "/account/confirm/resend",
+		Summary:       "Send a new confirmation link",
+		Description:   "Emails a new confirmation link if the email belongs to an unconfirmed account; the older links stop working. The answer is the same for any email. One email per address per minute. Needs no session.",
+		Tags:          []string{"Account"},
+		DefaultStatus: http.StatusAccepted,
+	}, func(ctx context.Context, in *resendInput) (*confirmationSentOutput, error) {
+		if err := deps.Accounts.ResendConfirmation(ctx, in.Body.Email); err != nil {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
 		return confirmationSent(), nil

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-07 |
+| **Last updated** | 2026-12-09 |
 | **Owner** | Jean-Marc |
 | **Chapter** | [3. Backend](README.md) |
 
@@ -175,8 +175,9 @@ classDiagram
 
     class Accounts {
         <<use case>>
-        +Register(username, email, password) User
+        +Register(username, email, password)
         +Confirm(token)
+        +ResendConfirmation(email)
         +RequestPasswordReset(email)
         +ResetPassword(token, password)
         +SetLanguage(user, language)
@@ -807,3 +808,4 @@ classDiagram
 | 2026-12-07 | First version: overview, accounts, catalogue and services, connections, workflows and templates, triggers and runs, administration. | Jean-Marc |
 | 2026-12-07 | `Connections.RenewWatches` and the `PurgeExpired` methods added, for the scheduled jobs of 3.5. | Jean-Marc |
 | 2026-12-08 | Condition operators listed, from the former workflow engine page. | Jean-Marc |
+| 2026-12-09 | `Accounts.ResendConfirmation` added (UC-A2, 3a); `Register` returns nothing, since its answer is the same for a used email. | Liam |

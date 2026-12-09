@@ -32,11 +32,16 @@ type Transactor interface {
 type UserRepository interface {
 	Create(ctx context.Context, u *models.User) error
 	ByEmail(ctx context.Context, email string) (*models.User, error)
+	ByID(ctx context.Context, id uuid.UUID) (*models.User, error)
+	Confirm(ctx context.Context, id uuid.UUID, now time.Time) error
 }
 
 // AccountTokenRepository is what Accounts needs from ACCOUNT_TOKENS.
 type AccountTokenRepository interface {
 	Create(ctx context.Context, userID uuid.UUID, purpose string, hash []byte, expiresAt time.Time) error
+	InvalidateFor(ctx context.Context, userID uuid.UUID, purpose string) error
+	ByHash(ctx context.Context, purpose string, hash []byte) (*models.AccountToken, error)
+	MarkUsed(ctx context.Context, id uuid.UUID, now time.Time) (bool, error)
 }
 
 // Accounts carries out registration and confirmation (UC-A1, UC-A2).
@@ -126,6 +131,74 @@ func (u *Accounts) Register(ctx context.Context, username, email, password strin
 			Username: existing.Username, SignInLink: u.publicURL + "/sign-in", ResetLink: u.publicURL + "/forgot-password",
 		})
 	}
+	return nil
+}
+
+// Confirm carries out UC-A2: the token of a confirmation link confirms its account, once (RG4, RG12, RG13).
+func (u *Accounts) Confirm(ctx context.Context, token string) error {
+	now := u.now()
+	return u.tx.InTx(ctx, func(ctx context.Context) error {
+		t, err := u.tokens.ByHash(ctx, models.PurposeConfirmEmail, auth.HashToken(token))
+		if errors.Is(err, repositories.ErrNotFound) {
+			return Invalid("link_invalid") // 3c, with no detail
+		}
+		if err != nil {
+			return err
+		}
+		user, err := u.users.ByID(ctx, t.UserID)
+		if err != nil {
+			return err
+		}
+		switch {
+		case user.ConfirmedAt != nil:
+			return Conflict("already_confirmed") // 3b: the client links to sign-in
+		case t.UsedAt != nil:
+			return Invalid("link_invalid") // a newer link replaced it
+		case !now.Before(t.ExpiresAt):
+			return Invalid("link_expired") // 3a: the client offers a new link
+		}
+		used, err := u.tokens.MarkUsed(ctx, t.ID, now)
+		if err != nil {
+			return err
+		}
+		if !used {
+			return Invalid("link_invalid") // a concurrent request used it first
+		}
+		return u.users.Confirm(ctx, user.ID, now)
+	})
+}
+
+// ResendConfirmation carries out UC-A2 3a: a new link for an unconfirmed, active account, which ends the older ones.
+// It returns nil for any email, so the answer does not tell which ones have an account (TH2); only an outage is an
+// error. Within a minute of the last email to the address, nothing changes and the current link stays valid.
+func (u *Accounts) ResendConfirmation(ctx context.Context, email string) error {
+	email = strings.TrimSpace(email)
+	if !u.mailed.allow(email, u.now()) {
+		return nil
+	}
+	token, tokenHash := auth.NewToken()
+	var user *models.User
+	err := u.tx.InTx(ctx, func(ctx context.Context) error {
+		found, err := u.users.ByEmail(ctx, email)
+		if errors.Is(err, repositories.ErrNotFound) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if found.ConfirmedAt != nil || found.State != models.StateActive {
+			return nil // confirmed, disabled or banned: nothing is sent
+		}
+		if err := u.tokens.InvalidateFor(ctx, found.ID, models.PurposeConfirmEmail); err != nil {
+			return err
+		}
+		user = found
+		return u.tokens.Create(ctx, found.ID, models.PurposeConfirmEmail, tokenHash, u.now().Add(confirmLinkTTL))
+	})
+	if err != nil || user == nil {
+		return err
+	}
+	u.send(ctx, user, "confirm_email", emailData{Username: user.Username, Link: u.confirmLink(token)})
 	return nil
 }
 

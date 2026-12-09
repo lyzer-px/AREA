@@ -59,7 +59,66 @@ func (s fakeUsers) ByEmail(_ context.Context, email string) (*models.User, error
 	return nil, repositories.ErrNotFound
 }
 
+func (s fakeUsers) ByID(_ context.Context, id uuid.UUID) (*models.User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, u := range s.users {
+		if u.ID == id {
+			c := *u
+			return &c, nil
+		}
+	}
+	return nil, repositories.ErrNotFound
+}
+
+func (s fakeUsers) Confirm(_ context.Context, id uuid.UUID, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, u := range s.users {
+		if u.ID == id {
+			u.ConfirmedAt = &now
+		}
+	}
+	return nil
+}
+
 type fakeTokens struct{ *store }
+
+func (s fakeTokens) InvalidateFor(_ context.Context, userID uuid.UUID, purpose string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := time.Now()
+	for _, t := range s.tokens {
+		if t.UserID == userID && t.Purpose == purpose && t.UsedAt == nil {
+			t.UsedAt = &now
+		}
+	}
+	return nil
+}
+
+func (s fakeTokens) ByHash(_ context.Context, purpose string, hash []byte) (*models.AccountToken, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, t := range s.tokens {
+		if t.Purpose == purpose && bytes.Equal(t.TokenHash, hash) {
+			c := *t
+			return &c, nil
+		}
+	}
+	return nil, repositories.ErrNotFound
+}
+
+func (s fakeTokens) MarkUsed(_ context.Context, id uuid.UUID, now time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, t := range s.tokens {
+		if t.ID == id && t.UsedAt == nil {
+			t.UsedAt = &now
+			return true, nil
+		}
+	}
+	return false, nil
+}
 
 func (s fakeTokens) Create(_ context.Context, userID uuid.UUID, purpose string, hash []byte, expiresAt time.Time) error {
 	s.mu.Lock()
@@ -239,4 +298,135 @@ func TestPerAddress(t *testing.T) {
 	if _, ok := l.last["ada@example.com"]; ok {
 		t.Error("an entry older than the interval was kept after a prune")
 	}
+}
+
+// registered registers jmk and returns the token of the emailed link.
+func registered(t *testing.T, a *Accounts, fake *mail.Fake) string {
+	t.Helper()
+	if err := a.Register(context.Background(), "jmk", "jm@example.com", goodPassword); err != nil {
+		t.Fatal(err)
+	}
+	return registeredToken(t, fake)
+}
+
+func TestConfirm(t *testing.T) {
+	tests := []struct {
+		name          string
+		token         string        // "emailed": the link's token; "reset": a reset_password token; else sent as is
+		before        int           // confirmations of the same token before this one
+		after         time.Duration // time since registration
+		wantCode      string
+		wantConfirmed bool
+	}{
+		{name: "fresh link", token: "emailed", wantConfirmed: true},
+		{name: "used again", token: "emailed", before: 1, wantCode: "already_confirmed", wantConfirmed: true},
+		{name: "expired", token: "emailed", after: 24 * time.Hour, wantCode: "link_expired"},
+		{name: "just before expiry", token: "emailed", after: 24*time.Hour - time.Second, wantConfirmed: true},
+		{name: "unknown token", token: strings.Repeat("A", 43), wantCode: "link_invalid"},
+		{name: "empty token", token: "", wantCode: "link_invalid"},
+		{name: "reset link sent to confirm", token: "reset", wantCode: "link_invalid"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			a, s, fake, now, _ := newTestAccounts(t)
+			token := registered(t, a, fake)
+			switch tc.token {
+			case "emailed":
+			case "reset":
+				var hash []byte
+				token, hash = auth.NewToken()
+				_ = fakeTokens{s}.Create(context.Background(), s.users[0].ID, models.PurposeResetPassword, hash, now.Add(time.Hour))
+			default:
+				token = tc.token
+			}
+			for range tc.before {
+				if err := a.Confirm(context.Background(), token); err != nil {
+					t.Fatal(err)
+				}
+			}
+			*now = now.Add(tc.after)
+
+			err := a.Confirm(context.Background(), token)
+			var ue *Error
+			if tc.wantCode == "" && err != nil || tc.wantCode != "" && (!errors.As(err, &ue) || ue.Code != tc.wantCode) {
+				t.Fatalf("error = %v, want code %q", err, tc.wantCode)
+			}
+			if confirmed := s.users[0].ConfirmedAt != nil; confirmed != tc.wantConfirmed {
+				t.Errorf("confirmed = %v, want %v", confirmed, tc.wantConfirmed)
+			}
+			if tc.wantCode == "" && s.tokens[0].UsedAt == nil {
+				t.Error("the token is not marked used")
+			}
+		})
+	}
+}
+
+func TestResendConfirmation(t *testing.T) {
+	tests := []struct {
+		name      string
+		email     string
+		state     string // of jmk's account
+		confirmed bool
+		wantMail  bool
+	}{
+		{name: "unconfirmed account", email: "jm@example.com", state: models.StateActive, wantMail: true},
+		{name: "other case, spaces", email: " JM@Example.com ", state: models.StateActive, wantMail: true},
+		{name: "unknown email", email: "nobody@example.com", state: models.StateActive},
+		{name: "confirmed account", email: "jm@example.com", state: models.StateActive, confirmed: true},
+		{name: "disabled account", email: "jm@example.com", state: models.StateDisabled},
+		{name: "banned account", email: "jm@example.com", state: models.StateBanned},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			a, s, fake, now, _ := newTestAccounts(t)
+			old := registered(t, a, fake)
+			s.users[0].State = tc.state
+			if tc.confirmed {
+				s.users[0].ConfirmedAt = now
+			}
+			*now = now.Add(time.Minute) // past the registration email's minute
+
+			if err := a.ResendConfirmation(context.Background(), tc.email); err != nil {
+				t.Fatalf("error = %v, want nil for any email", err)
+			}
+			if sent := len(fake.Messages()) == 2; sent != tc.wantMail {
+				t.Fatalf("new email sent = %v, want %v", sent, tc.wantMail)
+			}
+			if !tc.wantMail {
+				return
+			}
+			if err := a.Confirm(context.Background(), old); err == nil || err.(*Error).Code != "link_invalid" {
+				t.Errorf("old link: error = %v, want link_invalid", err)
+			}
+			if err := a.Confirm(context.Background(), registeredToken(t, fake)); err != nil {
+				t.Errorf("new link: error = %v, want nil", err)
+			}
+		})
+	}
+}
+
+// Two requests within a minute send one email, and the second changes nothing: the first link stays valid.
+func TestResendConfirmationOncePerMinute(t *testing.T) {
+	a, _, fake, now, _ := newTestAccounts(t)
+	registered(t, a, fake)
+	*now = now.Add(time.Minute)
+	for range 2 {
+		if err := a.ResendConfirmation(context.Background(), "jm@example.com"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := len(fake.Messages()); n != 2 {
+		t.Fatalf("%d emails, want the registration's and one resend", n)
+	}
+	if err := a.Confirm(context.Background(), registeredToken(t, fake)); err != nil {
+		t.Fatalf("the resent link: %v", err)
+	}
+}
+
+// registeredToken is the token of the last email's link.
+func registeredToken(t *testing.T, fake *mail.Fake) string {
+	t.Helper()
+	msgs := fake.Messages()
+	link, _ := url.Parse(msgs[len(msgs)-1].Data.(emailData).Link)
+	return link.Query().Get("token")
 }

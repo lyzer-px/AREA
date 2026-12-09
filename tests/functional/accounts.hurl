@@ -24,9 +24,16 @@ GET {{mail_url}}/api/v1/search
 [QueryStringParams]
 query: to:u{{run}}@example.com
 HTTP 200
+[Captures]
+message_id: jsonpath "$.messages[0].ID"
 [Asserts]
 jsonpath "$.messages_count" == 1
 jsonpath "$.messages[0].Subject" == "Confirm your AREA account"
+
+GET {{mail_url}}/api/v1/message/{{message_id}}
+HTTP 200
+[Captures]
+token: jsonpath "$.Text" regex /\/confirm\?token=([A-Za-z0-9_-]{43})/
 
 
 # 4b: the same email, in another case, gets the same answer, and creates nothing.
@@ -67,3 +74,54 @@ jsonpath "$.errors[*].location" includes "body.username"
 jsonpath "$.errors[*].location" includes "body.email"
 jsonpath "$.errors[*].location" includes "body.password"
 jsonpath "$.errors[?(@.location == 'body.password')].message" == "too_common"
+
+
+# UC-A2: the link is never acted on by a GET (an email scanner opening it does nothing).
+GET {{base_url}}/account/confirm?token={{token}}
+HTTP 404
+
+
+# UC-A2: the web client posts the token from the link: the account is confirmed.
+POST {{base_url}}/account/confirm
+{
+  "token": "{{token}}"
+}
+HTTP 204
+
+
+# 3b: the same link again: already confirmed, the client links to sign-in.
+POST {{base_url}}/account/confirm
+{
+  "token": "{{token}}"
+}
+HTTP 409
+[Asserts]
+jsonpath "$.code" == "already_confirmed"
+
+
+# 3c: an unknown token is refused, with no detail.
+POST {{base_url}}/account/confirm
+{
+  "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+}
+HTTP 422
+[Asserts]
+jsonpath "$.code" == "link_invalid"
+
+
+# 3a: a new link: the same answer for a confirmed account and for an unknown email.
+POST {{base_url}}/account/confirm/resend
+{
+  "email": "u{{run}}@example.com"
+}
+HTTP 202
+[Asserts]
+jsonpath "$.status" == "confirmation_sent"
+
+POST {{base_url}}/account/confirm/resend
+{
+  "email": "nobody-{{run}}@example.com"
+}
+HTTP 202
+[Asserts]
+jsonpath "$.status" == "confirmation_sent"

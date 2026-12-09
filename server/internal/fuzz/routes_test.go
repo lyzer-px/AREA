@@ -95,8 +95,11 @@ func FuzzAccountPasskeysBegin(f *testing.F) {
 func FuzzAccountPasskeysFinish(f *testing.F) {
 	fuzzRoute(f, http.MethodPost, "/account/passkeys/finish")
 }
-func FuzzRegister(f *testing.F)      { fuzzRoute(f, http.MethodPost, "/account") }
-func FuzzConfirm(f *testing.F)       { fuzzRoute(f, http.MethodPost, "/confirm") }
+func FuzzRegister(f *testing.F) { fuzzRoute(f, http.MethodPost, "/account") }
+func FuzzConfirm(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/account/confirm") }
+func FuzzResendConfirmation(f *testing.F) {
+	fuzzRoute(f, http.MethodPost, "/account/confirm/resend")
+}
 func FuzzPasswordReset(f *testing.F) { fuzzRoute(f, http.MethodPost, "/password-reset") }
 func FuzzPasswordResetConfirm(f *testing.F) {
 	fuzzRoute(f, http.MethodPost, "/password-reset/confirm")

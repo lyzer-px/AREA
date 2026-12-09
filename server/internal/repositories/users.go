@@ -2,7 +2,9 @@ package repositories
 
 import (
 	"context"
+	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 
 	"github.com/lyzer-px/AREA/server/internal/models"
@@ -27,6 +29,16 @@ func (r *Users) ByEmail(ctx context.Context, email string) (*models.User, error)
 // ByUsername finds the account using username, without regard to case, or gives ErrNotFound.
 func (r *Users) ByUsername(ctx context.Context, username string) (*models.User, error) {
 	return r.first(ctx, "lower(username) = lower(?)", username)
+}
+
+// ByID finds the account id, or gives ErrNotFound.
+func (r *Users) ByID(ctx context.Context, id uuid.UUID) (*models.User, error) {
+	return r.first(ctx, "id = ?", id)
+}
+
+// Confirm marks the account id as confirmed at now (RG4).
+func (r *Users) Confirm(ctx context.Context, id uuid.UUID, now time.Time) error {
+	return conn(ctx, r.db).Model(&models.User{ID: id}).Update("confirmed_at", now).Error
 }
 
 func (r *Users) first(ctx context.Context, where string, args ...any) (*models.User, error) {

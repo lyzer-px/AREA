@@ -28,3 +28,19 @@ func (r *AccountTokens) InvalidateFor(ctx context.Context, userID uuid.UUID, pur
 		Where("user_id = ? AND purpose = ? AND used_at IS NULL", userID, purpose).
 		Update("used_at", time.Now()).Error
 }
+
+// ByHash finds the link of purpose whose token has this SHA-256, used or not, or gives ErrNotFound.
+func (r *AccountTokens) ByHash(ctx context.Context, purpose string, hash []byte) (*models.AccountToken, error) {
+	var t models.AccountToken
+	if err := conn(ctx, r.db).Where("purpose = ? AND token_hash = ?", purpose, hash).First(&t).Error; err != nil {
+		return nil, translate(err)
+	}
+	return &t, nil
+}
+
+// MarkUsed sets used_at on the link id if it is still unused (RG13). It returns false when another request used it
+// first: the row lock makes the second UPDATE wait, then find used_at set.
+func (r *AccountTokens) MarkUsed(ctx context.Context, id uuid.UUID, now time.Time) (bool, error) {
+	res := conn(ctx, r.db).Model(&models.AccountToken{}).Where("id = ? AND used_at IS NULL", id).Update("used_at", now)
+	return res.RowsAffected == 1, res.Error
+}
