@@ -93,17 +93,19 @@ config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
     "bearer":  {Type: "http", Scheme: "bearer"},
 }
 api := humagin.New(engine, config)
-api.UseMiddleware(middleware.Session(api, signIn))
+api.UseMiddleware(middleware.Session(api, signIn, cfg.PublicURL)) // before any route is registered
 
 // handlers/workflows.go: a signed-in route
 huma.Register(api, huma.Operation{
     OperationID: "enable-workflow",
     Method:      http.MethodPost,
     Path:        "/workflows/{id}/enable",
-    Security:    []map[string][]string{{"session": {}}, {"bearer": {}}},
+    Security:    handlers.SignedIn, // {{"session": {}}, {"bearer": {}}}
     Errors:      []int{http.StatusNotFound, http.StatusUnprocessableEntity},
 }, h.enable)
 ```
+
+- **An admin route lists the role `admin`** in its security requirements: `handlers.AdminOnly` (defined as `middleware.AdminOnly`, in `middleware/admin.go`) is `{{"session": {"admin"}}, {"bearer": {"admin"}}}`. OpenAPI 3.1 allows role names there for schemes other than OAuth, so `/docs` shows the role, and the middleware reads the same field. The role is checked against the database at each request ([3.7](security.md#authorization)).
 
 ## Routes
 
@@ -420,3 +422,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-08 | Open point on the former interfaces page removed: that page is deleted. | Jean-Marc |
 | 2026-12-08 | Links to 3.7 Security. | Jean-Marc |
 | 2026-12-09 | Error codes of the confirmation link (UC-A2): `link_invalid` and `link_expired` (422), `already_confirmed` (409). | Liam |
+| 2026-12-09 | Admin routes list the role `admin` in their security requirements; `middleware.Session` takes `AREA_PUBLIC_URL` for the `Origin` check. | Liam |

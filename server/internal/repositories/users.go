@@ -41,10 +41,62 @@ func (r *Users) Confirm(ctx context.Context, id uuid.UUID, now time.Time) error 
 	return conn(ctx, r.db).Model(&models.User{ID: id}).Update("confirmed_at", now).Error
 }
 
+// SetPasswordHash replaces the password hash of the account id, as a rehash with newer parameters does (3.7).
+func (r *Users) SetPasswordHash(ctx context.Context, id uuid.UUID, hash string) error {
+	return conn(ctx, r.db).Model(&models.User{ID: id}).Update("password_hash", hash).Error
+}
+
 func (r *Users) first(ctx context.Context, where string, args ...any) (*models.User, error) {
 	var u models.User
 	if err := conn(ctx, r.db).Where(where, args...).First(&u).Error; err != nil {
 		return nil, translate(err)
 	}
 	return &u, nil
+}
+
+// The lockout rules (RG40): lockAfter failures within lockWindow lock password sign-in for lockFor.
+const (
+	lockAfter  = 5
+	lockWindow = 15 * time.Minute
+	lockFor    = 15 * time.Minute
+)
+
+// SignInLocks runs the queries on SIGN_IN_LOCKS. The identifier is the username, lowered by PostgreSQL itself so it
+// always passes the table's CHECK (Go's and PostgreSQL's lower case differ on a few letters).
+type SignInLocks struct{ db *gorm.DB }
+
+// NewSignInLocks returns the SIGN_IN_LOCKS repository.
+func NewSignInLocks(db *gorm.DB) *SignInLocks { return &SignInLocks{db: db} }
+
+// Get gives the failures of username, or ErrNotFound when it has none.
+func (r *SignInLocks) Get(ctx context.Context, username string) (*models.SignInLock, error) {
+	var l models.SignInLock
+	if err := conn(ctx, r.db).Where("identifier = lower(?)", username).First(&l).Error; err != nil {
+		return nil, translate(err)
+	}
+	return &l, nil
+}
+
+// RecordFailure counts a failed sign-in of username at now, in one statement so concurrent failures all count.
+// A window older than 15 minutes starts again at 1; the 5th failure of a window locks for 15 minutes.
+func (r *SignInLocks) RecordFailure(ctx context.Context, username string, now time.Time) (*models.SignInLock, error) {
+	var l models.SignInLock
+	windowStart := now.Add(-lockWindow)
+	err := conn(ctx, r.db).Raw(`
+INSERT INTO sign_in_locks AS l (identifier, failed_count, window_started_at)
+VALUES (lower(?), 1, ?)
+ON CONFLICT (identifier) DO UPDATE SET
+    failed_count      = CASE WHEN l.window_started_at <= ? THEN 1 ELSE l.failed_count + 1 END,
+    window_started_at = CASE WHEN l.window_started_at <= ? THEN EXCLUDED.window_started_at ELSE l.window_started_at END,
+    locked_until      = CASE WHEN l.window_started_at > ? AND l.failed_count + 1 >= ? THEN ? ELSE l.locked_until END
+RETURNING *`, username, now, windowStart, windowStart, windowStart, lockAfter, now.Add(lockFor)).Scan(&l).Error
+	if err != nil {
+		return nil, err
+	}
+	return &l, nil
+}
+
+// Clear forgets the failures and the lock of username (RG41).
+func (r *SignInLocks) Clear(ctx context.Context, username string) error {
+	return conn(ctx, r.db).Where("identifier = lower(?)", username).Delete(&models.SignInLock{}).Error
 }

@@ -40,8 +40,8 @@ func pgURL(name string) string {
 	}).String()
 }
 
-// newDB creates an empty database, applies the migrations, and drops it when the test ends.
-func newDB(t *testing.T) *database.DB {
+// emptyDB creates a database with no table, dropped when the test ends, and returns its URL.
+func emptyDB(t *testing.T) string {
 	t.Helper()
 	if os.Getenv("POSTGRES_HOST") == "" {
 		t.Skip("POSTGRES_HOST is not set: start the Compose db, then export the values of .env.example")
@@ -60,11 +60,12 @@ func newDB(t *testing.T) *database.DB {
 		}
 		_ = admin.Close()
 	})
+	return pgURL(name)
+}
 
-	conn, err := sql.Open("pgx", pgURL(name))
-	if err != nil {
-		t.Fatal(err)
-	}
+// migrateUp applies every migration, as the migrate command does.
+func migrateUp(t *testing.T, conn *sql.DB) {
+	t.Helper()
 	goose.SetBaseFS(migrations.FS)
 	goose.SetLogger(goose.NopLogger())
 	if err := goose.SetDialect("postgres"); err != nil {
@@ -73,9 +74,20 @@ func newDB(t *testing.T) *database.DB {
 	if err := goose.Up(conn, "."); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// newDB creates an empty database, applies the migrations, and drops it when the test ends.
+func newDB(t *testing.T) *database.DB {
+	t.Helper()
+	url := emptyDB(t)
+	conn, err := sql.Open("pgx", url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	migrateUp(t, conn)
 	_ = conn.Close()
 
-	db, err := database.Open(pgURL(name))
+	db, err := database.Open(url)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,10 +110,11 @@ func newServer(t *testing.T) *server {
 	log := slog.New(slog.DiscardHandler)
 	accounts := usecases.NewAccounts(repositories.NewTx(db), repositories.NewUsers(db), repositories.NewAccountTokens(db), fake, log, "http://web.test")
 	h := handlers.NewRouter(handlers.Deps{
-		Config:   &config.Config{Version: "test"},
+		Config:   &config.Config{Version: "test", PublicURL: "http://web.test"},
 		Log:      log,
 		Ping:     func(ctx context.Context) error { return db.WithContext(ctx).Exec("SELECT 1").Error },
 		Accounts: accounts,
+		SignIn:   usecases.NewSignIn(repositories.NewUsers(db), repositories.NewSignInLocks(db), repositories.NewSessions(db)),
 	})
 	return &server{t: t, db: db, mail: fake, h: h}
 }

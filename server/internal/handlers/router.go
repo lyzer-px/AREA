@@ -19,6 +19,7 @@ type Deps struct {
 	Log      *slog.Logger
 	Ping     func(context.Context) error // checks the database, for /health
 	Accounts Accounts
+	SignIn   SignIn
 }
 
 // NewRouter builds the HTTP handler of the server.
@@ -35,6 +36,8 @@ func RegisterAll(api huma.API, deps Deps) {
 	registerAccount(api, deps)
 	registerConfirmAccount(api, deps)
 	registerResendConfirmation(api, deps)
+	registerSignIn(api, deps)
+	registerSignOut(api, deps)
 }
 
 // newAPI builds the Gin router with its middleware, and the Huma API on it.
@@ -48,7 +51,10 @@ func newAPI(deps Deps) (*gin.Engine, huma.API) {
 	// Not gin.Logger(): it writes the query string, tokens included.
 	router.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true}))
 	// The order is fixed (3.2): the id first, so the other two can log it.
-	router.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
+	router.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log), middleware.CORS(deps.Config.PublicURL))
 	router.NoRoute(middleware.NoRoute)
-	return router, NewAPI(router, deps.Config.Version)
+	api := NewAPI(router, deps.Config.Version)
+	// Before any route is registered: Huma wraps each operation with the middleware known at registration.
+	api.UseMiddleware(middleware.Session(api, deps.SignIn, deps.Config.PublicURL))
+	return router, api
 }

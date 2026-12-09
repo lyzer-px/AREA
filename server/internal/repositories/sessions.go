@@ -10,6 +10,52 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/models"
 )
 
+// Sessions runs the queries on SESSIONS.
+type Sessions struct{ db *gorm.DB }
+
+// NewSessions returns the SESSIONS repository.
+func NewSessions(db *gorm.DB) *Sessions { return &Sessions{db: db} }
+
+// Create opens a session of userID at createdAt, stored by the SHA-256 of its token (RG9). It ends 7 days later (RG10).
+func (r *Sessions) Create(ctx context.Context, userID uuid.UUID, hash []byte, createdAt time.Time) (*models.Session, error) {
+	s := models.Session{ID: uuid.New(), UserID: userID, TokenHash: hash, CreatedAt: createdAt, ExpiresAt: createdAt.Add(models.SessionTTL)}
+	if err := conn(ctx, r.db).Create(&s).Error; err != nil {
+		return nil, translate(err)
+	}
+	return &s, nil
+}
+
+// ByHash finds the session whose token has this SHA-256, with its user, in one query, or gives ErrNotFound.
+func (r *Sessions) ByHash(ctx context.Context, hash []byte) (*models.Session, *models.User, error) {
+	var row struct {
+		models.User
+		SessionID        uuid.UUID
+		SessionCreatedAt time.Time
+		SessionExpiresAt time.Time
+	}
+	err := conn(ctx, r.db).Table("sessions").
+		Select("users.*, sessions.id AS session_id, sessions.created_at AS session_created_at, sessions.expires_at AS session_expires_at").
+		Joins("JOIN users ON users.id = sessions.user_id").
+		Where("sessions.token_hash = ?", hash).
+		Take(&row).Error
+	if err != nil {
+		return nil, nil, translate(err)
+	}
+	s := models.Session{ID: row.SessionID, UserID: row.ID, TokenHash: hash, CreatedAt: row.SessionCreatedAt, ExpiresAt: row.SessionExpiresAt}
+	return &s, &row.User, nil
+}
+
+// Delete ends the session id (UC-A5).
+func (r *Sessions) Delete(ctx context.Context, id uuid.UUID) error {
+	return conn(ctx, r.db).Delete(&models.Session{}, "id = ?", id).Error
+}
+
+// DeleteAllFor ends every session of userID, as a password change, a disable or a ban does (RG11).
+func (r *Sessions) DeleteAllFor(ctx context.Context, userID uuid.UUID) (int, error) {
+	res := conn(ctx, r.db).Delete(&models.Session{}, "user_id = ?", userID)
+	return int(res.RowsAffected), res.Error
+}
+
 // AccountTokens runs the queries on ACCOUNT_TOKENS, the single-use email links.
 type AccountTokens struct{ db *gorm.DB }
 

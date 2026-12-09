@@ -11,8 +11,8 @@ import (
 const failureDir = "testdata/failures"
 
 // target returns the server under test.
-// shortcut: only a running server (AREA_FUZZ_URL) for now, because server/internal/api has no router yet;
-// once it does, return the router here so the targets also run in-process in CI.
+// shortcut: only a running server (AREA_FUZZ_URL), since the handlers need a database and a mailer;
+// to fuzz in CI, return handlers.NewRouter wired on the integration test database here.
 func target(tb testing.TB) http.Handler {
 	base := os.Getenv("AREA_FUZZ_URL")
 	if base == "" {
@@ -78,50 +78,76 @@ func TestReplay(t *testing.T) {
 	}
 }
 
-// One target per MVP route, from docs/architecture/interfaces.md#http-routes-mvp.
+// One target per route of the routes table, docs/architecture/backend/http-api.md#routes.
+func FuzzRegister(f *testing.F)             { fuzzRoute(f, http.MethodPost, "/account") }
+func FuzzConfirm(f *testing.F)              { fuzzRoute(f, http.MethodPost, "/account/confirm") }
+func FuzzResendConfirmation(f *testing.F)   { fuzzRoute(f, http.MethodPost, "/account/confirm/resend") }
+func FuzzGetAccount(f *testing.F)           { fuzzRoute(f, http.MethodGet, "/account") }
+func FuzzUpdateAccount(f *testing.F)        { fuzzRoute(f, http.MethodPatch, "/account") }
+func FuzzDeleteAccount(f *testing.F)        { fuzzRoute(f, http.MethodDelete, "/account") }
+func FuzzPasswordReset(f *testing.F)        { fuzzRoute(f, http.MethodPost, "/password-reset") }
+func FuzzPasswordResetConfirm(f *testing.F) { fuzzRoute(f, http.MethodPost, "/password-reset/confirm") }
+func FuzzSignIn(f *testing.F)               { fuzzRoute(f, http.MethodPost, "/sessions") }
+func FuzzSignOut(f *testing.F)              { fuzzRoute(f, http.MethodDelete, "/sessions/current") }
 
-func FuzzHealth(f *testing.F)     { fuzzRoute(f, http.MethodGet, "/health") }
-func FuzzLogin(f *testing.F)      { fuzzRoute(f, http.MethodPost, "/login") }
-func FuzzLogout(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/logout") }
-func FuzzAuthGoogle(f *testing.F) { fuzzRoute(f, http.MethodGet, "/auth/google") }
-func FuzzAuthGoogleCallback(f *testing.F) {
-	fuzzRoute(f, http.MethodGet, "/auth/google/callback")
+func FuzzAuthGoogle(f *testing.F)         { fuzzRoute(f, http.MethodGet, "/auth/google") }
+func FuzzAuthGoogleCallback(f *testing.F) { fuzzRoute(f, http.MethodGet, "/auth/google/callback") }
+func FuzzAuthGoogleExchange(f *testing.F) { fuzzRoute(f, http.MethodPost, "/auth/google/exchange") }
+func FuzzLinkGoogle(f *testing.F)         { fuzzRoute(f, http.MethodGet, "/account/google/link") }
+func FuzzAuthPasskeyBegin(f *testing.F)   { fuzzRoute(f, http.MethodPost, "/auth/passkey/begin") }
+func FuzzAuthPasskeyFinish(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/auth/passkey/finish") }
+func FuzzListPasskeys(f *testing.F)       { fuzzRoute(f, http.MethodGet, "/account/passkeys") }
+func FuzzAddPasskeyBegin(f *testing.F)    { fuzzRoute(f, http.MethodPost, "/account/passkeys/begin") }
+func FuzzAddPasskeyFinish(f *testing.F)   { fuzzRoute(f, http.MethodPost, "/account/passkeys/finish") }
+func FuzzDeletePasskey(f *testing.F)      { fuzzRoute(f, http.MethodDelete, "/account/passkeys/{id}") }
+
+func FuzzListServices(f *testing.F)    { fuzzRoute(f, http.MethodGet, "/services") }
+func FuzzGetService(f *testing.F)      { fuzzRoute(f, http.MethodGet, "/services/{id}") }
+func FuzzServiceConnect(f *testing.F)  { fuzzRoute(f, http.MethodGet, "/services/{id}/connect") }
+func FuzzServiceCallback(f *testing.F) { fuzzRoute(f, http.MethodGet, "/services/{id}/callback") }
+func FuzzServiceDisconnect(f *testing.F) {
+	fuzzRoute(f, http.MethodDelete, "/services/{id}/connection")
 }
-func FuzzAuthPasskeyBegin(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/auth/passkey/begin") }
-func FuzzAuthPasskeyFinish(f *testing.F) { fuzzRoute(f, http.MethodPost, "/auth/passkey/finish") }
-func FuzzAccountPasskeysBegin(f *testing.F) {
-	fuzzRoute(f, http.MethodPost, "/account/passkeys/begin")
+
+func FuzzListWorkflows(f *testing.F)   { fuzzRoute(f, http.MethodGet, "/workflows") }
+func FuzzCreateWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/workflows") }
+func FuzzGetWorkflow(f *testing.F)     { fuzzRoute(f, http.MethodGet, "/workflows/{id}") }
+func FuzzSaveWorkflow(f *testing.F)    { fuzzRoute(f, http.MethodPut, "/workflows/{id}") }
+func FuzzDeleteWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodDelete, "/workflows/{id}") }
+func FuzzEnableWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/workflows/{id}/enable") }
+func FuzzDisableWorkflow(f *testing.F) { fuzzRoute(f, http.MethodPost, "/workflows/{id}/disable") }
+func FuzzExportWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodGet, "/workflows/{id}/export") }
+func FuzzImportWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/workflows/import") }
+func FuzzListTemplates(f *testing.F)   { fuzzRoute(f, http.MethodGet, "/templates") }
+func FuzzGetTemplate(f *testing.F)     { fuzzRoute(f, http.MethodGet, "/templates/{id}") }
+func FuzzCreateTemplate(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/templates") }
+func FuzzDeleteTemplate(f *testing.F)  { fuzzRoute(f, http.MethodDelete, "/templates/{id}") }
+
+func FuzzListRuns(f *testing.F)    { fuzzRoute(f, http.MethodGet, "/workflows/{id}/runs") }
+func FuzzGetRun(f *testing.F)      { fuzzRoute(f, http.MethodGet, "/runs/{id}") }
+func FuzzRunEvents(f *testing.F)   { fuzzRoute(f, http.MethodGet, "/runs/{id}/events") }
+func FuzzListNotices(f *testing.F) { fuzzRoute(f, http.MethodGet, "/notices") }
+func FuzzNoticeSeen(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/notices/{id}/seen") }
+
+func FuzzAdminUsers(f *testing.F)       { fuzzRoute(f, http.MethodGet, "/admin/users") }
+func FuzzAdminUser(f *testing.F)        { fuzzRoute(f, http.MethodGet, "/admin/users/{id}") }
+func FuzzAdminDisableUser(f *testing.F) { fuzzRoute(f, http.MethodPost, "/admin/users/{id}/disable") }
+func FuzzAdminEnableUser(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/admin/users/{id}/enable") }
+func FuzzAdminBanUser(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/admin/users/{id}/ban") }
+func FuzzAdminLiftBan(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/admin/users/{id}/lift-ban") }
+func FuzzAdminSendEmail(f *testing.F)   { fuzzRoute(f, http.MethodPost, "/admin/users/{id}/emails") }
+func FuzzAdminServices(f *testing.F)    { fuzzRoute(f, http.MethodGet, "/admin/services") }
+func FuzzAdminDisableService(f *testing.F) {
+	fuzzRoute(f, http.MethodPost, "/admin/services/{id}/disable")
 }
-func FuzzAccountPasskeysFinish(f *testing.F) {
-	fuzzRoute(f, http.MethodPost, "/account/passkeys/finish")
+func FuzzAdminEnableService(f *testing.F) {
+	fuzzRoute(f, http.MethodPost, "/admin/services/{id}/enable")
 }
-func FuzzRegister(f *testing.F) { fuzzRoute(f, http.MethodPost, "/account") }
-func FuzzConfirm(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/account/confirm") }
-func FuzzResendConfirmation(f *testing.F) {
-	fuzzRoute(f, http.MethodPost, "/account/confirm/resend")
-}
-func FuzzPasswordReset(f *testing.F) { fuzzRoute(f, http.MethodPost, "/password-reset") }
-func FuzzPasswordResetConfirm(f *testing.F) {
-	fuzzRoute(f, http.MethodPost, "/password-reset/confirm")
-}
-func FuzzAdmin(f *testing.F)          { fuzzRoute(f, http.MethodGet, "/admin") }
-func FuzzListWorkflows(f *testing.F)  { fuzzRoute(f, http.MethodGet, "/workflows") }
-func FuzzGetWorkflow(f *testing.F)    { fuzzRoute(f, http.MethodGet, "/workflows/{id}") }
-func FuzzSaveWorkflow(f *testing.F)   { fuzzRoute(f, http.MethodPost, "/workflows/{id}") }
-func FuzzDeleteWorkflow(f *testing.F) { fuzzRoute(f, http.MethodDelete, "/workflows/{id}") }
-func FuzzEnableWorkflow(f *testing.F) { fuzzRoute(f, http.MethodPost, "/workflows/{id}/enable") }
-func FuzzRunWorkflow(f *testing.F)    { fuzzRoute(f, http.MethodPost, "/workflows/{id}/run") }
-func FuzzRunEvents(f *testing.F)      { fuzzRoute(f, http.MethodGet, "/runs/{id}/events") }
-func FuzzListRuns(f *testing.F)       { fuzzRoute(f, http.MethodGet, "/runs") }
-func FuzzRunSeen(f *testing.F)        { fuzzRoute(f, http.MethodPost, "/runs/{id}/seen") }
-func FuzzListSubscriptions(f *testing.F) {
-	fuzzRoute(f, http.MethodGet, "/subscriptions")
-}
-func FuzzServiceConnect(f *testing.F)  { fuzzRoute(f, http.MethodGet, "/services/{name}/connect") }
-func FuzzServiceCallback(f *testing.F) { fuzzRoute(f, http.MethodGet, "/services/{name}/callback") }
-func FuzzDeleteSubscription(f *testing.F) {
-	fuzzRoute(f, http.MethodDelete, "/subscriptions/{name}")
-}
-func FuzzHook(f *testing.F)    { fuzzRoute(f, http.MethodPost, "/hooks/{service}") }
-func FuzzAbout(f *testing.F)   { fuzzRoute(f, http.MethodGet, "/about.json") }
-func FuzzOpenAPI(f *testing.F) { fuzzRoute(f, http.MethodGet, "/openapi.yaml") }
+func FuzzAdminAudit(f *testing.F) { fuzzRoute(f, http.MethodGet, "/admin/audit") }
+
+func FuzzHook(f *testing.F)        { fuzzRoute(f, http.MethodPost, "/hooks/{service}") }
+func FuzzHealth(f *testing.F)      { fuzzRoute(f, http.MethodGet, "/health") }
+func FuzzAbout(f *testing.F)       { fuzzRoute(f, http.MethodGet, "/about.json") }
+func FuzzOpenAPIJSON(f *testing.F) { fuzzRoute(f, http.MethodGet, "/openapi.json") }
+func FuzzOpenAPI(f *testing.F)     { fuzzRoute(f, http.MethodGet, "/openapi.yaml") }
+func FuzzDocs(f *testing.F)        { fuzzRoute(f, http.MethodGet, "/docs") }
