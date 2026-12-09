@@ -105,7 +105,7 @@ huma.Register(api, huma.Operation{
 }, h.enable)
 ```
 
-- **An admin route lists the role `admin`** in its security requirements: `handlers.AdminOnly` is `{{"session": {"admin"}}, {"bearer": {"admin"}}}`. OpenAPI 3.1 allows role names there for schemes other than OAuth, so `/docs` shows the role, and the middleware reads the same field. The role is checked against the database at each request ([3.7](security.md#authorization)).
+- **An admin route lists the role `admin`** in its security requirements: `handlers.AdminOnly` (defined as `middleware.AdminOnly`, in `middleware/admin.go`) is `{{"session": {"admin"}}, {"bearer": {"admin"}}}`. OpenAPI 3.1 allows role names there for schemes other than OAuth, so `/docs` shows the role, and the middleware reads the same field. The role is checked against the database at each request ([3.7](security.md#authorization)).
 
 ## Routes
 

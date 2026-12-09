@@ -13,7 +13,7 @@ var SignedIn = []map[string][]string{{"session": {}}, {"bearer": {}}}
 
 // AdminOnly is the Security of an /admin operation: the same schemes, with the admin role, which the session
 // middleware checks against the database at each request (3.6).
-var AdminOnly = []map[string][]string{{"session": {middleware.AdminRole}}, {"bearer": {middleware.AdminRole}}}
+var AdminOnly = middleware.AdminOnly
 
 // NewAPI builds the Huma API on engine. The server and `area openapi` both go through it,
 // so they describe the same API.
