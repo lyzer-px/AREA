@@ -179,7 +179,7 @@ classDiagram
         +Confirm(token)
         +ResendConfirmation(email)
         +RequestPasswordReset(email)
-        +ResetPassword(token, password)
+        +ResetPassword(token, password) sessionsClosed
         +SetLanguage(user, language)
         +Delete(user, confirmation)
     }
@@ -810,3 +810,4 @@ classDiagram
 | 2026-12-08 | Condition operators listed, from the former workflow engine page. | Jean-Marc |
 | 2026-12-09 | `Accounts.ResendConfirmation` added (UC-A2, 3a); `Register` returns nothing, since its answer is the same for a used email. | Liam |
 | 2026-12-09 | `SignIn.Lookup` also returns the session id, which `SignOut` takes: the session middleware has already found it. | Liam |
+| 2026-12-09 | `Accounts.ResetPassword` returns the number of sessions it closed (UC-A6 output `sessions_closed`), which is logged. | Liam |

@@ -20,8 +20,14 @@ import (
 // confirmLinkTTL is how long a confirmation link works (RG12).
 const confirmLinkTTL = 24 * time.Hour
 
-// mailInterval is the time between two account emails to one address (3.7 Limits).
+// mailInterval is the time between two account emails of one kind to one address (3.7 Limits).
 const mailInterval = time.Minute
+
+// The kinds of account email, each limited on its own: a reset is never held back by a confirmation (3.7 Limits).
+const (
+	mailConfirmation = "confirmation" // confirm_email, account_exists
+	mailReset        = "reset"        // reset_password, reset_password_google
+)
 
 // Transactor opens the use case's transaction (3.2 Transactions).
 type Transactor interface {
@@ -34,6 +40,7 @@ type UserRepository interface {
 	ByEmail(ctx context.Context, email string) (*models.User, error)
 	ByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	Confirm(ctx context.Context, id uuid.UUID, now time.Time) error
+	SetPasswordHash(ctx context.Context, id uuid.UUID, hash string) error
 }
 
 // AccountTokenRepository is what Accounts needs from ACCOUNT_TOKENS.
@@ -44,11 +51,23 @@ type AccountTokenRepository interface {
 	MarkUsed(ctx context.Context, id uuid.UUID, now time.Time) (bool, error)
 }
 
-// Accounts carries out registration and confirmation (UC-A1, UC-A2).
+// AccountSessionRepository is what Accounts needs from SESSIONS: a new password ends them all (RG11).
+type AccountSessionRepository interface {
+	DeleteAllFor(ctx context.Context, userID uuid.UUID) (int, error)
+}
+
+// AccountLockRepository is what Accounts needs from SIGN_IN_LOCKS: a password reset clears the lock (RG41).
+type AccountLockRepository interface {
+	Clear(ctx context.Context, username string) error
+}
+
+// Accounts carries out registration, confirmation and password reset (UC-A1, UC-A2, UC-A6).
 type Accounts struct {
 	tx        Transactor
 	users     UserRepository
 	tokens    AccountTokenRepository
+	sessions  AccountSessionRepository
+	locks     AccountLockRepository
 	mail      mail.Mailer
 	log       *slog.Logger
 	publicURL string           // the web client, which the email links open (3.7 Tokens)
@@ -57,9 +76,10 @@ type Accounts struct {
 }
 
 // NewAccounts returns the account use cases. publicURL is AREA_PUBLIC_URL.
-func NewAccounts(tx Transactor, users UserRepository, tokens AccountTokenRepository, mailer mail.Mailer, log *slog.Logger, publicURL string) *Accounts {
+func NewAccounts(tx Transactor, users UserRepository, tokens AccountTokenRepository, sessions AccountSessionRepository,
+	locks AccountLockRepository, mailer mail.Mailer, log *slog.Logger, publicURL string) *Accounts {
 	return &Accounts{
-		tx: tx, users: users, tokens: tokens, mail: mailer, log: log, publicURL: publicURL,
+		tx: tx, users: users, tokens: tokens, sessions: sessions, locks: locks, mail: mailer, log: log, publicURL: publicURL,
 		now:    time.Now,
 		mailed: &perAddress{interval: mailInterval, last: map[string]time.Time{}},
 	}
@@ -124,10 +144,10 @@ func (u *Accounts) Register(ctx context.Context, username, email, password strin
 	// After the commit (3.2 Transactions). shortcut: sent before answering, so a banned email answers faster.
 	switch {
 	case existing == nil:
-		u.sendLimited(ctx, user, "confirm_email", emailData{Username: user.Username, Link: u.confirmLink(token)})
+		u.sendLimited(ctx, mailConfirmation, user, "confirm_email", emailData{Username: user.Username, Link: u.confirmLink(token)})
 	case existing.State == models.StateBanned: // 4d: nothing is sent
 	default:
-		u.sendLimited(ctx, existing, "account_exists", emailData{
+		u.sendLimited(ctx, mailConfirmation, existing, "account_exists", emailData{
 			Username: existing.Username, SignInLink: u.publicURL + "/sign-in", ResetLink: u.publicURL + "/forgot-password",
 		})
 	}
@@ -170,11 +190,25 @@ func (u *Accounts) Confirm(ctx context.Context, token string) error {
 
 // ResendConfirmation carries out UC-A2 3a: a new link for an unconfirmed, active account, which ends the older ones.
 // It returns nil for any email, so the answer does not tell which ones have an account (TH2); only an outage is an
-// error. Within a minute of the last email to the address, nothing changes and the current link stays valid.
+// error. Within a minute of the last confirmation email to the address, nothing changes and the current link stays valid.
 func (u *Accounts) ResendConfirmation(ctx context.Context, email string) error {
+	user, token, err := u.replaceLink(ctx, mailConfirmation, email, models.PurposeConfirmEmail, confirmLinkTTL,
+		func(found *models.User) bool { return found.ConfirmedAt == nil && found.State == models.StateActive })
+	if err != nil || user == nil {
+		return err
+	}
+	u.send(ctx, user, "confirm_email", emailData{Username: user.Username, Link: u.confirmLink(token)})
+	return nil
+}
+
+// replaceLink gives the account of email a new link of purpose, valid for ttl, which ends its unused older ones, when
+// eligible accepts the account. Nothing happens within a minute of the last email of kind to the address. It returns
+// a nil user when no link was made, so the caller sends nothing: the answer stays the same for any email (TH2).
+func (u *Accounts) replaceLink(ctx context.Context, kind, email, purpose string, ttl time.Duration,
+	eligible func(*models.User) bool) (*models.User, string, error) {
 	email = strings.TrimSpace(email)
-	if !u.mailed.allow(email, u.now()) {
-		return nil
+	if !u.mailed.allow(kind, email, u.now()) {
+		return nil, "", nil
 	}
 	token, tokenHash := auth.NewToken()
 	var user *models.User
@@ -186,29 +220,28 @@ func (u *Accounts) ResendConfirmation(ctx context.Context, email string) error {
 		if err != nil {
 			return err
 		}
-		if found.ConfirmedAt != nil || found.State != models.StateActive {
-			return nil // confirmed, disabled or banned: nothing is sent
+		if !eligible(found) {
+			return nil
 		}
-		if err := u.tokens.InvalidateFor(ctx, found.ID, models.PurposeConfirmEmail); err != nil {
+		if err := u.tokens.InvalidateFor(ctx, found.ID, purpose); err != nil {
 			return err
 		}
 		user = found
-		return u.tokens.Create(ctx, found.ID, models.PurposeConfirmEmail, tokenHash, u.now().Add(confirmLinkTTL))
+		return u.tokens.Create(ctx, found.ID, purpose, tokenHash, u.now().Add(ttl))
 	})
 	if err != nil || user == nil {
-		return err
+		return nil, "", err
 	}
-	u.send(ctx, user, "confirm_email", emailData{Username: user.Username, Link: u.confirmLink(token)})
-	return nil
+	return user, token, nil
 }
 
 func (u *Accounts) confirmLink(token string) string {
 	return u.publicURL + "/confirm?token=" + url.QueryEscape(token)
 }
 
-// sendLimited sends the email unless the address had one in the last minute.
-func (u *Accounts) sendLimited(ctx context.Context, to *models.User, template string, data emailData) {
-	if !u.mailed.allow(to.Email, u.now()) {
+// sendLimited sends the email unless the address had one of this kind in the last minute.
+func (u *Accounts) sendLimited(ctx context.Context, kind string, to *models.User, template string, data emailData) {
+	if !u.mailed.allow(kind, to.Email, u.now()) {
 		u.log.InfoContext(ctx, "account email skipped: one per address per minute", "template", template, "user_id", to.ID)
 		return
 	}
@@ -223,8 +256,8 @@ func (u *Accounts) send(ctx context.Context, to *models.User, template string, d
 	}
 }
 
-// perAddress lets one email through per address and per interval, in memory (3.7 Limits): AREA cannot be used
-// to flood an inbox. Addresses are compared in lower case.
+// perAddress lets one email of each kind through per address and per interval, in memory (3.7 Limits): AREA cannot
+// be used to flood an inbox. Addresses are compared in lower case.
 type perAddress struct {
 	mu       sync.Mutex
 	interval time.Duration
@@ -232,7 +265,7 @@ type perAddress struct {
 	pruned   time.Time
 }
 
-func (l *perAddress) allow(address string, now time.Time) bool {
+func (l *perAddress) allow(kind, address string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	// Old entries are dropped once per interval, so a call stays cheap and the map holds two intervals at most.
@@ -244,7 +277,7 @@ func (l *perAddress) allow(address string, now time.Time) bool {
 		}
 		l.pruned = now
 	}
-	key := strings.ToLower(address)
+	key := kind + " " + strings.ToLower(address)
 	if t, ok := l.last[key]; ok && now.Sub(t) < l.interval {
 		return false
 	}

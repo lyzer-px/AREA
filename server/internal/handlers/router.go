@@ -36,6 +36,8 @@ func RegisterAll(api huma.API, deps Deps) {
 	registerAccount(api, deps)
 	registerConfirmAccount(api, deps)
 	registerResendConfirmation(api, deps)
+	registerPasswordReset(api, deps)
+	registerPasswordResetConfirm(api, deps)
 	registerSignIn(api, deps)
 	registerSignOut(api, deps)
 }
