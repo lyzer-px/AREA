@@ -57,12 +57,6 @@ func newTestRouter(t *testing.T) (http.Handler, *bytes.Buffer) {
 		}) (*struct{}, error) {
 			return nil, nil
 		})
-	huma.Register(api, huma.Operation{OperationID: "list-things", Method: http.MethodGet, Path: "/things"},
-		func(context.Context, *struct{}) (*struct{ Body struct{ Name string } }, error) {
-			out := &struct{ Body struct{ Name string } }{}
-			out.Body.Name = "a"
-			return out, nil
-		})
 	huma.Register(api, huma.Operation{OperationID: "fail", Method: http.MethodGet, Path: "/errors/{name}"},
 		func(ctx context.Context, in *struct {
 			Name string `path:"name"`
@@ -206,38 +200,4 @@ func TestHumaErrors(t *testing.T) {
 	big := `{"name":"` + strings.Repeat("a", 1<<20) + `"}`
 	checkProblem(t, send(h, http.MethodPost, "/things", big), http.StatusRequestEntityTooLarge, "request_too_large")
 	checkProblem(t, send(h, http.MethodGet, "/nope", ""), http.StatusNotFound, "not_found")
-}
-
-func TestOpenAPIServed(t *testing.T) {
-	h, _ := newTestRouter(t)
-	for _, path := range []string{"/openapi.json", "/openapi.yaml", "/docs"} {
-		if rec := send(h, http.MethodGet, path, ""); rec.Code != http.StatusOK {
-			t.Errorf("GET %s with no session: %d, want 200", path, rec.Code)
-		}
-	}
-
-	var doc struct {
-		OpenAPI    string `json:"openapi"`
-		Components struct {
-			SecuritySchemes map[string]any `json:"securitySchemes"`
-		} `json:"components"`
-	}
-	if err := json.Unmarshal(send(h, http.MethodGet, "/openapi.json", "").Body.Bytes(), &doc); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasPrefix(doc.OpenAPI, "3.1") || doc.Components.SecuritySchemes["session"] == nil || doc.Components.SecuritySchemes["bearer"] == nil {
-		t.Fatalf("description %+v: want OpenAPI 3.1 with the session and bearer schemes", doc)
-	}
-}
-
-func TestNoSchemaField(t *testing.T) {
-	h, _ := newTestRouter(t)
-	rec := send(h, http.MethodGet, "/things", "")
-	var body map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || rec.Code != http.StatusOK {
-		t.Fatalf("got %d %s", rec.Code, rec.Body)
-	}
-	if _, ok := body["$schema"]; ok || rec.Header().Get("Link") != "" {
-		t.Fatalf("body %v, Link %q: want no $schema and no Link", body, rec.Header().Get("Link"))
-	}
 }

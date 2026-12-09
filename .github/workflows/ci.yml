@@ -261,14 +261,13 @@ jobs:
           if [ -f .env.example ]; then cp .env.example .env; else touch .env; fi
       - name: Start the stack
         run: docker compose up -d --build --wait --wait-timeout 300
-      # shortcut: waits for /openapi.json because GET /health (UC-X5) does not exist yet; switch back to /health once it does.
       - name: Wait for the server
         run: |
           for i in $(seq 1 60); do
-            if curl -fsS -o /dev/null http://localhost:8080/openapi.json; then exit 0; fi
+            if curl -fsS -o /dev/null http://localhost:8080/health; then exit 0; fi
             sleep 2
           done
-          echo "::error::GET http://localhost:8080/openapi.json did not answer within 120 seconds."
+          echo "::error::GET http://localhost:8080/health did not answer within 120 seconds."
           exit 1
       - name: Install Hurl
         if: hashFiles('tests/functional/**/*.hurl') != ''
