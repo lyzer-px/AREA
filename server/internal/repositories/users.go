@@ -81,18 +81,15 @@ func (r *SignInLocks) Get(ctx context.Context, username string) (*models.SignInL
 // A window older than 15 minutes starts again at 1; the 5th failure of a window locks for 15 minutes.
 func (r *SignInLocks) RecordFailure(ctx context.Context, username string, now time.Time) (*models.SignInLock, error) {
 	var l models.SignInLock
+	windowStart := now.Add(-lockWindow)
 	err := conn(ctx, r.db).Raw(`
 INSERT INTO sign_in_locks AS l (identifier, failed_count, window_started_at)
-VALUES (lower(@username), 1, @now)
+VALUES (lower(?), 1, ?)
 ON CONFLICT (identifier) DO UPDATE SET
-    failed_count      = CASE WHEN l.window_started_at <= @windowStart THEN 1 ELSE l.failed_count + 1 END,
-    window_started_at = CASE WHEN l.window_started_at <= @windowStart THEN @now ELSE l.window_started_at END,
-    locked_until      = CASE WHEN l.window_started_at > @windowStart AND l.failed_count + 1 >= @lockAfter
-                             THEN @lockedUntil ELSE l.locked_until END
-RETURNING *`, map[string]any{
-		"username": username, "now": now, "windowStart": now.Add(-lockWindow),
-		"lockAfter": lockAfter, "lockedUntil": now.Add(lockFor),
-	}).Scan(&l).Error
+    failed_count      = CASE WHEN l.window_started_at <= ? THEN 1 ELSE l.failed_count + 1 END,
+    window_started_at = CASE WHEN l.window_started_at <= ? THEN EXCLUDED.window_started_at ELSE l.window_started_at END,
+    locked_until      = CASE WHEN l.window_started_at > ? AND l.failed_count + 1 >= ? THEN ? ELSE l.locked_until END
+RETURNING *`, username, now, windowStart, windowStart, windowStart, lockAfter, now.Add(lockFor)).Scan(&l).Error
 	if err != nil {
 		return nil, err
 	}

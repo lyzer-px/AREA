@@ -42,6 +42,7 @@ type sessionOutput struct {
 }
 
 type signInOutput struct {
+	Location  string `header:"Location" doc:"/sessions/current, the session this request opened"`
 	SetCookie string `header:"Set-Cookie" doc:"web only: area_session, HttpOnly, Secure, SameSite=Lax, expires with the session"`
 	Body      struct {
 		Session *sessionOutput `json:"session,omitempty" doc:"mobile only"`
@@ -65,10 +66,10 @@ func registerSignIn(api huma.API, deps Deps) {
 		if err != nil {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
-		out := &signInOutput{}
+		out := &signInOutput{Location: "/sessions/current"}
 		out.Body.User = userOutput{ID: s.User.ID, Username: s.User.Username, Role: s.User.Role, Language: s.User.Language}
 		if in.Body.Client == "mobile" {
-			out.Body.Session = &sessionOutput{Token: token, ExpiresAt: s.ExpiresAt}
+			out.Body.Session = &sessionOutput{Token: token, ExpiresAt: s.ExpiresAt.UTC()}
 		} else {
 			c := http.Cookie{Name: SessionCookie, Value: token, Path: "/", Expires: s.ExpiresAt,
 				HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}

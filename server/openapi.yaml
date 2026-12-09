@@ -381,6 +381,10 @@ paths:
                 $ref: "#/components/schemas/SignInOutputBody"
           description: Created
           headers:
+            Location:
+              schema:
+                description: /sessions/current, the session this request opened
+                type: string
             Set-Cookie:
               schema:
                 description: "web only: area_session, HttpOnly, Secure, SameSite=Lax, expires with the session"
