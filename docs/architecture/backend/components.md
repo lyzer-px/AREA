@@ -1,15 +1,15 @@
-# 4.3 Components
+# 3.3 Components
 
 | | |
 |---|---|
 | **Status** | Draft |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [4. Backend](README.md) |
+| **Chapter** | [3. Backend](README.md) |
 
 ## Overview
 
-The code is split by layer ([4.1](project-structure.md)), but the work is split by area: accounts, workflows, runs… Each area below is a component. It implements a group of [use cases](../use-cases/README.md), owns a set of [tables](../data-model/mld.md), and has one file in each layer.
+The code is split by layer ([3.1](project-structure.md)), but the work is split by area: accounts, workflows, runs… Each area below is a component. It implements a group of [use cases](../use-cases/README.md), owns a set of [tables](../data-model/mld.md), and has one file in each layer.
 
 | Component | Responsibility | Use cases |
 |---|---|---|
@@ -46,8 +46,8 @@ Shared by several components:
 | Package | Role |
 |---|---|
 | `graph/` | The workflow document of [ADR 0016](../../decisions/0016-workflows-as-graphs.md): nodes, connections, parsing, and the structure rules of [UC-W3](../use-cases/uc-w3-save-workflow.md). Pure, used by `workflows`, `templates` and `engine` |
-| `services/<id>/` | One per external service, implementing the contract of `catalog` (4.5) |
-| `auth/`, `oauth/`, `mail/`, `logger/`, `config/` | Technical support with no business rules ([4.1](project-structure.md#the-server-folder)) |
+| `services/<id>/` | One per external service, implementing the contract of `catalog` ([3.4](class-model.md#catalogue-and-services)) |
+| `auth/`, `oauth/`, `mail/`, `logger/`, `config/` | Technical support with no business rules ([3.1](project-structure.md#the-server-folder)) |
 
 ## How the components call each other
 
@@ -145,7 +145,7 @@ Deleting rows is the one exception: `ON DELETE CASCADE` in the [MLD](../data-mod
 
 - **Owns** the list of services. The list is code: each `services/<id>` package describes its Actions and REActions, and `cmd/serve.go` registers them. Only the enabled state is stored.
 - **Gives others** the description of any Action or REAction (fields, published keys, detection), its handler, the OAuth settings of a service, and whether a service is enabled.
-- **At startup**, the `serve` command adds a `SERVICES` row, enabled, for every registered service that has none ([4.1](project-structure.md#the-commands)).
+- **At startup**, the `serve` command adds a `SERVICES` row, enabled, for every registered service that has none ([3.1](project-structure.md#the-commands)).
 
 ### `connections`
 
@@ -176,7 +176,7 @@ Deleting rows is the one exception: `ON DELETE CASCADE` in the [MLD](../data-mod
 - **Owns** the runs and their steps.
 - **Runs** each event through the workflow's graph, on at most 20 workers for the whole server. Records each step and the outcome, streams progress, and deletes records after 15 days.
 - **Uses** `workflows` to load the graph, `catalog` for each REAction's handler, `connections` for tokens, and `notices` when a run fails, stops or ends partial.
-- The details are in 4.6.
+- The details are in [3.4](class-model.md#triggers-and-runs) and [3.5](runtime-flows.md#from-an-event-to-a-finished-run).
 
 ### `notices`
 
@@ -269,3 +269,4 @@ The audit entries about the user stay: they copied the usernames and have no for
 |---|---|---|
 | 2026-12-07 | First version: ten components, their calls, table ownership, how one component calls another, and account deletion across components. | Jean-Marc |
 | 2026-12-07 | Components are areas across the layer folders: files of each component in each layer; calls wired in `cmd/serve.go`. | Jean-Marc |
+| 2026-12-07 | Links to 3.5 Runtime flows. | Jean-Marc |

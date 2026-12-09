@@ -38,11 +38,11 @@ Planned services: Discord, Gmail, Google Calendar, GitHub, and Spotify. Each ser
 
 ## How a workflow runs
 
-- A hook detects an Action, either from a webhook or by polling every 60 seconds. The time block fires on its schedule.
-- The hook hands the event to the engine. A duplicate event is dropped before a run starts.
+- A hook detects an Action: a webhook or a push from the service, or polling at the poll times set on the trigger (every minute at most). The time block fires on its schedule.
+- The hook hands the event to the engine. An event already handled for a workflow is dropped before a run starts.
 - Before the run, the engine checks access to each service. If access was revoked, the run stops before any reaction, and the user is asked to reconnect.
-- Reactions run in order. A condition sends the run down one branch.
-- Each reaction call times out after 30 seconds. A failed node stops the run and shows a warning in the app. Failed runs are not retried.
+- Reactions run in order. A condition tests values with `all` or `any` of its tests, and sends the run down `then` or `else`.
+- Each reaction call times out after 30 seconds. A failed node stops the run and shows a warning in the app, unless the node is set to continue on failure; the run then ends as partial. Failed runs are not retried.
 - No client needs to be open. The app follows a run live, or shows its outcome at the next login.
 
 | Rule | Detail |
@@ -50,10 +50,10 @@ Planned services: Discord, Gmail, Google Calendar, GitHub, and Spotify. Each ser
 | Structure | One trigger, first. A linear chain. At most one condition. Branches never merge, and conditions never nest. |
 | Empty branch | Valid. It ends the workflow. |
 | Data | Use `{{ node.key }}` in text fields. The key must be declared by an earlier node on the same path. |
-| Missing value | Fails the run and names the missing key. |
-| Concurrency | Workflows run at the same time. Events for one workflow queue. |
+| Missing value | The default written after `??` is used; an optional field is left empty; a required field fails the node. |
+| Concurrency | Each event starts its own run at once, even for the same workflow. At most 20 runs at the same time on the server; the others wait. |
 
-The full rules are in the [workflow engine](docs/architecture/workflow-engine.md) page.
+The full rules are in the [use cases](docs/architecture/use-cases/README.md) and the [runtime flows](docs/architecture/backend/runtime-flows.md).
 
 ## Architecture
 
@@ -70,9 +70,9 @@ The full rules are in the [workflow engine](docs/architecture/workflow-engine.md
 - **Web client:** the only place where workflows are built.
 - **Mobile client (Flutter):** lists, enables, disables, and monitors workflows. Android and iOS, both built from day 1.
 - **Docker Compose:** starts the full stack.
-- **Authentication:** username and password, Google sign-in, or passkeys. Google sign-in never links an account by email. Sessions are stored on the server, and only a hash of each token is kept.
+- **Authentication:** username and password, Google sign-in, or passkeys. Google sign-in links an existing account only when both sides proved they own the email ([ADR 0014](docs/decisions/0014-google-sign-in-merges-verified-emails.md)). Sessions are stored on the server, and only a hash of each token is kept.
 
-The server is built in layers. Each layer uses only the layers below it, and the domain imports nothing. CI enforces these rules. See the [architecture overview](docs/architecture/overview.md).
+The server is built in layers. Each layer uses only the layers below it, and CI enforces these rules. See the [backend chapter](docs/architecture/backend/README.md).
 
 ## Getting started
 
@@ -146,11 +146,9 @@ CI runs on GitHub Actions. It runs the linter, the tests, and the builds of the 
 
 - [`HOWTOCONTRIBUTE.md`](HOWTOCONTRIBUTE.md): how to add services, Actions, REActions, and workflow nodes.
 - [`docs/README.md`](docs/README.md): index of the technical documentation.
-- [`docs/architecture/overview.md`](docs/architecture/overview.md): layers, components, and dependency rules.
-- [`docs/architecture/workflow-engine.md`](docs/architecture/workflow-engine.md): how workflows run and what they may contain.
-- [`docs/architecture/interfaces.md`](docs/architecture/interfaces.md): the functions each module exposes.
-- [`docs/architecture/persistence.md`](docs/architecture/persistence.md): the database tables and their rules.
-- [`docs/architecture/flows.md`](docs/architecture/flows.md): the main flows, as sequence diagrams.
+- [`docs/architecture/use-cases/`](docs/architecture/use-cases/README.md): what each actor can do, and the rules of each use case.
+- [`docs/architecture/data-model/`](docs/architecture/data-model/README.md): the database tables and their rules.
+- [`docs/architecture/backend/`](docs/architecture/backend/README.md): the server's structure, layers, classes, runtime flows, HTTP API and deployment.
 - [`docs/services/README.md`](docs/services/README.md): how to add a service.
 - [`docs/decisions/`](docs/decisions/): architecture decision records.
 

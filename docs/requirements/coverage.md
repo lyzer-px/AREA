@@ -15,19 +15,19 @@ A requirement that [constraints](constraints.md) already states appears here by 
 
 | Constraint | Covered in |
 | --- | --- |
-| [B2](constraints.md#b2), [B3](constraints.md#b3) | [interfaces](../architecture/interfaces.md#http-routes-mvp), [ADR 0005](../decisions/0005-gin-http-framework.md) |
-| [B4](constraints.md#b4) | [flows](../architecture/flows.md#confirming-an-account), [USERS](../architecture/data-model/data-dictionary.md#users), [ACCOUNT_TOKENS](../architecture/data-model/data-dictionary.md#account_tokens) |
-| [B5](constraints.md#b5) | [flows](../architecture/flows.md#signing-in), [GOOGLE_IDENTITIES](../architecture/data-model/data-dictionary.md#google_identities) |
-| [B6](constraints.md#b6), [D1](constraints.md#d1) | [flows](../architecture/flows.md#subscribing-to-a-service), [SUBSCRIPTIONS](../architecture/data-model/data-dictionary.md#subscriptions), [workflow-engine](../architecture/workflow-engine.md#access) |
-| [B7](constraints.md#b7), [B8](constraints.md#b8), [D3](constraints.md#d3) | [flows](../architecture/flows.md#running-a-workflow), [TRIGGER_STATES](../architecture/data-model/data-dictionary.md#trigger_states), [PROCESSED_EVENTS](../architecture/data-model/data-dictionary.md#processed_events) |
-| [B9](constraints.md#b9) | [overview](../architecture/overview.md#glossary), [workflow-engine](../architecture/workflow-engine.md#workflow-model) |
-| [B10](constraints.md#b10) | [flows](../architecture/flows.md#saving-a-workflow), [workflow-engine](../architecture/workflow-engine.md#errors) |
-| [B13](constraints.md#b13) | [interfaces](../architecture/interfaces.md#service-discovery) |
+| [B2](constraints.md#b2), [B3](constraints.md#b3) | [HTTP API](../architecture/backend/http-api.md#the-openapi-description), [ADR 0019](../decisions/0019-openapi-generated-with-huma.md) |
+| [B4](constraints.md#b4) | [UC-A2](../architecture/use-cases/uc-a2-confirm-account.md), [USERS](../architecture/data-model/data-dictionary.md#users), [ACCOUNT_TOKENS](../architecture/data-model/data-dictionary.md#account_tokens) |
+| [B5](constraints.md#b5) | [signing in](../architecture/backend/runtime-flows.md#signing-in), [GOOGLE_IDENTITIES](../architecture/data-model/data-dictionary.md#google_identities) |
+| [B6](constraints.md#b6), [D1](constraints.md#d1) | [connecting a service](../architecture/backend/runtime-flows.md#connecting), [SUBSCRIPTIONS](../architecture/data-model/data-dictionary.md#subscriptions), [tokens during a run](../architecture/backend/runtime-flows.md#tokens-during-a-run) |
+| [B7](constraints.md#b7), [B8](constraints.md#b8), [D3](constraints.md#d3) | [detecting an Action](../architecture/backend/runtime-flows.md#detecting-an-action), [background work](../architecture/backend/runtime-flows.md#background-work), [TRIGGER_STATES](../architecture/data-model/data-dictionary.md#trigger_states), [PROCESSED_EVENTS](../architecture/data-model/data-dictionary.md#processed_events) |
+| [B9](constraints.md#b9) | [UC-W3 structure rules](../architecture/use-cases/uc-w3-save-workflow.md#structure-rules), [glossary](../architecture/backend/README.md#glossary), [workflows and templates](../architecture/backend/class-model.md#workflows-and-templates) |
+| [B10](constraints.md#b10) | [saving a workflow](../architecture/backend/runtime-flows.md#saving-a-workflow), [UC-W3 statuses](../architecture/use-cases/uc-w3-save-workflow.md#statuses) |
+| [B13](constraints.md#b13) | [`/about.json`](../architecture/backend/http-api.md#aboutjson), [catalogue and services](../architecture/backend/class-model.md#catalogue-and-services) |
 | [B14](constraints.md#b14) | [HOWTOCONTRIBUTE.md](../../HOWTOCONTRIBUTE.md) |
 | [D5](constraints.md#d5) | [data model](../architecture/data-model/README.md) |
-| [W3](constraints.md#w3), [W4](constraints.md#w4), [MO4](constraints.md#mo4) | [overview](../architecture/overview.md#clients). The audit is [roadmap](../planning/roadmap.md) [D3](../planning/roadmap.md#task-d3) |
+| [W3](constraints.md#w3), [W4](constraints.md#w4), [MO4](constraints.md#mo4) | [UC-A7](../architecture/use-cases/uc-a7-choose-language.md). The audit is [roadmap](../planning/roadmap.md) [D3](../planning/roadmap.md#task-d3) |
 | [MO1](constraints.md#mo1) | [ADR 0006](../decisions/0006-flutter-mobile-client.md), [ADR 0007](../decisions/0007-github-actions-ci.md) |
-| [MO3](constraints.md#mo3) | [flows](../architecture/flows.md#screens) |
+| [MO3](constraints.md#mo3) | [UC-W5](../architecture/use-cases/uc-w5-list-workflows.md), [UC-W6](../architecture/use-cases/uc-w6-enable-disable-workflow.md), [UC-W8](../architecture/use-cases/uc-w8-run-history.md) |
 | [O1](constraints.md#o1) | [README](../../README.md), [ADR 0001](../decisions/0001-go-server.md) |
 | [O3](constraints.md#o3) | [ADR 0007](../decisions/0007-github-actions-ci.md), [testing](../development/testing.md#continuous-integration) |
 | [X1](constraints.md#x1) to [X8](constraints.md#x8) | [features](features.md) |
@@ -39,12 +39,12 @@ A requirement that [constraints](constraints.md) already states appears here by 
 | ID | Level | Requirement | Covered in |
 | --- | --- | --- | --- |
 | <a id="f-04"></a>F-04 | MUST | Sign in with a passkey | [UC-A10](../architecture/use-cases/uc-a10-add-passkey.md), [UC-A11](../architecture/use-cases/uc-a11-sign-in-passkey.md), [PASSKEYS](../architecture/data-model/data-dictionary.md#passkeys) |
-| <a id="f-06"></a>F-06 | MUST | Each service exposes Actions and REActions | [interfaces](../architecture/interfaces.md#service-adapter), [services](../services/README.md) |
-| <a id="f-08"></a>F-08 | MUST | Incomplete workflows are drafts that cannot run | [flows](../architecture/flows.md#saving-a-workflow), [workflow-engine](../architecture/workflow-engine.md#errors) |
-| <a id="f-09"></a>F-09 | MUST | Stop a run on failure and show a warning in the app | [flows](../architecture/flows.md#running-a-workflow), [workflow-engine](../architecture/workflow-engine.md#run-outcomes) |
-| <a id="f-10"></a>F-10 | MUST | Stop a workflow before it runs when access is revoked, and ask the user to reconnect | [flows](../architecture/flows.md#revoked-access), [workflow-engine](../architecture/workflow-engine.md#access) |
-| <a id="f-12"></a>F-12 | MUST | Time block: a periodic trigger, in minutes, hours, days, months, or years, integers only | [workflow-engine](../architecture/workflow-engine.md#time-block) |
-| <a id="f-13"></a>F-13 | MUST | Visual web editor: drag and drop, linking with the mouse, invalid links blocked and red, data chosen from a picker | [flows](../architecture/flows.md#choosing-data-in-the-editor), [flows](../architecture/flows.md#saving-a-workflow), [interfaces](../architecture/interfaces.md#workflow-and-nodes) |
+| <a id="f-06"></a>F-06 | MUST | Each service exposes Actions and REActions | [catalogue and services](../architecture/backend/class-model.md#catalogue-and-services), [services](../services/README.md) |
+| <a id="f-08"></a>F-08 | MUST | Incomplete workflows are drafts that cannot run | [saving a workflow](../architecture/backend/runtime-flows.md#saving-a-workflow), [lifecycle of a workflow](../architecture/backend/runtime-flows.md#lifecycle-of-a-workflow) |
+| <a id="f-09"></a>F-09 | MUST | Stop a run on failure and show a warning in the app | [from an event to a finished run](../architecture/backend/runtime-flows.md#from-an-event-to-a-finished-run), [lifecycle of a run](../architecture/backend/runtime-flows.md#lifecycle-of-a-run-and-its-steps) |
+| <a id="f-10"></a>F-10 | MUST | Stop a workflow before it runs when access is revoked, and ask the user to reconnect | [tokens during a run](../architecture/backend/runtime-flows.md#tokens-during-a-run), [UC-X4](../architecture/use-cases/uc-x4-mark-revoked.md) |
+| <a id="f-12"></a>F-12 | MUST | Time block: a periodic trigger, in minutes, hours, days, months, or years, integers only | [a time block is due](../architecture/backend/runtime-flows.md#a-time-block-is-due) |
+| <a id="f-13"></a>F-13 | MUST | Visual web editor: drag and drop, linking with the mouse, invalid links blocked and red, data chosen from a picker | [UC-W2](../architecture/use-cases/uc-w2-map-data.md), [saving a workflow](../architecture/backend/runtime-flows.md#saving-a-workflow), [workflows and templates](../architecture/backend/class-model.md#workflows-and-templates) |
 | <a id="f-15"></a>F-15 | MUST | iOS app, built from day 1 (team choice) | [ADR 0006](../decisions/0006-flutter-mobile-client.md), [ADR 0007](../decisions/0007-github-actions-ci.md) |
 
 ## Documentation requirements
@@ -69,3 +69,4 @@ The work that meets each requirement is in the [roadmap](../planning/roadmap.md)
 | 2026-11-30 | Open architecture points decided and recorded as ADRs. | Liam |
 | 2026-12-01 | Moved from `docs/architecture/requirements.md`. Requirements already stated in the constraints are listed by ID only. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-08 | Links to the former flows, interfaces and workflow engine pages moved to the backend chapter and the use cases. | Jean-Marc |

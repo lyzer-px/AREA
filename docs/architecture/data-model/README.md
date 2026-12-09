@@ -1,4 +1,4 @@
-# 3. Data model (MERISE)
+# 2. Data model (MERISE)
 
 | | |
 |---|---|
@@ -17,10 +17,10 @@ Every table and rule comes from a validated use case or an accepted decision, an
 
 | Section | Page | Content |
 |---|---|---|
-| 3.1 | [Data dictionary](data-dictionary.md) | Every attribute of every entity: type, meaning, nullability |
-| 3.2 | [Business rules](business-rules.md) | The rules (règles de gestion) the data must follow, RG1 to RG43 |
-| 3.3 | [MCD](mcd.md) | Modèle conceptuel de données: entities and relationships |
-| 3.4 | [MLD](mld.md) | Modèle logique de données: tables, keys and constraints |
+| 2.1 | [Data dictionary](data-dictionary.md) | Every attribute of every entity: type, meaning, nullability |
+| 2.2 | [Business rules](business-rules.md) | The rules (règles de gestion) the data must follow, RG1 to RG43 |
+| 2.3 | [MCD](mcd.md) | Modèle conceptuel de données: entities and relationships |
+| 2.4 | [MLD](mld.md) | Modèle logique de données: tables, keys and constraints |
 
 ## Conventions
 
@@ -62,4 +62,4 @@ Every table and rule comes from a validated use case or an accepted decision, an
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in locks are stored; failed sign-in counters move from memory to the database. Migrations convention added. From the former persistence page. | Jean-Marc |
 | 2026-12-07 | Validated. The open questions are decided: ADR 0018, username rules, UC-A12, processed events kept 15 days. | Jean-Marc |
-| 2026-12-07 | Chapter renumbered from 4 to 3: the backend chapter takes number 4. | Jean-Marc |
+| 2026-12-07 | Chapter renumbered from 4 to 2: the overview chapter is removed, and the backend chapter takes number 3. | Jean-Marc |
