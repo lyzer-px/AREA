@@ -25,11 +25,11 @@ docker compose up --build
 
 ## 3. Add a service
 
-Each service is one module with its actions, reactions and auth type. The contract it implements is in [3.4 Class model](docs/architecture/backend/class-model.md#catalogue-and-services). The full guide, with a code example, is in [docs/services/README.md](docs/services/README.md).
+Each service is one module with its actions, reactions and auth type. The full guide, with a code example, is in [docs/services/README.md](docs/services/README.md).
 
 1. Create `server/internal/services/<name>/`.
 2. Define the service: name, logo, auth type (none or OAuth 2.0), actions and reactions.
-3. Add the module to the service registry (one line in `server/cmd/serve.go`).
+3. Add the module to the service registry (one line in `server/internal/services/registry.go`).
 4. Add its environment variables to `.env.example` with empty values and a comment.
 5. Write tests for each action and reaction.
 6. Check that the service appears on the service discovery endpoint, `GET /about.json`.
@@ -38,23 +38,24 @@ Each service is one module with its actions, reactions and auth type. The contra
 
 ## 4. Change the API
 
-A change to the API goes through the layers from the bottom up. The example adds `GET /notices?unseen=true`, which lists the user's notices not yet seen. The layers are in [3.2 Layers](docs/architecture/backend/layers.md), and the steps in [3.6 HTTP API](docs/architecture/backend/http-api.md#adding-an-endpoint).
+A change to the API goes through the layers from the top down. The example adds `GET /runs?unseen=true`, which lists the user's failed and stopped runs that were not yet seen. The layers are in [overview](docs/architecture/overview.md).
 
 | Step | Where | What to write |
 | --- | --- | --- |
-| 1. Data | `server/migrations/`, `server/internal/models/` | A Goose migration if a column or table is new, and its GORM model. |
-| 2. Data access | `server/internal/repositories/` | A query for the user's unseen notices. |
-| 3. Business logic | `server/internal/usecases/` | `Notices.List`. It reaches the repository through an interface it declares, and returns an error kind. |
-| 4. HTTP | `server/internal/handlers/` | Input and output structs, and `huma.Register` with the path, the `unseen` query parameter, the security and the errors. Never return a model. |
-| 5. Contract | `server/openapi.yaml` | Regenerate it: `go run . openapi > openapi.yaml`. Never edit it by hand ([ADR 0019](docs/decisions/0019-openapi-generated-with-huma.md)). |
+| 1. Contract | `server/internal/api/openapi.yaml` | The path, the `unseen` query parameter, and the response schema. |
+| 2. Interface | `docs/architecture/interfaces.md` | The route row, and the use case signature if it is new. |
+| 3. Store | `server/internal/store/`, `server/migrations/` | A migration that adds `seen_at` to `executions`, and a query for unseen failed and stopped runs. |
+| 4. Application | `server/internal/app/` | `Runs.Unseen`. It calls the store and nothing above it. |
+| 5. HTTP | `server/internal/api/` | A Gin handler. It reads `unseen`, takes the user from the session, calls `Runs.Unseen`, and returns JSON. |
 | 6. Clients | `web/src/api/`, `mobile/lib/api/` | Regenerate the clients from `openapi.yaml`, then call the new function from the screens. Never edit generated files ([ADR 0012](docs/decisions/0012-generated-api-clients.md)). |
-| 7. Tests | Next to each file, `tests/functional/` | A table test for the use case with a fake repository, a `humatest` test for the route, and a Hurl file for the flow. |
-| 8. Docs | `docs/architecture/backend/`, `docs/decisions/` | Add the route to [3.6](docs/architecture/backend/http-api.md#routes), update the flow in [3.5](docs/architecture/backend/runtime-flows.md) if the behaviour changes. Write an ADR if the choice is new. |
+| 7. Tests | Next to each file, `server/integration/`, `tests/functional/` | A table test for the use case, an `httptest` test for the handler, an integration row, and a Hurl file for the flow. |
+| 8. Docs | `docs/architecture/flows.md`, `docs/decisions/` | Update the flow if the behaviour changes. Write an ADR if the choice is new. |
 
 Rules that apply to every step:
 
-- A handler never calls a repository. The `depguard` rules fail the build when an import breaks the layers ([3.2](docs/architecture/backend/layers.md#rules), [ADR 0007](docs/decisions/0007-github-actions-ci.md)).
-- CI regenerates `openapi.yaml` and the clients, and fails when the committed files differ.
+- A handler never calls the store. The `depguard` rules fail the build when an import breaks the layers ([ADR 0007](docs/decisions/0007-github-actions-ci.md)).
+- A test fails when `openapi.yaml` and the routes Gin registers disagree.
+- CI regenerates the clients and fails when the committed code differs.
 - Work on a `feature/<short-name>` branch, and open one pull request into `dev` (section 7).
 
 ## 5. Tests and lint
