@@ -156,18 +156,23 @@ type perAddress struct {
 	mu       sync.Mutex
 	interval time.Duration
 	last     map[string]time.Time
+	pruned   time.Time
 }
 
 func (l *perAddress) allow(address string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	for a, t := range l.last { // forget the old entries, so the map holds one minute of addresses at most
-		if now.Sub(t) >= l.interval {
-			delete(l.last, a)
+	// Old entries are dropped once per interval, so a call stays cheap and the map holds two intervals at most.
+	if now.Sub(l.pruned) >= l.interval {
+		for a, t := range l.last {
+			if now.Sub(t) >= l.interval {
+				delete(l.last, a)
+			}
 		}
+		l.pruned = now
 	}
 	key := strings.ToLower(address)
-	if _, ok := l.last[key]; ok {
+	if t, ok := l.last[key]; ok && now.Sub(t) < l.interval {
 		return false
 	}
 	l.last[key] = now
