@@ -18,6 +18,15 @@ func NewAPI(engine *gin.Engine, version string) huma.API {
 	return humagin.New(engine, newAPIConfig(version))
 }
 
+// Describe returns the description of every route without serving them, for `area openapi`.
+// Registration only reads the types, so the dependencies are zero.
+func Describe(version string) *huma.OpenAPI {
+	gin.SetMode(gin.ReleaseMode) // no route listing
+	api := NewAPI(gin.New(), version)
+	RegisterAll(api, Deps{})
+	return api.OpenAPI()
+}
+
 // newAPIConfig is Huma's default configuration, set to match 3.6: /openapi.json, /openapi.yaml and /docs
 // (Stoplight Elements) are kept as they are.
 func newAPIConfig(version string) huma.Config {
