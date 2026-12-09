@@ -2,8 +2,8 @@
 package handlers
 
 import (
-	"log/slog"
 	"context"
+	"log/slog"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -38,14 +38,13 @@ func newAPI(deps Deps) (*gin.Engine, huma.API) {
 	//gin.SetMode(gin.ReleaseMode) // no debug banner or route listing in the logs
 	router := gin.Default()
 	router.Use(gin.Recovery())
-	
+
 	// The order is fixed (3.2): the id first, so the other two can log it.
 	router.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
 	router.NoRoute(middleware.NoRoute)
 	config := huma.DefaultConfig("AREA", deps.Config.Version)
 	config.CreateHooks = nil // no "$schema" field and no Link header in responses (ADR 0019)
 	api := humagin.New(router, config)
-
 
 	huma.Register(api, huma.Operation{
 		OperationID: "ping",
