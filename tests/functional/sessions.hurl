@@ -76,6 +76,7 @@ POST {{base_url}}/sessions
 }
 HTTP 201
 [Asserts]
+header "Location" == "/sessions/current"
 cookie "area_session" exists
 cookie "area_session[HttpOnly]" exists
 cookie "area_session[Secure]" exists
@@ -97,5 +98,5 @@ HTTP 201
 [Asserts]
 header "Set-Cookie" not exists
 jsonpath "$.session.token" matches /^[A-Za-z0-9_-]{43}$/
-jsonpath "$.session.expires_at" exists
+jsonpath "$.session.expires_at" endsWith "Z"
 jsonpath "$.user.language" == "en"

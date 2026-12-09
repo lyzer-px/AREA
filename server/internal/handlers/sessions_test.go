@@ -25,7 +25,8 @@ func (s *stubSignIn) WithPassword(context.Context, string, string) (*usecases.Se
 	if s.err != nil {
 		return nil, "", s.err
 	}
-	created := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
+	// pgx gives times in the server's zone: the API must still answer in UTC.
+	created := time.Date(2026, 12, 9, 11, 0, 0, 0, time.FixedZone("CET", 3600))
 	return &usecases.Session{
 		Session: models.Session{ID: uuid.New(), CreatedAt: created, ExpiresAt: created.Add(models.SessionTTL)},
 		User:    &models.User{ID: uuid.New(), Username: "jmk", Role: models.RoleUser, Language: models.LanguageEN},
@@ -66,10 +67,16 @@ func TestSignInClients(t *testing.T) {
 			if out.User.Username != "jmk" || out.User.Role != "user" || out.User.Language != "en" {
 				t.Errorf("user %+v", out.User)
 			}
+			if loc := rec.Header().Get("Location"); loc != "/sessions/current" {
+				t.Errorf("Location %q, want /sessions/current", loc)
+			}
 			cookie := rec.Header().Get("Set-Cookie")
 			if tc.mobile {
 				if cookie != "" || out.Session == nil || out.Session.Token != testToken {
 					t.Errorf("Set-Cookie %q, session %+v: want the token in the body only", cookie, out.Session)
+				}
+				if !strings.Contains(rec.Body.String(), `"expires_at":"2026-12-16T10:00:00Z"`) {
+					t.Errorf("body %s: want expires_at in UTC", rec.Body)
 				}
 				return
 			}
