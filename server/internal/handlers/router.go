@@ -15,9 +15,10 @@ import (
 
 // Deps holds what the handlers need: the use cases, as they are written, and the configuration.
 type Deps struct {
-	Config *config.Config
-	Log    *slog.Logger
-	Ping   func(context.Context) error // checks the database, for /health
+	Config   *config.Config
+	Log      *slog.Logger
+	Ping     func(context.Context) error // checks the database, for /health
+	Accounts Accounts
 }
 
 // NewRouter builds the HTTP handler of the server.
@@ -31,6 +32,9 @@ func NewRouter(deps Deps) *gin.Engine {
 // and printed descriptions cannot differ. Registration only reads the types: deps may be zero.
 func RegisterAll(api huma.API, deps Deps) {
 	registerHealth(api, deps)
+	registerAccount(api, deps)
+	registerConfirmAccount(api, deps)
+	registerResendConfirmation(api, deps)
 }
 
 // newAPI builds the Gin router with its middleware, and the Huma API on it.

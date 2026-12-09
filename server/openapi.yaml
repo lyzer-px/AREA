@@ -1,5 +1,27 @@
 components:
   schemas:
+    ConfirmInputBody:
+      additionalProperties: false
+      properties:
+        token:
+          description: The token of the link in the confirmation email
+          examples:
+            - c2f1e8…
+          type: string
+      required:
+        - token
+      type: object
+    ConfirmationSentOutputBody:
+      additionalProperties: false
+      properties:
+        status:
+          description: "Always confirmation_sent: the answer does not tell whether the email has an account"
+          enum:
+            - confirmation_sent
+          type: string
+      required:
+        - status
+      type: object
     ErrorDetail:
       additionalProperties: false
       properties:
@@ -100,6 +122,40 @@ components:
       required:
         - code
       type: object
+    RegisterInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          description: A plain address, with no display name. At most 254 characters
+          examples:
+            - jm@example.com
+          type: string
+        password:
+          description: 12 to 128 characters. Neither the username nor the email inside, and not a common password
+          examples:
+            - correct horse battery staple
+          type: string
+        username:
+          description: "3 to 30 characters: letters, digits, _, . and -. Unique without regard to case"
+          examples:
+            - jmk
+          type: string
+      required:
+        - username
+        - email
+        - password
+      type: object
+    ResendInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          description: The email of the account to confirm
+          examples:
+            - jm@example.com
+          type: string
+      required:
+        - email
+      type: object
   securitySchemes:
     bearer:
       scheme: bearer
@@ -114,6 +170,104 @@ info:
   version: dev
 openapi: 3.1.0
 paths:
+  /account:
+    post:
+      description: "Creates an unconfirmed account and emails it a confirmation link, valid 24 hours. An email that already has an account gets the same answer, creates nothing, and its owner is told by email. Each wrong field is listed in `errors`, with its reason as `message`: `too_short`, `too_long`, `bad_characters`, `invalid`, `contains_username`, `contains_email` or `too_common`. Needs no session."
+      operationId: register-account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInputBody"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmationSentOutputBody"
+          description: Accepted
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      summary: Register
+      tags:
+        - Account
+  /account/confirm:
+    post:
+      description: "Confirms the account of a confirmation link, which works once, for 24 hours. `link_expired`: ask for a new link. `already_confirmed` (409): sign in. `link_invalid`: the link is unknown, used, or replaced by a newer one. Needs no session."
+      operationId: confirm-account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmInputBody"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      summary: Confirm an account
+      tags:
+        - Account
+  /account/confirm/resend:
+    post:
+      description: Emails a new confirmation link if the email belongs to an unconfirmed account; the older links stop working. The answer is the same for any email. One email per address per minute. Needs no session.
+      operationId: resend-confirmation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendInputBody"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmationSentOutputBody"
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      summary: Send a new confirmation link
+      tags:
+        - Account
   /health:
     get:
       description: The state of each dependency, within one second. Answers 503, with the same body, when the database is down. Needs no session.

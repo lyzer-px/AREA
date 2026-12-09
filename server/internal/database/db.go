@@ -13,7 +13,8 @@ type DB = gorm.DB
 // Open connects to PostgreSQL and checks the connection.
 func Open(url string) (*gorm.DB, error) {
 	// GORM's own logger prints queries with their values: the server logs through slog instead.
-	return gorm.Open(postgres.Open(url), &gorm.Config{Logger: logger.Discard})
+	// TranslateError turns a unique violation into gorm.ErrDuplicatedKey, for the repositories' ErrDuplicate.
+	return gorm.Open(postgres.Open(url), &gorm.Config{Logger: logger.Discard, TranslateError: true})
 }
 
 // Close closes the connection pool.
