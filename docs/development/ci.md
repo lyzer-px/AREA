@@ -19,7 +19,7 @@ A component is checked once its entry file exists: `server/go.mod`, `web/package
 2. `build_job` and `mobile`: server, web client, images, APK and iOS app. Blocking.
 3. `test_job` and `functional_job`: start once the builds pass. Blocking.
 4. `coverage_job`: uploads `coverage.html` and writes the total in the run summary. No minimum.
-5. `mirror_job`: on a push to `main` only, once everything above passed.
+5. `mirror_job`: on a push to `main` only, once everything above passed. `pixta-dev/repository-mirroring-action` pushes `main` and the tags.
 
 ## What each job checks
 
@@ -53,8 +53,8 @@ The merge then:
 | --- | --- |
 | Mirror repository, Settings, Deploy keys | The public key, with **Allow write access** checked |
 | Settings, Secrets and variables, Actions, Secrets | `GIT_SSH_PRIVATE_KEY`: the private key, without a passphrase |
-| Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`, or `MIRROR_URL` when it is not set: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
-| Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
+| Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
+| Settings, Secrets and variables, Actions, Variables | `USERNAME`: the owner of this repository (`lyzer-px`), so `mirror_job` does not run on the mirror |
 | Settings, Rules, Rulesets | Import `.github/rulesets/main.json` and `.github/rulesets/dev.json` (see below) |
 
 Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mirror`. `area-mirror.pub` is the deploy key, and `area-mirror` is the secret.
