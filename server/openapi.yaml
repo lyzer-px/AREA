@@ -1,0 +1,14 @@
+components:
+  schemas: {}
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      type: http
+    session:
+      in: cookie
+      name: area_session
+      type: apiKey
+info:
+  title: AREA
+  version: dev
+openapi: 3.1.0
