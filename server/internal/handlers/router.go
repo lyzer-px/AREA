@@ -4,62 +4,39 @@ package handlers
 import (
 	"context"
 	"log/slog"
-	"net/http"
+	"os"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humagin"
 	"github.com/gin-gonic/gin"
 
 	"github.com/lyzer-px/AREA/server/config"
 	"github.com/lyzer-px/AREA/server/internal/handlers/middleware"
 )
 
-type PingOutput struct {
-	Body struct {
-		Status string `json:"status" example:"ok" doc:"Always \"ok\" while the server is running."`
-	}
-}
-
 // Deps holds what the handlers need: the use cases, as they are written, and the configuration.
 type Deps struct {
 	Config *config.Config
 	Log    *slog.Logger
+	Ping   func(context.Context) error // checks the database, for /health
 }
 
 // NewRouter builds the HTTP handler of the server.
 func NewRouter(deps Deps) *gin.Engine {
-	engine, _ := newAPI(deps)
-	// One registerX(api, …) call per route group goes here, as the groups are written.
+	engine, api := newAPI(deps)
+	// One registerX(api, …) call per route group.
+	registerHealth(api, deps.Ping, deps.Config.Version, deps.Log)
 	return engine
 }
 
 // newAPI builds the Gin engine with its middleware, and the Huma API on it.
+// Gin's mode comes from GIN_MODE: debug (the default) lists the routes, release does not.
 func newAPI(deps Deps) (*gin.Engine, huma.API) {
-	//gin.SetMode(gin.ReleaseMode) // no debug banner or route listing in the logs
-	router := gin.Default()
-	router.Use(gin.Recovery())
-
+	gin.DefaultWriter = os.Stderr // Gin's lines next to slog's; stdout carries `area openapi`'s output
+	engine := gin.New()
+	// Not gin.Logger(): it writes the query string, tokens included.
+	engine.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true}))
 	// The order is fixed (3.2): the id first, so the other two can log it.
-	router.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
-	router.NoRoute(middleware.NoRoute)
-	config := huma.DefaultConfig("AREA", deps.Config.Version)
-	config.CreateHooks = nil // no "$schema" field and no Link header in responses (ADR 0019)
-	api := humagin.New(router, config)
-
-	huma.Register(api, huma.Operation{
-		OperationID: "ping",
-		Method:      http.MethodGet,
-		Path:        "/ping",
-		Summary:     "Check the server is up",
-		Description: "Answers 200 with {\"status\":\"ok\"} while the server runs. Needs no session.",
-	}, func(ctx context.Context, input *struct{}) (*PingOutput, error) {
-		out := &PingOutput{}
-		out.Body.Status = "ok"
-		return out, nil
-	})
-	// config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
-	// 	"session": {Type: "apiKey", In: "cookie", Name: "area_session"},
-	// 	"bearer":  {Type: "http", Scheme: "bearer"},
-	// }
-	return router, api
+	engine.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
+	engine.NoRoute(middleware.NoRoute)
+	return engine, NewAPI(engine, deps.Config.Version)
 }

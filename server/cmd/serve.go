@@ -29,7 +29,8 @@ var serveCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		err = serve(cmd.Context(), handlers.NewRouter(handlers.Deps{Config: cfg, Log: slog.Default()}))
+		ping := func(ctx context.Context) error { return db.WithContext(ctx).Exec("SELECT 1").Error }
+		err = serve(cmd.Context(), handlers.NewRouter(handlers.Deps{Config: cfg, Log: slog.Default(), Ping: ping}))
 		if err = errors.Join(err, database.Close(db)); err == nil {
 			slog.Info("stopped")
 		}
