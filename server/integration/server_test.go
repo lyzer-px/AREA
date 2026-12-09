@@ -102,6 +102,7 @@ func newServer(t *testing.T) *server {
 		Log:      log,
 		Ping:     func(ctx context.Context) error { return db.WithContext(ctx).Exec("SELECT 1").Error },
 		Accounts: accounts,
+		SignIn:   usecases.NewSignIn(repositories.NewUsers(db), repositories.NewSignInLocks(db), repositories.NewSessions(db)),
 	})
 	return &server{t: t, db: db, mail: fake, h: h}
 }

@@ -10,6 +10,21 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/models"
 )
 
+// Sessions runs the queries on SESSIONS.
+type Sessions struct{ db *gorm.DB }
+
+// NewSessions returns the SESSIONS repository.
+func NewSessions(db *gorm.DB) *Sessions { return &Sessions{db: db} }
+
+// Create opens a session of userID at createdAt, stored by the SHA-256 of its token (RG9). It ends 7 days later (RG10).
+func (r *Sessions) Create(ctx context.Context, userID uuid.UUID, hash []byte, createdAt time.Time) (*models.Session, error) {
+	s := models.Session{ID: uuid.New(), UserID: userID, TokenHash: hash, CreatedAt: createdAt, ExpiresAt: createdAt.Add(models.SessionTTL)}
+	if err := conn(ctx, r.db).Create(&s).Error; err != nil {
+		return nil, translate(err)
+	}
+	return &s, nil
+}
+
 // AccountTokens runs the queries on ACCOUNT_TOKENS, the single-use email links.
 type AccountTokens struct{ db *gorm.DB }
 
