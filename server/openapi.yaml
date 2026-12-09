@@ -1,0 +1,136 @@
+components:
+  schemas:
+    ErrorDetail:
+      additionalProperties: false
+      properties:
+        location:
+          description: Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'
+          type: string
+        message:
+          description: Error message text
+          type: string
+        value:
+          description: The value at the given location
+      type: object
+    HealthCheck:
+      additionalProperties: false
+      properties:
+        error:
+          description: Why the check is down, never a secret or a connection string
+          type: string
+        latency_ms:
+          description: How long the check took, when up
+          format: int64
+          type: integer
+        status:
+          enum:
+            - up
+            - down
+          type: string
+      required:
+        - status
+      type: object
+    HealthOutputBody:
+      additionalProperties: false
+      properties:
+        checks:
+          additionalProperties:
+            $ref: "#/components/schemas/HealthCheck"
+          description: One entry per dependency
+          type: object
+        status:
+          description: down when the database is down, degraded when something else is
+          enum:
+            - up
+            - degraded
+            - down
+          type: string
+        version:
+          description: The release, from the build
+          examples:
+            - 1.2.0
+          type: string
+      required:
+        - status
+        - version
+        - checks
+      type: object
+    Problem:
+      additionalProperties: false
+      properties:
+        code:
+          description: AREA's error code, stable across versions
+          type: string
+        detail:
+          description: A human-readable explanation specific to this occurrence of the problem.
+          examples:
+            - Property foo is required but is missing.
+          type: string
+        errors:
+          description: Optional list of individual error details
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+          type:
+            - array
+            - "null"
+        instance:
+          description: A URI reference that identifies the specific occurrence of the problem.
+          examples:
+            - https://example.com/error-log/abc123
+          format: uri
+          type: string
+        status:
+          description: HTTP status code
+          examples:
+            - 400
+          format: int64
+          type: integer
+        title:
+          description: A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
+          examples:
+            - Bad Request
+          type: string
+        type:
+          default: about:blank
+          description: A URI reference to human-readable documentation for the error.
+          examples:
+            - https://example.com/errors/example
+          format: uri
+          type: string
+      required:
+        - code
+      type: object
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      type: http
+    session:
+      in: cookie
+      name: area_session
+      type: apiKey
+info:
+  description: The HTTP API of the AREA server, used by the web and mobile clients. Every error is a problem details body (RFC 9457) with a stable `code`. Routes, authentication and errors are explained in [3.6 HTTP API](https://github.com/lyzer-px/AREA/blob/main/docs/architecture/backend/http-api.md).
+  title: AREA
+  version: dev
+openapi: 3.1.0
+paths:
+  /health:
+    get:
+      description: The state of each dependency, within one second. Answers 503, with the same body, when the database is down. Needs no session.
+      operationId: get-health
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      summary: Report the server's health
+      tags:
+        - System

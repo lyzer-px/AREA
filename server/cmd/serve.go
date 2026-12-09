@@ -13,7 +13,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lyzer-px/AREA/server/internal/database"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
 )
 
@@ -25,12 +24,12 @@ var serveCmd = &cobra.Command{
 	Short: "Start the HTTP server on :8080, until SIGINT or SIGTERM",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, _ []string) error {
-		db, err := database.Open(cfg.DatabaseURL)
+		app, err := newApp()
 		if err != nil {
 			return err
 		}
-		err = serve(cmd.Context(), handlers.NewRouter(handlers.Deps{Config: cfg, Log: slog.Default()}))
-		if err = errors.Join(err, database.Close(db)); err == nil {
+		err = serve(cmd.Context(), handlers.NewRouter(app.Deps()))
+		if err = errors.Join(err, app.Close()); err == nil {
 			slog.Info("stopped")
 		}
 		return err

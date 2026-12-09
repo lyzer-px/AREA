@@ -2,6 +2,7 @@
 package config
 
 import (
+	"cmp"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -30,6 +32,7 @@ type Config struct {
 	GoogleClientID     string // empty with GoogleClientSecret: Google sign-in is off
 	GoogleClientSecret string
 	LogLevel           slog.Level
+	Env                string // the stage: dev, staging or prod
 	Version            string
 }
 
@@ -98,6 +101,9 @@ func Load() (*Config, error) {
 		bad("LOG_LEVEL", "must be debug, info, warn or error")
 	}
 	c.LogLevel = level
+	if c.Env = cmp.Or(os.Getenv("AREA_ENV"), "dev"); !slices.Contains([]string{"dev", "staging", "prod"}, c.Env) {
+		bad("AREA_ENV", "must be dev, staging or prod")
+	}
 	if (c.GoogleClientID == "") != (c.GoogleClientSecret == "") {
 		bad("GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET", "must be both set or both empty")
 	}
@@ -133,6 +139,7 @@ func (c *Config) LogValue() slog.Value {
 		slog.String("google_client_id", c.GoogleClientID),
 		slog.String("google_client_secret", secret(c.GoogleClientSecret != "")),
 		slog.String("log_level", c.LogLevel.String()),
+		slog.String("env", c.Env),
 		slog.String("version", c.Version),
 	)
 }

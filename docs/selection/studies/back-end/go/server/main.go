@@ -35,7 +35,7 @@ func backgroundTask(ctx context.Context, period time.Duration) {
 }
 
 func newRouter() *gin.Engine {
-	router := gin.New()
+	router := gin.Default()
 	router.Use(gin.Recovery())
 
 	config := huma.DefaultConfig("AREA spike", "0.1.0")
@@ -47,12 +47,12 @@ func newRouter() *gin.Engine {
 		Method:      http.MethodGet,
 		Path:        "/ping",
 		Summary:     "Check the server is up",
+		Description: "Answers 200 with {\"status\":\"ok\"} while the server runs. Needs no session.",
 	}, func(ctx context.Context, input *struct{}) (*PingOutput, error) {
 		out := &PingOutput{}
 		out.Body.Status = "ok"
 		return out, nil
 	})
-
 	return router
 }
 
