@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/lyzer-px/AREA/server/config"
+	"github.com/lyzer-px/AREA/server/internal/logger"
 )
 
 // cfg is loaded once, before any subcommand runs.
@@ -21,7 +22,7 @@ var rootCmd = &cobra.Command{
 		if cfg, err = config.Load(); err != nil {
 			return err
 		}
-		slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel})))
+		slog.SetDefault(logger.New(os.Stdout, cfg.LogLevel))
 		return nil
 	},
 }
