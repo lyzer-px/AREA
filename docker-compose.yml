@@ -57,7 +57,7 @@ services:
     image: postgres:19-alpine
     environment: *db
     ports:
-      - "127.0.0.1:5432:5432" # localhost only, for the integration tests (docs/development/testing.md)
+      - "127.0.0.1:5433:5432" # localhost only, for the integration tests (docs/development/testing.md); 5433 leaves 5432 to a system PostgreSQL
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
