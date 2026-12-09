@@ -1,0 +1,12 @@
+{{define "subject"}}You already have an AREA account{{end}}
+
+{{define "body"}}Hello {{.Username}},
+
+Someone tried to create an AREA account with this email address, but it already belongs to your account. Nothing was changed.
+
+To sign in: {{.SignInLink}}
+
+If you forgot your password: {{.ResetLink}}
+
+If this was not you, you can ignore this email.
+{{end}}
