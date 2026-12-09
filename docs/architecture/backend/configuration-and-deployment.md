@@ -56,7 +56,7 @@ flowchart LR
 
 | Service | Image | Ports | Starts after |
 |---|---|---|---|
-| `db` | `postgres:19-alpine`, data in the `db-data` volume | `127.0.0.1:5432`, for the integration tests only | |
+| `db` | `postgres:19-alpine`, data in the `db-data` volume | `127.0.0.1:5433`, for the integration tests only | |
 | `mailpit` | `axllent/mailpit` | `8025` (UI), `127.0.0.1:1025` (SMTP) | |
 | `migrate` | The server image, command `migrate up` | None | `db` healthy |
 | `server` | The server image, command `serve` | `8080` | `migrate` completed successfully |
