@@ -3,7 +3,7 @@
 # A component is checked once its entry file exists: server/go.mod, web/package.json,
 # mobile/pubspec.yaml, and a Compose file at the root for the functional tests.
 
-name: CI
+name: Continuous Integration
 
 on:
   pull_request:
@@ -133,6 +133,18 @@ jobs:
         if: needs.detect.outputs.server == 'true'
         working-directory: server
         run: go build ./...
+      # B3, ADR 0019: the committed description must be what the code generates.
+      - name: Server OpenAPI is up to date
+        if: needs.detect.outputs.server == 'true'
+        working-directory: server
+        run: |
+          go run . openapi > openapi.yaml
+          # status, not diff: also catches a deleted or never-committed file.
+          if [ -n "$(git status --porcelain openapi.yaml)" ]; then
+            echo "::error file=server/openapi.yaml::server/openapi.yaml is out of date. Run: cd server && go run . openapi > openapi.yaml, then commit it."
+            git diff openapi.yaml
+            exit 1
+          fi
 
       - if: needs.detect.outputs.web == 'true'
         uses: actions/setup-node@v7
@@ -320,77 +332,19 @@ jobs:
   # 5. Mirror (AREA-3): push main, with the same commits, to the mirror once everything above passed.
   # Secrets: GIT_SSH_PRIVATE_KEY, FULL_MIRROR_URL (or MIRROR_URL), the mirror SSH URL.
   # Optional variable MIRROR_KNOWN_HOSTS: known_hosts lines for a mirror not on github.com.
-  mirror_job:
-    name: mirror_job
-    needs: [build_job, mobile, test_job, functional_job, coverage_job]
-    if: ${{ !cancelled() && !failure() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+  push_to_mirror:
+    needs:
+      - coverage_job
+      - functional_job
+    if: ${{ github.repository_owner == vars.USERNAME }}
     runs-on: ubuntu-latest
     steps:
-      # auth_step: the key comes from repository secrets only.
-      - name: auth_step
-        id: auth
-        env:
-          MIRROR_SSH_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
-          MIRROR_REPOSITORY: ${{ secrets.FULL_MIRROR_URL || secrets.MIRROR_URL }}
-          MIRROR_KNOWN_HOSTS: ${{ vars.MIRROR_KNOWN_HOSTS }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -z "$MIRROR_SSH_KEY" ]; then
-            echo "::error::Secret GIT_SSH_PRIVATE_KEY is not set. Add the private key in Settings > Secrets and variables > Actions > Secrets."
-            exit 1
-          fi
-          if [ -z "$MIRROR_REPOSITORY" ]; then
-            echo "::error::Secret FULL_MIRROR_URL (or MIRROR_URL) is not set. Add the mirror SSH URL, such as git@github.com:<org>/<repo>.git, in Settings > Secrets and variables > Actions > Secrets."
-            exit 1
-          fi
-          if [[ "$MIRROR_REPOSITORY" =~ ^[A-Za-z0-9._-]+@([A-Za-z0-9.-]+):[^/] ]] \
-            || [[ "$MIRROR_REPOSITORY" =~ ^ssh://[A-Za-z0-9._-]+@([A-Za-z0-9.-]+)/ ]]; then
-            host="${BASH_REMATCH[1]}"
-          else
-            echo "::error::FULL_MIRROR_URL (or MIRROR_URL) must be an SSH URL, such as git@github.com:<org>/<repo>.git."
-            exit 1
-          fi
-
-          ssh_dir="$RUNNER_TEMP/mirror-ssh"
-          mkdir -m 700 -p "$ssh_dir"
-          printf '%s\n' "$MIRROR_SSH_KEY" > "$ssh_dir/key"
-          chmod 600 "$ssh_dir/key"
-          if ! ssh-keygen -y -f "$ssh_dir/key" > /dev/null 2>&1; then
-            echo "::error::GIT_SSH_PRIVATE_KEY is not a valid private key, or it has a passphrase. Paste the whole private key, without a passphrase."
-            exit 1
-          fi
-
-          # Host key: pinned by MIRROR_KNOWN_HOSTS, or read from the GitHub API over HTTPS for github.com.
-          if [ -n "$MIRROR_KNOWN_HOSTS" ]; then
-            printf '%s\n' "$MIRROR_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          elif [ "$host" = github.com ]; then
-            gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$ssh_dir/known_hosts"
-          else
-            echo "::error::Set the variable MIRROR_KNOWN_HOSTS to the known_hosts lines of $host (ssh-keyscan $host)."
-            exit 1
-          fi
-
-          echo "ssh_dir=$ssh_dir" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
+      - name: Checkout Repository
+        uses: actions/checkout@main
+      - run: git fetch --unshallow
+      - uses: pixta-dev/repository-mirroring-action@v1
         with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Push main to the mirror
-        env:
-          MIRROR_REPOSITORY: ${{ secrets.FULL_MIRROR_URL || secrets.MIRROR_URL }}
-          SSH_DIR: ${{ steps.auth.outputs.ssh_dir }}
-        run: |
-          export GIT_SSH_COMMAND="ssh -i $SSH_DIR/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$SSH_DIR/known_hosts -o StrictHostKeyChecking=yes"
-          git push --force "$MIRROR_REPOSITORY" "$GITHUB_SHA:refs/heads/main"
-          remote_sha="$(git ls-remote "$MIRROR_REPOSITORY" refs/heads/main | cut -f1)"
-          if [ "$remote_sha" != "$GITHUB_SHA" ]; then
-            echo "::error::Mirror main is at $remote_sha, expected $GITHUB_SHA."
-            exit 1
-          fi
-          echo "Mirror main is at $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Remove the key
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/mirror-ssh"
+          target_repo_url:
+            ${{ vars.FULL_MIRROR_URL }}
+          ssh_private_key:
+            ${{ secrets.GIT_SSH_PRIVATE_KEY }}
