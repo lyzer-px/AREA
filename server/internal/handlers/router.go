@@ -1,4 +1,4 @@
-// Package handlers is the HTTP layer: the Gin engine, the Huma API and one file per route group.
+// Package handlers is the HTTP layer: the Gin router, the Huma API and one file per route group.
 package handlers
 
 import (
@@ -22,9 +22,9 @@ type Deps struct {
 
 // NewRouter builds the HTTP handler of the server.
 func NewRouter(deps Deps) *gin.Engine {
-	engine, api := newAPI(deps)
+	router, api := newAPI(deps)
 	RegisterAll(api, deps)
-	return engine
+	return router
 }
 
 // RegisterAll registers every route group. NewRouter and `area openapi` both call it, so the served
@@ -33,15 +33,18 @@ func RegisterAll(api huma.API, deps Deps) {
 	registerHealth(api, deps)
 }
 
-// newAPI builds the Gin engine with its middleware, and the Huma API on it.
-// Gin's mode comes from GIN_MODE: debug (the default) lists the routes, release does not.
+// newAPI builds the Gin router with its middleware, and the Huma API on it.
+// Gin's mode is release in prod (no route listing), otherwise it comes from GIN_MODE, debug by default.
 func newAPI(deps Deps) (*gin.Engine, huma.API) {
+	if deps.Config.Env == "prod" {
+		gin.SetMode(gin.ReleaseMode)
+	}
 	gin.DefaultWriter = os.Stderr // Gin's lines next to slog's
-	engine := gin.New()
+	router := gin.New()
 	// Not gin.Logger(): it writes the query string, tokens included.
-	engine.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true}))
+	router.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true}))
 	// The order is fixed (3.2): the id first, so the other two can log it.
-	engine.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
-	engine.NoRoute(middleware.NoRoute)
-	return engine, NewAPI(engine, deps.Config.Version)
+	router.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
+	router.NoRoute(middleware.NoRoute)
+	return router, NewAPI(router, deps.Config.Version)
 }

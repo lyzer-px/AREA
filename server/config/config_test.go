@@ -33,6 +33,7 @@ func setEnv(t *testing.T, changes map[string]string) {
 		"GOOGLE_CLIENT_ID":     "",
 		"GOOGLE_CLIENT_SECRET": "",
 		"LOG_LEVEL":            "",
+		"AREA_ENV":             "",
 	}
 	for k, v := range changes {
 		env[k] = v
@@ -48,7 +49,7 @@ func TestLoadValid(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() error: %v", err)
 	}
-	if len(c.EncryptionKey) != 32 || c.SMTPPort != 1025 || c.LogLevel != slog.LevelInfo ||
+	if len(c.EncryptionKey) != 32 || c.SMTPPort != 1025 || c.LogLevel != slog.LevelInfo || c.Env != "dev" ||
 		c.PublicURL != "http://localhost:8081" || c.DatabaseURL != "postgres://area:p%40ss%2Fw%3Ard@localhost:5432/area" || c.SMTPFrom != "AREA <no-reply@area.local>" || c.Version == "" {
 		t.Fatalf("Load() = %+v", c)
 	}
@@ -70,6 +71,8 @@ func TestLoad(t *testing.T) {
 		{"port out of range", map[string]string{"SMTP_PORT": "70000"}, []string{"SMTP_PORT"}},
 		{"unknown log level", map[string]string{"LOG_LEVEL": "verbose"}, []string{"LOG_LEVEL"}},
 		{"log level set", map[string]string{"LOG_LEVEL": "debug"}, nil},
+		{"unknown stage", map[string]string{"AREA_ENV": "production"}, []string{"AREA_ENV"}},
+		{"stage set", map[string]string{"AREA_ENV": "prod"}, nil},
 		{"only the Google client id", map[string]string{"GOOGLE_CLIENT_ID": "id"}, []string{"GOOGLE_CLIENT_ID"}},
 		{"both Google values", map[string]string{"GOOGLE_CLIENT_ID": "id", "GOOGLE_CLIENT_SECRET": "s"}, nil},
 	}
