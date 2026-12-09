@@ -422,3 +422,27 @@ paths:
       summary: Sign in with a password
       tags:
         - Sessions
+  /sessions/current:
+    delete:
+      description: "Ends the session of this request, and only it: the user's other devices stay signed in. The `area_session` cookie is expired."
+      operationId: sign-out
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Set-Cookie:
+              schema:
+                description: Expires area_session, for the web client
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      security:
+        - session: []
+        - bearer: []
+      summary: Sign out
+      tags:
+        - Sessions

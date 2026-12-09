@@ -28,6 +28,8 @@ type SignInLockRepository interface {
 // SessionRepository is what SignIn needs from SESSIONS.
 type SessionRepository interface {
 	Create(ctx context.Context, userID uuid.UUID, hash []byte, createdAt time.Time) (*models.Session, error)
+	ByHash(ctx context.Context, hash []byte) (*models.Session, *models.User, error)
+	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 // Session is a session just opened, with its user. The clear token is returned beside it, never stored (RG9).
@@ -109,4 +111,25 @@ func (u *SignIn) WithPassword(ctx context.Context, username, password string) (*
 		return nil, "", err
 	}
 	return &Session{Session: *s, User: user}, token, nil
+}
+
+// Lookup finds the user and the session of token, for each signed-in request (3.6 Authentication). An unknown or
+// expired session, or one whose account is no longer active and confirmed, is refused: the state is read at each
+// request, so a disabled or banned user is out at once (3.7 Authorization).
+func (u *SignIn) Lookup(ctx context.Context, token string) (*models.User, uuid.UUID, error) {
+	s, user, err := u.sessions.ByHash(ctx, auth.HashToken(token))
+	switch {
+	case errors.Is(err, repositories.ErrNotFound):
+		return nil, uuid.Nil, Unauthenticated("not_signed_in")
+	case err != nil:
+		return nil, uuid.Nil, err
+	case !u.now().Before(s.ExpiresAt), user.State != models.StateActive, user.ConfirmedAt == nil:
+		return nil, uuid.Nil, Unauthenticated("not_signed_in")
+	}
+	return user, s.ID, nil
+}
+
+// SignOut ends the session sessionID, and only it: the user's other devices stay signed in (UC-A5, RG11).
+func (u *SignIn) SignOut(ctx context.Context, sessionID uuid.UUID) error {
+	return u.sessions.Delete(ctx, sessionID)
 }

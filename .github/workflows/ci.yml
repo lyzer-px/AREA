@@ -284,7 +284,7 @@ jobs:
         if: hashFiles('tests/functional/**/*.hurl') != ''
         run: |
           docker run --rm --network host -v "$PWD:/work" -w /work "ghcr.io/orange-opensource/hurl:${HURL_VERSION}" \
-            --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 \
+            --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 --variable web_url=http://localhost:8081 \
             $(find tests/functional -name '*.hurl' | sort)
       - name: Stack logs
         if: failure()

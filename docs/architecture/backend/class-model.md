@@ -188,8 +188,8 @@ classDiagram
         +WithPassword(username, password) Session
         +WithGoogle(code) Session
         +WithPasskey(assertion) Session
-        +SignOut(token)
-        +Lookup(token) User
+        +SignOut(sessionID)
+        +Lookup(token) User, sessionID
     }
     class Passkeys {
         <<use case>>
@@ -809,3 +809,4 @@ classDiagram
 | 2026-12-07 | `Connections.RenewWatches` and the `PurgeExpired` methods added, for the scheduled jobs of 3.5. | Jean-Marc |
 | 2026-12-08 | Condition operators listed, from the former workflow engine page. | Jean-Marc |
 | 2026-12-09 | `Accounts.ResendConfirmation` added (UC-A2, 3a); `Register` returns nothing, since its answer is the same for a used email. | Liam |
+| 2026-12-09 | `SignIn.Lookup` also returns the session id, which `SignOut` takes: the session middleware has already found it. | Liam |

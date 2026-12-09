@@ -12,12 +12,11 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
-// SessionCookie carries the web client's session token (3.6 Authentication, 3.7 Sessions in the browser).
-const SessionCookie = "area_session"
-
-// SignIn is what the session routes need from usecases.SignIn.
+// SignIn is what the session routes and the session middleware need from usecases.SignIn.
 type SignIn interface {
+	middleware.SessionLookup
 	WithPassword(ctx context.Context, username, password string) (*usecases.Session, string, error)
+	SignOut(ctx context.Context, sessionID uuid.UUID) error
 }
 
 type signInInput struct {
@@ -71,10 +70,35 @@ func registerSignIn(api huma.API, deps Deps) {
 		if in.Body.Client == "mobile" {
 			out.Body.Session = &sessionOutput{Token: token, ExpiresAt: s.ExpiresAt.UTC()}
 		} else {
-			c := http.Cookie{Name: SessionCookie, Value: token, Path: "/", Expires: s.ExpiresAt,
+			c := http.Cookie{Name: middleware.SessionCookie, Value: token, Path: "/", Expires: s.ExpiresAt,
 				HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
 			out.SetCookie = c.String()
 		}
 		return out, nil
+	})
+}
+
+type signOutOutput struct {
+	SetCookie string `header:"Set-Cookie" doc:"Expires area_session, for the web client"`
+}
+
+// registerSignOut adds DELETE /sessions/current (UC-A5).
+func registerSignOut(api huma.API, deps Deps) {
+	huma.Register(api, huma.Operation{
+		OperationID:   "sign-out",
+		Method:        http.MethodDelete,
+		Path:          "/sessions/current",
+		Summary:       "Sign out",
+		Description:   "Ends the session of this request, and only it: the user's other devices stay signed in. The `area_session` cookie is expired.",
+		Tags:          []string{"Sessions"},
+		Security:      SignedIn,
+		DefaultStatus: http.StatusNoContent,
+	}, func(ctx context.Context, _ *struct{}) (*signOutOutput, error) {
+		if err := deps.SignIn.SignOut(ctx, middleware.SessionID(ctx)); err != nil {
+			return nil, middleware.ToHTTPError(ctx, err)
+		}
+		// Always expired: a bearer client (the mobile app) keeps no cookie, so the header is harmless to it.
+		c := http.Cookie{Name: middleware.SessionCookie, Path: "/", MaxAge: -1, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
+		return &signOutOutput{SetCookie: c.String()}, nil
 	})
 }

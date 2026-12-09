@@ -82,7 +82,7 @@ func TestReplay(t *testing.T) {
 
 func FuzzHealth(f *testing.F)     { fuzzRoute(f, http.MethodGet, "/health") }
 func FuzzSignIn(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/sessions") }
-func FuzzLogout(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/logout") }
+func FuzzSignOut(f *testing.F)    { fuzzRoute(f, http.MethodDelete, "/sessions/current") }
 func FuzzAuthGoogle(f *testing.F) { fuzzRoute(f, http.MethodGet, "/auth/google") }
 func FuzzAuthGoogleCallback(f *testing.F) {
 	fuzzRoute(f, http.MethodGet, "/auth/google/callback")

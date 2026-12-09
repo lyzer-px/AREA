@@ -4,13 +4,16 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humagin"
 	"github.com/gin-gonic/gin"
+
+	"github.com/lyzer-px/AREA/server/internal/handlers/middleware"
 )
 
 // SignedIn is the Security of an operation for signed-in users: a session cookie or a bearer token.
 var SignedIn = []map[string][]string{{"session": {}}, {"bearer": {}}}
 
-// AdminOnly is the Security of an /admin operation: the same schemes, the role is checked on the session (3.6).
-var AdminOnly = []map[string][]string{{"session": {}}, {"bearer": {}}}
+// AdminOnly is the Security of an /admin operation: the same schemes, with the admin role, which the session
+// middleware checks against the database at each request (3.6).
+var AdminOnly = []map[string][]string{{"session": {middleware.AdminRole}}, {"bearer": {middleware.AdminRole}}}
 
 // NewAPI builds the Huma API on engine. The server and `area openapi` both go through it,
 // so they describe the same API.

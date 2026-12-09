@@ -61,6 +61,29 @@ func (f *signInFakes) Create(_ context.Context, userID uuid.UUID, hash []byte, c
 	return s, nil
 }
 
+func (f *signInFakes) ByHash(_ context.Context, hash []byte) (*models.Session, *models.User, error) {
+	for _, s := range f.sessions {
+		if bytes.Equal(s.TokenHash, hash) {
+			for _, u := range f.users {
+				if u.ID == s.UserID {
+					c := *u
+					return s, &c, nil
+				}
+			}
+		}
+	}
+	return nil, nil, repositories.ErrNotFound
+}
+
+func (f *signInFakes) Delete(_ context.Context, id uuid.UUID) error {
+	for i, s := range f.sessions {
+		if s.ID == id {
+			f.sessions = append(f.sessions[:i], f.sessions[i+1:]...)
+		}
+	}
+	return nil
+}
+
 const (
 	rightPassword = "correct horse battery staple"
 	storedHash    = "$argon2id$stored"
@@ -171,5 +194,47 @@ func TestSignInRehashes(t *testing.T) {
 	}
 	if !strings.HasPrefix(f.rehashed, "$argon2id$v=19$m=65536,t=3,p=1$") {
 		t.Errorf("rehashed to %q, want the current parameters", f.rehashed)
+	}
+}
+
+// Cases 8 and 9 of AREA-293: an expired session, or one whose account is no longer active and confirmed, is refused.
+func TestLookup(t *testing.T) {
+	tests := []struct {
+		name      string
+		state     string
+		confirmed bool
+		after     time.Duration // time passed since sign-in
+		token     string        // empty: the token of the session
+		wantOK    bool
+	}{
+		{name: "valid", state: models.StateActive, confirmed: true, after: time.Hour, wantOK: true},
+		{name: "a second before the end", state: models.StateActive, confirmed: true, after: models.SessionTTL - time.Second, wantOK: true},
+		{name: "expired", state: models.StateActive, confirmed: true, after: models.SessionTTL},
+		{name: "unknown token", state: models.StateActive, confirmed: true, token: "unknown"},
+		{name: "disabled since", state: models.StateDisabled, confirmed: true},
+		{name: "banned since", state: models.StateBanned, confirmed: true},
+		{name: "not confirmed", state: models.StateActive},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			s, f, _ := newSignInTest(tc.state, tc.confirmed, ptr(storedHash))
+			token, hash := auth.NewToken()
+			sess, _ := f.Create(context.Background(), f.users["jmk"].ID, hash, signInNow)
+			s.now = func() time.Time { return signInNow.Add(tc.after) }
+			if tc.token != "" {
+				token = tc.token
+			}
+			user, id, err := s.Lookup(context.Background(), token)
+			if tc.wantOK {
+				if err != nil || user.Username != "jmk" || id != sess.ID {
+					t.Fatalf("user %v, session %v, err %v", user, id, err)
+				}
+				return
+			}
+			var ue *Error
+			if !errors.As(err, &ue) || ue.Kind != KindUnauthenticated || ue.Code != "not_signed_in" {
+				t.Fatalf("err %v, want not_signed_in", err)
+			}
+		})
 	}
 }
