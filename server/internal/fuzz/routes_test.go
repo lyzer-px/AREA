@@ -81,7 +81,7 @@ func TestReplay(t *testing.T) {
 // One target per MVP route, from docs/architecture/interfaces.md#http-routes-mvp.
 
 func FuzzHealth(f *testing.F)     { fuzzRoute(f, http.MethodGet, "/health") }
-func FuzzLogin(f *testing.F)      { fuzzRoute(f, http.MethodPost, "/login") }
+func FuzzSignIn(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/sessions") }
 func FuzzLogout(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/logout") }
 func FuzzAuthGoogle(f *testing.F) { fuzzRoute(f, http.MethodGet, "/auth/google") }
 func FuzzAuthGoogleCallback(f *testing.F) {
