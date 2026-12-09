@@ -1,0 +1,96 @@
+# golangci-lint v2. The depguard rules enforce the layer rules L1 to L8 of
+# docs/architecture/backend/layers.md; L5, L6 and L9 are checked in review.
+version: "2"
+
+linters:
+  enable:
+    - depguard
+    - errcheck
+    - gosec
+    - govet
+    - staticcheck
+  settings:
+    depguard:
+      rules:
+        # L1: only handlers/ imports Gin and Huma.
+        L1-gin-huma:
+          files: ["$all", "!**/internal/handlers/**"]
+          deny:
+            - pkg: github.com/gin-gonic/gin
+              desc: "L1: only internal/handlers imports Gin"
+            - pkg: github.com/danielgtaylor/huma
+              desc: "L1: only internal/handlers imports Huma"
+        # L2: only repositories/, models/ and database/ import GORM.
+        L2-gorm:
+          files: ["$all", "!**/internal/repositories/**", "!**/internal/models/**", "!**/internal/database/**"]
+          deny:
+            - pkg: gorm.io
+              desc: "L2: only internal/repositories, internal/models and internal/database import GORM"
+        # L3 and L4, layer 2 (interface): never the entry layer; handlers call use cases, never repositories.
+        L3-L4-interface:
+          files: ["**/internal/handlers/**", "**/internal/scheduler/**", "**/internal/triggers/**"]
+          deny:
+            - pkg: github.com/lyzer-px/AREA/server/cmd
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/repositories
+              desc: "L4: handlers call use cases, never repositories"
+            - pkg: github.com/lyzer-px/AREA/server/internal/database
+              desc: "L4: handlers call use cases, never the database"
+        # L3, layer 3 (business logic).
+        L3-business:
+          files: ["**/internal/usecases/**", "**/internal/engine/**", "**/internal/graph/**"]
+          deny:
+            - pkg: github.com/lyzer-px/AREA/server/cmd
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/handlers
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/scheduler
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/triggers
+              desc: "L3: a layer never imports a layer above it"
+        # L3, layer 4 (data access).
+        L3-data-access:
+          files: ["**/internal/repositories/**", "**/internal/database/**"]
+          deny:
+            - pkg: github.com/lyzer-px/AREA/server/cmd
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/handlers
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/scheduler
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/triggers
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/usecases
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal/engine
+              desc: "L3: a layer never imports a layer above it"
+        # L3, layer 5 (data): models import no other internal package.
+        L3-data:
+          files: ["**/internal/models/**", "**/server/migrations/**"]
+          deny:
+            - pkg: github.com/lyzer-px/AREA/server/cmd
+              desc: "L3: a layer never imports a layer above it"
+            - pkg: github.com/lyzer-px/AREA/server/internal
+              desc: "L3: models import no other internal package"
+        # L7: graph/ imports the standard library only.
+        L7-graph:
+          list-mode: strict
+          files: ["**/internal/graph/**"]
+          allow:
+            - $gostd
+        # L8: only services/ and oauth/ call external APIs.
+        L8-oauth2:
+          files: ["$all", "!**/internal/oauth/**", "!**/internal/services/**"]
+          deny:
+            - pkg: golang.org/x/oauth2
+              desc: "L8: only internal/services and internal/oauth call external APIs"
+        L8-no-http:
+          files: ["**/internal/usecases/**", "**/internal/engine/**", "**/internal/repositories/**", "**/internal/models/**", "**/internal/database/**"]
+          deny:
+            - pkg: net/http
+              desc: "L8: only internal/services and internal/oauth call external APIs; HTTP stays in internal/handlers"
+  exclusions:
+    rules:
+      # Test fixtures, and the fuzz tool, which writes its failures into the repository and targets a URL by design.
+      - path: (_test\.go$|internal/fuzz/)
+        linters: [gosec]

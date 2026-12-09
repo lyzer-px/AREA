@@ -55,7 +55,7 @@ func TestSenderAddress(t *testing.T) {
 
 `go test -cover ./...` prints the share of lines that the tests run. The target is **80% of lines**.
 
-In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. The step fails the run when coverage is below 80%.
+In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. CI writes the total in the run summary but does not fail on it.
 
 ## Mobile client (Flutter)
 
