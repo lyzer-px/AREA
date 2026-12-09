@@ -1,0 +1,69 @@
+# Accounts (UC-A1, UC-A2) on the whole stack, called as a client calls it (docs/development/testing.md).
+# Run once the stack is up (docker compose up -d --build):
+#   hurl --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 tests/functional/accounts.hurl
+
+# A name unique to this run: the start of a request id.
+GET {{base_url}}/health
+HTTP 200
+[Captures]
+run: header "X-Request-Id" regex /^([0-9a-f]{8})/
+
+
+# UC-A1: register. The account is created unconfirmed, and the confirmation email arrives in Mailpit.
+POST {{base_url}}/account
+{
+  "username": "u{{run}}",
+  "email": "u{{run}}@example.com",
+  "password": "correct horse battery staple"
+}
+HTTP 202
+[Asserts]
+jsonpath "$.status" == "confirmation_sent"
+
+GET {{mail_url}}/api/v1/search
+[QueryStringParams]
+query: to:u{{run}}@example.com
+HTTP 200
+[Asserts]
+jsonpath "$.messages_count" == 1
+jsonpath "$.messages[0].Subject" == "Confirm your AREA account"
+
+
+# 4b: the same email, in another case, gets the same answer, and creates nothing.
+POST {{base_url}}/account
+{
+  "username": "v{{run}}",
+  "email": "U{{run}}@EXAMPLE.com",
+  "password": "correct horse battery staple"
+}
+HTTP 202
+[Asserts]
+jsonpath "$.status" == "confirmation_sent"
+
+
+# 4a: the username is taken, in any case.
+POST {{base_url}}/account
+{
+  "username": "U{{run}}",
+  "email": "w{{run}}@example.com",
+  "password": "correct horse battery staple"
+}
+HTTP 409
+[Asserts]
+jsonpath "$.code" == "username_taken"
+
+
+# 4c: each wrong field, with its reason.
+POST {{base_url}}/account
+{
+  "username": "ab",
+  "email": "not-an-email",
+  "password": "Password1234"
+}
+HTTP 422
+[Asserts]
+jsonpath "$.code" == "invalid_input"
+jsonpath "$.errors[*].location" includes "body.username"
+jsonpath "$.errors[*].location" includes "body.email"
+jsonpath "$.errors[*].location" includes "body.password"
+jsonpath "$.errors[?(@.location == 'body.password')].message" == "too_common"

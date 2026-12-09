@@ -287,7 +287,7 @@ jobs:
       - name: Functional tests (Hurl)
         if: hashFiles('tests/functional/**/*.hurl') != ''
         run: |
-          hurl --test --variable base_url=http://localhost:8080 \
+          hurl --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 \
             $(find tests/functional -name '*.hurl' | sort)
       - name: Stack logs
         if: failure()
