@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 	"time"
 
@@ -30,7 +29,7 @@ type healthOutput struct {
 
 // registerHealth adds GET /health (3.6, UC-X5).
 // shortcut: only the database is checked, add google_oidc and hooks (and "degraded") when they exist.
-func registerHealth(api huma.API, ping func(context.Context) error, version string, log *slog.Logger) {
+func registerHealth(api huma.API, deps Deps) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-health",
 		Method:      http.MethodGet,
@@ -40,14 +39,14 @@ func registerHealth(api huma.API, ping func(context.Context) error, version stri
 		Tags:        []string{"System"},
 	}, func(ctx context.Context, _ *struct{}) (*healthOutput, error) {
 		out := &healthOutput{Status: http.StatusOK}
-		out.Body.Status, out.Body.Version = "up", version
+		out.Body.Status, out.Body.Version = "up", deps.Config.Version
 
 		ctx, cancel := context.WithTimeout(ctx, pingTimeout)
 		defer cancel()
 		start := time.Now()
 		db := healthCheck{Status: "up"}
-		if err := ping(ctx); err != nil {
-			log.WarnContext(ctx, "health: database down", "error", err)
+		if err := deps.Ping(ctx); err != nil {
+			deps.Log.WarnContext(ctx, "health: database down", "error", err)
 			db = healthCheck{Status: "down", Error: "unreachable"}
 			if errors.Is(err, context.DeadlineExceeded) {
 				db.Error = "timeout after 500 ms"
