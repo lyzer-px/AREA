@@ -98,7 +98,7 @@ func newServer(t *testing.T) *server {
 	log := slog.New(slog.DiscardHandler)
 	accounts := usecases.NewAccounts(repositories.NewTx(db), repositories.NewUsers(db), repositories.NewAccountTokens(db), fake, log, "http://web.test")
 	h := handlers.NewRouter(handlers.Deps{
-		Config:   &config.Config{Version: "test"},
+		Config:   &config.Config{Version: "test", PublicURL: "http://web.test"},
 		Log:      log,
 		Ping:     func(ctx context.Context) error { return db.WithContext(ctx).Exec("SELECT 1").Error },
 		Accounts: accounts,

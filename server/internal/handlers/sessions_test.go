@@ -33,6 +33,12 @@ func (s *stubSignIn) WithPassword(context.Context, string, string) (*usecases.Se
 	}, testToken, nil
 }
 
+func (s *stubSignIn) Lookup(context.Context, string) (*models.User, uuid.UUID, error) {
+	return nil, uuid.Nil, usecases.Unauthenticated("not_signed_in")
+}
+
+func (s *stubSignIn) SignOut(context.Context, uuid.UUID) error { return nil }
+
 func signInRouter(s *stubSignIn) http.Handler {
 	return NewRouter(Deps{Config: &config.Config{Version: testVersion}, Log: slog.New(slog.DiscardHandler), SignIn: s})
 }
