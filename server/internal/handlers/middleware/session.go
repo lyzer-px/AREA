@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -15,10 +16,6 @@ import (
 
 // SessionCookie carries the web client's session token (3.6 Authentication, 3.7 Sessions in the browser).
 const SessionCookie = "area_session"
-
-// AdminRole marks an admin operation: it is listed as a role of the operation's security requirements, which
-// OpenAPI 3.1 allows for schemes other than OAuth. /docs shows it, and Session reads the same field (3.6).
-const AdminRole = "admin"
 
 // SessionLookup is what Session needs from usecases.SignIn.
 type SessionLookup interface {
@@ -37,8 +34,7 @@ const (
 // changes data. It puts the user and the session id in the context, for User and SessionID.
 func Session(api huma.API, signIn SessionLookup, publicURL string) func(huma.Context, func(huma.Context)) {
 	return func(ctx huma.Context, next func(huma.Context)) {
-		signedIn, admin := requirement(ctx.Operation().Security)
-		if !signedIn { // public, or signed by a service (hooks): the handler decides
+		if !signedIn(ctx.Operation().Security) { // public, or signed by a service (hooks): the handler decides
 			next(ctx)
 			return
 		}
@@ -64,8 +60,8 @@ func Session(api huma.API, signIn SessionLookup, publicURL string) func(huma.Con
 			writeErr(api, ctx, err)
 			return
 		}
-		if admin && user.Role != models.RoleAdmin { // read from the database at each request (X11)
-			writeErr(api, ctx, usecases.Forbidden("admin_only"))
+		if err := adminOnly(ctx.Operation().Security, user); err != nil {
+			writeErr(api, ctx, err)
 			return
 		}
 		ctx = huma.WithValue(ctx, userKey, user)
@@ -91,21 +87,13 @@ func SessionID(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// requirement reads an operation's Security: whether it needs a session, and whether the admin role.
-func requirement(security []map[string][]string) (signedIn, admin bool) {
-	for _, req := range security {
-		for _, scheme := range []string{"session", "bearer"} {
-			roles, ok := req[scheme]
-			if !ok {
-				continue
-			}
-			signedIn = true
-			for _, r := range roles {
-				admin = admin || r == AdminRole
-			}
-		}
-	}
-	return signedIn, admin
+// signedIn reports whether an operation's Security asks for a session: a cookie or a bearer token.
+func signedIn(security []map[string][]string) bool {
+	return slices.ContainsFunc(security, func(req map[string][]string) bool {
+		_, session := req["session"]
+		_, bearer := req["bearer"]
+		return session || bearer
+	})
 }
 
 func unsafeMethod(m string) bool {
