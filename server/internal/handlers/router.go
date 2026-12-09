@@ -32,5 +32,11 @@ func newAPI(deps Deps) (*gin.Engine, huma.API) {
 	// The order is fixed (3.2): the id first, so the other two can log it.
 	engine.Use(middleware.RequestID(), middleware.Recover(deps.Log), middleware.Logger(deps.Log))
 	engine.NoRoute(middleware.NoRoute)
-	return engine, humagin.New(engine, huma.DefaultConfig("AREA", deps.Config.Version))
+	config := huma.DefaultConfig("AREA", deps.Config.Version)
+	config.CreateHooks = nil // no "$schema" field and no Link header in responses (ADR 0019)
+	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
+		"session": {Type: "apiKey", In: "cookie", Name: "area_session"},
+		"bearer":  {Type: "http", Scheme: "bearer"},
+	}
+	return engine, humagin.New(engine, config)
 }
