@@ -279,15 +279,12 @@ jobs:
           done
           echo "::error::GET http://localhost:8080/health did not answer within 120 seconds."
           exit 1
-      - name: Install Hurl
-        if: hashFiles('tests/functional/**/*.hurl') != ''
-        run: |
-          curl -fsSLo hurl.deb "https://github.com/Orange-OpenSource/hurl/releases/download/${HURL_VERSION}/hurl_${HURL_VERSION}_amd64.deb"
-          sudo apt-get install -y ./hurl.deb
+      # Hurl's image, not its .deb or tarball: both need libxml2.so.2, which ubuntu-26.04 no longer ships.
       - name: Functional tests (Hurl)
         if: hashFiles('tests/functional/**/*.hurl') != ''
         run: |
-          hurl --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 \
+          docker run --rm --network host -v "$PWD:/work" -w /work "ghcr.io/orange-opensource/hurl:${HURL_VERSION}" \
+            --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 \
             $(find tests/functional -name '*.hurl' | sort)
       - name: Stack logs
         if: failure()
