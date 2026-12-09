@@ -9,3 +9,4 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /area /area
 EXPOSE 8080
 ENTRYPOINT ["/area"]
+CMD ["serve"]
