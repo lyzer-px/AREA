@@ -7,6 +7,9 @@ import (
 	"github.com/lyzer-px/AREA/server/config"
 	"github.com/lyzer-px/AREA/server/internal/database"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
+	"github.com/lyzer-px/AREA/server/internal/mail"
+	"github.com/lyzer-px/AREA/server/internal/repositories"
+	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
 // App holds what the server shares, built once by a command that needs the database.
@@ -29,11 +32,13 @@ func newApp() (*App, error) {
 // Close closes the database.
 func (a *App) Close() error { return database.Close(a.DB) }
 
-// Deps is the handlers' part: never the database itself (3.2, L4), only a ping for /health.
+// Deps is the handlers' part: the use cases, never the database itself (3.2, L4), and a ping for /health.
 func (a *App) Deps() handlers.Deps {
 	return handlers.Deps{
 		Config: a.Config,
 		Log:    a.Log,
 		Ping:   func(ctx context.Context) error { return a.DB.WithContext(ctx).Exec("SELECT 1").Error },
+		Accounts: usecases.NewAccounts(repositories.NewTx(a.DB), repositories.NewUsers(a.DB), repositories.NewAccountTokens(a.DB),
+			mail.NewSMTP(a.Config), a.Log, a.Config.PublicURL),
 	}
 }

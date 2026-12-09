@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/mail"
 	"net/url"
 	"os"
 	"slices"
@@ -103,6 +104,9 @@ func Load() (*Config, error) {
 	c.LogLevel = level
 	if c.Env = cmp.Or(os.Getenv("AREA_ENV"), "dev"); !slices.Contains([]string{"dev", "staging", "prod"}, c.Env) {
 		bad("AREA_ENV", "must be dev, staging or prod")
+	}
+	if _, err := mail.ParseAddress(c.SMTPFrom); c.SMTPFrom != "" && err != nil {
+		bad("SMTP_FROM", "must be an email address, such as AREA <no-reply@example.com>")
 	}
 	if (c.GoogleClientID == "") != (c.GoogleClientSecret == "") {
 		bad("GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET", "must be both set or both empty")

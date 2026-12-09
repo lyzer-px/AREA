@@ -69,6 +69,7 @@ func TestLoad(t *testing.T) {
 		{"URL with a trailing slash", map[string]string{"AREA_SERVER_URL": "http://localhost:8080/"}, []string{"AREA_SERVER_URL"}},
 		{"port not a number", map[string]string{"SMTP_PORT": "abc"}, []string{"SMTP_PORT"}},
 		{"port out of range", map[string]string{"SMTP_PORT": "70000"}, []string{"SMTP_PORT"}},
+		{"sender not an address", map[string]string{"SMTP_FROM": "AREA no-reply"}, []string{"SMTP_FROM"}},
 		{"unknown log level", map[string]string{"LOG_LEVEL": "verbose"}, []string{"LOG_LEVEL"}},
 		{"log level set", map[string]string{"LOG_LEVEL": "debug"}, nil},
 		{"unknown stage", map[string]string{"AREA_ENV": "production"}, []string{"AREA_ENV"}},
