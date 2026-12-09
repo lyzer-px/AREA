@@ -73,7 +73,7 @@ docs/selection/
       benchmark.md       measured comparison of the candidates
       <technology>/
         README.md        what each exploration tested and showed
-        server/          exploratory code: the common target
+        server/ or app/  exploratory code: the common target (app/ for the web client)
         <exploration>/   exploratory code: one concept
   scoring/
     <layer>/<member>.md  one scoring sheet per member and layer, filled alone
@@ -104,3 +104,5 @@ The maximum is `5 x sum(weights)`. Totals are also reported as a percentage of t
 | 2026-11-30 | All explorations grouped per technology (`spikes/<technology>/<exploration>/`, one `SPIKE.md` per technology); `spikes/concepts/` dropped; added the file layout. | Jean-Marc |
 | 2026-12-01 | Spikes and benchmarks grouped per layer under `studies/<layer>/`; `SPIKE.md` becomes the `README.md` of each technology folder. | Jean-Marc |
 | 2026-12-02 | Scoring sheets moved to `scoring/<layer>/<member>.md`. | Jean-Marc |
+| 2026-12-04 | The web client's common target lives in `app/`, next to a shared `mock-api/` in `studies/front-end/`. | Liam |
+| 2026-12-04 | The shared `mock-api/` of the web spikes removed: the web common target is one page of text. | Liam |

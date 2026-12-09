@@ -8,10 +8,10 @@ This page sets out the checks. It holds no results. The numbers come from the Po
 
 | PoC | Study | Owner | Roadmap | Status |
 | --- | --- | --- | --- | --- |
-| Back-end: Gin against FastAPI | [back-end](../selection/studies/back-end/README.md) | Jean-Marc Guigonon KOTTIN | P2 | Measured. Time to write not measured |
-| Persistence: PostgreSQL | [persistence](../selection/studies/persistence/README.md) | Jean-Marc Guigonon KOTTIN | P5 | Not done |
-| Front-end: React on Next.js against Flutter Web | [front-end](../selection/studies/front-end/README.md) | Lucas Boucher | P3 | Not done |
-| Mobile: Flutter | [mobile](../selection/studies/mobile/README.md) | Edouard Silvestre | P4 | Not done |
+| Back-end: Gin against FastAPI | [back-end](../selection/studies/back-end/README.md) | Jean-Marc Guigonon KOTTIN | [P2](../requirements/constraints.md#p2) | Measured. Time to write not measured |
+| Persistence: PostgreSQL | [persistence](../selection/studies/persistence/README.md) | Jean-Marc Guigonon KOTTIN | [P5](../requirements/constraints.md#p5) | Not done |
+| Front-end: React on Next.js against Flutter Web | [front-end](../selection/studies/front-end/README.md) | Lucas Boucher | [P3](../requirements/constraints.md#p3) | Not done |
+| Mobile: Flutter | [mobile](../selection/studies/mobile/README.md) | Edouard Silvestre | [P4](../requirements/constraints.md#p4) | Not done |
 
 ## Rules for every PoC
 

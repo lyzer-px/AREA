@@ -60,62 +60,62 @@ Phase 5 runs in parallel with phase 4.
 
 | ID | Task | Owner | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| P1 | Roadmap and task breakdown | Liam Lequet | none | Reviewed at a Monday meeting. |
-| P2 | Proof of concept, back-end: Gin against FastAPI | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
-| P3 | Proof of concept, front-end: React on Next.js against Flutter Web | Lucas Boucher | none | Every check in [poc-evidence](poc-evidence.md) passes. |
-| P4 | Proof of concept, mobile: Flutter | Edouard Silvestre | none | Every check in [poc-evidence](poc-evidence.md) passes. |
-| P5 | Proof of concept, persistence: PostgreSQL | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| <a id="task-p1"></a>P1 | Roadmap and task breakdown | Liam Lequet | none | Reviewed at a Monday meeting. |
+| <a id="task-p2"></a>P2 | Proof of concept, back-end: Gin against FastAPI | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| <a id="task-p3"></a>P3 | Proof of concept, front-end: React on Next.js against Flutter Web | Lucas Boucher | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| <a id="task-p4"></a>P4 | Proof of concept, mobile: Flutter | Edouard Silvestre | none | Every check in [poc-evidence](poc-evidence.md) passes. |
+| <a id="task-p5"></a>P5 | Proof of concept, persistence: PostgreSQL | Jean-Marc Guigonon KOTTIN | none | Every check in [poc-evidence](poc-evidence.md) passes. |
 
 ## Phase 1: Foundations
 
 | ID | Task | Owner | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| F1 | Go module and shared types | Jean-Marc Guigonon KOTTIN | none | `go build ./...` passes in `server/`. |
-| F2 | Docker Compose: server, web client, PostgreSQL, Mailpit | Liam Lequet | F1 | One command starts all four. |
-| F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner), and a mirror of `main` on every push | Liam Lequet | F1, F7 | It runs on every pull request. The iOS build passes. The mirror has the same commit as `main`. |
-| F4 | Database migrations for the tables in [persistence](../architecture/persistence.md) | Jean-Marc Guigonon KOTTIN | F2 | The migrations apply to an empty database. |
-| F5 | HTTP API with Gin, and the OpenAPI description served | Jean-Marc Guigonon KOTTIN | F1 | The server serves the OpenAPI description. |
-| F6 | Web framework decision, using the proof of concept | Lucas Boucher | P3 | [ADR 0008](../decisions/0008-react-web-client.md) records React with TypeScript, and [ADR 0013](../decisions/0013-nextjs-web-client.md) records Next.js on top of it. Decided. |
-| F7 | Mobile skeleton: Android and iOS apps, and a setting for the server address | Edouard Silvestre | P4 | Both apps start and keep the server address. |
+| <a id="task-f1"></a>F1 | Go module and shared types | Jean-Marc Guigonon KOTTIN | none | `go build ./...` passes in `server/`. |
+| <a id="task-f2"></a>F2 | Docker Compose: server, web client, PostgreSQL, Mailpit | Liam Lequet | [F1](#task-f1) | One command starts all four. |
+| <a id="task-f3"></a>F3 | CI on GitHub Actions: linter, tests, and builds for the server, the web client, Android, and iOS (macOS runner), and a mirror of `main` on every push | Liam Lequet | [F1](#task-f1), [F7](#task-f7) | It runs on every pull request. The iOS build passes. The mirror has the same commit as `main`. |
+| <a id="task-f4"></a>F4 | Database migrations for the tables in the [MLD](../architecture/data-model/mld.md) | Jean-Marc Guigonon KOTTIN | [F2](#task-f2) | The migrations apply to an empty database. |
+| <a id="task-f5"></a>F5 | HTTP API with Gin, and the OpenAPI description served | Jean-Marc Guigonon KOTTIN | [F1](#task-f1) | The server serves the OpenAPI description. |
+| <a id="task-f6"></a>F6 | Web framework decision, using the proof of concept | Lucas Boucher | [P3](#task-p3) | [ADR 0008](../decisions/0008-react-web-client.md) records React with TypeScript, and [ADR 0013](../decisions/0013-nextjs-web-client.md) records Next.js on top of it. Decided. |
+| <a id="task-f7"></a>F7 | Mobile skeleton: Android and iOS apps, and a setting for the server address | Edouard Silvestre | [P4](#task-p4) | Both apps start and keep the server address. |
 
 ## Phase 2: MVP
 
 | ID | Task | Owner | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| M1 | Accounts: username and password, and email confirmation with a 20-minute link | Jean-Marc Guigonon KOTTIN | F2, F4 | A new account is confirmed by email. |
-| M2 | Engine: a linear chain, one condition, and reference checks on save | Jean-Marc Guigonon KOTTIN | F1, F5 | An invalid workflow is rejected on save. |
-| M3 | Gmail module: the `new_mail` Action, by Pub/Sub watch, as in [ADR 0004](../decisions/0004-webhooks-for-event-detection.md) | Jean-Marc Guigonon KOTTIN | F1 | The table tests pass, as described in [testing](../development/testing.md). |
-| M4 | Gmail module: the `send_mail` REAction | Jean-Marc Guigonon KOTTIN | M3 | The table tests pass, as described in [testing](../development/testing.md). |
-| M5 | Discord module: the `post_message` REAction, the second reaction | Jean-Marc Guigonon KOTTIN | F1 | A message appears in a test channel. |
-| M6 | Workflow endpoints: save, enable, run | Jean-Marc Guigonon KOTTIN | M2, F5 | The endpoints appear in the OpenAPI description. |
-| M7 | Web client: login and a minimal builder | Lucas Boucher | F6, M1, M6 | A workflow with a trigger, a condition and two reactions is saved. |
-| M8 | MVP demo rehearsal | All | M1 to M7 | The demo runs end to end, twice. |
+| <a id="task-m1"></a>M1 | Accounts: username and password, and email confirmation with a 20-minute link | Jean-Marc Guigonon KOTTIN | [F2](#task-f2), [F4](#task-f4) | A new account is confirmed by email. |
+| <a id="task-m2"></a>M2 | Engine: a linear chain, one condition, and reference checks on save | Jean-Marc Guigonon KOTTIN | [F1](#task-f1), [F5](#task-f5) | An invalid workflow is rejected on save. |
+| <a id="task-m3"></a>M3 | Gmail module: the `new_mail` Action, by Pub/Sub watch, as in [ADR 0004](../decisions/0004-webhooks-for-event-detection.md) | Jean-Marc Guigonon KOTTIN | [F1](#task-f1) | The table tests pass, as described in [testing](../development/testing.md). |
+| <a id="task-m4"></a>M4 | Gmail module: the `send_mail` REAction | Jean-Marc Guigonon KOTTIN | [M3](#task-m3) | The table tests pass, as described in [testing](../development/testing.md). |
+| <a id="task-m5"></a>M5 | Discord module: the `post_message` REAction, the second reaction | Jean-Marc Guigonon KOTTIN | [F1](#task-f1) | A message appears in a test channel. |
+| <a id="task-m6"></a>M6 | Workflow endpoints: save, enable, run | Jean-Marc Guigonon KOTTIN | [M2](#task-m2), [F5](#task-f5) | The endpoints appear in the OpenAPI description. |
+| <a id="task-m7"></a>M7 | Web client: login and a minimal builder | Lucas Boucher | [F6](#task-f6), [M1](#task-m1), [M6](#task-m6) | A workflow with a trigger, a condition and two reactions is saved. |
+| <a id="task-m8"></a>M8 | MVP demo rehearsal | All | [M1](#task-m1) to [M7](#task-m7) | The demo runs end to end, twice. |
 
 ## Phase 3: Baseline
 
 | ID | Task | Owner | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| B1 | Google sign-in (OpenID Connect), linked to local accounts | Jean-Marc Guigonon KOTTIN | M1 | Signing in with Google creates or links an account. |
-| B2 | Email confirmation complete: new link, warning when the email cannot be sent | Jean-Marc Guigonon KOTTIN | M1 | It matches [flows](../architecture/flows.md#confirming-an-account). |
-| B3 | Delegated access: encrypted credentials, token refresh before each run | Jean-Marc Guigonon KOTTIN | M3 | A revoked token stops the run before any reaction. |
-| B4 | Engine outcomes: Succeeded, Failed, Stopped, the 30-second timeout, queued runs | Jean-Marc Guigonon KOTTIN | M2 | One test table covers each outcome. |
-| B5 | Hooks: duplicates dropped through `processed_events` | Jean-Marc Guigonon KOTTIN | M3 | The same event delivered twice starts one run. |
-| B6 | Workflow states: Draft, Enabled, Disabled | Jean-Marc Guigonon KOTTIN | B4 | A Draft workflow cannot run. |
-| B7 | Five services in total: Gmail and Discord from the MVP, then Google Calendar, GitHub, and Spotify (polling) | Lucas Boucher | M3, M5 | At least three of the five use OAuth 2.0, and Actions plus REActions total at least 10. |
-| B8 | Web builder: canvas, grouped sidebar, pickers, red invalid links, four reaction nodes | Lucas Boucher | M7, B7 | The demo workflow is saved. |
-| B9 | Web client in two languages, from registration to creating an AREA | Lucas Boucher | B8 | Switching language changes every screen of the main flow. |
-| B10 | Mobile: login, workflow list, enable and disable, runs and warnings, reconnect notice | Edouard Silvestre | F7, B1 | Each screen works on Android and iOS. |
-| B11 | Mobile in two languages | Edouard Silvestre | B10 | Switching language changes every screen. |
-| B12 | Service discovery: services, Actions, REActions, parameters | Jean-Marc Guigonon KOTTIN | B7 | A test fails when the endpoint and the clients disagree. |
-| B13 | Docker Compose complete, and `.env.example` complete | Liam Lequet | F2 | A fresh clone runs with `.env.example`. |
-| B14 | SYS-RELEASE: tagged images, a release named `x.x.x` on each merge of a `release-x.x.x` branch into `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | B13, F3 | Each criterion in [features](../requirements/features.md) can be observed. |
-| B15 | SYS-SECRETS: secret scanning in CI, no secret in logs | Liam Lequet | F3 | The scan fails on a planted test secret. |
-| B16 | SYS-HEALTH: one endpoint for database, auth providers and hooks | Liam Lequet | F4, M3 | It answers in under one second and exposes no secret. |
-| B17 | ENG-ADMIN: admin role, inspect and disable users and services, audit log | Lucas Boucher | B1, B4 | Each admin action appears in the audit log, linked to its execution. |
-| B18 | ENG-TEMPLATES: predefined templates, copy and paste of workflow JSON, import | Edouard Silvestre | B8 | Each criterion in [features](../requirements/features.md) can be observed. |
-| B19 | Baseline review against the subject | All | B1 to B18 | Every subject requirement is covered, or its gap is recorded. |
+| <a id="task-b1"></a>B1 | Google sign-in (OpenID Connect), linked to local accounts | Jean-Marc Guigonon KOTTIN | [M1](#task-m1) | Signing in with Google creates or links an account. |
+| <a id="task-b2"></a>B2 | Email confirmation complete: new link, warning when the email cannot be sent | Jean-Marc Guigonon KOTTIN | [M1](#task-m1) | It matches [flows](../architecture/flows.md#confirming-an-account). |
+| <a id="task-b3"></a>B3 | Delegated access: encrypted credentials, token refresh before each run | Jean-Marc Guigonon KOTTIN | [M3](#task-m3) | A revoked token stops the run before any reaction. |
+| <a id="task-b4"></a>B4 | Engine outcomes: Succeeded, Failed, Stopped, the 30-second timeout, queued runs | Jean-Marc Guigonon KOTTIN | [M2](#task-m2) | One test table covers each outcome. |
+| <a id="task-b5"></a>B5 | Hooks: duplicates dropped through `processed_events` | Jean-Marc Guigonon KOTTIN | [M3](#task-m3) | The same event delivered twice starts one run. |
+| <a id="task-b6"></a>B6 | Workflow states: Draft, Enabled, Disabled | Jean-Marc Guigonon KOTTIN | [B4](#task-b4) | A Draft workflow cannot run. |
+| <a id="task-b7"></a>B7 | Five services in total: Gmail and Discord from the MVP, then Google Calendar, GitHub, and Spotify (polling) | Lucas Boucher | [M3](#task-m3), [M5](#task-m5) | At least three of the five use OAuth 2.0, and Actions plus REActions total at least 10. |
+| <a id="task-b8"></a>B8 | Web builder: canvas, grouped sidebar, pickers, red invalid links, four reaction nodes | Lucas Boucher | [M7](#task-m7), [B7](#task-b7) | The demo workflow is saved. |
+| <a id="task-b9"></a>B9 | Web client in two languages, from registration to creating an AREA | Lucas Boucher | [B8](#task-b8) | Switching language changes every screen of the main flow. |
+| <a id="task-b10"></a>B10 | Mobile: login, workflow list, enable and disable, runs and warnings, reconnect notice | Edouard Silvestre | [F7](#task-f7), [B1](#task-b1) | Each screen works on Android and iOS. |
+| <a id="task-b11"></a>B11 | Mobile in two languages | Edouard Silvestre | [B10](#task-b10) | Switching language changes every screen. |
+| <a id="task-b12"></a>B12 | Service discovery: services, Actions, REActions, parameters | Jean-Marc Guigonon KOTTIN | [B7](#task-b7) | A test fails when the endpoint and the clients disagree. |
+| <a id="task-b13"></a>B13 | Docker Compose complete, and `.env.example` complete | Liam Lequet | [F2](#task-f2) | A fresh clone runs with `.env.example`. |
+| <a id="task-b14"></a>B14 | [SYS-RELEASE](../requirements/features.md#sys-release): tagged images, a release named `x.x.x` on each merge of a `release-x.x.x` branch into `main` with the APK, the iOS build, and a changelog, rollback, one-command redeploy, status badge | Liam Lequet | [B13](#task-b13), [F3](#task-f3) | Each criterion in [features](../requirements/features.md) can be observed. |
+| <a id="task-b15"></a>B15 | [SYS-SECRETS](../requirements/features.md#sys-secrets): secret scanning in CI, no secret in logs | Liam Lequet | [F3](#task-f3) | The scan fails on a planted test secret. |
+| <a id="task-b16"></a>B16 | [SYS-HEALTH](../requirements/features.md#sys-health): one endpoint for database, auth providers and hooks | Liam Lequet | [F4](#task-f4), [M3](#task-m3) | It answers in under one second and exposes no secret. |
+| <a id="task-b17"></a>B17 | [ENG-ADMIN](../requirements/features.md#eng-admin): admin role, inspect and disable users and services, audit log | Lucas Boucher | [B1](#task-b1), [B4](#task-b4) | Each admin action appears in the audit log, linked to its execution. |
+| <a id="task-b18"></a>B18 | [ENG-TEMPLATES](../requirements/features.md#eng-templates): predefined templates, copy and paste of workflow JSON, import | Edouard Silvestre | [B8](#task-b8) | Each criterion in [features](../requirements/features.md) can be observed. |
+| <a id="task-b19"></a>B19 | Baseline review against the subject | All | [B1](#task-b1) to [B18](#task-b18) | Every subject requirement is covered, or its gap is recorded. |
 
-Owner note for B7: Gmail, Discord, Google Calendar, GitHub and Spotify all belong to Lucas Boucher, following the board. The load is high, see the risks below.
+Owner note for [B7](#task-b7): Gmail, Discord, Google Calendar, GitHub and Spotify all belong to Lucas Boucher, following the board. The load is high, see the risks below.
 
 ## Phase 4: Subject bonus
 
@@ -131,7 +131,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 
 | Item | Source | Constraint | Note |
 | --- | --- | --- | --- |
-| Passkeys | Notes, login options | Not in the subject | Needs a passkey table. |
+| Passkeys | Notes, login options | Not in the subject | [UC-A10](../architecture/use-cases/uc-a10-add-passkey.md), [UC-A11](../architecture/use-cases/uc-a11-sign-in-passkey.md), table [PASSKEYS](../architecture/data-model/data-dictionary.md#passkeys). |
 | Password reset | [Flows](../architecture/flows.md#resetting-a-password) | Not required by the subject | Already designed. |
 | Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
 | Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |
@@ -144,24 +144,24 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 
 | ID | Task | Owner | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| D1 | README: commands, endpoints, status badge, image tags | Liam Lequet | B13, B14 | Each command works from a fresh clone. |
-| D2 | HOWTOCONTRIBUTE final | Liam Lequet | B12 | Its steps work from a fresh clone. |
-| D3 | Accessibility audit report, WCAG AA: web client (Lucas Boucher), mobile client (Edouard Silvestre) | Lucas Boucher, Edouard Silvestre | B9, B11 | It states the tool, the screens, the fixes, and what was left unfixed and why. |
-| D4 | Post-mortem, including features harder than estimated | All | B19 | Committed to the docs. |
-| D5 | Decision report per member | Each member | B19 | Committed to the docs. |
-| D6 | Demo workflow with at least four reaction nodes | Jean-Marc Guigonon KOTTIN | B8 | It runs live. |
-| D7 | Presentation in Canva, with a live demo | All | D1 to D10 | Rehearsed twice. |
-| D8 | Integration tests, in `server/integration/` | Jean-Marc Guigonon KOTTIN | B19 | Each integration test passes against the stack from Docker Compose. |
-| D9 | Functional tests with Hurl, in `tests/functional/` | Liam Lequet | B19 | Each Hurl file passes on a fresh clone. |
-| D10 | Manual test pass, as listed in [testing](../development/testing.md#manual-tests) | All, coordinated by Liam Lequet | D8, D9 | Every manual check is recorded as passed before the demo. |
-| D11 | Performance benchmarks: Go benchmarks and a k6 load test, as listed in [testing](../development/testing.md#performance-benchmarks) | Liam Lequet | B19 | Each benchmark has a result in [benchmarks](../development/benchmarks.md), with date, machine, command, and number. |
+| <a id="task-d1"></a>D1 | README: commands, endpoints, status badge, image tags | Liam Lequet | [B13](#task-b13), [B14](#task-b14) | Each command works from a fresh clone. |
+| <a id="task-d2"></a>D2 | HOWTOCONTRIBUTE final | Liam Lequet | [B12](#task-b12) | Its steps work from a fresh clone. |
+| <a id="task-d3"></a>D3 | Accessibility audit report, WCAG AA: web client (Lucas Boucher), mobile client (Edouard Silvestre) | Lucas Boucher, Edouard Silvestre | [B9](#task-b9), [B11](#task-b11) | It states the tool, the screens, the fixes, and what was left unfixed and why. |
+| <a id="task-d4"></a>D4 | Post-mortem, including features harder than estimated | All | [B19](#task-b19) | Committed to the docs. |
+| <a id="task-d5"></a>D5 | Decision report per member | Each member | [B19](#task-b19) | Committed to the docs. |
+| <a id="task-d6"></a>D6 | Demo workflow with at least four reaction nodes | Jean-Marc Guigonon KOTTIN | [B8](#task-b8) | It runs live. |
+| <a id="task-d7"></a>D7 | Presentation in Canva, with a live demo | All | [D1](#task-d1) to [D10](#task-d10) | Rehearsed twice. |
+| <a id="task-d8"></a>D8 | Integration tests, in `server/integration/` | Jean-Marc Guigonon KOTTIN | [B19](#task-b19) | Each integration test passes against the stack from Docker Compose. |
+| <a id="task-d9"></a>D9 | Functional tests with Hurl, in `tests/functional/` | Liam Lequet | [B19](#task-b19) | Each Hurl file passes on a fresh clone. |
+| <a id="task-d10"></a>D10 | Manual test pass, as listed in [testing](../development/testing.md#manual-tests) | All, coordinated by Liam Lequet | [D8](#task-d8), [D9](#task-d9) | Every manual check is recorded as passed before the demo. |
+| <a id="task-d11"></a>D11 | Performance benchmarks: Go benchmarks and a k6 load test, as listed in [testing](../development/testing.md#performance-benchmarks) | Liam Lequet | [B19](#task-b19) | Each benchmark has a result in [benchmarks](../development/benchmarks.md), with date, machine, command, and number. |
 
 ## Risks
 
-- **The MVP is 22 days away, and the server has no code yet.** The critical path is F1, then M2, M3, M6 and M7.
-- **The MVP date.** Set to 21/12, the subject's date. The baseline now has 13 days, so Templates (B18) is the first item to move out if the baseline runs late.
+- **The MVP is 22 days away, and the server has no code yet.** The critical path is [F1](#task-f1), then [M2](#task-m2), [M3](#task-m3), [M6](#task-m6) and [M7](#task-m7).
+- **The MVP date.** Set to 21/12, the subject's date. The baseline now has 13 days, so Templates ([B18](#task-b18)) is the first item to move out if the baseline runs late.
 - **Two reactions at the MVP.** Gmail has one REAction, so the MVP adds Discord's `post_message`.
-- **Load on one member.** Jean-Marc Guigonon KOTTIN holds the backend and the database. Rebalanced on 29/11: the build of SYS-HEALTH (B16), the README (D1) and the contributing guide (D2) moved to Liam Lequet. SYS-HEALTH stays in Jean-Marc's features, so each member still owns one, see [features](../requirements/features.md). The fuzzer (AREA-19, 26, 27) also moved to Liam, because it is an Area feature with no owner in this plan.
+- **Load on one member.** Jean-Marc Guigonon KOTTIN holds the backend and the database. Rebalanced on 29/11: the build of [SYS-HEALTH](../requirements/features.md#sys-health) ([B16](#task-b16)), the README ([D1](#task-d1)) and the contributing guide ([D2](#task-d2)) moved to Liam Lequet. [SYS-HEALTH](../requirements/features.md#sys-health) stays in Jean-Marc's features, so each member still owns one, see [features](../requirements/features.md). The fuzzer (AREA-19, 26, 27) also moved to Liam, because it is an Area feature with no owner in this plan.
 - **Event detection.** [ADR 0004](../decisions/0004-webhooks-for-event-detection.md) uses webhooks or push where the service offers them: GitHub webhooks, Gmail Pub/Sub, and Google Calendar push. Spotify polls, because it has no webhooks. Webhooks and push need a public address, which the demo may not have.
 - **External accounts.** Google sign-in needs a Google Cloud project. Gmail and Discord need credentials before the demo.
 
@@ -169,7 +169,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 
 | Date | Change | Reason | Consequences |
 | --- | --- | --- | --- |
-| 30/11/2026 | The web client is built with Next.js, on React and TypeScript ([ADR 0013](../decisions/0013-nextjs-web-client.md)). | Server-side rendering of the first screen, and a session check before a protected screen is sent. | F6 stays Done and is extended by ADR 0013. P3 measures React on Next.js. The AREA-15 sub-tickets build Next.js routes, and their tests check the server HTML. The web client runs as a Node.js service in F2 and B13. No date changes. |
+| 30/11/2026 | The web client is built with Next.js, on React and TypeScript ([ADR 0013](../decisions/0013-nextjs-web-client.md)). | Server-side rendering of the first screen, and a session check before a protected screen is sent. | [F6](#task-f6) stays Done and is extended by [ADR 0013](../decisions/0013-nextjs-web-client.md). [P3](#task-p3) measures React on Next.js. The AREA-15 sub-tickets build Next.js routes, and their tests check the server HTML. The web client runs as a Node.js service in [F2](#task-f2) and [B13](#task-b13). No date changes. |
 
 ## Open points
 

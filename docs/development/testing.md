@@ -55,7 +55,7 @@ func TestSenderAddress(t *testing.T) {
 
 `go test -cover ./...` prints the share of lines that the tests run. The target is **80% of lines**.
 
-In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. The step fails the run when coverage is below 80%.
+In CI, the test job writes a coverage profile with `go test -coverprofile=coverage.out ./...` from `server/`. The coverage step turns it into `coverage.html` with `go tool cover -html=coverage.out -o coverage.html`, and uploads that file as a downloadable artifact of every run. CI writes the total in the run summary but does not fail on it.
 
 ## Mobile client (Flutter)
 
@@ -121,3 +121,12 @@ Every test runs on GitHub Actions on every contribution. See [ADR 0007](../decis
 - Each MVP route has one fuzz target.
 - A target sends random and malformed input, and checks that the server does not crash.
 - A failing input is saved with its response, so it can be replayed.
+
+### Run the fuzzer
+
+The harness is in `server/internal/fuzz/`. It has one target per route of the [MVP routes table](../architecture/interfaces.md#http-routes-mvp). Each target sends a random path parameter, query, content type and body. A target is skipped when `AREA_FUZZ_URL` is not set.
+
+1. Start the stack: `docker compose up --build`.
+2. From `server/`, fuzz one target: `AREA_FUZZ_URL=http://localhost:8080 go test -run '^$' -fuzz '^FuzzLogin$' -fuzztime 60s -parallel 1 ./internal/fuzz`. Go fuzzes one target per run. Keep `-parallel 1`: with several workers, an input that kills the server also fails the inputs other workers have in flight, and those are saved too.
+3. After each input, the target sends `GET /health`. A panic, a 5xx, a dropped connection (502), a request longer than 10 seconds (504), or a `GET /health` that does not answer 200 stops the target. If `GET /health` already fails before an input, the target stops without saving it: restart the server, then fuzz again. The input and the response are saved in `server/internal/fuzz/testdata/failures/<target>/<hash>.json`. Go also saves the input in `testdata/fuzz/<target>/`.
+4. Commit the saved files with the fix. `AREA_FUZZ_URL=http://localhost:8080 go test -run TestReplay ./internal/fuzz` sends each saved failure again, and fails while one still crashes, answers 5xx, or leaves `GET /health` failing.

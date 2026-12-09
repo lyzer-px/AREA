@@ -1,0 +1,23 @@
+// Package database opens the GORM connection to PostgreSQL.
+package database
+
+import (
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+)
+
+// Open connects to PostgreSQL and checks the connection.
+func Open(url string) (*gorm.DB, error) {
+	// GORM's own logger prints queries with their values: the server logs through slog instead.
+	return gorm.Open(postgres.Open(url), &gorm.Config{Logger: logger.Discard})
+}
+
+// Close closes the connection pool.
+func Close(db *gorm.DB) error {
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+	return sqlDB.Close()
+}

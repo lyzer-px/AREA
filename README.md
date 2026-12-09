@@ -81,8 +81,6 @@ The server is built in layers. Each layer uses only the layers below it, and the
 - Docker
 - Docker Compose
 
-> The Compose stack and the CI pipeline are still being built (AREA-56 and AREA-1). The commands below work once those land.
-
 ### Run the stack
 
 ```bash
@@ -94,7 +92,8 @@ docker compose up --build
 
 | Component | Address |
 |---|---|
-| Web client | `http://localhost:5173` |
+| Web client | `http://localhost:8081` |
+| Mailpit | `http://localhost:8025` |
 | Server API | `http://localhost:8080` |
 | OpenAPI description | `http://localhost:8080/openapi.yaml` |
 

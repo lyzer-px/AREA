@@ -25,18 +25,18 @@ State your own experience with each candidate before scoring.
 
 | Criterion | Weight | Rust + Axum | Python + FastAPI | Go + Gin + Huma |
 |---|---|---|---|---|
-| BC1 OpenAPI contract | 3 | 3 | 3 | 5 |
-| BC2 Background work | 3 | 4 | 5 | 4 |
-| BC3 Security | 3 | 4 | 3 | 4 |
-| BC4 Team learning cost | 3 | 2 | 5 | 4 |
-| BC5 Auth and integrations | 2 | 3 | 5 | 4 |
-| BC6 Engine modelling | 2 | 4 | 3 | 5 |
-| BC7 Testing and tooling | 2 | 5 | 5 | 5 |
-| BC8 Container fit | 1 | 5 | 3 | 5 |
+| [BC1](../../criteria/backend.md#bc1-openapi-contract-weight-3) OpenAPI contract | 3 | 3 | 3 | 5 |
+| [BC2](../../criteria/backend.md#bc2-background-work-weight-3) Background work | 3 | 4 | 5 | 4 |
+| [BC3](../../criteria/backend.md#bc3-security-weight-3) Security | 3 | 4 | 3 | 4 |
+| [BC4](../../criteria/backend.md#bc4-team-learning-cost-weight-3) Team learning cost | 3 | 2 | 5 | 4 |
+| [BC5](../../criteria/backend.md#bc5-auth-and-integration-ecosystem-weight-2) Auth and integrations | 2 | 3 | 5 | 4 |
+| [BC6](../../criteria/backend.md#bc6-engine-modelling-weight-2) Engine modelling | 2 | 4 | 3 | 5 |
+| [BC7](../../criteria/backend.md#bc7-testing-and-tooling-weight-2) Testing and tooling | 2 | 5 | 5 | 5 |
+| [BC8](../../criteria/backend.md#bc8-container-fit-weight-1) Container fit | 1 | 5 | 3 | 5 |
 | **Weighted total (/95)** | | **68** | **77** | **84** |
 | **Percentage of 95** | | 71.6 % | 81.1 % | 88.4 % |
 
-Weighted total: `sum(weight x score)`, in the order BC1 to BC8:
+Weighted total: `sum(weight x score)`, in the order [BC1](../../criteria/backend.md#bc1-openapi-contract-weight-3) to [BC8](../../criteria/backend.md#bc8-container-fit-weight-1):
 
 - Rust + Axum: 3x3 + 3x4 + 3x4 + 3x2 + 2x3 + 2x4 + 2x5 + 1x5 = **68** (71.6 %)
 - Python + FastAPI: 3x3 + 3x5 + 3x3 + 3x5 + 2x5 + 2x3 + 2x5 + 1x3 = **77** (81.1 %)
@@ -112,7 +112,7 @@ One line per score: why this number, and where the evidence is (spike record, me
 
 ## Evidence from documentation
 
-No spike tested BC5 or BC6, so their evidence is documentation, the weakest kind. Versions and dates were read from the package registries (crates.io, PyPI, the Go module proxy) on 2026-12-02. For crates.io, the date is the crate's last update.
+No spike tested [BC5](../../criteria/backend.md#bc5-auth-and-integration-ecosystem-weight-2) or [BC6](../../criteria/backend.md#bc6-engine-modelling-weight-2), so their evidence is documentation, the weakest kind. Versions and dates were read from the package registries (crates.io, PyPI, the Go module proxy) on 2026-12-02. For crates.io, the date is the crate's last update.
 
 ### BC5: libraries per need
 
@@ -135,7 +135,7 @@ No spike tested BC5 or BC6, so their evidence is documentation, the weakest kind
 | Typed JSON in and out | `serde`; `schemars` 1.2.3 (2026-10-12) generates JSON Schema from types | Pydantic, already used by FastAPI | `encoding/json`; Huma generates JSON Schema from structs |
 | JSON Schema validation | `jsonschema` 0.64.1 (2026-12-02) | `jsonschema` 4.26.0 (2026-01-07) | `github.com/santhosh-tekuri/jsonschema/v6` v6.0.3 (2026-06-28); Huma validates requests against its schemas |
 
-No code was written for BC6: the optional checkpoint (a `Node` interface with two implementations, registered at start-up and listed by an endpoint) was not run.
+No code was written for [BC6](../../criteria/backend.md#bc6-engine-modelling-weight-2): the optional checkpoint (a `Node` interface with two implementations, registered at start-up and listed by an endpoint) was not run.
 
 ## Changelog
 
@@ -143,3 +143,4 @@ No code was written for BC6: the optional checkpoint (a `Node` interface with tw
 |---|---|---|
 | 2026-12-02 | Sheet created from the template in [backend](../../criteria/backend.md), with the documentation evidence for BC5 and BC6. | Jean-Marc |
 | 2026-12-02 | Scores, reasons, prior experience and totals filled in. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |

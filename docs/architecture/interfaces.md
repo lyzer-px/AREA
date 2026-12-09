@@ -860,4 +860,4 @@ classDiagram
 - The mobile client does not build workflows, so it has no editor class.
 - The session token lives in platform secure storage. `AuthInterceptor` sends it as a bearer token.
 - Subscriptions are made on the web only. `ReconnectNotice` shows the status and the reconnect notice.
-- Drafts are hidden from the mobile list, as [persistence](persistence.md) states.
+- Drafts are hidden from the mobile list, as the [data model](data-model/README.md) states.

@@ -1,6 +1,6 @@
 # ADR 0005: Gin for the HTTP API
 
-- **Status:** accepted
+- **Status:** accepted. The hand-written OpenAPI description is superseded by [ADR 0019](0019-openapi-generated-with-huma.md), proposed.
 - **Date:** 2026-11-29
 
 ## Context

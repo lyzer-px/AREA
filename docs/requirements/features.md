@@ -15,11 +15,11 @@ The selection is spread across two domains: systems (SYS) and engineering (ENG).
 
 | ID | Feature | Points | Need | Learning rationale | Owner |
 | --- | --- | --- | --- | --- | --- |
-| SYS-RELEASE | Release automation | 2 | Every version builds, ships, and can be rolled back with one command. | Release pipelines, image tagging, and rollback. | Liam Lequet |
-| SYS-SECRETS | Secrets management | 1 | Secrets never reach git or logs, and a fresh clone runs from a complete example file. | Safe configuration across Docker Compose and CI. | Liam Lequet |
-| SYS-HEALTH | Server health checks | 1 | Operators see the state of the database, the auth providers, and the hooks in one fast endpoint. | Health reporting and timeouts. | Jean-Marc Guigonon KOTTIN |
-| ENG-ADMIN | Admin area | 2 | Admins can inspect and disable users and services, ban users, send a user a password reset or a username email, and every admin action is recorded. | Role-based access and audit trails. | Lucas Boucher |
-| ENG-TEMPLATES | Shareable workflows | 3 | Users can start from predefined templates, and copy a workflow's JSON to share it with someone else. | Portable, versioned formats, clipboard exchange, and validation. | Edouard Silvestre |
+| <a id="sys-release"></a>SYS-RELEASE | Release automation | 2 | Every version builds, ships, and can be rolled back with one command. | Release pipelines, image tagging, and rollback. | Liam Lequet |
+| <a id="sys-secrets"></a>SYS-SECRETS | Secrets management | 1 | Secrets never reach git or logs, and a fresh clone runs from a complete example file. | Safe configuration across Docker Compose and CI. | Liam Lequet |
+| <a id="sys-health"></a>SYS-HEALTH | Server health checks | 1 | Operators see the state of the database, the auth providers, and the hooks in one fast endpoint. | Health reporting and timeouts. | Jean-Marc Guigonon KOTTIN |
+| <a id="eng-admin"></a>ENG-ADMIN | Admin area | 2 | Admins can inspect and disable users and services, ban users, send a user a password reset or a username email, and every admin action is recorded. | Role-based access and audit trails. | Lucas Boucher |
+| <a id="eng-templates"></a>ENG-TEMPLATES | Shareable workflows | 3 | Users can start from predefined templates, and copy a workflow's JSON to share it with someone else. | Portable, versioned formats, clipboard exchange, and validation. | Edouard Silvestre |
 
 Total: 9 points. The subject requires at least 8 for a group of four.
 
@@ -29,7 +29,7 @@ Points per owner: Liam Lequet 3, Edouard Silvestre 3, Lucas Boucher 2, Jean-Marc
 
 A feature counts as delivered only when all of its criteria can be observed.
 
-**SYS-RELEASE**
+**[SYS-RELEASE](#sys-release)**
 
 - Images are versioned, tagged with their release version, and pushed to a registry.
 - A merge of a `release-x.x.x` branch into `main` creates a release named `x.x.x`, with the Android APK, the iOS build, and a changelog.
@@ -37,20 +37,20 @@ A feature counts as delivered only when all of its criteria can be observed.
 - One command redeploys the stack.
 - The README shows a status badge.
 
-**SYS-SECRETS**
+**[SYS-SECRETS](#sys-secrets)**
 
 - Secret scanning runs in CI.
 - `.env.example` is complete, and a fresh clone runs with it.
 - Secrets come from the environment or the orchestrator, never from the repository.
 - No secret appears in logs.
 
-**SYS-HEALTH**
+**[SYS-HEALTH](#sys-health)**
 
 - A machine-readable endpoint reports the database, the auth providers, and the hooks, each separately.
 - The endpoint answers within one second.
 - The endpoint exposes no secrets.
 
-**ENG-ADMIN**
+**[ENG-ADMIN](#eng-admin)**
 
 - An admin role exists.
 - Admins can inspect and disable users and services.
@@ -59,7 +59,7 @@ A feature counts as delivered only when all of its criteria can be observed.
 - Admin actions are recorded in an audit log.
 - Audit entries link to the execution records.
 
-**ENG-TEMPLATES**
+**[ENG-TEMPLATES](#eng-templates)**
 
 - Predefined templates are available to every user.
 - Adding a template to an account binds it to the user's own subscriptions.
@@ -77,3 +77,4 @@ A feature counts as delivered only when all of its criteria can be observed.
 | 2026-11-29 | First version. Owners assigned, copy-and-paste templates added, CI and release decisions and branch model applied. | Liam |
 | 2026-12-01 | Ban and account emails added to ENG-ADMIN. | Liam |
 | 2026-12-01 | Moved from `docs/planning/features.md`. | Jean-Marc |
+| 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
