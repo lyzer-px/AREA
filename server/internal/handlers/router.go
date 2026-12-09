@@ -23,15 +23,20 @@ type Deps struct {
 // NewRouter builds the HTTP handler of the server.
 func NewRouter(deps Deps) *gin.Engine {
 	engine, api := newAPI(deps)
-	// One registerX(api, …) call per route group.
-	registerHealth(api, deps.Ping, deps.Config.Version, deps.Log)
+	RegisterAll(api, deps)
 	return engine
+}
+
+// RegisterAll registers every route group. NewRouter and `area openapi` both call it, so the served
+// and printed descriptions cannot differ. Registration only reads the types: deps may be zero.
+func RegisterAll(api huma.API, deps Deps) {
+	registerHealth(api, deps)
 }
 
 // newAPI builds the Gin engine with its middleware, and the Huma API on it.
 // Gin's mode comes from GIN_MODE: debug (the default) lists the routes, release does not.
 func newAPI(deps Deps) (*gin.Engine, huma.API) {
-	gin.DefaultWriter = os.Stderr // Gin's lines next to slog's; stdout carries `area openapi`'s output
+	gin.DefaultWriter = os.Stderr // Gin's lines next to slog's
 	engine := gin.New()
 	// Not gin.Logger(): it writes the query string, tokens included.
 	engine.Use(gin.LoggerWithConfig(gin.LoggerConfig{SkipQueryString: true}))

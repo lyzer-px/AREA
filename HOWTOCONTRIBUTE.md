@@ -42,7 +42,7 @@ A change to the API goes through the layers from the top down. The example adds 
 
 | Step | Where | What to write |
 | --- | --- | --- |
-| 1. Contract | `server/internal/api/openapi.yaml` | The path, the `unseen` query parameter, and the response schema. |
+| 1. Contract | `server/openapi.yaml` | Nothing by hand: it is generated from the routes of step 5 ([ADR 0019](docs/decisions/0019-openapi-generated-with-huma.md)). |
 | 2. Interface | `docs/architecture/interfaces.md` | The route row, and the use case signature if it is new. |
 | 3. Store | `server/internal/store/`, `server/migrations/` | A migration that adds `seen_at` to `executions`, and a query for unseen failed and stopped runs. |
 | 4. Application | `server/internal/app/` | `Runs.Unseen`. It calls the store and nothing above it. |
@@ -54,7 +54,7 @@ A change to the API goes through the layers from the top down. The example adds 
 Rules that apply to every step:
 
 - A handler never calls the store. The `depguard` rules fail the build when an import breaks the layers ([ADR 0007](docs/decisions/0007-github-actions-ci.md)).
-- A test fails when `openapi.yaml` and the routes Gin registers disagree.
+- After changing a route, run `cd server && go run . openapi > openapi.yaml` and commit the file: CI fails when it differs from what the code prints.
 - CI regenerates the clients and fails when the committed code differs.
 - Work on a `feature/<short-name>` branch, and open one pull request into `dev` (section 7).
 
