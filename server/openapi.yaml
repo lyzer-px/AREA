@@ -1,5 +1,16 @@
 components:
   schemas:
+    ConfirmInputBody:
+      additionalProperties: false
+      properties:
+        token:
+          description: The token of the link in the confirmation email
+          examples:
+            - c2f1e8…
+          type: string
+      required:
+        - token
+      type: object
     ConfirmationSentOutputBody:
       additionalProperties: false
       properties:
@@ -134,6 +145,17 @@ components:
         - email
         - password
       type: object
+    ResendInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          description: The email of the account to confirm
+          examples:
+            - jm@example.com
+          type: string
+      required:
+        - email
+      type: object
   securitySchemes:
     bearer:
       scheme: bearer
@@ -184,6 +206,66 @@ paths:
                 $ref: "#/components/schemas/Problem"
           description: Internal Server Error
       summary: Register
+      tags:
+        - Account
+  /account/confirm:
+    post:
+      description: "Confirms the account of a confirmation link, which works once, for 24 hours. `link_expired`: ask for a new link. `already_confirmed` (409): sign in. `link_invalid`: the link is unknown, used, or replaced by a newer one. Needs no session."
+      operationId: confirm-account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmInputBody"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      summary: Confirm an account
+      tags:
+        - Account
+  /account/confirm/resend:
+    post:
+      description: Emails a new confirmation link if the email belongs to an unconfirmed account; the older links stop working. The answer is the same for any email. One email per address per minute. Needs no session.
+      operationId: resend-confirmation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendInputBody"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmationSentOutputBody"
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      summary: Send a new confirmation link
       tags:
         - Account
   /health:

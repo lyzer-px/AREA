@@ -33,6 +33,8 @@ func NewRouter(deps Deps) *gin.Engine {
 func RegisterAll(api huma.API, deps Deps) {
 	registerHealth(api, deps)
 	registerAccount(api, deps)
+	registerConfirmAccount(api, deps)
+	registerResendConfirmation(api, deps)
 }
 
 // newAPI builds the Gin router with its middleware, and the Huma API on it.
