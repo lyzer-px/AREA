@@ -214,3 +214,29 @@ func TestRegisterWaitsForTheContext(t *testing.T) {
 		t.Error("a user was created")
 	}
 }
+
+func TestPerAddress(t *testing.T) {
+	start := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
+	l := &perAddress{interval: time.Minute, last: map[string]time.Time{}}
+	steps := []struct {
+		name    string
+		address string
+		after   time.Duration // since start
+		want    bool
+	}{
+		{"first email", "jm@example.com", 0, true},
+		{"same address, other case", "JM@example.com", 30 * time.Second, false},
+		{"another address", "ada@example.com", 30 * time.Second, true},
+		{"a minute later", "jm@example.com", time.Minute, true},
+		{"right after", "jm@example.com", time.Minute + time.Second, false},
+	}
+	for _, s := range steps { // the rows run in order: each depends on the ones before
+		if got := l.allow(s.address, start.Add(s.after)); got != s.want {
+			t.Fatalf("%s: allow = %v, want %v", s.name, got, s.want)
+		}
+	}
+	l.allow("other@example.com", start.Add(2*time.Minute)) // the next prune: ada's entry is 90 s old
+	if _, ok := l.last["ada@example.com"]; ok {
+		t.Error("an entry older than the interval was kept after a prune")
+	}
+}
