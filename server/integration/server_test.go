@@ -108,7 +108,8 @@ func newServer(t *testing.T) *server {
 	db := newDB(t)
 	fake := &mail.Fake{}
 	log := slog.New(slog.DiscardHandler)
-	accounts := usecases.NewAccounts(repositories.NewTx(db), repositories.NewUsers(db), repositories.NewAccountTokens(db), fake, log, "http://web.test")
+	accounts := usecases.NewAccounts(repositories.NewTx(db), repositories.NewUsers(db), repositories.NewAccountTokens(db),
+		repositories.NewSessions(db), repositories.NewSignInLocks(db), fake, log, "http://web.test")
 	h := handlers.NewRouter(handlers.Deps{
 		Config:   &config.Config{Version: "test", PublicURL: "http://web.test"},
 		Log:      log,
@@ -155,10 +156,11 @@ func (s *server) templates() []string {
 	return names
 }
 
-var tokenInLink = regexp.MustCompile(`/confirm\?token=([A-Za-z0-9_-]{43})`)
-
 // emailedToken is the token of the confirmation link in the last email, read from its text as a user would.
-func (s *server) emailedToken() string {
+func (s *server) emailedToken() string { return s.linkToken("/confirm") }
+
+// linkToken is the token of the link to the web client's path in the last email, read from its text.
+func (s *server) linkToken(path string) string {
 	s.t.Helper()
 	msgs := s.mail.Messages()
 	if len(msgs) == 0 {
@@ -169,9 +171,9 @@ func (s *server) emailedToken() string {
 	if err != nil {
 		s.t.Fatal(err)
 	}
-	match := tokenInLink.FindStringSubmatch(body)
+	match := regexp.MustCompile(regexp.QuoteMeta("http://web.test"+path) + `\?token=([A-Za-z0-9_-]{43})`).FindStringSubmatch(body)
 	if match == nil {
-		s.t.Fatalf("no confirmation link in %q", body)
+		s.t.Fatalf("no %s link in %q", path, body)
 	}
 	return match[1]
 }

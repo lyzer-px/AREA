@@ -32,6 +32,16 @@ func (s *stubAccounts) ResendConfirmation(_ context.Context, email string) error
 	return s.err
 }
 
+func (s *stubAccounts) RequestPasswordReset(_ context.Context, email string) error {
+	s.args = []string{email}
+	return s.err
+}
+
+func (s *stubAccounts) ResetPassword(_ context.Context, token, newPassword string) (int, error) {
+	s.args = []string{token, newPassword}
+	return 2, s.err
+}
+
 func accountRouter(s *stubAccounts) http.Handler {
 	return NewRouter(Deps{Config: &config.Config{Version: testVersion}, Log: slog.New(slog.DiscardHandler), Accounts: s})
 }
@@ -113,4 +123,49 @@ func TestResendConfirmation(t *testing.T) {
 		t.Fatalf("got %d %s, ResendConfirmation got %q", rec.Code, rec.Body, stub.args)
 	}
 	checkProblem(t, send(accountRouter(stub), http.MethodPost, "/account/confirm/resend", `{}`), http.StatusUnprocessableEntity, "invalid_input")
+}
+
+// The same 202 for any email (TH2).
+func TestRequestPasswordReset(t *testing.T) {
+	stub := &stubAccounts{}
+	rec := send(accountRouter(stub), http.MethodPost, "/password-reset", `{"email":"jm@example.com"}`)
+	if rec.Code != http.StatusAccepted || strings.TrimSpace(rec.Body.String()) != `{"status":"reset_email_sent"}` || stub.args[0] != "jm@example.com" {
+		t.Fatalf("got %d %s, RequestPasswordReset got %q", rec.Code, rec.Body, stub.args)
+	}
+	checkProblem(t, send(accountRouter(stub), http.MethodPost, "/password-reset", `{}`), http.StatusUnprocessableEntity, "invalid_input")
+}
+
+func TestResetPassword(t *testing.T) {
+	const body = `{"token":"t0k","new_password":"correct horse battery staple"}`
+	tests := []struct {
+		name, body string
+		err        error
+		status     int
+		code       string // problem code; empty: success
+		location   string // first errors[].location
+	}{
+		{name: "reset", body: body, status: http.StatusNoContent},
+		{name: "expired", body: body, err: usecases.Invalid("link_expired"), status: http.StatusUnprocessableEntity, code: "link_expired"},
+		{name: "used", body: body, err: usecases.Invalid("link_invalid"), status: http.StatusUnprocessableEntity, code: "link_invalid"},
+		{name: "bad password", body: body, err: usecases.Invalid("invalid_input", usecases.FieldError{Location: "body.new_password", Message: "too_short"}),
+			status: http.StatusUnprocessableEntity, code: "invalid_input", location: "body.new_password"},
+		{name: "no new password", body: `{"token":"t0k"}`, status: http.StatusUnprocessableEntity, code: "invalid_input"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			stub := &stubAccounts{err: tc.err}
+			rec := send(accountRouter(stub), http.MethodPost, "/password-reset/confirm", tc.body)
+			if tc.code == "" {
+				// The closed sessions are logged, never returned (3.6).
+				if rec.Code != tc.status || rec.Body.Len() != 0 || strings.Join(stub.args, " ") != "t0k correct horse battery staple" {
+					t.Fatalf("got %d %q, ResetPassword got %q; want %d, no body", rec.Code, rec.Body, stub.args, tc.status)
+				}
+				return
+			}
+			p := checkProblem(t, rec, tc.status, tc.code)
+			if tc.location != "" && (len(p.Errors) == 0 || p.Errors[0].Location != tc.location) {
+				t.Errorf("errors %+v, want %s first", p.Errors, tc.location)
+			}
+		})
+	}
 }

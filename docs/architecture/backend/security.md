@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **Last updated** | 2026-12-08 |
+| **Last updated** | 2026-12-09 |
 | **Owner** | Jean-Marc |
 | **Chapter** | [3. Backend](README.md) |
 
@@ -299,7 +299,7 @@ So no user can make the server send a request to an address of their choosing (S
 | Request time | 30 s for a normal route; the event stream has no limit but ends with the run | Slow requests |
 | Password hashing | 4 at once | Memory exhaustion |
 | Password sign-in | 5 failures per username in 15 minutes | TH1 |
-| Emails sent on request (confirmation, reset) | One per address per minute, in memory | Using AREA to flood someone's inbox |
+| Emails sent on request (confirmation, reset) | One per address and per kind per minute, in memory: a confirmation or "account exists" email never holds a reset email back | Using AREA to flood someone's inbox |
 | Runs | 20 at once, server-wide ([UC-X2](../use-cases/uc-x2-run-workflow.md#concurrent-runs)) | A flood of events |
 | REAction call | 30 s | A service that hangs |
 
@@ -329,3 +329,4 @@ There is no general rate limit per address in the MVP. The reverse proxy can add
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-08 | First version: assets, trust boundaries, threats, passwords, tokens, sessions, OAuth, service tokens, keys, hooks, authorization, administration, input, outgoing requests, secrets, limits, dependencies. | Jean-Marc |
+| 2026-12-09 | The email limit counts each kind on its own (confirmation, reset), so a reset asked for right after another account email still arrives (AREA-294). | Liam |
