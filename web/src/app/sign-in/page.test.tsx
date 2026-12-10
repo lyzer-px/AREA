@@ -54,3 +54,12 @@ test("Google sign-in leaves for the API, and its refusal is shown once", () => {
   expect(screen.getByRole("alert").textContent).toBe("This account is not available.");
   expect(window.location.search).toBe("");
 });
+
+test("links to the forgotten password page, and says once that the password was changed", () => {
+  search.params = new URLSearchParams("password_changed=1");
+  window.history.replaceState(null, "", "/sign-in?password_changed=1");
+  renderPage(<SignIn />);
+  expect(screen.getByRole("link", { name: "Forgot your password?" }).getAttribute("href")).toBe("/forgot-password");
+  expect(screen.getByRole("status").textContent).toBe("Your password was changed. Sign in with the new one.");
+  expect(window.location.search).toBe("");
+});

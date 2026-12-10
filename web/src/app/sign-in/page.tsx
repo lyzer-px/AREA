@@ -15,11 +15,12 @@ export default function SignIn() {
   const router = useRouter();
   const params = useSearchParams();
   const [googleError] = useState(() => params.get("error"));
+  const [passwordChanged] = useState(() => params.has("password_changed"));
 
-  // A refusal from Google comes back as ?error=<code>: shown once, then dropped from the address bar.
+  // A refusal from Google (?error=<code>) or a new password (?password_changed, UC-A6 8): shown once, then dropped from the address bar.
   useEffect(() => {
-    if (googleError) window.history.replaceState(null, "", "/sign-in");
-  }, [googleError]);
+    if (googleError || passwordChanged) window.history.replaceState(null, "", "/sign-in");
+  }, [googleError, passwordChanged]);
 
   const signIn = useMutation({
     mutationFn: (body: { username: string; password: string }) => call(api.POST("/sessions", { body: { ...body, client: "web" } })),
@@ -34,6 +35,7 @@ export default function SignIn() {
   return (
     <main>
       <h1>Sign in</h1>
+      {passwordChanged && <p role="status">Your password was changed. Sign in with the new one.</p>}
       <form
         aria-describedby={text ? "sign-in-error" : undefined}
         onSubmit={(e) => {
@@ -59,6 +61,9 @@ export default function SignIn() {
           {signIn.isPending ? "Signing in…" : "Sign in"}
         </button>
       </form>
+      <p>
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
       <p>
         <a href={`${serverURL}/auth/google`}>Sign in with Google</a>
       </p>
