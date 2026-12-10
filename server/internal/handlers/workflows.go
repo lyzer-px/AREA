@@ -19,6 +19,8 @@ type Workflows interface {
 	Save(ctx context.Context, userID, id uuid.UUID, g *graph.Graph) (*usecases.Workflow, error)
 	Get(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
 	List(ctx context.Context, userID uuid.UUID) ([]usecases.Workflow, error)
+	Enable(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
+	Disable(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
 	Delete(ctx context.Context, userID, id uuid.UUID) error
 }
 
@@ -189,6 +191,43 @@ func registerWorkflows(api huma.API, deps Deps) {
 		w, err := deps.Workflows.Save(ctx, middleware.User(ctx).ID, id, &in.Body)
 		return saved(ctx, w, err)
 	})
+
+	for _, op := range []struct {
+		id, path, summary, description string
+		do                             func(context.Context, uuid.UUID, uuid.UUID) (*usecases.Workflow, error)
+	}{
+		{"enable-workflow", "/workflows/{id}/enable", "Enable a workflow",
+			"Switches the workflow on: its trigger watches from now (UC-W6). Refused unless it is `complete` " +
+				"(422 `workflow_not_complete`, the missing items and errors in `errors`) and its services are usable " +
+				"(422 `service_disabled`, `service_revoked`). An enabled workflow is answered unchanged.",
+			func(ctx context.Context, u, id uuid.UUID) (*usecases.Workflow, error) {
+				return deps.Workflows.Enable(ctx, u, id)
+			}},
+		{"disable-workflow", "/workflows/{id}/disable", "Disable a workflow",
+			"Switches the workflow off: its trigger stops watching; a run in progress finishes (UC-W6). " +
+				"A disabled workflow is answered unchanged.",
+			func(ctx context.Context, u, id uuid.UUID) (*usecases.Workflow, error) {
+				return deps.Workflows.Disable(ctx, u, id)
+			}},
+	} {
+		huma.Register(api, huma.Operation{
+			OperationID: op.id,
+			Method:      http.MethodPost,
+			Path:        op.path,
+			Summary:     op.summary,
+			Description: op.description,
+			Tags:        []string{"Workflows"},
+			Security:    SignedIn,
+			Errors:      []int{http.StatusNotFound, http.StatusUnprocessableEntity},
+		}, func(ctx context.Context, in *workflowIDInput) (*workflowOutput, error) {
+			id, err := workflowID(in.ID)
+			if err != nil {
+				return nil, middleware.ToHTTPError(ctx, err)
+			}
+			w, err := op.do(ctx, middleware.User(ctx).ID, id)
+			return saved(ctx, w, err)
+		})
+	}
 
 	huma.Register(api, huma.Operation{
 		OperationID:   "delete-workflow",

@@ -39,6 +39,8 @@
 }
 ```
 
+The server answers the whole workflow, as when it is saved, rather than the shape above ([3.6](../backend/http-api.md#workflows-and-templates)).
+
 ## Main flow
 
 1. The user switches the workflow on.
@@ -64,3 +66,4 @@
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | Only a workflow with the status `complete` can be enabled; `draft` and `invalid` are refused. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-10 | The answer is the workflow (AREA-309). | Liam |

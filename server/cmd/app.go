@@ -14,6 +14,7 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/mail"
 	"github.com/lyzer-px/AREA/server/internal/oauth"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
+	"github.com/lyzer-px/AREA/server/internal/triggers"
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
@@ -48,33 +49,37 @@ func newApp() (*App, error) {
 // Close closes the database.
 func (a *App) Close() error { return database.Close(a.DB) }
 
-// Deps is the handlers' part: the use cases, never the database itself (3.2, L4), and a ping for /health.
-func (a *App) Deps() handlers.Deps {
-	return handlers.Deps{
+// Runtime is what serve runs: the handlers' part, the engine, and the triggers the scheduler fires.
+type Runtime struct {
+	Deps     handlers.Deps
+	Engine   *engine.Engine
+	Triggers *triggers.Triggers
+}
+
+// Wire builds the use cases once. Connections and Triggers call each other (3.3): Triggers reads tokens through
+// the engine, Connections disarms through Triggers, so Connections gets Triggers once both exist.
+func (a *App) Wire() Runtime {
+	subs, workflows, tx := repositories.NewSubscriptions(a.DB), repositories.NewWorkflows(a.DB), repositories.NewTx(a.DB)
+	states, triggerStates := repositories.NewServices(a.DB), repositories.NewTriggers(a.DB)
+	connections := usecases.NewConnections(a.Registry, states, subs, tx, workflows, a.Cipher, a.Config.ServerURL, a.Log)
+	eng := engine.New(a.Registry, connections, repositories.NewRuns(a.DB), a.Log)
+	runnable := usecases.NewRunnable(a.Registry, states, subs, repositories.NewUsers(a.DB), workflows)
+	trg := triggers.New(triggerStates, runnable, eng, a.Log)
+	connections.UseTriggers(trg)
+	return Runtime{Engine: eng, Triggers: trg, Deps: handlers.Deps{
 		Config: a.Config,
 		Log:    a.Log,
 		Ping:   func(ctx context.Context) error { return a.DB.WithContext(ctx).Exec("SELECT 1").Error },
-		Accounts: usecases.NewAccounts(repositories.NewTx(a.DB), repositories.NewUsers(a.DB), repositories.NewAccountTokens(a.DB),
+		Accounts: usecases.NewAccounts(tx, repositories.NewUsers(a.DB), repositories.NewAccountTokens(a.DB),
 			repositories.NewSessions(a.DB), repositories.NewSignInLocks(a.DB), mail.NewSMTP(a.Config), a.Log, a.Config.PublicURL),
 		SignIn:      usecases.NewSignIn(repositories.NewUsers(a.DB), repositories.NewSignInLocks(a.DB), repositories.NewSessions(a.DB)),
-		Catalog:     usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB)),
+		Catalog:     usecases.NewCatalog(a.Registry, states, subs),
 		Google:      a.googleSignIn(),
 		CookieKey:   auth.DeriveKey(a.Config.EncryptionKey, auth.CookiesKey),
-		Connections: a.connections(),
-		Workflows: usecases.NewWorkflows(repositories.NewWorkflows(a.DB),
-			usecases.NewChecker(a.Registry, repositories.NewSubscriptions(a.DB))),
-		Runs: usecases.NewRuns(repositories.NewRuns(a.DB)),
-	}
-}
-
-func (a *App) connections() *usecases.Connections {
-	return usecases.NewConnections(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB),
-		repositories.NewTx(a.DB), repositories.NewWorkflows(a.DB), a.Cipher, a.Config.ServerURL, a.Log)
-}
-
-// Engine runs the workflows, reading the services' tokens through Connections (3.5).
-func (a *App) Engine() *engine.Engine {
-	return engine.New(a.Registry, a.connections(), repositories.NewRuns(a.DB), a.Log)
+		Connections: connections,
+		Workflows:   usecases.NewWorkflows(workflows, usecases.NewChecker(a.Registry, subs), runnable, tx, triggerStates, trg),
+		Runs:        usecases.NewRuns(repositories.NewRuns(a.DB)),
+	}}
 }
 
 // googleSignIn is nil while GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are empty: /auth/google then answers 503.

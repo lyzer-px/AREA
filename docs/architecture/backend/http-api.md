@@ -168,8 +168,8 @@ Every route the server answers, by group. Each group is one file of `handlers/` 
 | `GET /workflows/{id}` | S | One workflow: name, graph, status, `missing`, `errors`, enabled | 200 | | [UC-W4](../use-cases/uc-w4-edit-workflow.md) |
 | `PUT /workflows/{id}` | S | Saves the whole workflow. The server sets the status ([RG20](../data-model/business-rules.md#rg20)) | 200 | | [UC-W3](../use-cases/uc-w3-save-workflow.md), [W4](../use-cases/uc-w4-edit-workflow.md) |
 | `DELETE /workflows/{id}` | S | Deletes it. Its run records stay ([RG26](../data-model/business-rules.md#rg26)) | 204 | | [UC-W7](../use-cases/uc-w7-delete-workflow.md) |
-| `POST /workflows/{id}/enable` | S | Enables it, if `complete` and its services usable | 200 | Yes | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
-| `POST /workflows/{id}/disable` | S | Disables it. A run in progress finishes | 200 | Yes | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
+| `POST /workflows/{id}/enable` | S | Enables it, if `complete` and its services usable: else 422 `workflow_not_complete` (the missing items and errors in `errors`), `service_disabled` or `service_revoked`. Answers the workflow, as `PUT` does | 200 | Yes | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
+| `POST /workflows/{id}/disable` | S | Disables it. A run in progress finishes. Answers the workflow | 200 | Yes | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
 | `GET /workflows/{id}/export` | S | The portable JSON document, with no credential ([X15](../../requirements/constraints.md#x15)) | 200 | | [UC-T3](../use-cases/uc-t3-copy-json.md) |
 | `POST /workflows/import` | S | Creates a workflow from a pasted document. Refused as a whole on any error ([X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17)) | 201 | | [UC-T4](../use-cases/uc-t4-import-json.md) |
 | `GET /templates` | S | Built-in templates and the user's own | 200 | | [UC-T1](../use-cases/uc-t1-browse-templates.md) |
@@ -460,3 +460,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | Connecting a service (AREA-306): the callback is public and checks the session itself, its error codes, `service_not_configured` (503); disconnecting answers 200 with UC-S3's output instead of 204. | Liam |
 | 2026-12-10 | The codes of a workflow's `errors` (AREA-307). | Liam |
 | 2026-12-10 | Runs (AREA-308): the page size of the history, and the fields of a step. | Liam |
+| 2026-12-10 | Enabling and disabling answer the workflow, and their refusals (AREA-309). | Liam |

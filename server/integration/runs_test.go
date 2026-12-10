@@ -14,13 +14,11 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/engine"
 	"github.com/lyzer-px/AREA/server/internal/models"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
-	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
 // runServer is the connections server with jmk's Discord connected, the demo workflow saved, and the engine started.
 type runServer struct {
 	*connServer
-	engine   *engine.Engine
 	user     *models.User
 	workflow uuid.UUID
 }
@@ -37,19 +35,17 @@ func newRunServer(t *testing.T) *runServer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := engine.New(s.registry, s.connections, repositories.NewRuns(s.db), slog.New(slog.NewTextHandler(s.logs, nil)))
-	if err := e.Start(context.Background(), engine.Workers); err != nil {
+	if err := s.engine.Start(context.Background(), engine.Workers); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(e.Stop)
-	return &runServer{connServer: s, engine: e, user: user, workflow: uuid.MustParse(saved.Workflow.ID)}
+	t.Cleanup(s.engine.Stop)
+	return &runServer{connServer: s, user: user, workflow: uuid.MustParse(saved.Workflow.ID)}
 }
 
 // run submits the demo workflow, as it is stored now, for a Saturday or not, and waits for its end.
 func (s *runServer) run(weekday string) models.Run {
 	s.t.Helper()
-	w, err := usecases.NewWorkflows(repositories.NewWorkflows(s.db), usecases.NewChecker(s.registry, repositories.NewSubscriptions(s.db))).
-		Get(context.Background(), s.user.ID, s.workflow)
+	w, err := s.workflows.Get(context.Background(), s.user.ID, s.workflow)
 	if err != nil {
 		s.t.Fatal(err)
 	}
