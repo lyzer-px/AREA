@@ -116,6 +116,7 @@ How a condition's test compares (UC-W1 [condition rules](uc-w1-create-workflow.m
 | Text | All eight | Exact and case-sensitive. `contains`, `starts_with` and `ends_with` look inside the text; `is_empty` means the empty text |
 | A list, such as `{{ issue.labels }}` | `contains`, `does_not_contain`, `is_empty`, `is_not_empty` only | The key path is the test's whole value. `contains` means one element equals `compare_to` exactly. Another operator, or a list inside other text, is an error on save |
 | A list in a reaction's text field | | Its elements joined with `, ` |
+| A missing value in a test | All | The default after `??`, else the empty text: a test never fails a node |
 
 ## Changelog
 
@@ -130,3 +131,4 @@ How a condition's test compares (UC-W1 [condition rules](uc-w1-create-workflow.m
 | 2026-12-06 | Missing values: a default after `??`, an empty optional field, or a failed node. Open question closed. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-10 | Comparison rules for text and lists; how a default escapes `"` (AREA-307). | Liam |
+| 2026-12-10 | A missing value in a condition's test is the empty text (AREA-308). | Liam |

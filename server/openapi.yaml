@@ -478,6 +478,146 @@ components:
       required:
         - status
       type: object
+    RunListOutputBody:
+      additionalProperties: false
+      properties:
+        next_page:
+          description: null on the last page
+          format: int64
+          type:
+            - integer
+            - "null"
+        runs:
+          items:
+            $ref: "#/components/schemas/RunSummary"
+          type:
+            - array
+            - "null"
+      required:
+        - runs
+        - next_page
+      type: object
+    RunOutputBody:
+      additionalProperties: false
+      properties:
+        run:
+          $ref: "#/components/schemas/RunView"
+      required:
+        - run
+      type: object
+    RunStepView:
+      additionalProperties: false
+      properties:
+        action:
+          description: The trigger's Action
+          type: string
+        branch:
+          description: The branch a condition followed
+          enum:
+            - then
+            - else
+          type: string
+        error:
+          type: string
+        finished_at:
+          format: date-time
+          type: string
+        node:
+          type: string
+        outcome:
+          enum:
+            - succeeded
+            - failed
+            - not_run
+          type: string
+        reaction:
+          type: string
+        service:
+          type: string
+        started_at:
+          format: date-time
+          type: string
+        type:
+          description: Only for a condition
+          enum:
+            - condition
+          type: string
+      required:
+        - node
+        - outcome
+      type: object
+    RunSummary:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        outcome:
+          enum:
+            - running
+            - succeeded
+            - partial
+            - failed
+            - stopped
+          type: string
+        started_at:
+          format: date-time
+          type: string
+        triggered_by:
+          examples:
+            - Every day
+          type: string
+      required:
+        - id
+        - started_at
+        - triggered_by
+        - outcome
+      type: object
+    RunView:
+      additionalProperties: false
+      properties:
+        finished_at:
+          description: Absent while running
+          format: date-time
+          type: string
+        id:
+          type: string
+        outcome:
+          enum:
+            - running
+            - succeeded
+            - partial
+            - failed
+            - stopped
+          type: string
+        started_at:
+          format: date-time
+          type: string
+        steps:
+          description: Every node, in the order it ended; the nodes that did not run last
+          items:
+            $ref: "#/components/schemas/RunStepView"
+          type:
+            - array
+            - "null"
+        stop_reason:
+          description: When stopped, such as access_revoked
+          type: string
+        triggered_by:
+          type: string
+        workflow_id:
+          type: string
+        workflow_name:
+          description: The workflow's name when it ran (RG26)
+          type: string
+      required:
+        - id
+        - workflow_id
+        - workflow_name
+        - triggered_by
+        - outcome
+        - started_at
+        - steps
+      type: object
     ServiceDetail:
       additionalProperties: false
       properties:
@@ -1023,6 +1163,48 @@ paths:
       summary: Set a new password
       tags:
         - Account
+  /runs/{id}:
+    get:
+      description: "One run with its steps: each node's outcome, times and error, never the data it published (UC-W9, RG27). Another user's run is not found."
+      operationId: get-run
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunOutputBody"
+          description: OK
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - session: []
+        - bearer: []
+      summary: Get a run
+      tags:
+        - Runs
   /services:
     get:
       description: "The catalogue: each service with its Actions and REActions, and whether it is enabled."
@@ -1521,3 +1703,41 @@ paths:
       summary: Save a workflow
       tags:
         - Workflows
+  /workflows/{id}/runs:
+    get:
+      description: The workflow's runs, most recent first, 20 a page (UC-W8). It works after the workflow is deleted (RG26); another user's workflow has no runs.
+      operationId: list-runs
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - explode: false
+          in: query
+          name: page
+          schema:
+            default: 1
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunListOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      security:
+        - session: []
+        - bearer: []
+      summary: List a workflow's runs
+      tags:
+        - Runs

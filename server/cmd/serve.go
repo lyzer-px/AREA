@@ -15,6 +15,7 @@ import (
 
 	"github.com/lyzer-px/AREA/server/config"
 	"github.com/lyzer-px/AREA/server/internal/catalog"
+	"github.com/lyzer-px/AREA/server/internal/engine"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
 	"github.com/lyzer-px/AREA/server/internal/services/discord"
@@ -43,8 +44,14 @@ var serveCmd = &cobra.Command{
 		if err == nil {
 			err = app.Registry.SyncStates(cmd.Context(), repositories.NewServices(app.DB))
 		}
+		eng := app.Engine()
+		if err == nil {
+			// The engine's context is not the signal's: on SIGTERM, Stop lets the runs finish first.
+			err = eng.Start(cmd.Context(), engine.Workers)
+		}
 		if err == nil {
 			err = serve(cmd.Context(), handlers.NewRouter(app.Deps()))
+			eng.Stop()
 		}
 		if err = errors.Join(err, app.Close()); err == nil {
 			slog.Info("stopped")
@@ -65,7 +72,8 @@ func newRegistry(c *config.Config) (*catalog.Registry, error) {
 	)
 }
 
-// serve answers on :8080 until a signal, then lets the requests in progress finish.
+// serve answers on :8080 until a signal, then lets the requests in progress finish. The caller then stops
+// the engine (3.5, Stopping the server).
 func serve(ctx context.Context, h http.Handler) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()

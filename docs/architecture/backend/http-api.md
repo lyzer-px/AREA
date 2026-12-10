@@ -191,7 +191,7 @@ Every route the server answers, by group. Each group is one file of `handlers/` 
 | `GET /notices` | S | The user's notices. `?unseen=true` for the new ones only | 200 | Yes | [UC-W10](../use-cases/uc-w10-failures-warnings.md) |
 | `POST /notices/{id}/seen` | S | Marks a notice as seen, when opened or dismissed ([RG29](../data-model/business-rules.md#rg29)) | 204 | Yes | [UC-W10](../use-cases/uc-w10-failures-warnings.md) |
 
-`GET /workflows/{id}/runs` keeps working after the workflow is deleted: run records copy the workflow id ([RG26](../data-model/business-rules.md#rg26)).
+`GET /workflows/{id}/runs` keeps working after the workflow is deleted: run records copy the workflow id ([RG26](../data-model/business-rules.md#rg26)). It is paged, 20 runs a page; another user's workflow gives an empty list. In `GET /runs/{id}`, a step shows `action` for the trigger, `reaction` for a REAction, and `type: condition` with `branch` for the condition; `started_at`, `finished_at` and `error` are absent when they are null. `GET /runs/{id}/events` comes with the `ProgressHub`, in a later ticket.
 
 ### Administration
 
@@ -459,3 +459,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | Status 503 and the Google callback's error codes (AREA-296). | Liam |
 | 2026-12-10 | Connecting a service (AREA-306): the callback is public and checks the session itself, its error codes, `service_not_configured` (503); disconnecting answers 200 with UC-S3's output instead of 204. | Liam |
 | 2026-12-10 | The codes of a workflow's `errors` (AREA-307). | Liam |
+| 2026-12-10 | Runs (AREA-308): the page size of the history, and the fields of a step. | Liam |
