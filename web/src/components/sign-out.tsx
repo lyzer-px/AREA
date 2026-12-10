@@ -1,0 +1,26 @@
+"use client";
+
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { ApiError, call, useApi } from "../lib/api";
+import { message } from "../lib/messages";
+
+// SignOut ends this session only (UC-A5), then goes to /sign-in.
+export default function SignOut() {
+  const api = useApi();
+  const router = useRouter();
+  const signOut = useMutation({
+    mutationFn: () => call(api.DELETE("/sessions/current")),
+    onSuccess: () => router.replace("/sign-in"),
+  });
+  // A 401 means the session had already ended: app/providers.tsx goes to /sign-in.
+  const failed = signOut.isError && !(signOut.error instanceof ApiError && signOut.error.response.status === 401);
+  return (
+    <>
+      <button type="button" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+        Sign out
+      </button>
+      {failed && <span role="alert">{message()}</span>}
+    </>
+  );
+}

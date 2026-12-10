@@ -133,7 +133,7 @@ Email links open the **web client** (`AREA_PUBLIC_URL/confirm?token=…`), which
 - **No `GET` changes anything.** The only `GET` routes that act are the OAuth starts and callbacks, which are protected by `state` ([OAuth flows](#oauth-flows)).
 - **Every `POST`, `PUT`, `PATCH` and `DELETE` with the cookie** must carry an `Origin` header equal to `AREA_PUBLIC_URL`, or is refused with 403 ([3.6](http-api.md#authentication)). Browsers always send `Origin` on these requests.
 
-CORS allows `AREA_PUBLIC_URL` alone, with credentials, and the methods and headers the API uses. A bearer token (mobile) is never sent by a browser on its own, so it needs neither check.
+CORS allows `AREA_PUBLIC_URL` alone, with credentials, and the methods and headers the API uses. It exposes `Retry-After` to that origin, so the sign-in page can say how long a lock lasts. A bearer token (mobile) is never sent by a browser on its own, so it needs neither check.
 
 ## OAuth flows
 
@@ -332,3 +332,4 @@ There is no general rate limit per address in the MVP. The reverse proxy can add
 | 2026-12-09 | The email limit counts each kind on its own (confirmation, reset), so a reset asked for right after another account email still arrives (AREA-294). | Liam |
 | 2026-12-10 | `area_oauth` is encrypted with AES-256-GCM, not only signed, and carries the nonce; HKDF from the standard library (AREA-296). | Liam |
 | 2026-12-10 | The key-path parser is `graph.KeyPaths`, shared by the save checks and the engine (AREA-307). | Liam |
+| 2026-12-10 | CORS exposes `Retry-After` to the web client (AREA-311). | Liam |
