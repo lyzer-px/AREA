@@ -16,6 +16,7 @@ test("loads the workflow into the form; saving puts it back", async () => {
   expect(((await screen.findByLabelText("Time zone")) as HTMLSelectElement).value).toBe("Europe/Paris");
   expect((screen.getByLabelText("Value") as HTMLInputElement).value).toBe("saturday");
   expect((screen.getByRole("checkbox", { name: "On" }) as HTMLInputElement).checked).toBe(true);
+  expect((screen.getByRole("button", { name: "Run now" }) as HTMLButtonElement).disabled).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await screen.findByText("Status: complete");
   expect(requests[0].url).toBe(`${serverURL}/workflows/w1`);

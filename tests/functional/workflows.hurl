@@ -139,6 +139,13 @@ HTTP 422
 jsonpath "$.code" == "workflow_not_complete"
 jsonpath "$.errors" count == 2
 
+# Nor run by hand (UC-W11 2a).
+POST {{base_url}}/workflows/{{id}}/run
+Authorization: Bearer {{bearer}}
+HTTP 422
+[Asserts]
+jsonpath "$.code" == "workflow_not_complete"
+
 # Disabling a disabled workflow answers it unchanged.
 POST {{base_url}}/workflows/{{id}}/disable
 Authorization: Bearer {{bearer}}

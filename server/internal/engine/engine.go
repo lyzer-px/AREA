@@ -42,6 +42,7 @@ type RunRepository interface {
 }
 
 type job struct {
+	runID    uuid.UUID // made at submit, so the caller can name the run before it starts
 	workflow *usecases.Workflow
 	event    Event
 }
@@ -54,19 +55,20 @@ type Engine struct {
 	log      *slog.Logger
 	now      func() time.Time
 
-	mu      sync.Mutex
-	queue   []job // unbounded, so Submit never blocks
-	stopped bool
-	wake    chan struct{} // a job was queued
-	quit    chan struct{} // closed by Stop
-	cancel  context.CancelFunc
-	wg      sync.WaitGroup
+	mu       sync.Mutex
+	queue    []job             // unbounded, so Submit never blocks
+	inFlight map[uuid.UUID]int // by workflow: its jobs queued or running
+	stopped  bool
+	wake     chan struct{} // a job was queued
+	quit     chan struct{} // closed by Stop
+	cancel   context.CancelFunc
+	wg       sync.WaitGroup
 }
 
 // New returns an engine. Start it before submitting.
 func New(registry *catalog.Registry, tokens Tokens, runs RunRepository, log *slog.Logger) *Engine {
 	return &Engine{registry: registry, tokens: tokens, runs: runs, log: log, now: time.Now,
-		wake: make(chan struct{}, 1), quit: make(chan struct{})}
+		inFlight: map[uuid.UUID]int{}, wake: make(chan struct{}, 1), quit: make(chan struct{})}
 }
 
 // Start ends as failed the runs a crash cut off, then starts the workers. Cancelling ctx cuts the running runs.
@@ -86,15 +88,43 @@ func (e *Engine) Start(ctx context.Context, workers int) error {
 	return nil
 }
 
-// Submit queues a run of w for ev and returns at once.
-func (e *Engine) Submit(w *usecases.Workflow, ev Event) {
+// Submit queues a run of w for ev and returns at once, with the id the run will have. A stopped engine drops it.
+func (e *Engine) Submit(w *usecases.Workflow, ev Event) uuid.UUID {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.stopped {
-		return
+	return e.push(w, ev)
+}
+
+// SubmitIdle queues a run of w for ev only when no run of w is queued or running (UC-W11, 3a). False when it did
+// not, or when the engine is stopped.
+func (e *Engine) SubmitIdle(w *usecases.Workflow, ev Event) (uuid.UUID, bool) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.stopped || e.inFlight[w.ID] > 0 {
+		return uuid.Nil, false
 	}
-	e.queue = append(e.queue, job{workflow: w, event: ev})
+	return e.push(w, ev), true
+}
+
+// push queues a job. The caller holds mu.
+func (e *Engine) push(w *usecases.Workflow, ev Event) uuid.UUID {
+	if e.stopped {
+		return uuid.Nil
+	}
+	j := job{runID: uuid.New(), workflow: w, event: ev}
+	e.queue = append(e.queue, j)
+	e.inFlight[w.ID]++
 	e.signal()
+	return j.runID
+}
+
+// done counts a job of the workflow out of the ones in flight.
+func (e *Engine) done(workflowID uuid.UUID) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.inFlight[workflowID]--; e.inFlight[workflowID] <= 0 {
+		delete(e.inFlight, workflowID)
+	}
 }
 
 // Stop starts no new run. The running ones get stopTimeout to finish, then are cancelled and end as failed. The
@@ -108,6 +138,11 @@ func (e *Engine) Stop() {
 	e.stopped = true
 	if dropped := len(e.queue); dropped > 0 {
 		e.log.Warn("queued runs dropped at stop", "runs", dropped)
+	}
+	for _, j := range e.queue {
+		if e.inFlight[j.workflow.ID]--; e.inFlight[j.workflow.ID] <= 0 {
+			delete(e.inFlight, j.workflow.ID)
+		}
 	}
 	e.queue = nil
 	close(e.quit)
@@ -155,6 +190,7 @@ func (e *Engine) work(ctx context.Context) {
 	for {
 		if j, ok := e.pop(); ok {
 			e.newExecution(j).Execute(ctx)
+			e.done(j.workflow.ID)
 			continue
 		}
 		select {

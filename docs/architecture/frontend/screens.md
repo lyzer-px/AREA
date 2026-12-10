@@ -212,8 +212,8 @@ The home screen after sign-in, on both clients.
 |---|---|
 | **Web path** | `/workflows`, and `/` leads there |
 | **Shows** | One row per workflow ([UC-W5](../use-cases/uc-w5-list-workflows.md)): name, trigger (service and Action, or time block), status (`complete`, `draft`, `invalid`), the on/off switch, whether it is paused and why (for example "Reconnect GitHub"), and the last run's outcome and time |
-| **Actions** | Switch on or off: `POST /workflows/{id}/enable` or `/disable` ([UC-W6](../use-cases/uc-w6-enable-disable-workflow.md)); the switch is disabled, with the reason, when the status is not `complete`. Open the history (SCR-10). Web only: New workflow (SCR-09), open in the builder, Copy JSON (`GET /workflows/{id}/export`, then the clipboard, [UC-T3](../use-cases/uc-t3-copy-json.md)), Save as template ([dialog](#dialogs), [UC-T5](../use-cases/uc-t5-create-template.md)), Delete ([dialog](#dialogs), [UC-W7](../use-cases/uc-w7-delete-workflow.md)), Import (SCR-16) |
-| **Messages** | Enabling refused: not complete, a service not connected, revoked or disabled by an admin ([UC-W6](../use-cases/uc-w6-enable-disable-workflow.md)) |
+| **Actions** | Switch on or off: `POST /workflows/{id}/enable` or `/disable` ([UC-W6](../use-cases/uc-w6-enable-disable-workflow.md)); the switch is disabled, with the reason, when the status is not `complete`. Run now: `POST /workflows/{id}/run`, then the run (SCR-11), for a `complete` workflow, on or off ([UC-W11](../use-cases/uc-w11-run-now.md)). Open the history (SCR-10). Web only: New workflow (SCR-09), open in the builder, Copy JSON (`GET /workflows/{id}/export`, then the clipboard, [UC-T3](../use-cases/uc-t3-copy-json.md)), Save as template ([dialog](#dialogs), [UC-T5](../use-cases/uc-t5-create-template.md)), Delete ([dialog](#dialogs), [UC-W7](../use-cases/uc-w7-delete-workflow.md)), Import (SCR-16) |
+| **Messages** | Enabling or running refused: not complete, a service not connected, revoked or disabled by an admin ([UC-W6](../use-cases/uc-w6-enable-disable-workflow.md)); running refused while the workflow is already running ([UC-W11](../use-cases/uc-w11-run-now.md) 3a) |
 | **States** | Loading; empty: "No workflow yet", with New workflow and Templates on the web, and "Create workflows on the web" on mobile; loaded; failed |
 
 ### SCR-09. Builder
@@ -224,7 +224,7 @@ Until the builder exists, `/workflows/new` and `/workflows/{id}` show a fixed fo
 
 | Part | What it does |
 |---|---|
-| **Header** | The workflow's name (empty with the template's name as a suggestion when started from a template, [UC-T2](../use-cases/uc-t2-add-template.md) 3), its status, Save, and the on/off switch once saved |
+| **Header** | The workflow's name (empty with the template's name as a suggestion when started from a template, [UC-T2](../use-cases/uc-t2-add-template.md) 3), its status, Save, and once saved the on/off switch and Run now, which runs the saved version ([UC-W11](../use-cases/uc-w11-run-now.md)) |
 | **Canvas** | The nodes and their connections: the trigger first, the chain of reactions, and at most one condition with its `then` and `else` branches ([UC-W1](../use-cases/uc-w1-create-workflow.md), [structure rules](../use-cases/uc-w3-save-workflow.md#structure-rules)). Adding a node after the last one, or in a branch; removing a node |
 | **Node picker** | The services and their Actions (for the trigger) or REActions (after it), grouped by service, plus the time block; from `GET /services` and `GET /services/{id}`. Services not connected are marked, with Connect ([UC-S2](../use-cases/uc-s2-connect-service.md)) |
 | **Node panel** | The selected node's fields, from the catalogue: required ones marked; the [node settings](../use-cases/uc-w1-create-workflow.md#node-settings); for the condition, its tests, `all` or `any`, and the [operators](../use-cases/uc-w1-create-workflow.md#condition-rules) |
@@ -235,7 +235,7 @@ Until the builder exists, `/workflows/new` and `/workflows/{id}` show a fixed fo
 | | |
 |---|---|
 | **Actions** | Save: `POST /workflows` the first time, `PUT /workflows/{id}` afterwards, always the whole workflow ([3.6](../backend/http-api.md#workflows-and-templates)). A save never fails because the workflow is incomplete: it stores `draft` or `invalid` and shows the problems. Leaving with unsaved changes asks for confirmation |
-| **Messages** | Unreadable document or a body over 1 MiB (the only refused saves); enabling refused (as SCR-08) |
+| **Messages** | Unreadable document or a body over 1 MiB (the only refused saves); enabling or running refused (as SCR-08) |
 | **States** | Loading (an existing workflow or a template); loaded; failed. Empty is the new workflow: a canvas that asks for the trigger first |
 
 ### SCR-10. Run history
@@ -410,3 +410,4 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../req
 | 2026-12-08 | First version: 23 screens from the use cases, with their actions, routes, messages and states, the navigation on both clients, shared elements, dialogs and open points. | Jean-Marc |
 | 2026-12-10 | Web paths of SCR-01 to SCR-04 and SCR-08; the open point on OAuth returns keeps only `/account?google=linked` (AREA-311). | Liam |
 | 2026-12-10 | Web paths of SCR-10, SCR-11 and SCR-13; the fixed MVP form in place of the builder (AREA-312). | Liam |
+| 2026-12-10 | Run now on SCR-08 and SCR-09, and its refusals (AREA-312). | Liam |

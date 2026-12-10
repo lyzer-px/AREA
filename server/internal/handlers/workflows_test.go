@@ -21,6 +21,7 @@ import (
 type savedWorkflows struct {
 	created []graph.Graph
 	listed  []usecases.Workflow
+	runID   uuid.UUID
 	err     error
 }
 
@@ -53,6 +54,12 @@ func (s *savedWorkflows) List(context.Context, uuid.UUID) ([]usecases.Workflow, 
 	return s.listed, nil
 }
 func (*savedWorkflows) Delete(context.Context, uuid.UUID, uuid.UUID) error { return nil }
+func (s *savedWorkflows) Run(context.Context, uuid.UUID, uuid.UUID) (uuid.UUID, error) {
+	if s.err != nil {
+		return uuid.Nil, s.err
+	}
+	return s.runID, nil
+}
 
 func postWorkflow(t *testing.T, s *savedWorkflows, body string) *httptest.ResponseRecorder {
 	t.Helper()
@@ -162,5 +169,32 @@ func TestListWorkflowsMissing(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); rec.Code != http.StatusOK || err != nil || len(body.Workflows) != 1 ||
 		len(body.Workflows[0].Missing) != 1 || body.Workflows[0].Missing[0].Service != "discord" {
 		t.Errorf("status %d, body %s", rec.Code, rec.Body)
+	}
+}
+
+// UC-W11: a run by hand answers 202 with the run's id; its refusals keep their status and code.
+func TestRunWorkflow(t *testing.T) {
+	runID := uuid.New()
+	rec := sendWorkflow(t, &savedWorkflows{runID: runID}, http.MethodPost, "/workflows/"+uuid.NewString()+"/run")
+	var body struct {
+		RunID string `json:"run_id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); rec.Code != http.StatusAccepted || err != nil || body.RunID != runID.String() {
+		t.Errorf("status %d, body %s", rec.Code, rec.Body)
+	}
+	for _, c := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{usecases.Conflict("run_in_progress"), http.StatusConflict, "run_in_progress"},
+		{usecases.Invalid("workflow_not_complete"), http.StatusUnprocessableEntity, "workflow_not_complete"},
+		{usecases.NotFound(), http.StatusNotFound, "not_found"},
+	} {
+		rec := sendWorkflow(t, &savedWorkflows{err: c.err}, http.MethodPost, "/workflows/"+uuid.NewString()+"/run")
+		var p struct{ Code string }
+		if _ = json.Unmarshal(rec.Body.Bytes(), &p); rec.Code != c.status || p.Code != c.code {
+			t.Errorf("%s: status %d, body %s", c.code, rec.Code, rec.Body)
+		}
 	}
 }

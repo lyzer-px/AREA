@@ -21,6 +21,7 @@ type Workflows interface {
 	List(ctx context.Context, userID uuid.UUID) ([]usecases.Workflow, error)
 	Enable(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
 	Disable(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
+	Run(ctx context.Context, userID, id uuid.UUID) (uuid.UUID, error)
 	Delete(ctx context.Context, userID, id uuid.UUID) error
 }
 
@@ -77,6 +78,12 @@ type workflowOutput struct {
 type workflowDetailOutput struct {
 	Body struct {
 		Workflow workflowDetail `json:"workflow"`
+	}
+}
+
+type runStartedOutput struct {
+	Body struct {
+		RunID uuid.UUID `json:"run_id" doc:"The run's id, for GET /runs/{id}; it may still be queued"`
 	}
 }
 
@@ -230,6 +237,32 @@ func registerWorkflows(api huma.API, deps Deps) {
 			return saved(ctx, w, err)
 		})
 	}
+
+	huma.Register(api, huma.Operation{
+		OperationID: "run-workflow",
+		Method:      http.MethodPost,
+		Path:        "/workflows/{id}/run",
+		Summary:     "Run a workflow now",
+		Description: "Starts a run of the workflow by hand, on or off, with what its trigger publishes at this moment " +
+			"(UC-W11). It answers at once, with the run's id. Refused unless it is `complete` (422 `workflow_not_complete`) " +
+			"and its services are usable (422 `service_disabled`, `service_revoked`), and while a run of it is queued " +
+			"or running (409 `run_in_progress`).",
+		Tags:          []string{"Workflows"},
+		Security:      SignedIn,
+		DefaultStatus: http.StatusAccepted,
+		Errors:        []int{http.StatusNotFound, http.StatusConflict, http.StatusUnprocessableEntity},
+	}, func(ctx context.Context, in *workflowIDInput) (*runStartedOutput, error) {
+		id, err := workflowID(in.ID)
+		if err == nil {
+			id, err = deps.Workflows.Run(ctx, middleware.User(ctx).ID, id)
+		}
+		if err != nil {
+			return nil, middleware.ToHTTPError(ctx, err)
+		}
+		out := &runStartedOutput{}
+		out.Body.RunID = id
+		return out, nil
+	})
 
 	huma.Register(api, huma.Operation{
 		OperationID:   "delete-workflow",

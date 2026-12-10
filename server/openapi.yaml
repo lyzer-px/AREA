@@ -505,6 +505,15 @@ components:
       required:
         - run
       type: object
+    RunStartedOutputBody:
+      additionalProperties: false
+      properties:
+        run_id:
+          description: The run's id, for GET /runs/{id}; it may still be queued
+          type: string
+      required:
+        - run_id
+      type: object
     RunStepView:
       additionalProperties: false
       properties:
@@ -1856,6 +1865,54 @@ paths:
         - session: []
         - bearer: []
       summary: Enable a workflow
+      tags:
+        - Workflows
+  /workflows/{id}/run:
+    post:
+      description: Starts a run of the workflow by hand, on or off, with what its trigger publishes at this moment (UC-W11). It answers at once, with the run's id. Refused unless it is `complete` (422 `workflow_not_complete`) and its services are usable (422 `service_disabled`, `service_revoked`), and while a run of it is queued or running (409 `run_in_progress`).
+      operationId: run-workflow
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunStartedOutputBody"
+          description: Accepted
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - session: []
+        - bearer: []
+      summary: Run a workflow now
       tags:
         - Workflows
   /workflows/{id}/runs:

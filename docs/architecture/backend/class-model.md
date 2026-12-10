@@ -590,6 +590,7 @@ classDiagram
         +List(user) Summary[]
         +Enable(user, id) Workflow
         +Disable(user, id) Workflow
+        +Run(user, id) UUID
         +Delete(user, id)
         +Export(user, id) Graph
     }
@@ -664,6 +665,7 @@ classDiagram
         <<use case>>
         +Arm(workflow) TriggerState
         +Disarm(workflow)
+        +RunNow(workflow) UUID
         +Receive(service, request)
         +PollDue()
         +FireClocks(now)
@@ -671,7 +673,8 @@ classDiagram
     }
     class Engine {
         <<use case>>
-        +Submit(workflow, event)
+        +Submit(workflow, event) UUID
+        +SubmitIdle(workflow, event) UUID, bool
         +Start(ctx, workers) error
         +Stop()
     }
@@ -766,9 +769,9 @@ classDiagram
 | `engine.Event` | Value | One occurrence of an Action, built by a `WebhookSource`, a `Poller` or the clock. `ID` is the event's id at the service, empty for a time block; `TriggeredBy` a short description; `Values` the keys the Action publishes. Defined in `engine`, so `triggers` imports it without a cycle. Never stored ([UC-W9](../use-cases/uc-w9-view-run.md)) |
 | `models.TriggerState` | Model | What is watched for one enabled workflow: the polling cursor, the next check, the id of the webhook registered at the service |
 | `models.ProcessedEvent` | Model | An event id already handed to a workflow. Claimed once, so a webhook delivered twice runs once. Kept 15 days ([RG25](../data-model/business-rules.md#rg25)) |
-| `triggers.Triggers` | Use case | [UC-X1](../use-cases/uc-x1-detect-action.md). `Arm` gives the state to store and `Disarm` drops it; `usecases.Workflows` calls them, through its `Arming` interface, when a workflow is enabled, changed, disabled or deleted, and `Connections.Disconnect` when it switches workflows off. `deliver` claims the event and submits it, once `usecases.Runnable` has said the workflow can run ([RG22](../data-model/business-rules.md#rg22)) |
+| `triggers.Triggers` | Use case | [UC-X1](../use-cases/uc-x1-detect-action.md). `Arm` gives the state to store and `Disarm` drops it; `usecases.Workflows` calls them, through its `Arming` interface, when a workflow is enabled, changed, disabled or deleted, and `Connections.Disconnect` when it switches workflows off. `RunNow`, also through `Arming`, submits a run by hand with the trigger's keys of this moment and claims nothing ([UC-W11](../use-cases/uc-w11-run-now.md)). `deliver` claims the event and submits it, once `usecases.Runnable` has said the workflow can run ([RG22](../data-model/business-rules.md#rg22)) |
 | `usecases.Runnable` | Use case | [RG22](../data-model/business-rules.md#rg22), in layer 3 because `triggers/` cannot read the tables: `Usable` checks the services of a graph (enabled, connected, not revoked), `Workflow` the whole rule at each event. `Workflows.Enable` uses `Usable` |
-| `engine.Engine` | Use case | [UC-X2](../use-cases/uc-x2-run-workflow.md). Puts each submitted event in the `Queue`, an unbounded FIFO in memory, so `Submit` never blocks; runs at most `engine.Workers` (20, fixed) `Execution`s at once for the whole server. `Start` first ends as failed the runs a crash cut off. It reads tokens through `Connections.Token` and writes through a `RunRepository`, both small interfaces |
+| `engine.Engine` | Use case | [UC-X2](../use-cases/uc-x2-run-workflow.md). Puts each submitted event in the `Queue`, an unbounded FIFO in memory, so `Submit` never blocks, and answers the id the run will have; counts each workflow's jobs queued or running, so `SubmitIdle` refuses a run by hand while one is in flight ([UC-W11](../use-cases/uc-w11-run-now.md)); runs at most `engine.Workers` (20, fixed) `Execution`s at once for the whole server. `Start` first ends as failed the runs a crash cut off. It reads tokens through `Connections.Token` and writes through a `RunRepository`, both small interfaces |
 | `engine.Execution` | Use case | One run: walks the graph from the trigger, resolves each `{{ … }}` from `values` ([UC-W2](../use-cases/uc-w2-map-data.md)), evaluates the condition, calls each REAction's `Run`, and records each step |
 | `models.Run`, `models.Step` | Model | The run record and its steps, a snapshot: workflow, service and operation are copies ([RG26](../data-model/business-rules.md#rg26)). Kept 15 days ([RG28](../data-model/business-rules.md#rg28)) |
 | `engine.ProgressHub` | Class | Streams step events to the run's owner as Server-Sent Events, and keeps them 5 minutes after the run ([ADR 0009](../../decisions/0009-run-progress-events.md)) |
@@ -850,3 +853,4 @@ classDiagram
 | 2026-12-10 | Workflows (AREA-307): `catalog.ActionSpec.Check`; `models.Problem` becomes `graph.Issue` (Huma names schemas by type, and `Problem` is the error body); `Graph.Before`; `Workflows.Create`; `Checker.Check` takes the user; the comparison rules. | Liam |
 | 2026-12-10 | Runs (AREA-308): `Event` moves to `engine` with `TriggeredBy`; `Submit` returns nothing (the worker inserts the run); `Start` takes a context and fails the runs a crash cut off. | Liam |
 | 2026-12-10 | Triggers (AREA-309): `Arm` returns the state, `FireClocks` takes the time; `usecases.Runnable` holds RG22. | Liam |
+| 2026-12-10 | A run by hand (AREA-312): `Workflows.Run`, `Triggers.RunNow`; `Submit` answers the run's id, made at submit; `SubmitIdle` and the count of jobs in flight. | Liam |

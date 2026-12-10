@@ -168,7 +168,7 @@ func node(w *usecases.Workflow, id string) *graph.Node {
 }
 
 func execute(e *Engine, w *usecases.Workflow, ev Event) {
-	e.newExecution(job{workflow: w, event: ev}).Execute(context.Background())
+	e.newExecution(job{runID: uuid.New(), workflow: w, event: ev}).Execute(context.Background())
 }
 
 func checkOutcomes(t *testing.T, steps map[string]models.RunStep, want map[string]string) {
@@ -454,6 +454,9 @@ func TestStop(t *testing.T) {
 		if len(started) != 0 {
 			t.Error("a job started after Stop")
 		}
+		if len(e.inFlight) != 0 {
+			t.Errorf("in flight after Stop: %v", e.inFlight)
+		}
 	}
 }
 
@@ -480,4 +483,72 @@ func TestTokens(t *testing.T) {
 			t.Errorf("%v: trigger %+v", c.err, steps["t"])
 		}
 	}
+}
+
+// UC-W11: the id Submit answers is the run's; SubmitIdle refuses while a run of the workflow is queued or running.
+func TestSubmitIdle(t *testing.T) {
+	release := make(chan struct{})
+	started := make(chan struct{}, 4)
+	run := func(context.Context, string, catalog.Values) (catalog.Values, error) {
+		started <- struct{}{}
+		<-release
+		return catalog.Values{}, nil
+	}
+	e, runs := newEngine(t, run, fakeTokens{})
+	if err := e.Start(context.Background(), 1); err != nil {
+		t.Fatal(err)
+	}
+	defer e.Stop()
+	w, other := demo(), demo()
+	w.Definition.Nodes, other.Definition.Nodes = w.Definition.Nodes[:2], other.Definition.Nodes[:2]
+
+	id, ok := e.SubmitIdle(w, saturday)
+	if !ok || id == uuid.Nil {
+		t.Fatalf("first: %v %v", id, ok)
+	}
+	<-started
+	if _, ok := e.SubmitIdle(w, saturday); ok {
+		t.Error("accepted while running")
+	}
+	queued := e.Submit(other, saturday) // the only worker is busy: other waits in the queue
+	if _, ok := e.SubmitIdle(other, saturday); ok {
+		t.Error("accepted while queued")
+	}
+	release <- struct{}{}
+	if got := <-runs.finished; got != id {
+		t.Errorf("recorded run %s, answered %s", got, id)
+	}
+	<-started
+	release <- struct{}{}
+	if got := <-runs.finished; got != queued {
+		t.Errorf("recorded run %s, answered %s", got, queued)
+	}
+	waitIdle(t, e, w)
+	again, ok := e.SubmitIdle(w, saturday)
+	if !ok {
+		t.Fatal("refused once the run ended")
+	}
+	<-started
+	release <- struct{}{}
+	if got := <-runs.finished; got != again {
+		t.Errorf("recorded run %s, answered %s", got, again)
+	}
+}
+
+// waitIdle waits for the worker to count w's last job out: it does so just after the run is recorded.
+func waitIdle(t *testing.T, e *Engine, ws ...*usecases.Workflow) {
+	t.Helper()
+	for range 100 {
+		e.mu.Lock()
+		n := 0
+		for _, w := range ws {
+			n += e.inFlight[w.ID]
+		}
+		e.mu.Unlock()
+		if n == 0 {
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatal("still in flight")
 }

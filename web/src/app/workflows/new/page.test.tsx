@@ -45,6 +45,7 @@ test("a draft: Connect Discord, Required next to the empty second message, and t
   expect(body.nodes[1].fields.text).toBe("It is {{ clock.time }}"); // sent as typed
   expect(body.nodes[2].tests).toEqual([{ value: "{{ clock.weekday }}", operator: "is", compare_to: "saturday" }]);
   expect(screen.getByRole("checkbox", { name: "On" })).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Run now" }) as HTMLButtonElement).disabled).toBe(true); // a draft
 });
 
 test("invalid: the error on check is shown next to the condition; the next save is a PUT", async () => {

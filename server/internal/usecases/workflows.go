@@ -29,10 +29,12 @@ type WorkflowRepository interface {
 }
 
 // Arming starts and stops watching for a workflow's trigger: triggers.Triggers (3.5, Enabling a workflow). Arm
-// gives the state to store; Disarm drops it, joining a transaction carried in ctx.
+// gives the state to store; Disarm drops it, joining a transaction carried in ctx. RunNow starts a run by hand
+// and answers its id (UC-W11).
 type Arming interface {
 	Arm(ctx context.Context, w *Workflow) (*models.TriggerState, error)
 	Disarm(ctx context.Context, w *Workflow) error
+	RunNow(ctx context.Context, w *Workflow) (uuid.UUID, error)
 }
 
 // TriggerStates stores a trigger's state, in the same transaction as the workflow.
@@ -194,6 +196,22 @@ func (u *Workflows) Enable(ctx context.Context, userID, id uuid.UUID) (*Workflow
 	}
 	w.Enabled, w.UpdatedAt = true, now
 	return w, nil
+}
+
+// Run starts a run of the user's workflow id now, on or off, and answers the run's id (UC-W11). Refused, as an
+// enable is, unless it is complete and its services usable; and while a run of it is queued or running.
+func (u *Workflows) Run(ctx context.Context, userID, id uuid.UUID) (uuid.UUID, error) {
+	w, err := u.Get(ctx, userID, id)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if w.Status != models.WorkflowComplete {
+		return uuid.Nil, Invalid("workflow_not_complete", issueFields(&w.Definition, w.Missing, w.Errors)...)
+	}
+	if err := u.runnable.Usable(ctx, userID, &w.Definition); err != nil {
+		return uuid.Nil, err
+	}
+	return u.triggers.RunNow(ctx, w)
 }
 
 // Disable switches the user's workflow id off and disarms it (UC-W6, 1a). A run in progress finishes. A disabled

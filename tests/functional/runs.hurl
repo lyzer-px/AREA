@@ -1,7 +1,7 @@
 # Run records (UC-W8, UC-W9) on the whole stack, called as a client calls it (docs/development/testing.md).
 # Run once the stack is up (docker compose up -d --build):
 #   hurl --test --variable base_url=http://localhost:8080 --variable mail_url=http://localhost:8025 --variable web_url=http://localhost:8081 tests/functional/runs.hurl
-# No route starts a run yet (the time block does, AREA-309): the Go tests check runs with steps.
+# A run by hand (UC-W11) gives a run to read; the Go tests check runs with Discord steps.
 
 # Signed out: runs need a session.
 GET {{base_url}}/runs/00000000-0000-0000-0000-000000000000
@@ -76,6 +76,32 @@ HTTP 200
 jsonpath "$.runs" count == 0
 jsonpath "$.next_page" == null
 
+# Run by hand, switched off (UC-W11): 202 with the run's id, then the run, once it has ended.
+POST {{base_url}}/workflows/{{id}}/run
+Authorization: Bearer {{bearer}}
+HTTP 202
+[Captures]
+run_id: jsonpath "$.run_id"
+
+GET {{base_url}}/runs/{{run_id}}
+Authorization: Bearer {{bearer}}
+[Options]
+retry: 20
+retry-interval: 250ms
+HTTP 200
+[Asserts]
+jsonpath "$.run.outcome" == "succeeded"
+jsonpath "$.run.triggered_by" == "Run by hand"
+jsonpath "$.run.steps" count == 1
+jsonpath "$.run.steps[0].node" == "clock"
+
+GET {{base_url}}/workflows/{{id}}/runs
+Authorization: Bearer {{bearer}}
+HTTP 200
+[Asserts]
+jsonpath "$.runs" count == 1
+jsonpath "$.runs[0].id" == "{{run_id}}"
+
 GET {{base_url}}/workflows/{{id}}/runs?page=0
 Authorization: Bearer {{bearer}}
 HTTP 422
@@ -91,7 +117,7 @@ GET {{base_url}}/workflows/{{id}}/runs
 Authorization: Bearer {{bearer}}
 HTTP 200
 [Asserts]
-jsonpath "$.runs" count == 0
+jsonpath "$.runs" count == 1
 
 
 # A run that is not the user's, or does not exist, is not found.
