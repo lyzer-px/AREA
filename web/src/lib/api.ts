@@ -44,3 +44,13 @@ export function fieldErrors(error: unknown): Record<string, string | undefined> 
   if (!(error instanceof ApiError)) return {};
   return Object.fromEntries((error.problem.errors ?? []).map((e) => [e.location?.replace(/^body\./, "") ?? "", e.message]));
 }
+
+// A 401 means the session is gone: app/providers.tsx already goes to /sign-in, so the page shows no error.
+export function signedOut(error: unknown): boolean {
+  return error instanceof ApiError && error.response.status === 401;
+}
+
+// The code of a failed call, for message().
+export function errorCode(error: unknown): string | undefined {
+  return error instanceof ApiError ? error.problem.code : undefined;
+}

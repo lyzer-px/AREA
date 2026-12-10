@@ -220,6 +220,8 @@ The home screen after sign-in, on both clients.
 
 Web only. Opened empty (New workflow), on an existing workflow (`GET /workflows/{id}`), from a template (`GET /templates/{id}`), or from an import (SCR-16). The hardest screen: it gets its own wireframes before the others ([W2](../../requirements/constraints.md#w2)).
 
+Until the builder exists, `/workflows/new` and `/workflows/{id}` show a fixed form for the MVP workflow only: a time block, a Discord message, one condition on the time block's keys, then a second Discord message. A workflow of another shape opens read-only there.
+
 | Part | What it does |
 |---|---|
 | **Header** | The workflow's name (empty with the template's name as a suggestion when started from a template, [UC-T2](../use-cases/uc-t2-add-template.md) 3), its status, Save, and the on/off switch once saved |
@@ -240,6 +242,7 @@ Web only. Opened empty (New workflow), on an existing workflow (`GET /workflows/
 
 | | |
 |---|---|
+| **Web path** | `/workflows/{id}/runs`, with `?page=` from page 2 |
 | **Shows** | The workflow's runs, most recent first, 20 a page ([UC-W8](../use-cases/uc-w8-run-history.md)): time, what triggered it, outcome (`succeeded`, `partial`, `failed`, `stopped`), duration. Also for a deleted workflow, reached from a notice ([RG26](../data-model/business-rules.md#rg26)) |
 | **Actions** | Open a run (SCR-11). Next page: `GET /workflows/{id}/runs?page=` |
 | **States** | Loading; empty: "This workflow has not run yet"; loaded; failed |
@@ -248,6 +251,7 @@ Web only. Opened empty (New workflow), on an existing workflow (`GET /workflows/
 
 | | |
 |---|---|
+| **Web path** | `/runs/{id}` |
 | **Shows** | Each node in order ([UC-W9](../use-cases/uc-w9-view-run.md)): service and Action or REAction, whether it ran, outcome, start and end, and the error when it failed; for the condition, the branch followed. Never the data the nodes published |
 | **Live** | While the run is in progress, the steps update as they happen: `GET /runs/{id}/events` (Server-Sent Events, [ADR 0009](../../decisions/0009-run-progress-events.md)). When the stream ends or breaks, the screen reloads `GET /runs/{id}` |
 | **States** | Loading; loaded (in progress or finished); failed |
@@ -267,6 +271,7 @@ A list, and a counter in the main menu with the number not yet seen.
 
 | | |
 |---|---|
+| **Web path** | `/services`; back from a service: `/services?connected=<id>` or `/services?error=<code>` |
 | **Shows** | Every service ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)): name, description, its Actions and REActions in short, and the user's connection: not connected, connected (with the account name at the service), access lost, or disabled by an admin |
 | **Actions** | Web only: Connect or Reconnect (`GET /services/{id}/connect`, a full-page redirect, back on this screen with the result), Disconnect ([dialog](#dialogs)). Open a service (SCR-14) |
 | **Messages** | After the return from the service: connected; consent refused; another account at the service than before, on a reconnect ([UC-S4](../use-cases/uc-s4-reconnect-service.md)) |
@@ -404,3 +409,4 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../req
 |---|---|---|
 | 2026-12-08 | First version: 23 screens from the use cases, with their actions, routes, messages and states, the navigation on both clients, shared elements, dialogs and open points. | Jean-Marc |
 | 2026-12-10 | Web paths of SCR-01 to SCR-04 and SCR-08; the open point on OAuth returns keeps only `/account?google=linked` (AREA-311). | Liam |
+| 2026-12-10 | Web paths of SCR-10, SCR-11 and SCR-13; the fixed MVP form in place of the builder (AREA-312). | Liam |

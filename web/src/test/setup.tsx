@@ -9,10 +9,12 @@ export const serverURL = "http://api.test";
 
 export const router = { push: vi.fn(), replace: vi.fn() };
 export const search = { params: new URLSearchParams() };
+export const route = { params: {} as Record<string, string> };
 
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
   useSearchParams: () => search.params,
+  useParams: () => route.params,
 }));
 
 // answer queues the API's next answers; requests keeps what the page sent.
@@ -61,5 +63,6 @@ afterEach(() => {
   router.push.mockReset();
   router.replace.mockReset();
   search.params = new URLSearchParams();
+  route.params = {};
   window.history.replaceState(null, "", "/");
 });
