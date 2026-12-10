@@ -24,7 +24,8 @@ type Workflows interface {
 	Delete(ctx context.Context, userID, id uuid.UUID) error
 }
 
-type workflowView struct {
+// WorkflowView is a saved workflow and its status. Exported: Huma leaves unexported embedded structs out of the schema.
+type WorkflowView struct {
 	ID        uuid.UUID     `json:"id"`
 	Name      string        `json:"name"`
 	Status    string        `json:"status" enum:"complete,draft,invalid" doc:"Set by the server at every save (RG20)"`
@@ -35,17 +36,18 @@ type workflowView struct {
 }
 
 type workflowDetail struct {
-	workflowView
+	WorkflowView
 	Definition graph.Graph `json:"definition" doc:"The document, as saved"`
 }
 
 type workflowSummary struct {
-	ID      uuid.UUID `json:"id"`
-	Name    string    `json:"name"`
-	Trigger string    `json:"trigger" doc:"service.action of the trigger, such as timeblock.every; empty when there is none"`
-	Status  string    `json:"status" enum:"complete,draft,invalid"`
-	Enabled bool      `json:"enabled"`
-	Notices []notice  `json:"notices" doc:"The workflow's open notices, such as a service to reconnect"`
+	ID      uuid.UUID     `json:"id"`
+	Name    string        `json:"name"`
+	Trigger string        `json:"trigger" doc:"service.action of the trigger, such as timeblock.every; empty when there is none"`
+	Status  string        `json:"status" enum:"complete,draft,invalid"`
+	Enabled bool          `json:"enabled"`
+	Missing []graph.Issue `json:"missing" doc:"What makes it a draft, so a client can say why it cannot be switched on"`
+	Notices []notice      `json:"notices" doc:"The workflow's open notices, such as a service to reconnect"`
 }
 
 type notice struct {
@@ -68,7 +70,7 @@ type saveWorkflowInput struct {
 
 type workflowOutput struct {
 	Body struct {
-		Workflow workflowView `json:"workflow"`
+		Workflow WorkflowView `json:"workflow"`
 	}
 }
 
@@ -93,8 +95,8 @@ func workflowID(s string) (uuid.UUID, error) {
 	return id, nil
 }
 
-func viewOf(w *usecases.Workflow) workflowView {
-	return workflowView{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Missing: w.Missing,
+func viewOf(w *usecases.Workflow) WorkflowView {
+	return WorkflowView{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Missing: w.Missing,
 		Errors: w.Errors, UpdatedAt: w.UpdatedAt}
 }
 
@@ -142,7 +144,7 @@ func registerWorkflows(api huma.API, deps Deps) {
 		out := &workflowListOutput{}
 		out.Body.Workflows = make([]workflowSummary, 0, len(ws))
 		for _, w := range ws {
-			s := workflowSummary{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Notices: []notice{}}
+			s := workflowSummary{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Missing: w.Missing, Notices: []notice{}}
 			if t := w.Definition.Trigger(); t != nil {
 				s.Trigger = t.Service + "." + t.Action
 			}
@@ -170,7 +172,7 @@ func registerWorkflows(api huma.API, deps Deps) {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
 		out := &workflowDetailOutput{}
-		out.Body.Workflow = workflowDetail{workflowView: viewOf(w), Definition: w.Definition}
+		out.Body.Workflow = workflowDetail{WorkflowView: viewOf(w), Definition: w.Definition}
 		return out, nil
 	})
 

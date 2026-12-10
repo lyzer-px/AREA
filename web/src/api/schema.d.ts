@@ -750,7 +750,17 @@ export interface components {
             workflow_name: string;
         };
         ServiceDetail: {
+            /**
+             * @description The account at the service, when connected
+             * @example jmk
+             */
+            account_name?: string;
             actions: components["schemas"]["ActionOutput"][] | null;
+            /**
+             * @description none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows
+             * @enum {string}
+             */
+            connection: "none" | "active" | "revoked";
             /** @example Messages in a Discord channel */
             description: string;
             enabled: boolean;
@@ -761,7 +771,17 @@ export interface components {
             reactions: components["schemas"]["ReactionOutput"][] | null;
         };
         ServiceSummary: {
+            /**
+             * @description The account at the service, when connected
+             * @example jmk
+             */
+            account_name?: string;
             actions: components["schemas"]["OperationSummary"][] | null;
+            /**
+             * @description none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows
+             * @enum {string}
+             */
+            connection: "none" | "active" | "revoked";
             /** @example Messages in a Discord channel */
             description: string;
             /** @description False when an admin disabled the service, or when its OAuth client is not set on the server. A disabled service cannot be connected and its workflows do not run */
@@ -821,6 +841,20 @@ export interface components {
         WorkflowDetail: {
             /** @description The document, as saved */
             definition: components["schemas"]["Graph"];
+            enabled: boolean;
+            /** @description What makes it invalid: broken rules, unknown keys, bad key paths */
+            errors: components["schemas"]["Issue"][] | null;
+            id: string;
+            /** @description What makes it a draft: empty required fields, services not connected */
+            missing: components["schemas"]["Issue"][] | null;
+            name: string;
+            /**
+             * @description Set by the server at every save (RG20)
+             * @enum {string}
+             */
+            status: "complete" | "draft" | "invalid";
+            /** Format: date-time */
+            updated_at: string;
         };
         WorkflowDetailOutputBody: {
             workflow: components["schemas"]["WorkflowDetail"];
@@ -834,6 +868,8 @@ export interface components {
         WorkflowSummary: {
             enabled: boolean;
             id: string;
+            /** @description What makes it a draft, so a client can say why it cannot be switched on */
+            missing: components["schemas"]["Issue"][] | null;
             name: string;
             /** @description The workflow's open notices, such as a service to reconnect */
             notices: components["schemas"]["Notice"][] | null;

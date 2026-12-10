@@ -163,7 +163,7 @@ Every route the server answers, by group. Each group is one file of `handlers/` 
 
 | Method and path | Auth | Does | Success | Mobile | Use case |
 |---|---|---|---|---|---|
-| `GET /workflows` | S | The user's workflows: name, status, enabled, paused and why, last run | 200 | Yes | [UC-W5](../use-cases/uc-w5-list-workflows.md) |
+| `GET /workflows` | S | The user's workflows: name, status, `missing`, enabled, paused and why, last run | 200 | Yes | [UC-W5](../use-cases/uc-w5-list-workflows.md) |
 | `POST /workflows` | S | Creates a workflow from a graph, empty or from a template. Checked as a save | 201 | | [UC-W1](../use-cases/uc-w1-create-workflow.md), [W3](../use-cases/uc-w3-save-workflow.md), [T2](../use-cases/uc-t2-add-template.md) |
 | `GET /workflows/{id}` | S | One workflow: name, graph, status, `missing`, `errors`, enabled | 200 | | [UC-W4](../use-cases/uc-w4-edit-workflow.md) |
 | `PUT /workflows/{id}` | S | Saves the whole workflow. The server sets the status ([RG20](../data-model/business-rules.md#rg20)) | 200 | | [UC-W3](../use-cases/uc-w3-save-workflow.md), [W4](../use-cases/uc-w4-edit-workflow.md) |
@@ -461,3 +461,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | The codes of a workflow's `errors` (AREA-307). | Liam |
 | 2026-12-10 | Runs (AREA-308): the page size of the history, and the fields of a step. | Liam |
 | 2026-12-10 | Enabling and disabling answer the workflow, and their refusals (AREA-309). | Liam |
+| 2026-12-10 | `GET /workflows` lists each workflow's `missing`, so a client can say why it cannot be switched on (AREA-312). | Liam |

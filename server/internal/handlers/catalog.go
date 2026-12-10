@@ -29,13 +29,14 @@ type serviceSummary struct {
 	Name        string `json:"name" example:"Discord"`
 	Description string `json:"description" example:"Messages in a Discord channel"`
 	Enabled     bool   `json:"enabled" doc:"False when an admin disabled the service, or when its OAuth client is not set on the server. A disabled service cannot be connected and its workflows do not run"`
-	connectionFields
+	ConnectionFields
 	Actions   []operationSummary `json:"actions"`
 	Reactions []operationSummary `json:"reactions"`
 }
 
-// connectionFields is the signed-in user's connection to the service.
-type connectionFields struct {
+// ConnectionFields is the signed-in user's connection to the service. Exported: Huma leaves unexported embedded
+// structs out of the schema.
+type ConnectionFields struct {
 	Connection  string `json:"connection" enum:"none,active,revoked" doc:"none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows"`
 	AccountName string `json:"account_name,omitempty" example:"jmk" doc:"The account at the service, when connected"`
 }
@@ -70,7 +71,7 @@ type serviceDetail struct {
 	Name        string `json:"name" example:"Discord"`
 	Description string `json:"description" example:"Messages in a Discord channel"`
 	Enabled     bool   `json:"enabled"`
-	connectionFields
+	ConnectionFields
 	Actions   []actionOutput   `json:"actions"`
 	Reactions []reactionOutput `json:"reactions"`
 }
@@ -106,7 +107,7 @@ func registerCatalog(api huma.API, deps Deps) {
 		out.Body.Services = make([]serviceSummary, 0, len(views))
 		for _, v := range views {
 			s := serviceSummary{ID: v.ID(), Name: v.Name(), Description: v.Description(), Enabled: v.Enabled,
-				connectionFields: connection(v), Actions: []operationSummary{}, Reactions: []operationSummary{}}
+				ConnectionFields: connection(v), Actions: []operationSummary{}, Reactions: []operationSummary{}}
 			for _, a := range v.Actions() {
 				s.Actions = append(s.Actions, operationSummary{a.ID, a.Name, a.Description})
 			}
@@ -133,7 +134,7 @@ func registerCatalog(api huma.API, deps Deps) {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
 		d := serviceDetail{ID: v.ID(), Name: v.Name(), Description: v.Description(), Enabled: v.Enabled,
-			connectionFields: connection(*v), Actions: []actionOutput{}, Reactions: []reactionOutput{}}
+			ConnectionFields: connection(*v), Actions: []actionOutput{}, Reactions: []reactionOutput{}}
 		for _, a := range v.Actions() {
 			d.Actions = append(d.Actions, actionOutput{operationSummary{a.ID, a.Name, a.Description}, string(a.Detection), fields(a.Fields), keys(a.Publishes)})
 		}
@@ -144,8 +145,8 @@ func registerCatalog(api huma.API, deps Deps) {
 	})
 }
 
-func connection(v usecases.ServiceView) connectionFields {
-	return connectionFields{Connection: v.Connection, AccountName: v.AccountName}
+func connection(v usecases.ServiceView) ConnectionFields {
+	return ConnectionFields{Connection: v.Connection, AccountName: v.AccountName}
 }
 
 func fields(specs []catalog.FieldSpec) []fieldOutput {

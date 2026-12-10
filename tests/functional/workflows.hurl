@@ -92,6 +92,8 @@ HTTP 200
 [Asserts]
 jsonpath "$.workflow.definition.nodes" count == 4
 jsonpath "$.workflow.definition.nodes[0].fields.value" == 1
+jsonpath "$.workflow.status" == "draft"
+jsonpath "$.workflow.missing[0].service" == "discord"
 
 GET {{base_url}}/workflows
 Authorization: Bearer {{bearer}}
@@ -99,6 +101,7 @@ HTTP 200
 [Asserts]
 jsonpath "$.workflows" count == 1
 jsonpath "$.workflows[0].trigger" == "timeblock.every"
+jsonpath "$.workflows[0].missing[0].service" == "discord"
 jsonpath "$.workflows[0].notices" count == 0
 
 # The second message emptied: a required field is missing too, still a draft.
