@@ -507,8 +507,8 @@ sequenceDiagram
     autonumber
     actor V as Visitor (browser)
     participant H as handlers.Google
-    participant S as usecases.SignIn
-    participant F as oauth.Flow
+    participant S as usecases.GoogleSignIn
+    participant F as oauth.Google
     participant G as Google
 
     V->>H: GET /auth/google
@@ -520,7 +520,7 @@ sequenceDiagram
     alt state differs from the cookie, or expired
         H-->>V: back to the sign-in screen, nothing opened
     else state matches
-        H->>S: WithGoogle(code, verifier)
+        H->>S: WithGoogle(code, verifier, nonce)
         S->>F: Exchange(code, verifier)
         F->>G: token request
         G-->>F: ID token
@@ -745,3 +745,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-08 | Provider check job added, for `/health`. | Jean-Marc |
 | 2026-12-08 | Time block rules and the 30-second limit on each REAction, from the former workflow engine page. | Jean-Marc |
 | 2026-12-08 | OAuth state open point settled in 3.7 Security. | Jean-Marc |
+| 2026-12-10 | Google sign-in: `usecases.GoogleSignIn` and `oauth.Google`; the nonce goes with the verifier (AREA-296). | Liam |

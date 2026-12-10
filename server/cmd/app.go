@@ -5,10 +5,12 @@ import (
 	"log/slog"
 
 	"github.com/lyzer-px/AREA/server/config"
+	"github.com/lyzer-px/AREA/server/internal/auth"
 	"github.com/lyzer-px/AREA/server/internal/catalog"
 	"github.com/lyzer-px/AREA/server/internal/database"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
 	"github.com/lyzer-px/AREA/server/internal/mail"
+	"github.com/lyzer-px/AREA/server/internal/oauth"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
@@ -47,7 +49,19 @@ func (a *App) Deps() handlers.Deps {
 		Ping:   func(ctx context.Context) error { return a.DB.WithContext(ctx).Exec("SELECT 1").Error },
 		Accounts: usecases.NewAccounts(repositories.NewTx(a.DB), repositories.NewUsers(a.DB), repositories.NewAccountTokens(a.DB),
 			repositories.NewSessions(a.DB), repositories.NewSignInLocks(a.DB), mail.NewSMTP(a.Config), a.Log, a.Config.PublicURL),
-		SignIn:  usecases.NewSignIn(repositories.NewUsers(a.DB), repositories.NewSignInLocks(a.DB), repositories.NewSessions(a.DB)),
-		Catalog: usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB)),
+		SignIn:    usecases.NewSignIn(repositories.NewUsers(a.DB), repositories.NewSignInLocks(a.DB), repositories.NewSessions(a.DB)),
+		Catalog:   usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB)),
+		Google:    a.googleSignIn(),
+		CookieKey: auth.DeriveKey(a.Config.EncryptionKey, auth.CookiesKey),
 	}
+}
+
+// googleSignIn is nil while GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are empty: /auth/google then answers 503.
+func (a *App) googleSignIn() handlers.GoogleSignIn {
+	if a.Config.GoogleClientID == "" {
+		return nil
+	}
+	google := oauth.NewGoogle(a.Config.GoogleClientID, a.Config.GoogleClientSecret, a.Config.ServerURL+"/auth/google/callback")
+	return usecases.NewGoogleSignIn(repositories.NewTx(a.DB), repositories.NewUsers(a.DB), repositories.NewGoogleIdentities(a.DB),
+		repositories.NewSessions(a.DB), google, mail.NewSMTP(a.Config), a.Log, a.Config.PublicURL)
 }
