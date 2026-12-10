@@ -138,7 +138,7 @@ The first screen for a visitor, and the screen a session ends on.
 
 | | |
 |---|---|
-| **Web path** | `/sign-in`; `/sign-in?error=<code>` after a refused Google sign-in |
+| **Web path** | `/sign-in`; `/sign-in?error=<code>` after a refused Google sign-in; `/sign-in?password_changed=1` after a new password (SCR-06) |
 | **Shows** | Username and password fields; "Sign in with Google"; on the web, "Sign in with a passkey"; links to Register (SCR-02) and Forgot password (SCR-05); on mobile, the server address in use and a link to change it (SCR-07) |
 | **Actions** | Sign in with a password: `POST /sessions`. With Google: `GET /auth/google` (mobile: `?client=mobile`, then `POST /auth/google/exchange`, [3.6](../backend/http-api.md#signing-in-with-google-on-mobile)). With a passkey: `POST /auth/passkey/begin` and `/finish` |
 | **Messages** | Wrong username or password; too many attempts, with the time left (`Retry-After`); account not confirmed, with a button to send a new link (SCR-03); account not available; Google refused (`?error=` on return), each case of [UC-A4](../use-cases/uc-a4-sign-in-google.md) 5a to 7a with its own message; passkey not registered |
@@ -178,6 +178,7 @@ Opened from the link in the email (`/confirm?token=…`). Web only.
 
 | | |
 |---|---|
+| **Web path** | `/forgot-password` |
 | **Shows** | An email field, and that the email also reminds the username |
 | **Actions** | `POST /password-reset`. Then the same message whatever the answer: "If an account uses this address, we sent a link" |
 | **States** | Loading only |
@@ -188,6 +189,7 @@ Opened from the reset email (`/reset-password?token=…`). Web only.
 
 | | |
 |---|---|
+| **Web path** | `/reset-password?token=…`. The page keeps the token in memory and drops it from the address bar ([3.7](../backend/security.md#tokens)) |
 | **Shows** | A new password field with the [password rules](../use-cases/uc-a1-register.md#password-rules) as hints, and that every device will be signed out |
 | **Actions** | `POST /password-reset/confirm`. On success, go to sign-in with "Your password was changed" |
 | **Messages** | A rule broken (7b): next to the field, and the link stays usable. Expired or used (7a): a link to SCR-05 |
@@ -411,3 +413,4 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../req
 | 2026-12-10 | Web paths of SCR-01 to SCR-04 and SCR-08; the open point on OAuth returns keeps only `/account?google=linked` (AREA-311). | Liam |
 | 2026-12-10 | Web paths of SCR-10, SCR-11 and SCR-13; the fixed MVP form in place of the builder (AREA-312). | Liam |
 | 2026-12-10 | Run now on SCR-08 and SCR-09, and its refusals (AREA-312). | Liam |
+| 2026-12-10 | SCR-05 and SCR-06 built on the web, with the "Forgot your password?" link on SCR-01 (AREA-311). | Liam |
