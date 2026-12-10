@@ -1,5 +1,33 @@
 components:
   schemas:
+    ActionOutput:
+      additionalProperties: false
+      properties:
+        detection:
+          description: How the server notices the event
+          enum:
+            - webhook
+            - push
+            - polling
+            - clock
+          type: string
+        fields:
+          items:
+            $ref: "#/components/schemas/FieldOutput"
+          type:
+            - array
+            - "null"
+        publishes:
+          items:
+            $ref: "#/components/schemas/KeyOutput"
+          type:
+            - array
+            - "null"
+      required:
+        - detection
+        - fields
+        - publishes
+      type: object
     ConfirmInputBody:
       additionalProperties: false
       properties:
@@ -33,6 +61,33 @@ components:
           type: string
         value:
           description: The value at the given location
+      type: object
+    FieldOutput:
+      additionalProperties: false
+      properties:
+        name:
+          examples:
+            - text
+          type: string
+        options:
+          description: The only values allowed, when the field has a fixed list
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        required:
+          type: boolean
+        type:
+          enum:
+            - string
+            - integer
+            - list of strings
+          type: string
+      required:
+        - name
+        - type
+        - required
       type: object
     HealthCheck:
       additionalProperties: false
@@ -76,6 +131,56 @@ components:
         - status
         - version
         - checks
+      type: object
+    KeyOutput:
+      additionalProperties: false
+      properties:
+        key:
+          examples:
+            - message_id
+          type: string
+        type:
+          enum:
+            - string
+            - integer
+            - list of strings
+          type: string
+      required:
+        - key
+        - type
+      type: object
+    ListServicesOutputBody:
+      additionalProperties: false
+      properties:
+        services:
+          items:
+            $ref: "#/components/schemas/ServiceSummary"
+          type:
+            - array
+            - "null"
+      required:
+        - services
+      type: object
+    OperationSummary:
+      additionalProperties: false
+      properties:
+        description:
+          examples:
+            - Posts a message in the connected channel
+          type: string
+        id:
+          description: "Fixed: workflows store it"
+          examples:
+            - send_message
+          type: string
+        name:
+          examples:
+            - Send a message
+          type: string
+      required:
+        - id
+        - name
+        - description
       type: object
     PasswordResetConfirmInputBody:
       additionalProperties: false
@@ -150,6 +255,25 @@ components:
       required:
         - code
       type: object
+    ReactionOutput:
+      additionalProperties: false
+      properties:
+        fields:
+          items:
+            $ref: "#/components/schemas/FieldOutput"
+          type:
+            - array
+            - "null"
+        publishes:
+          items:
+            $ref: "#/components/schemas/KeyOutput"
+          type:
+            - array
+            - "null"
+      required:
+        - fields
+        - publishes
+      type: object
     RegisterInputBody:
       additionalProperties: false
       properties:
@@ -194,6 +318,82 @@ components:
           type: string
       required:
         - status
+      type: object
+    ServiceDetail:
+      additionalProperties: false
+      properties:
+        actions:
+          items:
+            $ref: "#/components/schemas/ActionOutput"
+          type:
+            - array
+            - "null"
+        description:
+          examples:
+            - Messages in a Discord channel
+          type: string
+        enabled:
+          type: boolean
+        id:
+          examples:
+            - discord
+          type: string
+        name:
+          examples:
+            - Discord
+          type: string
+        reactions:
+          items:
+            $ref: "#/components/schemas/ReactionOutput"
+          type:
+            - array
+            - "null"
+      required:
+        - id
+        - name
+        - description
+        - enabled
+        - actions
+        - reactions
+      type: object
+    ServiceSummary:
+      additionalProperties: false
+      properties:
+        actions:
+          items:
+            $ref: "#/components/schemas/OperationSummary"
+          type:
+            - array
+            - "null"
+        description:
+          examples:
+            - Messages in a Discord channel
+          type: string
+        enabled:
+          description: False when an admin disabled the service, or when its OAuth client is not set on the server. A disabled service cannot be connected and its workflows do not run
+          type: boolean
+        id:
+          description: "Fixed: workflows store it"
+          examples:
+            - discord
+          type: string
+        name:
+          examples:
+            - Discord
+          type: string
+        reactions:
+          items:
+            $ref: "#/components/schemas/OperationSummary"
+          type:
+            - array
+            - "null"
+      required:
+        - id
+        - name
+        - description
+        - enabled
+        - actions
+        - reactions
       type: object
     SessionOutput:
       additionalProperties: false
@@ -456,6 +656,73 @@ paths:
       summary: Set a new password
       tags:
         - Account
+  /services:
+    get:
+      description: "The catalogue: each service with its Actions and REActions, and whether it is enabled."
+      operationId: list-services
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListServicesOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      security:
+        - session: []
+        - bearer: []
+      summary: List the services
+      tags:
+        - Services
+  /services/{id}:
+    get:
+      description: One service, with the fields each Action and REAction takes and the keys it publishes for the nodes after it.
+      operationId: get-service
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            examples:
+              - timeblock
+            maxLength: 32
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceDetail"
+          description: OK
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - session: []
+        - bearer: []
+      summary: Get a service
+      tags:
+        - Services
   /sessions:
     post:
       description: "Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username from a wrong password. 5 failures in 15 minutes lock the username for 15 minutes: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session."

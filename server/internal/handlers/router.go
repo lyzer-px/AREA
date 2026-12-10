@@ -20,6 +20,7 @@ type Deps struct {
 	Ping     func(context.Context) error // checks the database, for /health
 	Accounts Accounts
 	SignIn   SignIn
+	Catalog  Catalog
 }
 
 // NewRouter builds the HTTP handler of the server.
@@ -40,6 +41,7 @@ func RegisterAll(api huma.API, deps Deps) {
 	registerPasswordResetConfirm(api, deps)
 	registerSignIn(api, deps)
 	registerSignOut(api, deps)
+	registerCatalog(api, deps)
 }
 
 // newAPI builds the Gin router with its middleware, and the Huma API on it.

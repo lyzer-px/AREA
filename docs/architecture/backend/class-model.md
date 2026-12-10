@@ -242,11 +242,12 @@ classDiagram
 
     class Registry {
         <<use case>>
-        +Register(Service)
+        +NewRegistry(Service...) Registry
         +Services() Service[]
+        +Service(id) Service
         +Action(service, id) ActionSpec
         +Reaction(service, id) ReactionSpec
-        +SyncStates()
+        +SyncStates(store)
     }
     class Service {
         <<interface>>
@@ -280,6 +281,7 @@ classDiagram
         +Name string
         +Type ValueType
         +Required bool
+        +Options string[]
     }
     class KeySpec {
         <<value>>
@@ -295,10 +297,20 @@ classDiagram
     }
     class OAuthSettings {
         <<value>>
+        +ClientID string
+        +ClientSecret string
         +AuthURL string
         +TokenURL string
         +Scopes string[]
+        +Account AccountFunc
         +Revoke RevokeFunc
+        +Configured() bool
+    }
+    class Account {
+        <<value>>
+        +ID string
+        +Name string
+        +Credential string
     }
     class WebhookSource {
         <<interface>>
@@ -331,6 +343,7 @@ classDiagram
     Service "1" *-- "*" ActionSpec
     Service "1" *-- "*" ReactionSpec
     Service "1" *-- "0..1" OAuthSettings
+    OAuthSettings ..> Account : reads at connection
     ActionSpec *-- FieldSpec
     ActionSpec *-- KeySpec
     ReactionSpec *-- FieldSpec
@@ -358,18 +371,27 @@ type Service interface {
 
 // ReactionFunc carries out one REAction. in holds the node's fields, with every
 // {{ … }} already replaced. It returns the values the REAction publishes.
+// Values hold a string, an int64 or a []string, as the ValueType says.
 type ReactionFunc func(ctx context.Context, token string, in Values) (Values, error)
+
+// AccountFunc reads, from the service's answer to the code exchange, who connected
+// and the credential AREA keeps, encrypted. TokenResponse holds the access token and
+// Extra, the answer's other fields: catalog never imports golang.org/x/oauth2 (3.2, L8).
+type AccountFunc func(ctx context.Context, tok TokenResponse) (Account, error)
 ```
 
 | Class | Kind | Description |
 |---|---|---|
-| `catalog.Registry` | Use case | The list of services, built in `cmd/serve.go`. Answers the catalogue ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)) and `/about.json`. `SyncStates` adds a `SERVICES` row for each new service at startup |
+| `catalog.Registry` | Use case | The list of services, built in `cmd/serve.go` (`newRegistry`). `NewRegistry` refuses a service ID, or an Action or REAction ID within a service, given twice: the server does not start. Answers the catalogue ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)) and `/about.json`. `SyncStates` adds a `SERVICES` row for each new service at startup, and never changes an existing one |
+| `usecases.Catalog` | Use case | `List` and `Get` for `GET /services` ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)): the registry's services, each enabled when its `SERVICES` row is and, for a service with an account, its client is configured |
 | `catalog.Service` | Interface | One external service. Its `ID` and each Action's and REAction's `ID` are fixed: workflows store them |
 | `catalog.ActionSpec` | Value | An event the service can detect: the fields the user fills in, the keys it publishes, and its `Detection` |
 | `catalog.ReactionSpec` | Value | A task the service can carry out: its fields, the keys it publishes, and `Run`, the function that does it |
-| `catalog.FieldSpec`, `catalog.KeySpec` | Value | A field the user fills in, and a value a node publishes for the next nodes ([UC-W2](../use-cases/uc-w2-map-data.md)) |
+| `catalog.FieldSpec`, `catalog.KeySpec` | Value | A field the user fills in, and a value a node publishes for the next nodes ([UC-W2](../use-cases/uc-w2-map-data.md)). A field's `Options`, when set, are the only values allowed. A `ValueType` is `string`, `integer` (an `int64`) or `list of strings` |
 | `catalog.Detection` | Enumeration | How an Action is noticed ([UC-X1](../use-cases/uc-x1-detect-action.md#how-each-service-is-watched)). A `polling` Action shows the `poll` setting in the editor |
-| `catalog.OAuthSettings` | Value | How a user connects the service, and how AREA revokes its token on disconnection ([UC-S2](../use-cases/uc-s2-connect-service.md), [UC-S3](../use-cases/uc-s3-disconnect-service.md)) |
+| `catalog.OAuthSettings` | Value | How a user connects the service, and how AREA revokes its credential on disconnection ([UC-S2](../use-cases/uc-s2-connect-service.md), [UC-S3](../use-cases/uc-s3-disconnect-service.md)). `ClientID` and `ClientSecret` come from the service's variables: while they are empty, `Configured` is false and the service shows disabled. `Account` reads who connected and the credential to keep |
+| `catalog.Account` | Value | Who connected (`ID`, `Name`, shown in the catalogue) and `Credential`, what the REActions get as `token`. A secret: stored encrypted, never logged or returned |
+| `catalog.FieldError`, `catalog.ServiceError` | Value | A node field the service refuses, with a reason code; a refusal by the service, with its HTTP status and message. Neither holds a credential |
 | `catalog.WebhookSource` | Interface | Implemented by services that call AREA (GitHub; Gmail and Calendar through push). Registers the hook at the service, checks a delivery's signature and turns it into events |
 | `catalog.Poller` | Interface | Implemented by services AREA must ask (Spotify). Returns the events since the cursor, and the new cursor |
 | `models.ServiceState` | Model | The row of `SERVICES`: whether an admin disabled the service ([UC-M3](../use-cases/uc-m3-disable-service.md)) |
@@ -811,3 +833,4 @@ classDiagram
 | 2026-12-09 | `Accounts.ResendConfirmation` added (UC-A2, 3a); `Register` returns nothing, since its answer is the same for a used email. | Liam |
 | 2026-12-09 | `SignIn.Lookup` also returns the session id, which `SignOut` takes: the session middleware has already found it. | Liam |
 | 2026-12-09 | `Accounts.ResetPassword` returns the number of sessions it closed (UC-A6 output `sessions_closed`), which is logged. | Liam |
+| 2026-12-10 | Catalogue (AREA-305): `NewRegistry` refuses repeated IDs; `OAuthSettings` gains `ClientID`, `ClientSecret`, `Account` and `Configured`; `FieldSpec.Options`; `Account`, `FieldError`, `ServiceError` and `usecases.Catalog` added. | Liam |

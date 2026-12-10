@@ -361,7 +361,7 @@ Required by the subject, in a fixed format. Public, and built from the registry 
       {
         "name": "timeblock",
         "actions": [
-          { "name": "every_day_at", "description": "Every day at a given time" }
+          { "name": "every", "description": "Every N minutes, hours, days, months or years, in a time zone" }
         ],
         "reactions": []
       }
@@ -424,3 +424,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-09 | Error codes of the confirmation link (UC-A2): `link_invalid` and `link_expired` (422), `already_confirmed` (409). | Liam |
 | 2026-12-09 | Admin routes list the role `admin` in their security requirements; `middleware.Session` takes `AREA_PUBLIC_URL` for the `Origin` check. | Liam |
 | 2026-12-09 | Password reset (UC-A6): `POST /password-reset/confirm` answers `link_invalid` or `link_expired` (422) like confirmation, and reports a password that breaks a rule at `body.new_password`. The number of closed sessions is logged, not returned. | Liam |
+| 2026-12-10 | The `/about.json` example uses the time block's `every` Action, as built (AREA-305). | Liam |

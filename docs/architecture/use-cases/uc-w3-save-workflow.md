@@ -43,7 +43,6 @@
         "service": "discord",
         "reaction": "send_message",
         "fields": {
-          "channel": "dev",
           "text": "New issue: {{ issue.title }}"
         }
       },
@@ -125,7 +124,7 @@ Draft (alternative 4a):
     "missing": [
       {
         "node": "notify",
-        "field": "channel"
+        "field": "text"
       },
       {
         "service": "discord",
@@ -231,3 +230,4 @@ When a workflow has both kinds of problem, its status is `invalid`, and both lis
 | 2026-12-06 | Defaults after `??` are checked at save. | Jean-Marc |
 | 2026-12-07 | A workflow with errors is stored as `invalid` instead of being rejected. Only unreadable documents are refused. `state` renamed `status`; problems are listed in `missing` and `errors`. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |

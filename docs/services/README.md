@@ -37,7 +37,8 @@ import (
 
 // Service is the adapter for the example service.
 type Service struct {
-    api *client // client.go
+    clientID, clientSecret string // from EXAMPLE_CLIENT_ID and EXAMPLE_CLIENT_SECRET
+    api                    *client // client.go
 }
 
 func (Service) ID() string          { return "example" } // fixed: workflows store it
@@ -45,12 +46,26 @@ func (Service) Name() string        { return "Example" }
 func (Service) Description() string { return "Items and channels" }
 
 // OAuth returns nil for a service with no account, such as timeblock.
-func (Service) OAuth() *catalog.OAuthSettings {
+func (s Service) OAuth() *catalog.OAuthSettings {
     return &catalog.OAuthSettings{
-        AuthURL:  "https://example.com/oauth/authorize",
-        TokenURL: "https://example.com/oauth/token",
-        Scopes:   []string{"items:read", "messages:write"},
+        ClientID:     s.clientID, // empty: the service shows disabled
+        ClientSecret: s.clientSecret,
+        AuthURL:      "https://example.com/oauth/authorize",
+        TokenURL:     "https://example.com/oauth/token",
+        Scopes:       []string{"items:read", "messages:write"},
+        Account:      s.account, // who connected, and the credential to keep
+        Revoke:       s.api.revoke,
     }
+}
+
+// account reads who connected. Credential is what Run later gets as token: here
+// the access token; Discord keeps its webhook instead (discord.md).
+func (s Service) account(ctx context.Context, tok catalog.TokenResponse) (catalog.Account, error) {
+    me, err := s.api.me(ctx, tok.AccessToken)
+    if err != nil {
+        return catalog.Account{}, err
+    }
+    return catalog.Account{ID: me.ID, Name: me.Login, Credential: tok.AccessToken}, nil
 }
 
 func (Service) Actions() []catalog.ActionSpec {
@@ -101,7 +116,8 @@ Points to know:
 - **`Publishes` is the contract.** A workflow can reference `{{ issue.title }}` only if the node `issue` publishes `title`; any other key is rejected on save. `Run` returns exactly the keys its `ReactionSpec` publishes.
 - **`Description` is one sentence.** It appears in the catalogue and in `GET /about.json`.
 - **`Run` gets everything it needs as arguments.** The engine resolves the fields, asks `Connections.Token` for the token (empty for a service with no account), and gives `Run` a context with a 30-second deadline. The package never reads the database.
-- **The token is a secret.** Never log it, and never put it, or a URL that carries it, in an error: the error is stored on the run's step and shown to the user.
+- **The token is a secret.** Never log it, and never put it, or a URL that carries it, in an error: the error is stored on the run's step and shown to the user. Go's `*url.Error` prints the whole URL: return its cause instead. A refusal by the service is a `*catalog.ServiceError`, a field the service refuses a `*catalog.FieldError`.
+- **The base URL is a constant** of the package, passed to `New` so the tests can give an `httptest` server. Path values go through `url.PathEscape`, and the client refuses redirects (3.7 Outgoing requests).
 
 ## 2. Detect the Actions
 
@@ -136,7 +152,7 @@ EXAMPLE_CLIENT_SECRET=
 
 ## 5. Register the service
 
-Add one line to the registry in `server/cmd/serve.go`. Nothing else lists the services: the catalogue, `GET /about.json`, the editor and the save checks read the registry, and `Registry.SyncStates` adds the service's row to `SERVICES` at the next start.
+Add one line to `newRegistry` in `server/cmd/serve.go`, passing the service its variables from `config.Config`. Nothing else lists the services: the catalogue, `GET /about.json`, the editor and the save checks read the registry, and `Registry.SyncStates` adds the service's row to `SERVICES` at the next start.
 
 ## 6. Write the service page
 
@@ -144,13 +160,13 @@ Create `docs/services/<id>.md` with these sections:
 
 - **Actions:** what each one detects, how (webhook, push or polling), its fields and its published keys.
 - **REActions:** what each one does, its fields and its published keys.
-- **Scopes:** the OAuth scopes requested, and why each is needed.
+- **Scopes:** the OAuth scopes requested, and why each is needed, and the credential `Account` keeps.
 - **Credentials:** how to create the OAuth client in the service's developer console.
 
 ## Checklist
 
 - [ ] The package is in `server/internal/services/<id>/`, and no engine, trigger or catalogue code changed.
-- [ ] The service is registered once, in `server/cmd/serve.go`.
+- [ ] The service is registered once, in `newRegistry` (`server/cmd/serve.go`).
 - [ ] Every variable is in `.env.example`, with an empty value and a comment.
 - [ ] Tests cover each Action and REAction, and the failure paths.
 - [ ] `GET /services/<id>` and `GET /about.json` list the service.
@@ -169,3 +185,4 @@ Create `docs/services/<id>.md` with these sections:
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-10 | Matches 3.4 and 3.5: the `catalog.Service` contract (`OAuth`, `Reactions`, each REAction's `Run`), `WebhookSource` and `Poller` instead of a hook with `Start` and `Stop`, the registry in `cmd/serve.go`. | Liam |
+| 2026-12-10 | The sample shows `ClientID`, `ClientSecret` and `Account`; errors without the URL; the registry is `newRegistry` in `cmd/serve.go` (AREA-305). | Liam |
