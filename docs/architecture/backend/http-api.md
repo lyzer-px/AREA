@@ -154,8 +154,8 @@ Every route the server answers, by group. Each group is one file of `handlers/` 
 | `GET /services` | S | The catalogue: each service with its Actions and REActions, whether it is enabled, and the user's connection: `none`, `active` or `revoked`, with the account name at the service | 200 | Yes | [UC-S1](../use-cases/uc-s1-browse-catalogue.md) |
 | `GET /services/{id}` | S | One service, with the fields and published keys of each Action and REAction | 200 | | [UC-S1](../use-cases/uc-s1-browse-catalogue.md) |
 | `GET /services/{id}/connect` | S | Starts OAuth with the service. Also reconnects a revoked one | 302 | | [UC-S2](../use-cases/uc-s2-connect-service.md), [S4](../use-cases/uc-s4-reconnect-service.md) |
-| `GET /services/{id}/callback` | S | The service's return: stores the subscription, back to the web client | 302 | | [UC-S2](../use-cases/uc-s2-connect-service.md), [S4](../use-cases/uc-s4-reconnect-service.md) |
-| `DELETE /services/{id}/connection` | S | Disconnects: revokes, deletes the subscription, disables the workflows using it | 204 | | [UC-S3](../use-cases/uc-s3-disconnect-service.md) |
+| `GET /services/{id}/callback` | P | The service's return: stores the subscription, back to the web client. Reads `area_session` itself: the user who started the flow must finish it | 302 | | [UC-S2](../use-cases/uc-s2-connect-service.md), [S4](../use-cases/uc-s4-reconnect-service.md) |
+| `DELETE /services/{id}/connection` | S | Disconnects: revokes, deletes the subscription, disables the workflows using it. Answers `service`, `disconnected`, `disabled_workflows` and `revoke_failed` (UC-S3 4a) | 200 | | [UC-S3](../use-cases/uc-s3-disconnect-service.md) |
 
 ### Workflows and templates
 
@@ -290,7 +290,7 @@ The status comes from the error kind of the use case ([3.2](layers.md#errors)). 
 | 422 | The input breaks a rule | `invalid_input`, `link_invalid`, `link_expired`, `workflow_not_complete`, `service_revoked`, `service_disabled`, `import_invalid` |
 | 429 | Too many attempts | `too_many_attempts`, with `Retry-After` |
 | 502 | An external service did not answer | `service_unavailable` |
-| 503 | A feature whose variables are not set on this server | `google_unavailable` |
+| 503 | A feature whose variables are not set on this server | `google_unavailable`, `service_not_configured` |
 | 500 | Anything else, logged with the request id | `internal_error` |
 
 `GET /auth/google/callback` is a page, not a call: on a refusal it redirects to the web client's `/sign-in?error=<code>` instead of answering a problem. The codes:
@@ -302,6 +302,16 @@ The status comes from the error kind of the use case ([3.2](layers.md#errors)). 
 | `google_email_unverified` | A local account uses the email, and Google says it is not verified (6d): sign in with the password, then link Google |
 | `account_unavailable` | The account is banned (6e), or disabled (7a) |
 | `google_unavailable` | Google sign-in is not set up on this server |
+
+`GET /services/{id}/callback` is a page too: it redirects to the web client's `/services?connected=<id>`, or on a refusal to `/services?error=<code>`. The codes:
+
+| Code | When |
+|---|---|
+| `connect_cancelled` | The user refused on the service's page (UC-S2 3a) |
+| `connect_failed` | The `area_oauth` cookie is missing, altered or expired, it was started by another user, the `state` differs, the service sent an error or refused the code (5a), or the server failed (5b). Logged with the request id |
+| `not_signed_in` | No valid `area_session`: the session ended during the flow |
+| `service_already_connected` | Another flow of the same user connected the service first |
+| `service_disabled` | An admin disabled the service during the flow |
 
 `code` is added by replacing Huma's error constructor once, at startup:
 
@@ -437,3 +447,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-09 | Password reset (UC-A6): `POST /password-reset/confirm` answers `link_invalid` or `link_expired` (422) like confirmation, and reports a password that breaks a rule at `body.new_password`. The number of closed sessions is logged, not returned. | Liam |
 | 2026-12-10 | The `/about.json` example uses the time block's `every` Action, as built (AREA-305). | Liam |
 | 2026-12-10 | Status 503 and the Google callback's error codes (AREA-296). | Liam |
+| 2026-12-10 | Connecting a service (AREA-306): the callback is public and checks the session itself, its error codes, `service_not_configured` (503); disconnecting answers 200 with UC-S3's output instead of 204. | Liam |

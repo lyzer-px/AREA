@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
 
 	"github.com/lyzer-px/AREA/server/internal/catalog"
 	"github.com/lyzer-px/AREA/server/internal/handlers/middleware"
@@ -13,8 +14,8 @@ import (
 
 // Catalog is what the catalogue routes need from usecases.Catalog.
 type Catalog interface {
-	List(ctx context.Context) ([]usecases.ServiceView, error)
-	Get(ctx context.Context, id string) (*usecases.ServiceView, error)
+	List(ctx context.Context, userID uuid.UUID) ([]usecases.ServiceView, error)
+	Get(ctx context.Context, userID uuid.UUID, id string) (*usecases.ServiceView, error)
 }
 
 type operationSummary struct {
@@ -24,12 +25,19 @@ type operationSummary struct {
 }
 
 type serviceSummary struct {
-	ID          string             `json:"id" example:"discord" doc:"Fixed: workflows store it"`
-	Name        string             `json:"name" example:"Discord"`
-	Description string             `json:"description" example:"Messages in a Discord channel"`
-	Enabled     bool               `json:"enabled" doc:"False when an admin disabled the service, or when its OAuth client is not set on the server. A disabled service cannot be connected and its workflows do not run"`
-	Actions     []operationSummary `json:"actions"`
-	Reactions   []operationSummary `json:"reactions"`
+	ID          string `json:"id" example:"discord" doc:"Fixed: workflows store it"`
+	Name        string `json:"name" example:"Discord"`
+	Description string `json:"description" example:"Messages in a Discord channel"`
+	Enabled     bool   `json:"enabled" doc:"False when an admin disabled the service, or when its OAuth client is not set on the server. A disabled service cannot be connected and its workflows do not run"`
+	connectionFields
+	Actions   []operationSummary `json:"actions"`
+	Reactions []operationSummary `json:"reactions"`
+}
+
+// connectionFields is the signed-in user's connection to the service.
+type connectionFields struct {
+	Connection  string `json:"connection" enum:"none,active,revoked" doc:"none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows"`
+	AccountName string `json:"account_name,omitempty" example:"jmk" doc:"The account at the service, when connected"`
 }
 
 type fieldOutput struct {
@@ -58,12 +66,13 @@ type reactionOutput struct {
 }
 
 type serviceDetail struct {
-	ID          string           `json:"id" example:"discord"`
-	Name        string           `json:"name" example:"Discord"`
-	Description string           `json:"description" example:"Messages in a Discord channel"`
-	Enabled     bool             `json:"enabled"`
-	Actions     []actionOutput   `json:"actions"`
-	Reactions   []reactionOutput `json:"reactions"`
+	ID          string `json:"id" example:"discord"`
+	Name        string `json:"name" example:"Discord"`
+	Description string `json:"description" example:"Messages in a Discord channel"`
+	Enabled     bool   `json:"enabled"`
+	connectionFields
+	Actions   []actionOutput   `json:"actions"`
+	Reactions []reactionOutput `json:"reactions"`
 }
 
 type listServicesOutput struct {
@@ -89,7 +98,7 @@ func registerCatalog(api huma.API, deps Deps) {
 		Tags:        []string{"Services"},
 		Security:    SignedIn,
 	}, func(ctx context.Context, _ *struct{}) (*listServicesOutput, error) {
-		views, err := deps.Catalog.List(ctx)
+		views, err := deps.Catalog.List(ctx, middleware.User(ctx).ID)
 		if err != nil {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
@@ -97,7 +106,7 @@ func registerCatalog(api huma.API, deps Deps) {
 		out.Body.Services = make([]serviceSummary, 0, len(views))
 		for _, v := range views {
 			s := serviceSummary{ID: v.ID(), Name: v.Name(), Description: v.Description(), Enabled: v.Enabled,
-				Actions: []operationSummary{}, Reactions: []operationSummary{}}
+				connectionFields: connection(v), Actions: []operationSummary{}, Reactions: []operationSummary{}}
 			for _, a := range v.Actions() {
 				s.Actions = append(s.Actions, operationSummary{a.ID, a.Name, a.Description})
 			}
@@ -119,12 +128,12 @@ func registerCatalog(api huma.API, deps Deps) {
 		Security:    SignedIn,
 		Errors:      []int{http.StatusNotFound},
 	}, func(ctx context.Context, in *getServiceInput) (*getServiceOutput, error) {
-		v, err := deps.Catalog.Get(ctx, in.ID)
+		v, err := deps.Catalog.Get(ctx, middleware.User(ctx).ID, in.ID)
 		if err != nil {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
 		d := serviceDetail{ID: v.ID(), Name: v.Name(), Description: v.Description(), Enabled: v.Enabled,
-			Actions: []actionOutput{}, Reactions: []reactionOutput{}}
+			connectionFields: connection(*v), Actions: []actionOutput{}, Reactions: []reactionOutput{}}
 		for _, a := range v.Actions() {
 			d.Actions = append(d.Actions, actionOutput{operationSummary{a.ID, a.Name, a.Description}, string(a.Detection), fields(a.Fields), keys(a.Publishes)})
 		}
@@ -133,6 +142,10 @@ func registerCatalog(api huma.API, deps Deps) {
 		}
 		return &getServiceOutput{Body: d}, nil
 	})
+}
+
+func connection(v usecases.ServiceView) connectionFields {
+	return connectionFields{Connection: v.Connection, AccountName: v.AccountName}
 }
 
 func fields(specs []catalog.FieldSpec) []fieldOutput {

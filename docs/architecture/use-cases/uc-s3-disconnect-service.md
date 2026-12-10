@@ -41,7 +41,8 @@
       "id": "wf_7",
       "name": "Bug issues to Discord"
     }
-  ]
+  ],
+  "revoke_failed": false
 }
 ```
 
@@ -71,3 +72,4 @@
 | 2026-12-04 | Data changes added. | Jean-Marc |
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-05 | Validated. | Jean-Marc |
+| 2026-12-10 | Output `revoke_failed`: true in 4a, so the client can tell the user (AREA-306). | Liam |
