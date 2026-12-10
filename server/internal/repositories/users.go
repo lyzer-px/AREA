@@ -46,6 +46,11 @@ func (r *Users) SetPasswordHash(ctx context.Context, id uuid.UUID, hash string) 
 	return conn(ctx, r.db).Model(&models.User{ID: id}).Update("password_hash", hash).Error
 }
 
+// Delete removes the account id, with its tokens, sessions, passkeys and links (ON DELETE CASCADE).
+func (r *Users) Delete(ctx context.Context, id uuid.UUID) error {
+	return conn(ctx, r.db).Delete(&models.User{}, "id = ?", id).Error
+}
+
 func (r *Users) first(ctx context.Context, where string, args ...any) (*models.User, error) {
 	var u models.User
 	if err := conn(ctx, r.db).Where(where, args...).First(&u).Error; err != nil {

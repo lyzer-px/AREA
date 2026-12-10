@@ -290,7 +290,18 @@ The status comes from the error kind of the use case ([3.2](layers.md#errors)). 
 | 422 | The input breaks a rule | `invalid_input`, `link_invalid`, `link_expired`, `workflow_not_complete`, `service_revoked`, `service_disabled`, `import_invalid` |
 | 429 | Too many attempts | `too_many_attempts`, with `Retry-After` |
 | 502 | An external service did not answer | `service_unavailable` |
+| 503 | A feature whose variables are not set on this server | `google_unavailable` |
 | 500 | Anything else, logged with the request id | `internal_error` |
+
+`GET /auth/google/callback` is a page, not a call: on a refusal it redirects to the web client's `/sign-in?error=<code>` instead of answering a problem. The codes:
+
+| Code | When |
+|---|---|
+| `google_cancelled` | The visitor cancelled at Google (UC-A4 3a) |
+| `google_failed` | The `area_oauth` cookie is missing, altered or expired, the `state` differs, Google sent an error, the ID token is refused (5a), or the server failed. Logged with the request id |
+| `google_email_unverified` | A local account uses the email, and Google says it is not verified (6d): sign in with the password, then link Google |
+| `account_unavailable` | The account is banned (6e), or disabled (7a) |
+| `google_unavailable` | Google sign-in is not set up on this server |
 
 `code` is added by replacing Huma's error constructor once, at startup:
 
@@ -425,3 +436,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-09 | Admin routes list the role `admin` in their security requirements; `middleware.Session` takes `AREA_PUBLIC_URL` for the `Origin` check. | Liam |
 | 2026-12-09 | Password reset (UC-A6): `POST /password-reset/confirm` answers `link_invalid` or `link_expired` (422) like confirmation, and reports a password that breaks a rule at `body.new_password`. The number of closed sessions is logged, not returned. | Liam |
 | 2026-12-10 | The `/about.json` example uses the time block's `every` Action, as built (AREA-305). | Liam |
+| 2026-12-10 | Status 503 and the Google callback's error codes (AREA-296). | Liam |

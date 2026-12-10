@@ -582,6 +582,89 @@ paths:
       summary: Send a new confirmation link
       tags:
         - Account
+  /auth/google:
+    get:
+      description: "Opened as a page, not called: sends the browser to Google, with the flow in the `area_oauth` cookie for 10 minutes. `google_unavailable` (503): Google sign-in is not set up on this server. Needs no session."
+      operationId: sign-in-google
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Service Unavailable
+      summary: Sign in with Google
+      tags:
+        - Sessions
+  /auth/google/callback:
+    get:
+      description: Where Google sends the browser back. Signs in, sets the `area_session` cookie, then redirects to the web client. On any refusal, redirects to the web client's `/sign-in?error=<code>`, with `google_cancelled`, `google_failed`, `google_email_unverified`, `account_unavailable` or `google_unavailable`. Always expires `area_oauth`. Needs no session.
+      operationId: sign-in-google-callback
+      parameters:
+        - description: Google's one-time code
+          explode: false
+          in: query
+          name: code
+          schema:
+            description: Google's one-time code
+            maxLength: 2048
+            type: string
+        - description: Must equal the state of the area_oauth cookie
+          explode: false
+          in: query
+          name: state
+          schema:
+            description: Must equal the state of the area_oauth cookie
+            maxLength: 256
+            type: string
+        - description: Google's error, such as access_denied when the visitor cancels
+          explode: false
+          in: query
+          name: error
+          schema:
+            description: Google's error, such as access_denied when the visitor cancels
+            maxLength: 256
+            type: string
+        - description: The flow's cookie, set by GET /auth/google
+          in: cookie
+          name: area_oauth
+          schema:
+            description: The flow's cookie, set by GET /auth/google
+            type: string
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      summary: Google's return
+      tags:
+        - Sessions
   /health:
     get:
       description: The state of each dependency, within one second. Answers 503, with the same body, when the database is down. Needs no session.
