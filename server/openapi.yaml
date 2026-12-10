@@ -621,12 +621,24 @@ components:
     ServiceDetail:
       additionalProperties: false
       properties:
+        account_name:
+          description: The account at the service, when connected
+          examples:
+            - jmk
+          type: string
         actions:
           items:
             $ref: "#/components/schemas/ActionOutput"
           type:
             - array
             - "null"
+        connection:
+          description: "none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows"
+          enum:
+            - none
+            - active
+            - revoked
+          type: string
         description:
           examples:
             - Messages in a Discord channel
@@ -654,16 +666,29 @@ components:
         - enabled
         - actions
         - reactions
+        - connection
       type: object
     ServiceSummary:
       additionalProperties: false
       properties:
+        account_name:
+          description: The account at the service, when connected
+          examples:
+            - jmk
+          type: string
         actions:
           items:
             $ref: "#/components/schemas/OperationSummary"
           type:
             - array
             - "null"
+        connection:
+          description: "none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows"
+          enum:
+            - none
+            - active
+            - revoked
+          type: string
         description:
           examples:
             - Messages in a Discord channel
@@ -693,6 +718,7 @@ components:
         - enabled
         - actions
         - reactions
+        - connection
       type: object
     SessionOutput:
       additionalProperties: false
@@ -788,8 +814,45 @@ components:
         definition:
           $ref: "#/components/schemas/Graph"
           description: The document, as saved
+        enabled:
+          type: boolean
+        errors:
+          description: "What makes it invalid: broken rules, unknown keys, bad key paths"
+          items:
+            $ref: "#/components/schemas/Issue"
+          type:
+            - array
+            - "null"
+        id:
+          type: string
+        missing:
+          description: "What makes it a draft: empty required fields, services not connected"
+          items:
+            $ref: "#/components/schemas/Issue"
+          type:
+            - array
+            - "null"
+        name:
+          type: string
+        status:
+          description: Set by the server at every save (RG20)
+          enum:
+            - complete
+            - draft
+            - invalid
+          type: string
+        updated_at:
+          format: date-time
+          type: string
       required:
         - definition
+        - id
+        - name
+        - status
+        - enabled
+        - missing
+        - errors
+        - updated_at
       type: object
     WorkflowDetailOutputBody:
       additionalProperties: false
@@ -826,6 +889,13 @@ components:
           type: boolean
         id:
           type: string
+        missing:
+          description: What makes it a draft, so a client can say why it cannot be switched on
+          items:
+            $ref: "#/components/schemas/Issue"
+          type:
+            - array
+            - "null"
         name:
           type: string
         notices:
@@ -850,6 +920,7 @@ components:
         - trigger
         - status
         - enabled
+        - missing
         - notices
       type: object
     WorkflowView:

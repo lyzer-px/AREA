@@ -114,3 +114,30 @@ func TestErrorSchemaHasCode(t *testing.T) {
 		t.Fatal("the error schema has no code property")
 	}
 }
+
+// The fields of embedded view structs are in the schema, so the generated clients can read them (AREA-312).
+func TestOpenAPIEmbeddedFields(t *testing.T) {
+	h := NewRouter(Deps{Config: &config.Config{Version: testVersion}, Log: slog.New(slog.DiscardHandler)})
+	var doc struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]json.RawMessage `json:"properties"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(send(h, http.MethodGet, "/openapi.json", "").Body.Bytes(), &doc); err != nil {
+		t.Fatal(err)
+	}
+	for schema, fields := range map[string][]string{
+		"ServiceSummary":  {"connection", "account_name"},
+		"ServiceDetail":   {"connection", "account_name"},
+		"WorkflowDetail":  {"id", "name", "status", "enabled", "missing", "errors", "updated_at", "definition"},
+		"WorkflowSummary": {"missing"},
+	} {
+		for _, f := range fields {
+			if _, ok := doc.Components.Schemas[schema].Properties[f]; !ok {
+				t.Errorf("%s has no %s", schema, f)
+			}
+		}
+	}
+}

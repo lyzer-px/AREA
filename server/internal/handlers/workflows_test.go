@@ -20,6 +20,7 @@ import (
 // savedWorkflows records what reaches the use case. Enable and Disable answer toggled, or err.
 type savedWorkflows struct {
 	created []graph.Graph
+	listed  []usecases.Workflow
 	err     error
 }
 
@@ -48,8 +49,10 @@ func (*savedWorkflows) Save(context.Context, uuid.UUID, uuid.UUID, *graph.Graph)
 func (*savedWorkflows) Get(context.Context, uuid.UUID, uuid.UUID) (*usecases.Workflow, error) {
 	return nil, nil
 }
-func (*savedWorkflows) List(context.Context, uuid.UUID) ([]usecases.Workflow, error) { return nil, nil }
-func (*savedWorkflows) Delete(context.Context, uuid.UUID, uuid.UUID) error           { return nil }
+func (s *savedWorkflows) List(context.Context, uuid.UUID) ([]usecases.Workflow, error) {
+	return s.listed, nil
+}
+func (*savedWorkflows) Delete(context.Context, uuid.UUID, uuid.UUID) error { return nil }
 
 func postWorkflow(t *testing.T, s *savedWorkflows, body string) *httptest.ResponseRecorder {
 	t.Helper()
@@ -145,5 +148,19 @@ func TestEnableDisable(t *testing.T) {
 	}
 	if rec := sendWorkflow(t, &savedWorkflows{err: usecases.NotFound()}, http.MethodPost, "/workflows/"+id+"/disable"); rec.Code != http.StatusNotFound {
 		t.Errorf("another user's: %d", rec.Code)
+	}
+}
+
+// The list says what a draft misses, so a client can say why it cannot be switched on (AREA-312).
+func TestListWorkflowsMissing(t *testing.T) {
+	s := &savedWorkflows{listed: []usecases.Workflow{{ID: uuid.New(), Name: "w", Status: models.WorkflowDraft,
+		Missing: []graph.Issue{{Service: "discord", Reason: "not connected"}}, Errors: []graph.Issue{}}}}
+	rec := sendWorkflow(t, s, http.MethodGet, "/workflows")
+	var body struct {
+		Workflows []struct{ Missing []graph.Issue }
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); rec.Code != http.StatusOK || err != nil || len(body.Workflows) != 1 ||
+		len(body.Workflows[0].Missing) != 1 || body.Workflows[0].Missing[0].Service != "discord" {
+		t.Errorf("status %d, body %s", rec.Code, rec.Body)
 	}
 }
