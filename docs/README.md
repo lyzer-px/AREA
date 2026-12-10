@@ -31,6 +31,7 @@ Read in this order if you are new to the project:
 | [services/discord.md](services/discord.md) | Discord: the `send_message` REAction, its scopes, the webhook it keeps, how to create the OAuth client |
 | [development/testing.md](development/testing.md) | How unit tests are written and run: table-driven tests, fake services, and the tools |
 | [development/ci.md](development/ci.md) | CI and release workflows: what each job checks, how to release, and the one-time setup |
+| [development/discord-setup.md](development/discord-setup.md) | Set up a Discord application and run the MVP demo, step by step |
 | [development/benchmarks.md](development/benchmarks.md) | Performance benchmark results: date, machine, command, and number |
 | [planning/project-management.md](planning/project-management.md) | Scrum roles, meetings, milestones, and the board |
 | [planning/roadmap.md](planning/roadmap.md) | Plan from the Plan milestone to delivery: phases, tasks, owners, baseline and bonus, risks |

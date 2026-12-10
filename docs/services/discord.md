@@ -39,8 +39,11 @@ The credential AREA keeps is the webhook: `<webhook id>/<webhook token>`, stored
 3. Add the redirect `AREA_SERVER_URL/services/discord/callback`, such as `http://localhost:8080/services/discord/callback`.
 4. Set `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` in `.env`. Both empty: Discord shows disabled in the catalogue. Only one set: the server does not start.
 
+The whole setup, down to the MVP demo in the web client, step by step: [Set up Discord for the MVP demo](../development/discord-setup.md).
+
 ## Changelog
 
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-10 | First version: the `send_message` REAction, the scopes and the webhook kept as the credential (AREA-305). | Liam |
+| 2026-12-10 | A link to the step-by-step setup guide (AREA-312). | Liam |
