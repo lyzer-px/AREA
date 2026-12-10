@@ -26,7 +26,7 @@ Read in this order if you are new to the project:
 | [architecture/backend/](architecture/backend/README.md) | Backend: the developer's guide to the server |
 | [decisions/](decisions/) | Architecture decision records |
 | [selection/README.md](selection/README.md) | How technologies are chosen: criteria, studies (with their spikes and benchmarks) and scoring, with the status of each layer |
-| [services/README.md](services/README.md) | How to add a service: module, hook, tests, registry, and service page, with a code example |
+| [services/README.md](services/README.md) | How to add a service: package, event detection, tests, registry line, and service page, with a code example |
 | [development/testing.md](development/testing.md) | How unit tests are written and run: table-driven tests, fake services, and the tools |
 | [development/ci.md](development/ci.md) | CI and release workflows: what each job checks, how to release, and the one-time setup |
 | [development/benchmarks.md](development/benchmarks.md) | Performance benchmark results: date, machine, command, and number |

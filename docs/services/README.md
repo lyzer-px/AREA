@@ -1,25 +1,25 @@
 # Adding a service
 
-This guide shows how to add a service to AREA. Each service is one module, in `server/internal/services/<name>/`. The contract it implements is in [3.4 Class model](../architecture/backend/class-model.md#catalogue-and-services).
+This guide shows how to add a service to AREA. Each service is one package, in `server/internal/services/<id>/`, that implements `catalog.Service`. The contract is in [3.4 Catalogue and services](../architecture/backend/class-model.md#catalogue-and-services); how its Actions are detected and its REActions run is in [3.5 Runtime flows](../architecture/backend/runtime-flows.md).
 
-A service has five parts: the module, its hook, the tests, the registry line, and its service page.
+A service has five parts: the package, its event detection, the tests, the registry line, and its service page.
 
 ## Before you start
 
-- Read the [service contract](../architecture/backend/class-model.md#catalogue-and-services) and [tokens during a run](../architecture/backend/runtime-flows.md#tokens-during-a-run).
-- List the Actions (events the service can detect) and the REActions (tasks it can perform) you need.
-- Check the auth method: none, or OAuth 2.0.
-- Check whether the service sends webhooks. If not, the hook polls.
+- Read the [service contract](../architecture/backend/class-model.md#catalogue-and-services), [detecting an Action](../architecture/backend/runtime-flows.md#detecting-an-action) and [tokens during a run](../architecture/backend/runtime-flows.md#tokens-during-a-run).
+- List the Actions (events the service can detect) and the REActions (tasks it can carry out), with the fields the user fills in and the keys each one publishes.
+- Check the auth method: none (`OAuth()` returns `nil`, as `timeblock` does), or OAuth 2.0.
+- Check how each Action is detected: `webhook` (the service calls AREA), `push` (Gmail and Calendar, through a watch), or `polling` (AREA asks). `clock` is only for the time block ([UC-X1](../architecture/use-cases/uc-x1-detect-action.md#how-each-service-is-watched)).
 
-## 1. Write the module
+## 1. Write the package
 
 Layout:
 
 ```text
 server/internal/services/example/
-├── service.go       ID, Auth, Actions, REActions, Run
+├── service.go       ID, Name, Description, OAuth, Actions, Reactions, and each REAction's Run
 ├── client.go        calls to the service API
-├── hook.go          event detection
+├── hook.go          event detection: WebhookSource or Poller. Not needed for a service with REActions only
 └── service_test.go  tests
 ```
 
@@ -30,71 +30,94 @@ package example
 
 import (
     "context"
-    "errors"
     "fmt"
+
+    "github.com/lyzer-px/AREA/server/internal/catalog"
 )
 
 // Service is the adapter for the example service.
-type Service struct{}
-
-func (Service) ID() string { return "example" }
-
-// AuthMethod values are defined in the domain, for example AuthOAuth2.
-func (Service) Auth() AuthMethod { return AuthOAuth2 }
-
-func (Service) Actions() []ActionSpec {
-    return []ActionSpec{{
-        Name:        "new_item",
-        Description: "A new item is published",
-        Publishes:   []string{"title", "url"}, // keys that later nodes can reference
-    }}
+type Service struct {
+    api *client // client.go
 }
 
-func (Service) REActions() []REActionSpec {
-    return []REActionSpec{{
-        Name:        "post_message",
-        Description: "Post a message in a channel",
-        Publishes:   []string{"message_id"},
-    }}
-}
+func (Service) ID() string          { return "example" } // fixed: workflows store it
+func (Service) Name() string        { return "Example" }
+func (Service) Description() string { return "Items and channels" }
 
-func (Service) Run(ctx context.Context, conn Connection, reaction string, in Values) (Values, error) {
-    switch reaction {
-    case "post_message":
-        text, ok := in["text"].(string)
-        if !ok {
-            return nil, errors.New("post_message: text is missing")
-        }
-        id, err := postMessage(ctx, conn.Token, text) // defined in client.go
-        if err != nil {
-            return nil, fmt.Errorf("post_message: %w", err)
-        }
-        return Values{"message_id": id}, nil
-    default:
-        return nil, fmt.Errorf("unknown reaction %q", reaction)
+// OAuth returns nil for a service with no account, such as timeblock.
+func (Service) OAuth() *catalog.OAuthSettings {
+    return &catalog.OAuthSettings{
+        AuthURL:  "https://example.com/oauth/authorize",
+        TokenURL: "https://example.com/oauth/token",
+        Scopes:   []string{"items:read", "messages:write"},
     }
+}
+
+func (Service) Actions() []catalog.ActionSpec {
+    return []catalog.ActionSpec{{
+        ID:          "new_item", // fixed: workflows store it
+        Name:        "New item",
+        Description: "A new item is published in a project",
+        Detection:   catalog.Webhook,
+        Fields:      []catalog.FieldSpec{{Name: "project", Type: catalog.String, Required: true}},
+        Publishes: []catalog.KeySpec{
+            {Key: "title", Type: catalog.String},
+            {Key: "url", Type: catalog.String},
+        },
+    }}
+}
+
+func (s Service) Reactions() []catalog.ReactionSpec {
+    return []catalog.ReactionSpec{{
+        ID:          "post_message",
+        Name:        "Post a message",
+        Description: "Posts a message in a channel",
+        Fields: []catalog.FieldSpec{
+            {Name: "channel", Type: catalog.String, Required: true},
+            {Name: "text", Type: catalog.String, Required: true},
+        },
+        Publishes: []catalog.KeySpec{{Key: "message_id", Type: catalog.String}},
+        Run:       s.postMessage,
+    }}
+}
+
+// postMessage is a catalog.ReactionFunc. in holds the node's fields, with every
+// {{ … }} already replaced; a required field is never missing here.
+func (s Service) postMessage(ctx context.Context, token string, in catalog.Values) (catalog.Values, error) {
+    channel, _ := in["channel"].(string)
+    text, _ := in["text"].(string)
+    id, err := s.api.postMessage(ctx, token, channel, text)
+    if err != nil {
+        return nil, fmt.Errorf("post_message: %w", err)
+    }
+    return catalog.Values{"message_id": id}, nil
 }
 ```
 
 Points to know:
 
-- `Fields` is left out of the example. It lists what the user configures in the editor.
-- `Description` is one sentence. It appears in `GET /about.json`.
-- `Publishes` is the contract. A workflow can reference `{{ trigger.title }}` only if the Action publishes `title`. A reference to any other key is rejected on save.
-- `conn.Token` is decrypted for one call. Never log it, and never put it in an error message.
-- The adapter never reads the database. The engine passes the `Connection`.
+- **IDs are fixed.** The service's `ID` and each Action's and REAction's `ID` are stored in workflows. Never rename one; add a new one instead.
+- **`Fields` is what the user fills in** in the editor, and what the save checks ([UC-W3](../architecture/use-cases/uc-w3-save-workflow.md)): an empty required field makes the workflow a draft.
+- **`Publishes` is the contract.** A workflow can reference `{{ issue.title }}` only if the node `issue` publishes `title`; any other key is rejected on save. `Run` returns exactly the keys its `ReactionSpec` publishes.
+- **`Description` is one sentence.** It appears in the catalogue and in `GET /about.json`.
+- **`Run` gets everything it needs as arguments.** The engine resolves the fields, asks `Connections.Token` for the token (empty for a service with no account), and gives `Run` a context with a 30-second deadline. The package never reads the database.
+- **The token is a secret.** Never log it, and never put it, or a URL that carries it, in an error: the error is stored on the run's step and shown to the user.
 
-## 2. Write the hook
+## 2. Detect the Actions
 
-A hook calls `sink.Deliver` once for each new event. It never starts a run itself.
+The package turns what the service sends, or answers, into events (`triggers.Event`). `triggers.Triggers` does the rest: it finds the workflows that watch the Action, drops the events already handled, and hands each new one to the engine ([from an event to a finished run](../architecture/backend/runtime-flows.md#from-an-event-to-a-finished-run)). A service never starts a run itself, and never runs a loop or a ticker.
 
-- **Webhook:** register the webhook in `Start`, and remove it in `Stop`.
-- **Polling:** loop on a ticker until the context is done. Each new item becomes one `Event`.
-- Give each `Event` a stable `ID`, taken from the service. The sink uses it to drop duplicates.
+Each `Event` carries the service, the Action, a **stable `ID` taken from the service** (such as GitHub's `X-GitHub-Delivery`), its time, and `Values`: exactly the keys the `ActionSpec` publishes. The ID is how a webhook delivered twice starts one run ([RG25](../architecture/data-model/business-rules.md#rg25)).
+
+| Detection | Implement | What AREA calls |
+|---|---|---|
+| `webhook` | `catalog.WebhookSource` | `Register(token, fields)` when a workflow is enabled: register the hook at the service, pointing at `AREA_SERVER_URL/hooks/<id>`, and return its id. `Unregister(token, hookID)` when it is disabled, deleted or saved with another trigger; a failure is logged and ignored. `Parse(request)` for each delivery to `POST /hooks/<id>`: check the signature **first** (a wrong one is an error, and the route answers 401), then return the events |
+| `push` | `catalog.WebhookSource` | The same `Parse`. The watch belongs to the subscription: it starts when the user connects the service and `Connections.RenewWatches` renews it, so `Register` has nothing to do. The notification only says that something changed: `Parse` calls the service's API to fetch what |
+| `polling` | `catalog.Poller` | `Poll(token, fields, cursor)` at the workflow's [poll times](../architecture/use-cases/uc-x1-detect-action.md#poll-times): return the events after `cursor`, and the new cursor. With an empty cursor, return no event, only the current position: this is how a trigger starts from now |
 
 ## 3. Add the environment variables
 
-Add each variable to `.env.example` with an empty value and a comment. Never add a real value.
+A service with OAuth adds its client ID and secret to `.env.example`, with an empty value and a comment. Never add a real value.
 
 ```text
 # Example service: OAuth client ID, from the developer console
@@ -105,37 +128,44 @@ EXAMPLE_CLIENT_SECRET=
 
 ## 4. Write the tests
 
-- Test each Action and each REAction.
+- Test each Action and each REAction, as table tests.
 - Replace the real service with a fake HTTP server (`httptest`). Tests never call the real service.
-- Test the failure paths: a missing input, and an error from the service.
-- Test that the discovery endpoint lists the service with its Actions and REActions.
+- Test the failure paths: an error from the service, a delivery with a wrong signature, a poll with an empty cursor.
+- Test that no error and no log line contains the token.
+- Test that `GET /services/<id>` lists every Action and REAction, with its fields and published keys.
 
-## 5. Register the module
+## 5. Register the service
 
-Add one line to the service registry, so the server knows the module exists. The registry is `server/internal/services/registry.go`.
+Add one line to the registry in `server/cmd/serve.go`. Nothing else lists the services: the catalogue, `GET /about.json`, the editor and the save checks read the registry, and `Registry.SyncStates` adds the service's row to `SERVICES` at the next start.
 
 ## 6. Write the service page
 
-Create `docs/services/example.md` with these sections:
+Create `docs/services/<id>.md` with these sections:
 
-- **Actions:** what each one detects, and its published keys.
-- **REActions:** what each one does, and its published keys.
+- **Actions:** what each one detects, how (webhook, push or polling), its fields and its published keys.
+- **REActions:** what each one does, its fields and its published keys.
 - **Scopes:** the OAuth scopes requested, and why each is needed.
 - **Credentials:** how to create the OAuth client in the service's developer console.
 
 ## Checklist
 
-- [ ] The module is in `server/internal/services/<name>/`, and no engine code changed.
-- [ ] The service is registered once.
+- [ ] The package is in `server/internal/services/<id>/`, and no engine, trigger or catalogue code changed.
+- [ ] The service is registered once, in `server/cmd/serve.go`.
 - [ ] Every variable is in `.env.example`, with an empty value and a comment.
 - [ ] Tests cover each Action and REAction, and the failure paths.
-- [ ] The discovery endpoint lists the service.
-- [ ] `docs/services/<name>.md` is written.
+- [ ] `GET /services/<id>` and `GET /about.json` list the service.
+- [ ] `docs/services/<id>.md` is written.
 - [ ] The linter and the tests pass.
-- [ ] No token or secret appears in code, logs, or workflow JSON.
+- [ ] No token or secret appears in code, logs, errors, or workflow JSON.
 
 ## Rules
 
 - Clients never call a service API. They use the HTTP API only.
 - Credentials are encrypted at rest, and never stored in the workflow JSON.
 - Adding a service takes less than one hour, for a service with one Action and one REAction. No sixth service is committed.
+
+## Changelog
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-12-10 | Matches 3.4 and 3.5: the `catalog.Service` contract (`OAuth`, `Reactions`, each REAction's `Run`), `WebhookSource` and `Poller` instead of a hook with `Start` and `Stop`, the registry in `cmd/serve.go`. | Liam |
