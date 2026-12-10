@@ -122,7 +122,7 @@ Points to know:
 
 ## 2. Detect the Actions
 
-The package turns what the service sends, or answers, into events (`triggers.Event`). `triggers.Triggers` does the rest: it finds the workflows that watch the Action, drops the events already handled, and hands each new one to the engine ([from an event to a finished run](../architecture/backend/runtime-flows.md#from-an-event-to-a-finished-run)). A service never starts a run itself, and never runs a loop or a ticker.
+The package turns what the service sends, or answers, into events (`engine.Event`). `triggers.Triggers` does the rest: it finds the workflows that watch the Action, drops the events already handled, and hands each new one to the engine ([from an event to a finished run](../architecture/backend/runtime-flows.md#from-an-event-to-a-finished-run)). A service never starts a run itself, and never runs a loop or a ticker.
 
 Each `Event` carries the service, the Action, a **stable `ID` taken from the service** (such as GitHub's `X-GitHub-Delivery`), its time, and `Values`: exactly the keys the `ActionSpec` publishes. The ID is how a webhook delivered twice starts one run ([RG25](../architecture/data-model/business-rules.md#rg25)).
 
@@ -188,3 +188,4 @@ Create `docs/services/<id>.md` with these sections:
 | 2026-12-10 | Matches 3.4 and 3.5: the `catalog.Service` contract (`OAuth`, `Reactions`, each REAction's `Run`), `WebhookSource` and `Poller` instead of a hook with `Start` and `Stop`, the registry in `cmd/serve.go`. | Liam |
 | 2026-12-10 | The sample shows `ClientID`, `ClientSecret` and `Account`; errors without the URL; the registry is `newRegistry` in `cmd/serve.go` (AREA-305). | Liam |
 | 2026-12-10 | `ActionSpec.Check` refuses fields on save (AREA-307). | Liam |
+| 2026-12-10 | Events are `engine.Event` (AREA-308). | Liam |

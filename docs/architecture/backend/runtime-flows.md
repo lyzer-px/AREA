@@ -143,6 +143,16 @@ stateDiagram-v2
 
 `Pending` exists only in memory. Each `RUN_STEPS` row is written once, with its final outcome: as soon as the step ends, or as `not_run` when the run ends. For a condition, `Branch` records `then` or `else` ([UC-W9](../use-cases/uc-w9-view-run.md)).
 
+The trigger's step is always at position 0. The steps that ran follow in the order they ended, then the `not_run` ones in the order of the definition. `RUNS` has no error column, so an error that is not a REAction's goes on a step:
+
+| When | The run | Its steps |
+|---|---|---|
+| A subscription is revoked | `stopped`, `stop_reason = access_revoked` | The trigger `succeeded`, the others `not_run` |
+| Another token error, such as a service not connected | `failed` | The first node of that service `failed`, with "Discord is not connected" or "the access to Discord could not be read"; the others `not_run` |
+| `Stop` cancels the run | `failed` | The step in progress `failed`, with "the server stopped"; the others `not_run` |
+| A panic in `Run` | As for a failed REAction | The step `failed`, with "the service failed unexpectedly". The worker goes on |
+| `Run` takes more than 30 s | As for a failed REAction | The step `failed`, with "Discord did not answer within 30s" |
+
 ## Saving a workflow
 
 `usecases.Workflows.Save` with `usecases.Checker` ([UC-W3](../use-cases/uc-w3-save-workflow.md)). Only an unreadable document is refused; every other problem is saved, with its status.
@@ -374,7 +384,7 @@ In Go, a worker of the engine is a goroutine that takes jobs until the server st
 ```go
 // engine/engine.go
 func (e *Engine) Start(ctx context.Context, workers int) {
-    for range workers { // 20, from the configuration
+    for range workers { // engine.Workers, 20: fixed, not configured (3.8)
         e.wg.Add(1)
         go func() {
             defer e.wg.Done()
@@ -723,7 +733,7 @@ flowchart TD
     DB --> EXIT(("Exit 0"))
 ```
 
-At start, before the workers, `serve` marks every run still `running` as `failed`, with "the server stopped". These are runs a crash cut off.
+At start, before the workers, `Engine.Start` marks every run still `running` as `failed`, with its `finished_at`. These are runs a crash cut off. `RUNS` has no error column, so no message is stored; their steps stay as written.
 
 Jobs still in the queue when the server stops are lost: their events are already claimed, so they will not run. Services do not resend an event that AREA answered with 2xx. See the open points below.
 
@@ -747,3 +757,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-08 | OAuth state open point settled in 3.7 Security. | Jean-Marc |
 | 2026-12-10 | Google sign-in: `usecases.GoogleSignIn` and `oauth.Google`; the nonce goes with the verifier (AREA-296). | Liam |
 | 2026-12-10 | Disconnecting answers 200 with `revoke_failed`; the connect flow's cookie is sealed (AREA-306). | Liam |
+| 2026-12-10 | Runs (AREA-308): where the errors of a run go; the 20 workers are a constant; `Engine.Start` fails the runs a crash cut off. | Liam |
