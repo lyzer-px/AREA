@@ -52,7 +52,6 @@ Loaded into the builder, not stored. The name is left empty, and the services th
         "service": "discord",
         "reaction": "send_message",
         "fields": {
-          "channel": "dev",
           "text": "New issue: {{ issue.title }}"
         }
       },
@@ -148,3 +147,4 @@ Loaded into the builder, not stored. The name is left empty, and the services th
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-07 | A template opens in the builder; nothing is stored until the user names the workflow and saves it. A missing service no longer blocks: it makes a draft. | Jean-Marc |
 | 2026-12-07 | Renamed "Start a workflow from a template". | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |

@@ -58,7 +58,6 @@ Put in the clipboard, with no credentials or account details:
       "service": "discord",
       "reaction": "send_message",
       "fields": {
-        "channel": "dev",
         "text": "New issue: {{ issue.title }}"
       }
     },
@@ -134,3 +133,4 @@ Put in the clipboard, with no credentials or account details:
 | 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-07 | No checksum: an import is checked like a save, and invalid JSON is rejected ([UC-T4](uc-t4-import-json.md)). | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |

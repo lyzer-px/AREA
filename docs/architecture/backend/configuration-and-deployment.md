@@ -100,6 +100,7 @@ flowchart LR
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Production | Empty | The password | SMTP authentication. Empty for Mailpit |
 | `SMTP_FROM` | Yes | `AREA <no-reply@area.local>` | | Sender of the account emails |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google sign-in | None | The secret | Google sign-in. When empty, the server starts and `/auth/google` answers 503: local sign-in still works ([SV2](../../requirements/constraints.md#sv2)) |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | For Discord | None | The secret | The Discord OAuth client ([discord.md](../../services/discord.md#credentials)). Both empty: the server starts and the catalogue shows Discord disabled. Only one set: the server does not start |
 | `LOG_LEVEL` | | `info` | | **New.** `debug`, `info`, `warn` or `error` |
 | `<SERVICE>_CLIENT_ID`, `<SERVICE>_CLIENT_SECRET`, and the service's own keys | For that service | None | The secrets | **Added with each service**: for example `GITHUB_CLIENT_ID`, `SPOTIFY_CLIENT_ID`. Webhook secrets are not variables: they are derived from `AREA_ENCRYPTION_KEY` ([3.7](security.md#keys)). A service whose variables are empty is not registered, and `/about.json` leaves it out |
 
@@ -298,3 +299,4 @@ The brief names golang-migrate, from the [persistence study](../../selection/stu
 |---|---|---|
 | 2026-12-08 | First version: environments, the stack, environment variables, the server image, the boot sequence, production, deployment and rollback, logs. | Jean-Marc |
 | 2026-12-08 | Keys derived from `AREA_ENCRYPTION_KEY`; links to 3.7. | Jean-Marc |
+| 2026-12-10 | `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` (AREA-305). | Liam |
