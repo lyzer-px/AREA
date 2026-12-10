@@ -160,6 +160,9 @@ func TestCORS(t *testing.T) {
 			if tc.allowed != (allowOrigin == webURL && credentials == "true") || (!tc.allowed && allowOrigin != "") {
 				t.Errorf("Allow-Origin %q, Allow-Credentials %q", allowOrigin, credentials)
 			}
+			if expose := rec.Header().Get("Access-Control-Expose-Headers"); (expose == "Retry-After") != tc.allowed {
+				t.Errorf("Expose-Headers %q", expose)
+			}
 			if tc.preflight && tc.allowed && rec.Header().Get("Access-Control-Allow-Headers") != "Content-Type, Authorization" {
 				t.Errorf("Allow-Headers %q", rec.Header().Get("Access-Control-Allow-Headers"))
 			}

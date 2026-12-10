@@ -1,17 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  // `/` is the home of a signed-in user; a visitor is sent on to /sign-in by the workflows page.
+  async redirects() {
+    return [{ source: "/", destination: "/workflows", permanent: false }];
   },
 };
 

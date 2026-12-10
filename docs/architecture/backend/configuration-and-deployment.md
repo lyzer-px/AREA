@@ -45,9 +45,8 @@ flowchart LR
         end
     end
     BROWSER["Browser"] -- ":8081" --> WEB
-    BROWSER -- ":8080" --> SRV
+    BROWSER -- ":8080<br/>(AREA_SERVER_URL)" --> SRV
     APP["Mobile app"] -- ":8080" --> SRV
-    WEB -- "http://server:8080<br/>(AREA_API_URL)" --> SRV
     MIG -- "migrate up" --> DB
     SRV --> DB
     SRV -- "SMTP :1025" --> MP
@@ -60,7 +59,7 @@ flowchart LR
 | `mailpit` | `axllent/mailpit` | `8025` (UI), `127.0.0.1:1025` (SMTP) | |
 | `migrate` | The server image, command `migrate up` | None | `db` healthy |
 | `server` | The server image, command `serve` | `8080` | `migrate` completed successfully |
-| `web` | The web image | `8081` | `server` |
+| `web` | The web image, with `AREA_SERVER_URL`: the pages call the API from the browser and the Next.js server never does ([ADR 0020](../../decisions/0020-browser-calls-the-api.md)) | `8081` | `server` |
 
 **Proposed change to `docker-compose.yml`**: migrations become their own one-shot service, rather than a step inside `serve`. The server never starts on a schema that failed to migrate, and the deployment can run the migration as a separate, visible step ([release question](../../planning/questions/release-rollback.md)):
 
@@ -94,8 +93,7 @@ flowchart LR
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | | `area`, `area`, `area` | The password | Read by the `db` image to create the database, and by Compose to build `DATABASE_URL` |
 | `AREA_ENCRYPTION_KEY` | Yes | None | Yes | 32 random bytes in base64 (`openssl rand -base64 32`). The keys for service tokens, the OAuth cookie and the webhook secrets are derived from it ([3.7](security.md#keys)). Changing it makes every stored token unreadable |
 | `AREA_PUBLIC_URL` | Yes | `http://localhost:8081` | | The web client's address: email links, redirects after OAuth, the CORS origin and the `Origin` check ([3.6](http-api.md#authentication)) |
-| `AREA_SERVER_URL` | Yes | `http://localhost:8080` | | **New.** The server's public address: the OAuth callback URLs and the webhook URL registered at the services (`AREA_SERVER_URL/hooks/github`) |
-| `AREA_API_URL` | Web only | `http://server:8080` | | How the Next.js server reaches the API inside Compose ([ADR 0013](../../decisions/0013-nextjs-web-client.md)). Not read by the server |
+| `AREA_SERVER_URL` | Yes | `http://localhost:8080` | | **New.** The server's public address: the OAuth callback URLs, the webhook URL registered at the services (`AREA_SERVER_URL/hooks/github`), and the address the web client's pages call. Read by `server` and `web` |
 | `SMTP_HOST`, `SMTP_PORT` | Yes | `mailpit`, `1025` | | The mail server |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Production | Empty | The password | SMTP authentication. Empty for Mailpit |
 | `SMTP_FROM` | Yes | `AREA <no-reply@area.local>` | | Sender of the account emails |
@@ -300,3 +298,4 @@ The brief names golang-migrate, from the [persistence study](../../selection/stu
 | 2026-12-08 | First version: environments, the stack, environment variables, the server image, the boot sequence, production, deployment and rollback, logs. | Jean-Marc |
 | 2026-12-08 | Keys derived from `AREA_ENCRYPTION_KEY`; links to 3.7. | Jean-Marc |
 | 2026-12-10 | `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` (AREA-305). | Liam |
+| 2026-12-10 | The `web` service is on, with `AREA_SERVER_URL` read at request time; `AREA_API_URL` is removed, since the browser calls the API ([ADR 0020](../../decisions/0020-browser-calls-the-api.md), AREA-311). | Liam |

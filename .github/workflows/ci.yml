@@ -104,6 +104,12 @@ jobs:
         run: |
           npm ci
           npm run lint
+      - name: Web generated API client
+        if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
+        working-directory: web
+        run: |
+          npm run api
+          git diff --exit-code src/api
       - name: Web format_check
         if: ${{ !cancelled() && needs.detect.outputs.web == 'true' }}
         working-directory: web

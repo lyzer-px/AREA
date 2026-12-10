@@ -138,6 +138,7 @@ The first screen for a visitor, and the screen a session ends on.
 
 | | |
 |---|---|
+| **Web path** | `/sign-in`; `/sign-in?error=<code>` after a refused Google sign-in |
 | **Shows** | Username and password fields; "Sign in with Google"; on the web, "Sign in with a passkey"; links to Register (SCR-02) and Forgot password (SCR-05); on mobile, the server address in use and a link to change it (SCR-07) |
 | **Actions** | Sign in with a password: `POST /sessions`. With Google: `GET /auth/google` (mobile: `?client=mobile`, then `POST /auth/google/exchange`, [3.6](../backend/http-api.md#signing-in-with-google-on-mobile)). With a passkey: `POST /auth/passkey/begin` and `/finish` |
 | **Messages** | Wrong username or password; too many attempts, with the time left (`Retry-After`); account not confirmed, with a button to send a new link (SCR-03); account not available; Google refused (`?error=` on return), each case of [UC-A4](../use-cases/uc-a4-sign-in-google.md) 5a to 7a with its own message; passkey not registered |
@@ -147,6 +148,7 @@ The first screen for a visitor, and the screen a session ends on.
 
 | | |
 |---|---|
+| **Web path** | `/register` |
 | **Shows** | Username, email and password fields. The [username](../use-cases/uc-a1-register.md#username-rules) and [password rules](../use-cases/uc-a1-register.md#password-rules) as hints, shown before the user types. A link back to sign-in |
 | **Actions** | `POST /account`, with the device language ([RG8](../data-model/business-rules.md#rg8)). On 202, go to SCR-03 |
 | **Messages** | Each wrong field marked with its reason (4c), the username taken (4a). An email already used gives **no** message: the screen goes to SCR-03 as for a success (4b) |
@@ -156,6 +158,7 @@ The first screen for a visitor, and the screen a session ends on.
 
 | | |
 |---|---|
+| **Web path** | `/check-email` |
 | **Shows** | "We sent a link to your address", the link's lifetime (24 hours), and that the email can take a few minutes |
 | **Actions** | "Send a new link", with an email field: `POST /account/confirm/resend`. The answer is the same for any email |
 | **States** | Loading only |
@@ -166,6 +169,7 @@ Opened from the link in the email (`/confirm?token=…`). Web only.
 
 | | |
 |---|---|
+| **Web path** | `/confirm?token=…` |
 | **Shows** | While checking: a waiting message. Then one of the results below |
 | **Actions** | On opening, `POST /account/confirm` with the token. Never on a `GET`: the token is read from the URL by the page, then posted ([3.7](../backend/security.md#tokens)) |
 | **Results** | Confirmed: a link to sign in. Already confirmed (3b): the same, with that message. Expired (3a): a field to ask for a new link (as SCR-03). Unknown (3c): "This link is not valid", with no detail |
@@ -206,6 +210,7 @@ The home screen after sign-in, on both clients.
 
 | | |
 |---|---|
+| **Web path** | `/workflows`, and `/` leads there |
 | **Shows** | One row per workflow ([UC-W5](../use-cases/uc-w5-list-workflows.md)): name, trigger (service and Action, or time block), status (`complete`, `draft`, `invalid`), the on/off switch, whether it is paused and why (for example "Reconnect GitHub"), and the last run's outcome and time |
 | **Actions** | Switch on or off: `POST /workflows/{id}/enable` or `/disable` ([UC-W6](../use-cases/uc-w6-enable-disable-workflow.md)); the switch is disabled, with the reason, when the status is not `complete`. Open the history (SCR-10). Web only: New workflow (SCR-09), open in the builder, Copy JSON (`GET /workflows/{id}/export`, then the clipboard, [UC-T3](../use-cases/uc-t3-copy-json.md)), Save as template ([dialog](#dialogs), [UC-T5](../use-cases/uc-t5-create-template.md)), Delete ([dialog](#dialogs), [UC-W7](../use-cases/uc-w7-delete-workflow.md)), Import (SCR-16) |
 | **Messages** | Enabling refused: not complete, a service not connected, revoked or disabled by an admin ([UC-W6](../use-cases/uc-w6-enable-disable-workflow.md)) |
@@ -388,7 +393,7 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../req
 |---|---|---|
 | How a new notice reaches an open client ([UC-W10](../use-cases/uc-w10-failures-warnings.md) 2) | Poll `GET /notices?unseen=true` every 30 seconds, or a server-sent stream per user. The API has neither stream nor guidance yet ([3.6](../backend/http-api.md#runs-and-notices)) | Jean-Marc |
 | The proof of identity with Google before deleting an account ([UC-A12](../use-cases/uc-a12-delete-account.md) 3) | Not defined in the API yet | Jean-Marc |
-| The web paths after an OAuth return | `/sign-in?error=`, `/account?google=linked`, the services page after a connection: to fix with the web client's routes | Lucas |
+| The web path after linking Google ([SCR-17](#scr-17-account)) | `/account?google=linked`, to fix with the account page ([UC-A9](../use-cases/uc-a9-link-google.md), AREA-297). `/sign-in?error=` (SCR-01) and `/services?…` (SCR-13) are set | Lucas |
 | A public landing page | [UC-A12](../use-cases/uc-a12-delete-account.md) 7 speaks of a "welcome screen". Taken as SCR-01 for now | Team |
 | Dark theme | Not required. To decide with the design | Lucas, Edouard |
 | Health in the admin area | [UC-X5](../use-cases/uc-x5-report-health.md) lists the admin as an actor, but no screen shows `/health`. A small panel in SCR-21 is possible | Team |
@@ -398,3 +403,4 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../req
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-08 | First version: 23 screens from the use cases, with their actions, routes, messages and states, the navigation on both clients, shared elements, dialogs and open points. | Jean-Marc |
+| 2026-12-10 | Web paths of SCR-01 to SCR-04 and SCR-08; the open point on OAuth returns keeps only `/account?google=linked` (AREA-311). | Liam |
