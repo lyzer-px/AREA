@@ -128,6 +128,49 @@ HTTP 200
 jsonpath "$.workflow.status" == "draft"
 jsonpath "$.workflow.missing" count == 2
 
+# A draft cannot be enabled (UC-W6 2a): the missing items come back as the problem's errors.
+POST {{base_url}}/workflows/{{id}}/enable
+Authorization: Bearer {{bearer}}
+HTTP 422
+[Asserts]
+jsonpath "$.code" == "workflow_not_complete"
+jsonpath "$.errors" count == 2
+
+# Disabling a disabled workflow answers it unchanged.
+POST {{base_url}}/workflows/{{id}}/disable
+Authorization: Bearer {{bearer}}
+HTTP 200
+[Asserts]
+jsonpath "$.workflow.enabled" == false
+
+# A broken workflow is stored as invalid, and cannot be enabled either.
+POST {{base_url}}/workflows
+Authorization: Bearer {{bearer}}
+{
+  "version": 1,
+  "name": "Broken",
+  "nodes": [
+    {"id": "clock", "type": "trigger", "service": "timeblock", "action": "every",
+     "fields": {"value": 1, "unit": "weeks"}}
+  ],
+  "connections": []
+}
+HTTP 201
+[Captures]
+broken: jsonpath "$.workflow.id"
+[Asserts]
+jsonpath "$.workflow.status" == "invalid"
+
+POST {{base_url}}/workflows/{{broken}}/enable
+Authorization: Bearer {{bearer}}
+HTTP 422
+[Asserts]
+jsonpath "$.code" == "workflow_not_complete"
+
+DELETE {{base_url}}/workflows/{{broken}}
+Authorization: Bearer {{bearer}}
+HTTP 204
+
 # A document the server cannot read: refused, nothing stored.
 POST {{base_url}}/workflows
 Authorization: Bearer {{bearer}}

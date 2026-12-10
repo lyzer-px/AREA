@@ -17,8 +17,25 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
-// savedWorkflows records what reaches the use case.
-type savedWorkflows struct{ created []graph.Graph }
+// savedWorkflows records what reaches the use case. Enable and Disable answer toggled, or err.
+type savedWorkflows struct {
+	created []graph.Graph
+	err     error
+}
+
+func (s *savedWorkflows) Enable(_ context.Context, userID, id uuid.UUID) (*usecases.Workflow, error) {
+	return s.toggled(userID, id, true)
+}
+func (s *savedWorkflows) Disable(_ context.Context, userID, id uuid.UUID) (*usecases.Workflow, error) {
+	return s.toggled(userID, id, false)
+}
+func (s *savedWorkflows) toggled(userID, id uuid.UUID, enabled bool) (*usecases.Workflow, error) {
+	if s.err != nil {
+		return nil, s.err
+	}
+	return &usecases.Workflow{ID: id, UserID: userID, Name: "w", Status: models.WorkflowComplete, Enabled: enabled,
+		Missing: []graph.Issue{}, Errors: []graph.Issue{}}, nil
+}
 
 func (s *savedWorkflows) Create(_ context.Context, userID uuid.UUID, g *graph.Graph) (*usecases.Workflow, error) {
 	s.created = append(s.created, *g)
@@ -88,5 +105,45 @@ func TestCreateWorkflowUnreadable(t *testing.T) {
 	var out struct{ Workflow map[string]any }
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.Workflow["status"] != "draft" {
 		t.Errorf("body %s", rec.Body)
+	}
+}
+
+func sendWorkflow(t *testing.T, s *savedWorkflows, method, target string) *httptest.ResponseRecorder {
+	t.Helper()
+	h := NewRouter(Deps{Config: &config.Config{Version: testVersion}, Log: slog.New(slog.DiscardHandler),
+		SignIn: &tokenSignIn{}, Workflows: s})
+	req := httptest.NewRequest(method, target, nil)
+	req.Header.Set("Authorization", "Bearer user-token")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
+// Enable and disable answer the workflow; a refusal keeps its code and fields; another user's is 404.
+func TestEnableDisable(t *testing.T) {
+	id := uuid.NewString()
+	for _, c := range []struct {
+		path    string
+		enabled bool
+	}{{"/enable", true}, {"/disable", false}} {
+		rec := sendWorkflow(t, &savedWorkflows{}, http.MethodPost, "/workflows/"+id+c.path)
+		var body struct{ Workflow struct{ Enabled bool } }
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); rec.Code != http.StatusOK || err != nil || body.Workflow.Enabled != c.enabled {
+			t.Errorf("%s: status %d, body %s", c.path, rec.Code, rec.Body)
+		}
+	}
+	refused := usecases.Invalid("workflow_not_complete", usecases.FieldError{Location: "nodes[1].fields.text", Message: "required"})
+	rec := sendWorkflow(t, &savedWorkflows{err: refused}, http.MethodPost, "/workflows/"+id+"/enable")
+	var p struct {
+		Code   string
+		Errors []struct{ Location, Message string }
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &p)
+	if rec.Code != http.StatusUnprocessableEntity || p.Code != "workflow_not_complete" || len(p.Errors) != 1 ||
+		p.Errors[0].Location != "nodes[1].fields.text" {
+		t.Errorf("not complete: status %d, body %s", rec.Code, rec.Body)
+	}
+	if rec := sendWorkflow(t, &savedWorkflows{err: usecases.NotFound()}, http.MethodPost, "/workflows/"+id+"/disable"); rec.Code != http.StatusNotFound {
+		t.Errorf("another user's: %d", rec.Code)
 	}
 }
