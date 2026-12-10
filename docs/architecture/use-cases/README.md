@@ -1,4 +1,4 @@
-# 2. Use cases
+# 1. Use cases
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ flowchart LR
     subgraph AREA
         ACC["Account<br/>UC-A1 to UC-A12"]
         SRV["Services<br/>UC-S1 to UC-S4"]
-        WF["Workflows<br/>UC-W1 to UC-W10"]
+        WF["Workflows<br/>UC-W1 to UC-W11"]
         TPL["Templates<br/>UC-T1 to UC-T5"]
         ADM["Administration<br/>UC-M1 to UC-M5"]
         SYS["System<br/>UC-X1 to UC-X5"]
@@ -83,6 +83,7 @@ An admin is also a user and can do everything a user can.
 | [UC-W8](uc-w8-run-history.md) | View a workflow's run history | User | Web, mobile |
 | [UC-W9](uc-w9-view-run.md) | View one run | User | Web, mobile |
 | [UC-W10](uc-w10-failures-warnings.md) | See failures and warnings | User | Web, mobile |
+| [UC-W11](uc-w11-run-now.md) | Run a workflow now | User | Web |
 | [UC-T1](uc-t1-browse-templates.md) | Browse the templates | User | Web |
 | [UC-T2](uc-t2-add-template.md) | Start a workflow from a template | User | Web |
 | [UC-T3](uc-t3-copy-json.md) | Copy a workflow's JSON | User | Web |
@@ -94,7 +95,7 @@ An admin is also a user and can do everything a user can.
 | [UC-M4](uc-m4-send-account-email.md) | Send a user an account email | Admin | Web |
 | [UC-M5](uc-m5-audit-log.md) | Read the audit log | Admin | Web |
 | [UC-X1](uc-x1-detect-action.md) | Detect an Action | Clock, External service | Server |
-| [UC-X2](uc-x2-run-workflow.md) | Run a workflow | Clock, External service | Server |
+| [UC-X2](uc-x2-run-workflow.md) | Run a workflow | Clock, External service, User (UC-W11) | Server |
 | [UC-X3](uc-x3-refresh-token.md) | Refresh an access token | Clock | Server |
 | [UC-X4](uc-x4-mark-revoked.md) | Mark access as revoked | Clock | Server |
 | [UC-X5](uc-x5-report-health.md) | Report the server's health | Clock, Admin | Server |
@@ -261,6 +262,12 @@ Full description: [UC-W10](uc-w10-failures-warnings.md).
 
 Failed and stopped runs, and services that need reconnecting, are shown live while the app is open, otherwise at the next sign-in, until the user has seen them. No email is sent for failures. Traces to [D4](../../requirements/constraints.md#d4).
 
+### UC-W11. Run a workflow now
+
+Full description: [UC-W11](uc-w11-run-now.md).
+
+The user starts a run of a complete workflow by hand, on or off, without waiting for its trigger, then reads it. One run of a workflow at a time. Traces to [B9](../../requirements/constraints.md#b9).
+
 ## Templates
 
 ### UC-T1. Browse the templates
@@ -363,7 +370,6 @@ These n8n features are not required by the subject or the selected features, and
 
 | n8n feature | Why not |
 |---|---|
-| Manual test run of a workflow | Not required. Open question |
 | Retry a failed run | Not required. Open question |
 | Duplicate a workflow | Not required; copying and importing the JSON does it. Open question |
 | Delete my own account | Not required. Open question |
@@ -377,7 +383,7 @@ These n8n features are not required by the subject or the selected features, and
 
 | # | Question | Use cases |
 |---|---|---|
-| 1 | Keep any of the n8n extras above: manual test run, retry, duplicate, account deletion? | UC-W, UC-A |
+| 1 | Keep any of the n8n extras above: retry, duplicate, account deletion? The manual run is kept ([UC-W11](uc-w11-run-now.md)) | UC-W, UC-A |
 | 2 | While access is revoked, do the affected workflows stay enabled (every trigger adds a stopped run), or are they paused and re-enabled on reconnect? | [UC-S4](uc-s4-reconnect-service.md), [UC-X4](uc-x4-mark-revoked.md) |
 | 3 | After a reconnect, are the events missed during the outage processed, or only new ones? | [UC-S4](uc-s4-reconnect-service.md), [UC-X1](uc-x1-detect-action.md) |
 | 4 | On reconnect, the user signs in to a different account at the service than before: refuse, or warn? | [UC-S4](uc-s4-reconnect-service.md) |
@@ -404,4 +410,5 @@ These n8n features are not required by the subject or the selected features, and
 | 2026-12-07 | UC-X1: webhooks first; polling triggers have a poll times setting (ADR 0017). | Jean-Marc |
 | 2026-12-07 | New UC-A10 and UC-A11: passkeys. UC-A3 gets precise lockout rules. | Jean-Marc |
 | 2026-12-07 | New UC-A12: delete my account. UC-A8, UC-A10, UC-A11 and UC-T4 validated: every use case is validated. | Jean-Marc |
-| 2026-12-07 | Chapter number 2 added to the title. | Jean-Marc |
+| 2026-12-07 | Chapter number 1 added to the title. | Jean-Marc |
+| 2026-12-10 | UC-W11, Run a workflow now: the manual run leaves "Not included" and open question 1 (AREA-312). | Liam |

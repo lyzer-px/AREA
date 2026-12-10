@@ -96,7 +96,7 @@ Phase 5 runs in parallel with phase 4.
 | ID | Task | Owner | Depends on | Done when |
 | --- | --- | --- | --- | --- |
 | <a id="task-b1"></a>B1 | Google sign-in (OpenID Connect), linked to local accounts | Jean-Marc Guigonon KOTTIN | [M1](#task-m1) | Signing in with Google creates or links an account. |
-| <a id="task-b2"></a>B2 | Email confirmation complete: new link, warning when the email cannot be sent | Jean-Marc Guigonon KOTTIN | [M1](#task-m1) | It matches [flows](../architecture/flows.md#confirming-an-account). |
+| <a id="task-b2"></a>B2 | Email confirmation complete: new link, warning when the email cannot be sent | Jean-Marc Guigonon KOTTIN | [M1](#task-m1) | It matches [UC-A2](../architecture/use-cases/uc-a2-confirm-account.md). |
 | <a id="task-b3"></a>B3 | Delegated access: encrypted credentials, token refresh before each run | Jean-Marc Guigonon KOTTIN | [M3](#task-m3) | A revoked token stops the run before any reaction. |
 | <a id="task-b4"></a>B4 | Engine outcomes: Succeeded, Failed, Stopped, the 30-second timeout, queued runs | Jean-Marc Guigonon KOTTIN | [M2](#task-m2) | One test table covers each outcome. |
 | <a id="task-b5"></a>B5 | Hooks: duplicates dropped through `processed_events` | Jean-Marc Guigonon KOTTIN | [M3](#task-m3) | The same event delivered twice starts one run. |
@@ -132,7 +132,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | Item | Source | Constraint | Note |
 | --- | --- | --- | --- |
 | Passkeys | Notes, login options | Not in the subject | [UC-A10](../architecture/use-cases/uc-a10-add-passkey.md), [UC-A11](../architecture/use-cases/uc-a11-sign-in-passkey.md), table [PASSKEYS](../architecture/data-model/data-dictionary.md#passkeys). |
-| Password reset | [Flows](../architecture/flows.md#resetting-a-password) | Not required by the subject | Already designed. |
+| Password reset | [UC-A6](../architecture/use-cases/uc-a6-reset-password.md) | Not required by the subject | Already designed. |
 | Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
 | Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |
 | Nested conditions | Notes, optional | The subject says conditions are not nested | Only if the base stays valid. |

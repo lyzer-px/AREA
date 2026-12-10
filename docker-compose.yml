@@ -8,43 +8,56 @@ x-db: &db
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-area}
   POSTGRES_DB: ${POSTGRES_DB:-area}
 
+# The server's variables inside the network: .env (env_file) has the host's values, such as localhost.
+x-server-env: &server-env
+  <<: *db
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  AREA_PUBLIC_URL: ${AREA_PUBLIC_URL:-http://localhost:8081}
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+
 services:
-  server:
+  # One-shot: applies the migrations, then the server starts (docs/architecture/backend/configuration-and-deployment.md, boot sequence).
+  migrate:
     build: ./server
+    command: ["migrate", "up"]
     env_file: .env
-    environment:
-      <<: *db
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-      AREA_PUBLIC_URL: ${AREA_PUBLIC_URL:-http://localhost:8081}
-      # SMTP_HOST: ${SMTP_HOST:-mailpit}
-      # SMTP_PORT: ${SMTP_PORT:-1025}
-      # SMTP_FROM: ${SMTP_FROM:-AREA <no-reply@area.local>}
-    ports:
-      - "8080:8080"
+    environment: *server-env
     depends_on:
       db:
         condition: service_healthy
-      # mailpit:
-      #   condition: service_started
+    restart: "no"
+
+  server:
+    build: ./server
+    env_file: .env
+    environment: *server-env
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     restart: unless-stopped
 
-  # web:
-  #   build: ./web
-  #   environment:
-  #     # The Next.js server calls the API inside the Compose network (ADR 0013).
-  #     AREA_API_URL: ${AREA_API_URL:-http://server:8080}
-  #   ports:
-  #     - "8081:8081"
-  #   depends_on:
-  #     - server
-  #   restart: unless-stopped
+  web:
+    build: ./web
+    environment:
+      # The browser calls the API at this address, read at request time (ADR 0020).
+      AREA_SERVER_URL: ${AREA_SERVER_URL:-http://localhost:8080}
+    ports:
+      - "8081:8081"
+    depends_on:
+      - server
+    restart: unless-stopped
 
   db:
     image: postgres:19-alpine
     environment: *db
     ports:
-      - "127.0.0.1:5432:5432" # localhost only, for the integration tests (docs/development/testing.md)
+      - "127.0.0.1:5433:5432" # localhost only, for the integration tests (docs/development/testing.md); 5433 leaves 5432 to a system PostgreSQL
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
@@ -54,12 +67,13 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # mailpit:
-  #   image: axllent/mailpit:v1.27
-  #   ports:
-  #     - "8025:8025" # web UI
-  #     - "127.0.0.1:1025:1025" # SMTP, localhost only, for the integration tests
-  #   restart: unless-stopped
+  # Catches every email in development: the inbox is at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "8025:8025" # web UI and API
+      - "127.0.0.1:1025:1025" # SMTP, localhost only, for a server run outside Docker
+    restart: unless-stopped
 
 volumes:
   db-data:

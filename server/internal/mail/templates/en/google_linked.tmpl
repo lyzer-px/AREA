@@ -1,0 +1,10 @@
+{{define "subject"}}Google sign-in was linked to your AREA account{{end}}
+
+{{define "body"}}Hello {{.Username}},
+
+Someone signed in to AREA with the Google account that uses this email address. Google confirmed the address, so that Google account is now linked to your AREA account: it can sign in to it.
+
+You keep your username and your password, if you have one.
+
+If this was not you, someone controls your Google account. Secure it with Google first, then reset your AREA password: {{.ResetLink}}
+{{end}}

@@ -1,13 +1,13 @@
-# 3.1 Data dictionary
+# 2.1 Data dictionary
 
 | | |
 |---|---|
 | **Status** | Validated on 2026-12-07 |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [3. Data model](README.md) |
+| **Chapter** | [2. Data model](README.md) |
 
-All attributes across all entities, their type, meaning, and nullability. Entities and relationships are derived from this dictionary in [3.3 MCD](mcd.md). The rules (RG) are in [3.2 Business rules](business-rules.md).
+All attributes across all entities, their type, meaning, and nullability. Entities and relationships are derived from this dictionary in [2.3 MCD](mcd.md). The rules (RG) are in [2.2 Business rules](business-rules.md).
 
 ## Accounts
 
@@ -152,7 +152,7 @@ What a workflow's trigger remembers between two events. Dropped when the trigger
 | Attribute | Type | Description | Nullable |
 |---|---|---|---|
 | workflow_id | UUID (PK, FK → WORKFLOWS) | The workflow, one state per workflow | No |
-| cursor | TEXT | Position at the service for polling and push, such as `historyId:91240` | Yes: null before the first check, and for time blocks |
+| cursor | TEXT | Position at the service for polling and push, such as `historyId:91240`. For a time block, the anchor its due times count from, in RFC 3339: the time it was armed, so they never drift | Yes: null before the first check |
 | next_check_at | TIMESTAMPTZ | Next check of a polling trigger, or next due time of a time block ([UC-X1](../use-cases/uc-x1-detect-action.md#poll-times)) | Yes: null for webhook and push triggers |
 | external_hook_id | VARCHAR(255) | Identifier of the webhook registered at the service, such as a GitHub hook id | Yes: null when no webhook is registered |
 | updated_at | TIMESTAMPTZ | Last change | No |
@@ -259,4 +259,5 @@ Entries are never changed or deleted ([RG35](business-rules.md#rg35)). They copy
 | 2026-12-07 | First version, derived from the validated use cases. | Jean-Marc |
 | 2026-12-07 | Passkeys and sign-in lockout added (UC-A10, UC-A11, UC-A3), from the former persistence page. | Jean-Marc |
 | 2026-12-07 | Validated. Processed events are kept 15 days. | Jean-Marc |
-| 2026-12-07 | Chapter renumbered from 4 to 3: the backend chapter takes number 4. | Jean-Marc |
+| 2026-12-07 | Chapter renumbered from 4 to 2: the overview chapter is removed, and the backend chapter takes number 3. | Jean-Marc |
+| 2026-12-10 | `TRIGGER_STATES.cursor` holds a time block's anchor (AREA-309). | Liam |

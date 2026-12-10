@@ -5,7 +5,7 @@
 
 ## Context
 
-A password reset must end the user's sessions ([flows](../architecture/flows.md#resetting-a-password)). The web client and the mobile app both sign in. A token that the server cannot revoke cannot meet that rule before it expires.
+A password reset must end the user's sessions ([UC-A6](../architecture/use-cases/uc-a6-reset-password.md)). The web client and the mobile app both sign in. A token that the server cannot revoke cannot meet that rule before it expires.
 
 ## Decision
 

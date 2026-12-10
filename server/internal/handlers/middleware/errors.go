@@ -61,6 +61,7 @@ var kindStatus = map[usecases.Kind]int{
 	usecases.KindForbidden:       http.StatusForbidden,
 	usecases.KindLimited:         http.StatusTooManyRequests,
 	usecases.KindUnavailable:     http.StatusBadGateway,
+	usecases.KindNotConfigured:   http.StatusServiceUnavailable,
 }
 
 // ToHTTPError turns a use case error into a problem answer, with the status of its kind (3.2 Errors).

@@ -1,15 +1,15 @@
-# 4.1 Project structure
+# 3.1 Project structure
 
 | | |
 |---|---|
 | **Status** | Draft |
 | **Last updated** | 2026-12-07 |
 | **Owner** | Jean-Marc |
-| **Chapter** | [4. Backend](README.md) |
+| **Chapter** | [3. Backend](README.md) |
 
 ## Principle
 
-The folders follow the layers ([4.2](layers.md)). A request goes down the tree: a Cobra command starts the server, a handler receives the request, a use case applies the business rules, a repository reads or writes the models, and the models map the tables.
+The folders follow the layers ([3.2](layers.md)). A request goes down the tree: a Cobra command starts the server, a handler receives the request, a use case applies the business rules, a repository reads or writes the models, and the models map the tables.
 
 ```mermaid
 flowchart LR
@@ -92,13 +92,13 @@ server/
 │   │   ├── admin.go                Disabling, banning, account emails, audit entries
 │   │   ├── health.go
 │   │   ├── validate.go             Input rules: username, email, password
-│   │   └── errors.go               The error kinds: NotFound, Invalid, Conflict… (4.2)
+│   │   └── errors.go               The error kinds: NotFound, Invalid, Conflict… (3.2)
 │   ├── engine/                     Running workflows (UC-X2): queue, 20 workers, steps, progress hub
 │   ├── triggers/                   Detecting Actions (UC-X1): webhook dispatch, polling, clock, duplicates
-│   ├── scheduler/                  Jobs on a timer: polling ticks, token refresh, watch renewal, cleanup (4.8)
+│   ├── scheduler/                  Jobs on a timer: polling ticks, token refresh, watch renewal, cleanup (3.5)
 │   ├── graph/                      The workflow document: nodes, connections, parsing, structure rules. Pure
 │   ├── catalog/                    The service contract, the registry, the sync of the SERVICES table
-│   ├── services/                   One package per external service (4.5)
+│   ├── services/                   One package per external service (3.4)
 │   │   ├── github/
 │   │   ├── gmail/
 │   │   ├── gcalendar/
@@ -136,11 +136,25 @@ server/
 │   ├── 20261207120100_create_sessions_table.sql
 │   └── …
 ├── Dockerfile
-├── .golangci.yml                   Linter settings, including the import rules (4.2)
+├── .golangci.yml                   Linter settings, including the import rules (3.2)
 ├── .env.example                    Every variable, with safe example values
 ├── go.mod
 └── go.sum
 ```
+
+## Configuration
+
+`config/config.go` reads every setting from the environment once, at startup, and stops the server with a clear message when one is missing or wrong. In development, a `.env` file fills the environment; `.env.example` lists every variable with a safe value. The full list is in [3.8](configuration-and-deployment.md#environment-variables).
+
+| Variable | Use |
+|---|---|
+| `AREA_ENCRYPTION_KEY` | The AES-256-GCM key for service tokens: 32 random bytes in base64. Never logged, never stored in the database |
+| `AREA_PUBLIC_URL` | The web client's base address, used in email links |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | The PostgreSQL connection |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | The mail server. In development, Mailpit receives every email, with its interface at `http://localhost:8025` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. Each service's OAuth application adds its own pair, when the service is written |
+
+These are the variables of the repository's `.env.example`. Empty values fall back to the development defaults in `docker-compose.yml`.
 
 ## The commands
 
@@ -159,7 +173,7 @@ flowchart TD
     OPENAPI --> O1["Print the OpenAPI description,<br/>with no database"]
 ```
 
-In Docker, the container runs `migrate up`, then `serve` ([4.11](README.md#pages)). CI runs `openapi` to regenerate the clients and compares them with the committed ones ([ADR 0012](../../decisions/0012-generated-api-clients.md)).
+In Docker Compose, a one-shot `migrate` service runs `migrate up`, and `server` runs `serve` once it has succeeded ([3.8](configuration-and-deployment.md#boot-sequence)). CI runs `openapi` to regenerate the clients and compares them with the committed ones ([ADR 0012](../../decisions/0012-generated-api-clients.md)).
 
 ## Where new code goes
 
@@ -204,3 +218,5 @@ A new table always comes with a Goose migration first, then its model. The migra
 |---|---|---|
 | 2026-12-07 | First version: split by component, the folder tree, where new code goes. | Jean-Marc |
 | 2026-12-07 | Folders follow the layers: `cmd/` with Cobra, `handlers/` with Gin and Huma, `usecases/`, `repositories/`, `models/` with GORM, `migrations/` with Goose. Stack table and commands added. | Jean-Marc |
+| 2026-12-07 | Configuration variables added, from the former overview page. | Jean-Marc |
+| 2026-12-08 | Migrations run as their own Compose service; links to 3.8. | Jean-Marc |

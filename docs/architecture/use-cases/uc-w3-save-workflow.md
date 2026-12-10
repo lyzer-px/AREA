@@ -43,7 +43,6 @@
         "service": "discord",
         "reaction": "send_message",
         "fields": {
-          "channel": "dev",
           "text": "New issue: {{ issue.title }}"
         }
       },
@@ -125,7 +124,7 @@ Draft (alternative 4a):
     "missing": [
       {
         "node": "notify",
-        "field": "channel"
+        "field": "text"
       },
       {
         "service": "discord",
@@ -211,7 +210,7 @@ When a workflow has both kinds of problem, its status is `invalid`, and both lis
 | Step | When | What happens |
 |---|---|---|
 | 2a | The structure breaks a [structure rule](#structure-rules) | The workflow is stored as **invalid**. The error names the rule and the node. |
-| 2b | The document cannot be read: not JSON, an unknown node type, a value of the wrong type, too large, or a workflow of another user | The save is refused, and nothing is stored. The builder keeps the user's changes on screen. |
+| 2b | The document cannot be read: not JSON (400), another `version`, an unknown node type, an unknown property, a value of the wrong JSON type, a node id that is not 1 to 32 letters, digits, `_` or `-`, an empty name or one over 100 characters (422 `invalid_input`), too large (413), or a workflow of another user (404) | The save is refused, and nothing is stored. The builder keeps the user's changes on screen. A field value of a type the catalogue does not expect, such as a number for a text, is not 2b: it is stored as **invalid**, error `wrong_type`. |
 | 3a | A key path names an unknown key, for example `{{ issue.titel }}` | The workflow is stored as **invalid**. The error names the node, the field and the key. |
 | 3b | A default is badly written, for example `{{ issue.assignee ?? nobody }}` without quotes | The workflow is stored as **invalid**. The error names the node and the field. |
 | 4a | A required field is empty, or a service is not connected | The workflow is stored as a **draft**. The missing fields and services are listed. |
@@ -231,3 +230,5 @@ When a workflow has both kinds of problem, its status is `invalid`, and both lis
 | 2026-12-06 | Defaults after `??` are checked at save. | Jean-Marc |
 | 2026-12-07 | A workflow with errors is stored as `invalid` instead of being rejected. Only unreadable documents are refused. `state` renamed `status`; problems are listed in `missing` and `errors`. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |
+| 2026-12-10 | 2b lists what the document's format refuses, with each status; a field of the wrong type for the catalogue is stored invalid (AREA-307). | Liam |
