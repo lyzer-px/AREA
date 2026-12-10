@@ -3,6 +3,7 @@ package triggers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"testing"
 	"time"
@@ -48,9 +49,23 @@ func (f *fakeStates) Claim(_ context.Context, id uuid.UUID, event string, _ time
 	return true, nil
 }
 
-type fakeEngine struct{ events []engine.Event }
+// fakeEngine records the submitted events; busy makes SubmitIdle refuse.
+type fakeEngine struct {
+	events []engine.Event
+	busy   bool
+}
 
-func (f *fakeEngine) Submit(_ *usecases.Workflow, ev engine.Event) { f.events = append(f.events, ev) }
+func (f *fakeEngine) Submit(_ *usecases.Workflow, ev engine.Event) uuid.UUID {
+	f.events = append(f.events, ev)
+	return uuid.New()
+}
+
+func (f *fakeEngine) SubmitIdle(w *usecases.Workflow, ev engine.Event) (uuid.UUID, bool) {
+	if f.busy {
+		return uuid.Nil, false
+	}
+	return f.Submit(w, ev), true
+}
 
 // The repositories Runnable reads: one workflow of one active user; the time block has no account.
 type fakeServiceStates struct{}
@@ -188,5 +203,28 @@ func TestMonthlyAnchor(t *testing.T) {
 	}
 	if len(f.engine.events) != 2 {
 		t.Errorf("%d runs", len(f.engine.events))
+	}
+}
+
+// UC-W11: a run by hand has the keys of this moment, claims nothing, and is refused while a run is in flight.
+func TestRunNow(t *testing.T) {
+	f := newFixture(t, 1, "days", at("10:00:20"))
+	f.t.now = func() time.Time { return at("15:30:00") }
+	id, err := f.t.RunNow(context.Background(), f.workflow)
+	if err != nil || id == uuid.Nil || len(f.engine.events) != 1 {
+		t.Fatalf("RunNow: %v %v, %d runs", id, err, len(f.engine.events))
+	}
+	ev := f.engine.events[0]
+	if ev.ID != "" || ev.TriggeredBy != "Run by hand" || ev.Values["time"] != "2026-12-10T15:30:00Z" || ev.Values["weekday"] != "thursday" {
+		t.Errorf("event = %+v", ev)
+	}
+	if len(f.states.claims) != 0 {
+		t.Errorf("claimed %v", f.states.claims)
+	}
+
+	f.engine.busy = true
+	var e *usecases.Error
+	if _, err := f.t.RunNow(context.Background(), f.workflow); !errors.As(err, &e) || e.Code != "run_in_progress" || e.Kind != usecases.KindConflict {
+		t.Errorf("busy: %v", err)
 	}
 }

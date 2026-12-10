@@ -7,6 +7,7 @@ import ConfirmDialog from "../../components/confirm-dialog";
 import Nav from "../../components/nav";
 import OnSwitch from "../../components/on-switch";
 import QueryState from "../../components/query-state";
+import RunNow from "../../components/run-now";
 import { call, errorCode, signedOut, useApi } from "../../lib/api";
 import { message } from "../../lib/messages";
 
@@ -52,7 +53,7 @@ export default function Workflows() {
                   <OnSwitch workflow={w} />
                 </td>
                 <td>
-                  <Link href={`/workflows/${w.id}`}>Edit</Link> · <Link href={`/workflows/${w.id}/runs`}>Runs</Link> ·{" "}
+                  <RunNow workflow={w} /> · <Link href={`/workflows/${w.id}`}>Edit</Link> · <Link href={`/workflows/${w.id}/runs`}>Runs</Link> ·{" "}
                   <button type="button" onClick={() => setDeleting(w)}>
                     Delete
                   </button>

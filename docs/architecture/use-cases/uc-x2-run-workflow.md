@@ -12,18 +12,18 @@
 
 | Field | Content |
 |---|---|
-| Actor | Clock, External service |
+| Actor | Clock, External service, User ([UC-W11](uc-w11-run-now.md)) |
 | Other actors | The services of the reactions |
 | Clients | Server |
 | Goal | Do what the workflow says, and record what happened. |
-| Preconditions | The trigger fired ([UC-X1](uc-x1-detect-action.md)), and the workflow is enabled. |
+| Preconditions | The trigger fired ([UC-X1](uc-x1-detect-action.md)) and the workflow is enabled, or the user ran it by hand ([UC-W11](uc-w11-run-now.md)), on or off. |
 | Trigger | A hook starts a run. |
 | Postconditions | The run is recorded with every node's outcome. The user can read it ([UC-W8](uc-w8-run-history.md), [UC-W9](uc-w9-view-run.md)). |
 | Traces to | [B9](../../requirements/constraints.md#b9), [B11](../../requirements/constraints.md#b11), [D4](../../requirements/constraints.md#d4) |
 
 ## Inputs
 
-From the hook:
+From the hook. A run by hand ([UC-W11](uc-w11-run-now.md)) has no event id, and the trigger's keys of the moment it is run.
 
 ```json
 {
@@ -128,3 +128,4 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 | 2026-12-07 | Failed runs are never retried. | Jean-Marc |
 | 2026-12-07 | Runs of the same workflow may overlap, as in n8n. At most 20 runs at once on the server; the others wait. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-10 | A run can also start by hand, with no event id ([UC-W11](uc-w11-run-now.md), AREA-312). | Liam |

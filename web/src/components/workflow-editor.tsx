@@ -10,6 +10,7 @@ import { issueMessage, message } from "../lib/messages";
 import { clockKeys, operators, takesValue, toDocument, units, type MvpForm } from "../lib/mvp-form";
 import Field from "./field";
 import OnSwitch from "./on-switch";
+import RunNow from "./run-now";
 
 type View = components["schemas"]["WorkflowView"];
 
@@ -104,7 +105,11 @@ export default function WorkflowEditor({ initial, view }: { initial: MvpForm; vi
       <button type="submit" disabled={save.isPending}>
         {save.isPending ? "Saving…" : "Save"}
       </button>{" "}
-      {saved && <OnSwitch workflow={saved} onToggled={setSaved} />}
+      {saved && (
+        <>
+          <OnSwitch workflow={saved} onToggled={setSaved} /> <RunNow workflow={saved} />
+        </>
+      )}
     </form>
   );
 }

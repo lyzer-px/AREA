@@ -100,3 +100,26 @@ test("Delete asks first: Cancel sends nothing, Delete deletes", async () => {
   expect(requests[1].method).toBe("DELETE");
   expect(requests[1].url).toBe(`${serverURL}/workflows/w2`);
 });
+
+// UC-W11: Run now is locked for a draft; it starts a run and opens it; a run in flight says so.
+test("Run now starts a run and opens it", async () => {
+  answer(200, { workflows: [draft, complete] });
+  answer(202, { run_id: "r1" });
+  renderPage(<Workflows />);
+  await screen.findByText("Daily");
+  expect((row("Saturday ping").getByRole("button", { name: "Run now" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(row("Daily").getByRole("button", { name: "Run now" }));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/runs/r1"));
+  expect(requests[1].method).toBe("POST");
+  expect(requests[1].url).toBe(`${serverURL}/workflows/w2/run`);
+});
+
+test("Run now refused while a run is in flight shows why", async () => {
+  answer(200, { workflows: [complete] });
+  problem(409, "run_in_progress");
+  renderPage(<Workflows />);
+  await screen.findByText("Daily");
+  fireEvent.click(row("Daily").getByRole("button", { name: "Run now" }));
+  expect((await row("Daily").findByRole("alert")).textContent).toContain("This workflow is already running.");
+  expect(router.push).not.toHaveBeenCalled();
+});

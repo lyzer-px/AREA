@@ -25,6 +25,7 @@ Each flow links to the use case it carries out. The use case says *what* must ha
 | [Saving a workflow](#saving-a-workflow) | Activity | [UC-W3](../use-cases/uc-w3-save-workflow.md), [W4](../use-cases/uc-w4-edit-workflow.md) |
 | [Enabling a workflow](#enabling-a-workflow) | Sequence | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
 | [Detecting an Action](#detecting-an-action) | Sequence | [UC-X1](../use-cases/uc-x1-detect-action.md) |
+| [Running a workflow by hand](#running-a-workflow-by-hand) | Sequence | [UC-W11](../use-cases/uc-w11-run-now.md) |
 | [From an event to a finished run](#from-an-event-to-a-finished-run) | Activity | [UC-X1](../use-cases/uc-x1-detect-action.md), [X2](../use-cases/uc-x2-run-workflow.md), [W2](../use-cases/uc-w2-map-data.md) |
 | [Tokens during a run](#tokens-during-a-run) | Sequence | [UC-X3](../use-cases/uc-x3-refresh-token.md), [X4](../use-cases/uc-x4-mark-revoked.md) |
 | [Signing in](#signing-in) | Sequence, activity | [UC-A3](../use-cases/uc-a3-sign-in-local.md), [A4](../use-cases/uc-a4-sign-in-google.md), [A11](../use-cases/uc-a11-sign-in-passkey.md) |
@@ -316,9 +317,52 @@ Each workflow has its own `TriggerState`, so two workflows on the same playlist 
 | Paused (RG22) | The due time passes without a run, and the next one is stored |
 | Event id | `timeblock:<workflow id>:<due time in UTC>`, claimed in `PROCESSED_EVENTS`. The run's `event_id` stays null: a time block has no id at a service |
 
+## Running a workflow by hand
+
+The user clicks "Run now" ([UC-W11](../use-cases/uc-w11-run-now.md)). The run skips `deliver`: it is no event, so nothing is claimed in `PROCESSED_EVENTS` (RG25), and the trigger's next event still runs. The checks of RG22 that `deliver` makes are made before, as for an enable, except that the workflow may be off.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User (web)
+    participant H as handlers (POST /workflows/{id}/run)
+    participant W as usecases.Workflows
+    participant R as usecases.Runnable
+    participant T as triggers.Triggers
+    participant E as engine.Engine
+
+    U->>H: Run now
+    H->>W: Run(user, id)
+    W->>W: Get: another user's is not found (404)
+    alt not complete
+        W-->>H: 422 workflow_not_complete, the missing items and errors
+    else complete
+        W->>R: Usable(user, graph)
+        alt a service disabled or revoked
+            R-->>W: service_disabled, service_revoked
+            W-->>H: 422
+        else usable
+            W->>T: RunNow(workflow)
+            T->>T: the trigger's keys now (a time block: time, date, weekday in its zone)
+            T->>E: SubmitIdle(workflow, event "Run by hand")
+            alt a run of the workflow is queued or running
+                E-->>T: refused
+                T-->>H: 409 run_in_progress
+            else idle
+                E->>E: a job in the Queue, with a new run id
+                E-->>H: run id
+                H-->>U: 202 {run_id}, then the client opens /runs/{id}
+            end
+        end
+    end
+```
+
+- The engine counts each workflow's jobs queued or running, in memory. Runs from the trigger still overlap, as UC-X2 allows; only a run by hand waits for the others to end.
+- The run id is made when the job is queued, so the answer can name a run that has not started. If the server stops first, the job is dropped and the id is never found ([Stopping the server](#stopping-the-server)).
+
 ## From an event to a finished run
 
-The whole path, across the three parts that handle it. `deliver` decides whether the event starts a run; the engine decides when; the execution walks the graph.
+The whole path, across the three parts that handle it. `deliver` decides whether the event starts a run; the engine decides when; the execution walks the graph. A run by hand enters at `Engine.SubmitIdle`, past `deliver` ([Running a workflow by hand](#running-a-workflow-by-hand)).
 
 ```mermaid
 flowchart TD
@@ -764,3 +808,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-10 | Disconnecting answers 200 with `revoke_failed`; the connect flow's cookie is sealed (AREA-306). | Liam |
 | 2026-12-10 | Runs (AREA-308): where the errors of a run go; the 20 workers are a constant; `Engine.Start` fails the runs a crash cut off. | Liam |
 | 2026-12-10 | Time blocks (AREA-309): the anchor, a paused workflow, the event id; re-arming on save and disarming on disconnect. | Liam |
+| 2026-12-10 | Running a workflow by hand (AREA-312): the sequence, and its entry into the run's path. | Liam |

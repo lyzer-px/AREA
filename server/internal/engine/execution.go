@@ -30,6 +30,7 @@ type Execution struct {
 	workflow *usecases.Workflow
 	graph    *graph.Graph
 	event    Event
+	runID    uuid.UUID
 	run      *models.Run
 	tokens   map[string]string         // by service
 	values   map[string]catalog.Values // by node id; in memory only (RG27)
@@ -39,7 +40,7 @@ type Execution struct {
 }
 
 func (e *Engine) newExecution(j job) *Execution {
-	return &Execution{e: e, workflow: j.workflow, graph: &j.workflow.Definition, event: j.event,
+	return &Execution{e: e, workflow: j.workflow, graph: &j.workflow.Definition, event: j.event, runID: j.runID,
 		tokens: map[string]string{}, values: map[string]catalog.Values{}, recorded: map[string]bool{}}
 }
 
@@ -47,7 +48,7 @@ func (e *Engine) newExecution(j job) *Execution {
 // writes use a context that is never cancelled.
 func (x *Execution) Execute(ctx context.Context) {
 	rec := context.WithoutCancel(ctx)
-	x.run = &models.Run{ID: uuid.New(), UserID: x.workflow.UserID, WorkflowID: x.workflow.ID,
+	x.run = &models.Run{ID: x.runID, UserID: x.workflow.UserID, WorkflowID: x.workflow.ID,
 		WorkflowName: x.workflow.Name, TriggeredBy: x.event.TriggeredBy, Outcome: models.RunRunning,
 		StartedAt: x.e.now()}
 	if x.event.ID != "" {

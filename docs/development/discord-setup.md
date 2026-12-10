@@ -79,7 +79,7 @@ You own this server, so you have the "Manage Webhooks" permission that connectin
    - **draft** with "Connect Discord": Discord was connected after the form was opened. Click **Save** again.
    - Anything shown in red next to a field: fix it and save again.
 6. Tick **On** next to **Save**.
-7. Wait about 75 seconds. The first run starts 60 to 75 seconds after switching on.
+7. Wait about 75 seconds: the first run starts 60 to 75 seconds after switching on. To skip the wait, click **Run now**: the run's page opens, and **Reload** shows its steps.
 8. Check the result:
    - `#area-demo` has the two messages.
    - **Runs** (on the workflow's page) lists a run with the outcome `succeeded`. Open it: four steps, `check` took the `then` branch.
@@ -98,6 +98,7 @@ That's the MVP demo, done.
 | "Connecting was cancelled." | You clicked **Cancel** on Discord's page | Click **Connect** again |
 | "Connecting failed. Try again." | Discord refused the code, often after a secret reset | Check that `.env` has the current secret, recreate the server, and connect again |
 | A run failed with `Unknown Webhook (HTTP 404)` | The webhook was deleted in Discord (channel settings → Integrations) | On Services, click **Disconnect**, then **Connect** again |
+| "This workflow is already running." | **Run now** while a run of it is still going | Wait a few seconds, then click again |
 | No run after 2 minutes | The workflow is off, or not `complete` | On Workflows, check the status and that **On** is ticked |
 
 Server logs: `docker compose logs server`. They never contain the secret or the webhook token.

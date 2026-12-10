@@ -23,7 +23,8 @@ const codes: Record<string, string> = {
   service_disabled: "This service is disabled on this server.",
   service_not_configured: "This service is not available on this server.",
   service_revoked: "A service of this workflow lost its access. Connect it again in Services.",
-  workflow_not_complete: "This workflow is not complete: fill it in before switching it on.",
+  workflow_not_complete: "This workflow is not complete: fill it in first.",
+  run_in_progress: "This workflow is already running. Wait for the run to end.",
 };
 
 const reasons: Record<string, string> = {
