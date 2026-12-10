@@ -19,12 +19,14 @@ import (
 	"github.com/lyzer-px/AREA/server/config"
 	"github.com/lyzer-px/AREA/server/internal/auth"
 	"github.com/lyzer-px/AREA/server/internal/catalog"
+	"github.com/lyzer-px/AREA/server/internal/engine"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
 	"github.com/lyzer-px/AREA/server/internal/models"
 	"github.com/lyzer-px/AREA/server/internal/oauth"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
 	"github.com/lyzer-px/AREA/server/internal/services/discord"
 	"github.com/lyzer-px/AREA/server/internal/services/timeblock"
+	"github.com/lyzer-px/AREA/server/internal/triggers"
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
@@ -85,6 +87,9 @@ type connServer struct {
 	*server
 	discord     *fakeDiscord
 	connections *usecases.Connections
+	workflows   *usecases.Workflows
+	engine      *engine.Engine // not started: runServer starts it
+	triggers    *triggers.Triggers
 	registry    *catalog.Registry
 	cookieKey   []byte
 	logs        *bytes.Buffer
@@ -119,6 +124,13 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 	subs := repositories.NewSubscriptions(s.db)
 	cs := &connServer{server: s, discord: fake, logs: logs, registry: reg, cookieKey: bytes.Repeat([]byte{7}, 32),
 		connections: usecases.NewConnections(reg, states, subs, repositories.NewTx(s.db), repositories.NewWorkflows(s.db), cipher, "http://api.test", log)}
+	// As cmd wires them (App.Wire).
+	cs.engine = engine.New(reg, cs.connections, repositories.NewRuns(s.db), log)
+	runnable := usecases.NewRunnable(reg, states, subs, repositories.NewUsers(s.db), repositories.NewWorkflows(s.db))
+	cs.triggers = triggers.New(repositories.NewTriggers(s.db), runnable, cs.engine, log)
+	cs.connections.UseTriggers(cs.triggers)
+	cs.workflows = usecases.NewWorkflows(repositories.NewWorkflows(s.db), usecases.NewChecker(reg, subs), runnable,
+		repositories.NewTx(s.db), repositories.NewTriggers(s.db), cs.triggers)
 	s.h = handlers.NewRouter(handlers.Deps{
 		Config:      &config.Config{Version: "test", PublicURL: "http://web.test"},
 		Log:         log,
@@ -126,7 +138,7 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 		Catalog:     usecases.NewCatalog(reg, states, subs),
 		Connections: cs.connections,
 		CookieKey:   cs.cookieKey,
-		Workflows:   usecases.NewWorkflows(repositories.NewWorkflows(s.db), usecases.NewChecker(reg, subs)),
+		Workflows:   cs.workflows,
 		Runs:        usecases.NewRuns(repositories.NewRuns(s.db)),
 	})
 	s.addSignInUser(models.StateActive, true, passwordHash())

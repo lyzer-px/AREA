@@ -37,6 +37,7 @@ type Connections struct {
 	checker   *Checker
 	cipher    *auth.Cipher
 	serverURL string // the callbacks are serverURL/services/<id>/callback
+	triggers  Arming // set by UseTriggers: triggers reads tokens here, so it is built after
 	log       *slog.Logger
 	now       func() time.Time // replaced in tests
 }
@@ -120,6 +121,10 @@ func (c *Connections) Complete(ctx context.Context, userID uuid.UUID, st oauth.F
 	return err
 }
 
+// UseTriggers gives Disconnect what disarms the workflows it switches off. cmd calls it once, before serving:
+// Connections and Triggers call each other (3.3).
+func (c *Connections) UseTriggers(t Arming) { c.triggers = t }
+
 // Disconnect revokes the credential at the service, then, in one transaction, deletes the subscription and
 // switches off the user's workflows that use the service, checked again so that they become drafts (UC-S3, RG18).
 // A failed revocation still deletes it, and says so (4a).
@@ -162,6 +167,11 @@ func (c *Connections) Disconnect(ctx context.Context, userID uuid.UUID, serviceI
 			r, err := c.checker.Check(ctx, userID, &w.Definition)
 			if err != nil {
 				return err
+			}
+			if w.Enabled && c.triggers != nil {
+				if err := c.triggers.Disarm(ctx, w); err != nil {
+					return err
+				}
 			}
 			w.Status, w.Missing, w.Errors, w.Enabled, w.UpdatedAt = r.Status, r.Missing, r.Errors, false, c.now()
 			m, err := w.row()

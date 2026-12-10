@@ -219,6 +219,8 @@ sequenceDiagram
     end
 ```
 
+Saving an enabled workflow whose trigger changed stores the new state in the same transaction as the workflow. Disconnecting a service disarms the workflows it switches off inside its transaction: a time block's `Disarm` only deletes its row.
+
 `Disarm` does the opposite: it unregisters the webhook where there is one, and deletes the `TriggerState` ([RG24](../data-model/business-rules.md#rg24)). It is called when the workflow is disabled, deleted, or saved with another trigger. A failed `Unregister` is logged and ignored: the hook may still send deliveries, which find no `TriggerState` and are dropped.
 
 ## Detecting an Action
@@ -309,7 +311,10 @@ Each workflow has its own `TriggerState`, so two workflows on the same playlist 
 | Units | Minutes, hours, days, months and years, with an integer value, such as "every 2 days" |
 | Stored as | The unit and the value, in the trigger node of the workflow's graph. The next due time is in `TRIGGER_STATES` |
 | Next due time | Calendar arithmetic in the trigger's time zone: "every month" from 31 January gives the last day of February, not 30 days later |
-| Missed while the server was down | Skipped, not caught up: when a due time is more than one tick late, `FireClocks` moves to the next due time in the future without firing |
+| Missed while the server was down | Skipped, not caught up: when a due time is more than one tick (15 s) late, `FireClocks` moves to the next due time in the future without firing |
+| Anchor | The time the block was armed, kept in `TRIGGER_STATES.cursor`. Due times are the anchor plus whole intervals, so they never drift |
+| Paused (RG22) | The due time passes without a run, and the next one is stored |
+| Event id | `timeblock:<workflow id>:<due time in UTC>`, claimed in `PROCESSED_EVENTS`. The run's `event_id` stays null: a time block has no id at a service |
 
 ## From an event to a finished run
 
@@ -758,3 +763,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-10 | Google sign-in: `usecases.GoogleSignIn` and `oauth.Google`; the nonce goes with the verifier (AREA-296). | Liam |
 | 2026-12-10 | Disconnecting answers 200 with `revoke_failed`; the connect flow's cookie is sealed (AREA-306). | Liam |
 | 2026-12-10 | Runs (AREA-308): where the errors of a run go; the 20 workers are a constant; `Engine.Start` fails the runs a crash cut off. | Liam |
+| 2026-12-10 | Time blocks (AREA-309): the anchor, a paused workflow, the event id; re-arming on save and disarming on disconnect. | Liam |

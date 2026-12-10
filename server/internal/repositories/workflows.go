@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -41,6 +42,29 @@ func (r *Workflows) ByID(ctx context.Context, userID, id uuid.UUID) (*models.Wor
 		return nil, translate(err)
 	}
 	return &w, nil
+}
+
+// Find finds the workflow id, whoever owns it, or gives ErrNotFound. For triggers only: a request always names
+// the user (ByID).
+func (r *Workflows) Find(ctx context.Context, id uuid.UUID) (*models.Workflow, error) {
+	var w models.Workflow
+	if err := conn(ctx, r.db).Where("id = ?", id).First(&w).Error; err != nil {
+		return nil, translate(err)
+	}
+	return &w, nil
+}
+
+// SetEnabled switches the user's workflow id on or off, or gives ErrNotFound.
+func (r *Workflows) SetEnabled(ctx context.Context, userID, id uuid.UUID, enabled bool, now time.Time) error {
+	res := conn(ctx, r.db).Model(&models.Workflow{}).Where("id = ? AND user_id = ?", id, userID).
+		Updates(map[string]any{"enabled": enabled, "updated_at": now})
+	if res.Error != nil {
+		return translate(res.Error)
+	}
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // ByUser lists the user's workflows, oldest first.
