@@ -1,0 +1,167 @@
+package usecases
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/lyzer-px/AREA/server/internal/graph"
+	"github.com/lyzer-px/AREA/server/internal/models"
+	"github.com/lyzer-px/AREA/server/internal/repositories"
+)
+
+// WorkflowRepository is WORKFLOWS. Each query names the user: another user's workflow is not found (RG19).
+type WorkflowRepository interface {
+	Create(ctx context.Context, w *models.Workflow) error
+	Update(ctx context.Context, w *models.Workflow) error
+	ByID(ctx context.Context, userID, id uuid.UUID) (*models.Workflow, error)
+	ByUser(ctx context.Context, userID uuid.UUID) ([]models.Workflow, error)
+	UsingService(ctx context.Context, userID uuid.UUID, serviceID string) ([]models.Workflow, error)
+	Delete(ctx context.Context, userID, id uuid.UUID) error
+}
+
+// Workflow is a stored workflow, its document and lists read.
+type Workflow struct {
+	ID         uuid.UUID
+	UserID     uuid.UUID
+	Name       string
+	Definition graph.Graph
+	Status     string
+	Enabled    bool
+	Missing    []graph.Issue // never nil
+	Errors     []graph.Issue // never nil
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+// readWorkflow reads a row's JSON columns.
+func readWorkflow(m *models.Workflow) (*Workflow, error) {
+	w := &Workflow{ID: m.ID, UserID: m.UserID, Name: m.Name, Status: m.Status, Enabled: m.Enabled,
+		CreatedAt: m.CreatedAt, UpdatedAt: m.UpdatedAt}
+	for _, col := range []struct {
+		raw  json.RawMessage
+		into any
+	}{{m.Definition, &w.Definition}, {m.Missing, &w.Missing}, {m.Errors, &w.Errors}} {
+		if err := json.Unmarshal(col.raw, col.into); err != nil {
+			return nil, fmt.Errorf("workflow %s: %w", m.ID, err)
+		}
+	}
+	return w, nil
+}
+
+// row writes w as a row.
+func (w *Workflow) row() (*models.Workflow, error) {
+	m := &models.Workflow{ID: w.ID, UserID: w.UserID, Name: w.Name, Status: w.Status, Enabled: w.Enabled,
+		CreatedAt: w.CreatedAt, UpdatedAt: w.UpdatedAt}
+	var err error
+	if m.Definition, err = json.Marshal(w.Definition); err != nil {
+		return nil, err
+	}
+	if m.Missing, err = json.Marshal(w.Missing); err != nil {
+		return nil, err
+	}
+	m.Errors, err = json.Marshal(w.Errors)
+	return m, err
+}
+
+// Workflows creates, reads, saves and deletes a user's workflows (UC-W1, W3 to W5, W7).
+type Workflows struct {
+	repo    WorkflowRepository
+	checker *Checker
+	now     func() time.Time
+}
+
+// NewWorkflows returns the workflow use cases.
+func NewWorkflows(repo WorkflowRepository, checker *Checker) *Workflows {
+	return &Workflows{repo: repo, checker: checker, now: time.Now}
+}
+
+// Create checks g and stores it as a new workflow, disabled, whatever its status (UC-W3).
+func (u *Workflows) Create(ctx context.Context, userID uuid.UUID, g *graph.Graph) (*Workflow, error) {
+	now := u.now()
+	w := &Workflow{ID: uuid.New(), UserID: userID, CreatedAt: now}
+	if err := u.apply(ctx, w, g, now); err != nil {
+		return nil, err
+	}
+	m, err := w.row()
+	if err != nil {
+		return nil, err
+	}
+	return w, u.repo.Create(ctx, m)
+}
+
+// Save replaces the user's workflow id with g. A workflow that is no longer complete is switched off (RG21, 4b).
+func (u *Workflows) Save(ctx context.Context, userID, id uuid.UUID, g *graph.Graph) (*Workflow, error) {
+	w, err := u.Get(ctx, userID, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := u.apply(ctx, w, g, u.now()); err != nil {
+		return nil, err
+	}
+	m, err := w.row()
+	if err != nil {
+		return nil, err
+	}
+	if err := u.repo.Update(ctx, m); err != nil {
+		return nil, notFound(err)
+	}
+	return w, nil
+}
+
+// apply sets w's definition and what the checks find.
+func (u *Workflows) apply(ctx context.Context, w *Workflow, g *graph.Graph, now time.Time) error {
+	if err := g.Readable(); err != nil {
+		return Invalid("invalid_input") // the API's schema refuses it first
+	}
+	r, err := u.checker.Check(ctx, w.UserID, g)
+	if err != nil {
+		return err
+	}
+	w.Name, w.Definition, w.Status, w.Missing, w.Errors, w.UpdatedAt = g.Name, *g, r.Status, r.Missing, r.Errors, now
+	w.Enabled = w.Enabled && r.Status == models.WorkflowComplete
+	return nil
+}
+
+// Get finds the user's workflow id.
+func (u *Workflows) Get(ctx context.Context, userID, id uuid.UUID) (*Workflow, error) {
+	m, err := u.repo.ByID(ctx, userID, id)
+	if err != nil {
+		return nil, notFound(err)
+	}
+	return readWorkflow(m)
+}
+
+// List gives the user's workflows, oldest first (UC-W5).
+func (u *Workflows) List(ctx context.Context, userID uuid.UUID) ([]Workflow, error) {
+	ms, err := u.repo.ByUser(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	ws := make([]Workflow, 0, len(ms))
+	for i := range ms {
+		w, err := readWorkflow(&ms[i])
+		if err != nil {
+			return nil, err
+		}
+		ws = append(ws, *w)
+	}
+	return ws, nil
+}
+
+// Delete removes the user's workflow id (UC-W7).
+func (u *Workflows) Delete(ctx context.Context, userID, id uuid.UUID) error {
+	return notFound(u.repo.Delete(ctx, userID, id))
+}
+
+// notFound turns ErrNotFound into the 404 of the API.
+func notFound(err error) error {
+	if errors.Is(err, repositories.ErrNotFound) {
+		return NotFound()
+	}
+	return err
+}

@@ -113,6 +113,7 @@ Points to know:
 
 - **IDs are fixed.** The service's `ID` and each Action's and REAction's `ID` are stored in workflows. Never rename one; add a new one instead.
 - **`Fields` is what the user fills in** in the editor, and what the save checks ([UC-W3](../architecture/use-cases/uc-w3-save-workflow.md)): an empty required field makes the workflow a draft.
+- **`Check` refuses what types cannot.** An Action can set `Check(fields)`, called on save once its fields are filled and typed, to refuse values such as a time zone that does not exist with a `*catalog.FieldError`. The time block sets it to its own `Parse`.
 - **`Publishes` is the contract.** A workflow can reference `{{ issue.title }}` only if the node `issue` publishes `title`; any other key is rejected on save. `Run` returns exactly the keys its `ReactionSpec` publishes.
 - **`Description` is one sentence.** It appears in the catalogue and in `GET /about.json`.
 - **`Run` gets everything it needs as arguments.** The engine resolves the fields, asks `Connections.Token` for the token (empty for a service with no account), and gives `Run` a context with a 30-second deadline. The package never reads the database.
@@ -186,3 +187,4 @@ Create `docs/services/<id>.md` with these sections:
 |---|---|---|
 | 2026-12-10 | Matches 3.4 and 3.5: the `catalog.Service` contract (`OAuth`, `Reactions`, each REAction's `Run`), `WebhookSource` and `Poller` instead of a hook with `Start` and `Stop`, the registry in `cmd/serve.go`. | Liam |
 | 2026-12-10 | The sample shows `ClientID`, `ClientSecret` and `Account`; errors without the URL; the registry is `newRegistry` in `cmd/serve.go` (AREA-305). | Liam |
+| 2026-12-10 | `ActionSpec.Check` refuses fields on save (AREA-307). | Liam |

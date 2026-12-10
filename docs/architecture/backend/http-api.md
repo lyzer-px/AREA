@@ -313,6 +313,16 @@ The status comes from the error kind of the use case ([3.2](layers.md#errors)). 
 | `service_already_connected` | Another flow of the same user connected the service first |
 | `service_disabled` | An admin disabled the service during the flow |
 
+A saved workflow lists its problems in `errors`, each with a stable code in `error` and the `node`, `field` and `key` at fault ([UC-W3](../use-cases/uc-w3-save-workflow.md#statuses)):
+
+| Code | When |
+|---|---|
+| `trigger_count`, `connection_into_trigger`, `unknown_node`, `bad_output`, `two_next`, `loop`, `unreachable`, `condition_count`, `condition_after_condition`, `branches_join`, `no_tests`, `bad_match`, `bad_operator`, `duplicate_node` | A [structure rule](../use-cases/uc-w3-save-workflow.md#structure-rules) is broken. The other checks wait until the structure is right |
+| `unknown_service`, `unknown_action`, `unknown_reaction`, `unknown_field` | The node or field is not in the catalogue |
+| `wrong_type`, `unknown_option` | The field's value is not of its catalogue type, or not one of its options |
+| `unknown_key`, `bad_key_path`, `list_operator` | A key path names no key published before the node, is not `{{ node.key }}` with an optional quoted default, or uses a list where text is expected ([UC-W2](../use-cases/uc-w2-map-data.md#comparison-rules)) |
+| A service's own code, such as `too_small` or `unknown_time_zone` | The service's `Check` refused the field |
+
 `code` is added by replacing Huma's error constructor once, at startup:
 
 ```go
@@ -448,3 +458,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | The `/about.json` example uses the time block's `every` Action, as built (AREA-305). | Liam |
 | 2026-12-10 | Status 503 and the Google callback's error codes (AREA-296). | Liam |
 | 2026-12-10 | Connecting a service (AREA-306): the callback is public and checks the session itself, its error codes, `service_not_configured` (503); disconnecting answers 200 with UC-S3's output instead of 204. | Liam |
+| 2026-12-10 | The codes of a workflow's `errors` (AREA-307). | Liam |

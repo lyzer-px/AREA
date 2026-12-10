@@ -24,6 +24,7 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/oauth"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
 	"github.com/lyzer-px/AREA/server/internal/services/discord"
+	"github.com/lyzer-px/AREA/server/internal/services/timeblock"
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
@@ -94,7 +95,7 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 	if !configured {
 		id, secret = "", ""
 	}
-	reg, err := catalog.NewRegistry(discord.New(id, secret, srv.URL))
+	reg, err := catalog.NewRegistry(timeblock.New(), discord.New(id, secret, srv.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +111,7 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 	log := slog.New(slog.NewTextHandler(logs, nil))
 	subs := repositories.NewSubscriptions(s.db)
 	cs := &connServer{server: s, discord: fake, logs: logs, cookieKey: bytes.Repeat([]byte{7}, 32),
-		connections: usecases.NewConnections(reg, states, subs, cipher, "http://api.test", log)}
+		connections: usecases.NewConnections(reg, states, subs, repositories.NewTx(s.db), repositories.NewWorkflows(s.db), cipher, "http://api.test", log)}
 	s.h = handlers.NewRouter(handlers.Deps{
 		Config:      &config.Config{Version: "test", PublicURL: "http://web.test"},
 		Log:         log,
@@ -118,6 +119,7 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 		Catalog:     usecases.NewCatalog(reg, states, subs),
 		Connections: cs.connections,
 		CookieKey:   cs.cookieKey,
+		Workflows:   usecases.NewWorkflows(repositories.NewWorkflows(s.db), usecases.NewChecker(reg, subs)),
 	})
 	s.addSignInUser(models.StateActive, true, passwordHash())
 	cs.session = s.webSignIn()
@@ -126,7 +128,13 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 
 // send runs a request with the cookies, from the web client.
 func (s *connServer) send(method, target string, cookies ...string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(method, target, nil)
+	return s.sendJSON(method, target, "", cookies...)
+}
+
+// sendJSON is send with a JSON body.
+func (s *connServer) sendJSON(method, target, body string, cookies ...string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(method, target, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Cookie", strings.Join(cookies, "; "))
 	req.Header.Set("Origin", "http://web.test")
 	rec := httptest.NewRecorder()
@@ -196,15 +204,38 @@ func (s *connServer) connect() string {
 	return s.callback(url.Values{"code": {goodCode}, "state": {state}}, cookie, "area_session="+s.session)
 }
 
+// signInOther signs in a second user, other, on the web, and gives its area_session.
+func (s *connServer) signInOther() string {
+	s.t.Helper()
+	u := s.addUser("other", "other@example.com", models.StateActive, true)
+	if err := repositories.NewUsers(s.db).SetPasswordHash(context.Background(), u.ID, passwordHash()); err != nil {
+		s.t.Fatal(err)
+	}
+	rec := s.post("/sessions", signInBody("other", password, "web"))
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == "area_session" {
+			return c.Value
+		}
+	}
+	s.t.Fatalf("no cookie: status %d", rec.Code)
+	return ""
+}
+
 // discordView is Discord in GET /services.
 func (s *connServer) discordView() map[string]any {
 	s.t.Helper()
 	rec := s.send(http.MethodGet, "/services", "area_session="+s.session)
 	var body struct{ Services []map[string]any }
-	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || len(body.Services) != 1 {
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		s.t.Fatalf("status %d, body %s", rec.Code, rec.Body)
 	}
-	return body.Services[0]
+	for _, sv := range body.Services {
+		if sv["id"] == "discord" {
+			return sv
+		}
+	}
+	s.t.Fatalf("no Discord in %s", rec.Body)
+	return nil
 }
 
 func TestConnectService(t *testing.T) {
@@ -246,18 +277,7 @@ func TestConnectService(t *testing.T) {
 		st.State, st.Flow, st.Service, st.Verifier = state, oauth.FlowConnect, "discord", "v"
 		other, _ := oauth.Seal(bytes.Repeat([]byte{8}, 32), st, time.Now())
 		expired, _ := oauth.Seal(s.cookieKey, st, time.Now().Add(-11*time.Minute))
-		// Another user who signed in, with jmk's cookie.
-		u := s.addUser("other", "other@example.com", models.StateActive, true)
-		if err := repositories.NewUsers(s.db).SetPasswordHash(context.Background(), u.ID, passwordHash()); err != nil {
-			t.Fatal(err)
-		}
-		rec := s.post("/sessions", signInBody("other", password, "web"))
-		var otherSession string
-		for _, c := range rec.Result().Cookies() {
-			if c.Name == "area_session" {
-				otherSession = "area_session=" + c.Value
-			}
-		}
+		otherSession := "area_session=" + s.signInOther()
 		for name, tc := range map[string]struct {
 			query   url.Values
 			cookies []string
