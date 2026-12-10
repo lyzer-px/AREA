@@ -32,6 +32,9 @@ type Connections struct {
 	registry  *catalog.Registry
 	states    ServiceStates
 	subs      SubscriptionRepository
+	tx        Transactor
+	workflows WorkflowRepository
+	checker   *Checker
 	cipher    *auth.Cipher
 	serverURL string // the callbacks are serverURL/services/<id>/callback
 	log       *slog.Logger
@@ -39,9 +42,10 @@ type Connections struct {
 }
 
 // NewConnections returns the connection use cases.
-func NewConnections(registry *catalog.Registry, states ServiceStates, subs SubscriptionRepository, cipher *auth.Cipher,
-	serverURL string, log *slog.Logger) *Connections {
-	return &Connections{registry: registry, states: states, subs: subs, cipher: cipher, serverURL: serverURL, log: log, now: time.Now}
+func NewConnections(registry *catalog.Registry, states ServiceStates, subs SubscriptionRepository, tx Transactor,
+	workflows WorkflowRepository, cipher *auth.Cipher, serverURL string, log *slog.Logger) *Connections {
+	return &Connections{registry: registry, states: states, subs: subs, tx: tx, workflows: workflows,
+		checker: NewChecker(registry, subs), cipher: cipher, serverURL: serverURL, log: log, now: time.Now}
 }
 
 // DisconnectResult is UC-S3's output.
@@ -116,8 +120,9 @@ func (c *Connections) Complete(ctx context.Context, userID uuid.UUID, st oauth.F
 	return err
 }
 
-// Disconnect revokes the credential at the service, then deletes the subscription (UC-S3). A failed revocation
-// still deletes it, and says so (4a).
+// Disconnect revokes the credential at the service, then, in one transaction, deletes the subscription and
+// switches off the user's workflows that use the service, checked again so that they become drafts (UC-S3, RG18).
+// A failed revocation still deletes it, and says so (4a).
 func (c *Connections) Disconnect(ctx context.Context, userID uuid.UUID, serviceID string) (DisconnectResult, error) {
 	s, ok := c.registry.Service(serviceID)
 	if !ok {
@@ -141,7 +146,36 @@ func (c *Connections) Disconnect(ctx context.Context, userID uuid.UUID, serviceI
 			c.log.WarnContext(ctx, "revocation failed, subscription deleted anyway", "service", serviceID, "user_id", userID, "error", err)
 		}
 	}
-	return result, c.subs.Delete(ctx, sub.ID)
+	err = c.tx.InTx(ctx, func(ctx context.Context) error {
+		if err := c.subs.Delete(ctx, sub.ID); err != nil {
+			return err
+		}
+		ws, err := c.workflows.UsingService(ctx, userID, serviceID)
+		if err != nil {
+			return err
+		}
+		for i := range ws {
+			w, err := readWorkflow(&ws[i])
+			if err != nil {
+				return err
+			}
+			r, err := c.checker.Check(ctx, userID, &w.Definition)
+			if err != nil {
+				return err
+			}
+			w.Status, w.Missing, w.Errors, w.Enabled, w.UpdatedAt = r.Status, r.Missing, r.Errors, false, c.now()
+			m, err := w.row()
+			if err != nil {
+				return err
+			}
+			if err := c.workflows.Update(ctx, m); err != nil {
+				return err
+			}
+			result.DisabledWorkflows = append(result.DisabledWorkflows, WorkflowRef{ID: w.ID, Name: w.Name})
+		}
+		return nil
+	})
+	return result, err
 }
 
 // Token opens the user's credential at the service, just before a call (RG15). A service with no account gives "".

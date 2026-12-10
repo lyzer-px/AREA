@@ -273,6 +273,7 @@ classDiagram
         +Detection Detection
         +Fields FieldSpec[]
         +Publishes KeySpec[]
+        +Check(fields) FieldError
     }
     class ReactionSpec {
         <<value>>
@@ -392,7 +393,7 @@ type AccountFunc func(ctx context.Context, tok TokenResponse) (Account, error)
 | `catalog.Registry` | Use case | The list of services, built in `cmd/serve.go` (`newRegistry`). `NewRegistry` refuses a service ID, or an Action or REAction ID within a service, given twice: the server does not start. Answers the catalogue ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)) and `/about.json`. `SyncStates` adds a `SERVICES` row for each new service at startup, and never changes an existing one |
 | `usecases.Catalog` | Use case | `List` and `Get` for `GET /services` ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)): the registry's services, each enabled when its `SERVICES` row is and, for a service with an account, its client is configured |
 | `catalog.Service` | Interface | One external service. Its `ID` and each Action's and REAction's `ID` are fixed: workflows store them |
-| `catalog.ActionSpec` | Value | An event the service can detect: the fields the user fills in, the keys it publishes, and its `Detection` |
+| `catalog.ActionSpec` | Value | An event the service can detect: the fields the user fills in, the keys it publishes, and its `Detection`. `Check`, optional, refuses fields their types and options cannot, such as a time zone that does not exist, with a `*FieldError`; the save calls it (UC-W3) |
 | `catalog.ReactionSpec` | Value | A task the service can carry out: its fields, the keys it publishes, and `Run`, the function that does it |
 | `catalog.FieldSpec`, `catalog.KeySpec` | Value | A field the user fills in, and a value a node publishes for the next nodes ([UC-W2](../use-cases/uc-w2-map-data.md)). A field's `Options`, when set, are the only values allowed. A `ValueType` is `string`, `integer` (an `int64`) or `list of strings` |
 | `catalog.Detection` | Enumeration | How an Action is noticed ([UC-X1](../use-cases/uc-x1-detect-action.md#how-each-service-is-watched)). A `polling` Action shows the `poll` setting in the editor |
@@ -501,8 +502,8 @@ classDiagram
         +Definition Graph
         +Status Status
         +Enabled bool
-        +Missing Problem[]
-        +Errors Problem[]
+        +Missing Issue[]
+        +Errors Issue[]
     }
     class Status {
         <<enumeration>>
@@ -517,6 +518,7 @@ classDiagram
         +Connections Connection[]
         +Trigger() Node
         +Next(node, output) Node
+        +Before(node) Node[]
     }
     class Node {
         <<value>>
@@ -563,12 +565,14 @@ classDiagram
         +Day weekday
         +TimeZone string
     }
-    class Problem {
+    class Issue {
         <<value>>
-        +NodeID string
+        +Error string
+        +Node string
         +Field string
-        +Code string
-        +Message string
+        +Key string
+        +Service string
+        +Reason string
     }
     class Template {
         <<model>>
@@ -580,7 +584,8 @@ classDiagram
     }
     class Workflows {
         <<use case>>
-        +Save(user, workflow) Workflow
+        +Create(user, graph) Workflow
+        +Save(user, id, graph) Workflow
         +Get(user, id) Workflow
         +List(user) Summary[]
         +Enable(user, id) Workflow
@@ -590,7 +595,7 @@ classDiagram
     }
     class Checker {
         <<use case>>
-        +Check(graph, connected) Status, Missing, Errors
+        +Check(user, graph) Status, Missing, Errors
     }
     class Templates {
         <<use case>>
@@ -601,7 +606,7 @@ classDiagram
 
     Workflow *-- Graph
     Workflow ..> Status
-    Workflow *-- "*" Problem
+    Workflow *-- "*" Issue
     Template *-- Graph
     Graph "1" *-- "1..*" Node
     Graph "1" *-- "*" Connection
@@ -622,10 +627,10 @@ classDiagram
 | `models.Workflow` | Model | One user's workflow. `Definition` is the graph, stored as JSON ([ADR 0003](../../decisions/0003-one-json-document-per-workflow.md)). `Status` comes from the last check; `Enabled` is the user's switch, possible only when `complete` ([RG21](../data-model/business-rules.md#rg21)) |
 | `graph.Graph` | Value | The document of [ADR 0016](../../decisions/0016-workflows-as-graphs.md): flat `Nodes`, a list of `Connections`, and `Version`. `Next` follows a connection from a node, for one output |
 | `graph.Node` and its kinds | Value | A trigger (one Action, with its `Poll` setting when the Action is polled), a reaction (one REAction, with `ContinueOnFailure`) or a condition. In JSON, one object with a `type` field |
-| `graph.ConditionNode`, `graph.Test` | Value | Tests combined with `all` or `any`; `then` and `else` are the outputs of its connections ([condition rules](../use-cases/uc-w1-create-workflow.md#condition-rules)). `Operator` is one of the text operators: `is`, `is_not`, `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`. The last two ignore `CompareTo`. The comparison is on text only: no code is ever evaluated ([B12](../../requirements/constraints.md#b12)) |
+| `graph.ConditionNode`, `graph.Test` | Value | Tests combined with `all` or `any`; `then` and `else` are the outputs of its connections ([condition rules](../use-cases/uc-w1-create-workflow.md#condition-rules)). `Operator` is one of the text operators: `is`, `is_not`, `contains`, `does_not_contain`, `starts_with`, `ends_with`, `is_empty`, `is_not_empty`. The last two ignore `CompareTo`. The comparison is on text only: no code is ever evaluated ([B12](../../requirements/constraints.md#b12)). Text comparisons are exact and case-sensitive. A list key must be the whole value of a test, with `contains`, `does_not_contain`, `is_empty` or `is_not_empty`; `contains` means an element equals `CompareTo` exactly ([UC-W2](../use-cases/uc-w2-map-data.md#comparison-rules)) |
 | `graph.Connection` | Value | A link from one node to the next. `Output` is `then` or `else` from a condition, empty otherwise |
 | `graph.PollSetting` | Value | When a polling trigger checks its service ([ADR 0017](../../decisions/0017-polling-triggers-with-poll-times.md)). Every minute by default, which is also the minimum |
-| `models.Problem` | Value | One entry of `missing` or `errors`, pointing at a node and a field ([UC-W3](../use-cases/uc-w3-save-workflow.md#statuses)) |
+| `graph.Issue` | Value | One entry of `missing` (`node` and `field`, or `service` and `reason`) or `errors` (a stable code in `error`, with `node`, `field` and `key`) ([UC-W3](../use-cases/uc-w3-save-workflow.md#statuses), [3.6](http-api.md#errors)) |
 | `usecases.Workflows` | Use case | [UC-W1](../use-cases/uc-w1-create-workflow.md) to [W7](../use-cases/uc-w7-delete-workflow.md), and the JSON export and import ([UC-T3](../use-cases/uc-t3-copy-json.md), [T4](../use-cases/uc-t4-import-json.md)) |
 | `usecases.Checker` | Use case | The checks of [UC-W3](../use-cases/uc-w3-save-workflow.md): the [structure rules](../use-cases/uc-w3-save-workflow.md#structure-rules) from `graph`, then each node against the catalogue, each `{{ … }}` against the keys earlier nodes publish, and each service against the user's subscriptions |
 | `models.Template`, `usecases.Templates` | Model, use case | Built-in templates have no owner. A user's template is private ([UC-T5](../use-cases/uc-t5-create-template.md)). Starting from a template stores nothing ([UC-T2](../use-cases/uc-t2-add-template.md)) |
@@ -843,3 +848,4 @@ classDiagram
 | 2026-12-10 | Catalogue (AREA-305): `NewRegistry` refuses repeated IDs; `OAuthSettings` gains `ClientID`, `ClientSecret`, `Account` and `Configured`; `FieldSpec.Options`; `Account`, `FieldError`, `ServiceError` and `usecases.Catalog` added. | Liam |
 | 2026-12-10 | `WithGoogle` moves to `usecases.GoogleSignIn`, with `Begin`; `oauth.Flow`, `oauth.Google` and `NotConfigured` added (AREA-296). | Liam |
 | 2026-12-10 | `Connections` methods as built; `Cipher.Seal` and `Open` bind a token to its row and column (AREA-306). | Liam |
+| 2026-12-10 | Workflows (AREA-307): `catalog.ActionSpec.Check`; `models.Problem` becomes `graph.Issue` (Huma names schemas by type, and `Problem` is the error body); `Graph.Before`; `Workflows.Create`; `Checker.Check` takes the user; the comparison rules. | Liam |

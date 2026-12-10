@@ -44,6 +44,7 @@ func (Service) Actions() []catalog.ActionSpec {
 			{Key: "date", Type: catalog.String},    // YYYY-MM-DD in the time zone
 			{Key: "weekday", Type: catalog.String}, // monday … sunday
 		},
+		Check: func(fields catalog.Values) error { _, err := Parse(fields); return err },
 	}}
 }
 
