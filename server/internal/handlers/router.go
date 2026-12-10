@@ -25,6 +25,7 @@ type Deps struct {
 	CookieKey   []byte       // seals the area_oauth cookie (auth.CookiesKey)
 	Connections Connections
 	Workflows   Workflows
+	Runs        Runs
 }
 
 // NewRouter builds the HTTP handler of the server.
@@ -49,6 +50,7 @@ func RegisterAll(api huma.API, deps Deps) {
 	registerGoogle(api, deps)
 	registerConnections(api, deps)
 	registerWorkflows(api, deps)
+	registerRuns(api, deps)
 }
 
 // newAPI builds the Gin router with its middleware, and the Huma API on it.

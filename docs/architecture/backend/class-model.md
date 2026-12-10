@@ -643,10 +643,8 @@ classDiagram
 
     class Event {
         <<value>>
-        +Service string
-        +Action string
         +ID string
-        +Time time
+        +TriggeredBy string
         +Values Values
     }
     class TriggerState {
@@ -673,8 +671,8 @@ classDiagram
     }
     class Engine {
         <<use case>>
-        +Submit(workflowID, event) runID
-        +Start(workers)
+        +Submit(workflow, event)
+        +Start(ctx, workers) error
         +Stop()
     }
     class Queue {
@@ -765,11 +763,11 @@ classDiagram
 
 | Class | Kind | Description |
 |---|---|---|
-| `triggers.Event` | Value | One occurrence of an Action, built by a `WebhookSource`, a `Poller` or the clock. `Values` holds the keys the Action publishes. Never stored ([UC-W9](../use-cases/uc-w9-view-run.md)) |
+| `engine.Event` | Value | One occurrence of an Action, built by a `WebhookSource`, a `Poller` or the clock. `ID` is the event's id at the service, empty for a time block; `TriggeredBy` a short description; `Values` the keys the Action publishes. Defined in `engine`, so `triggers` imports it without a cycle. Never stored ([UC-W9](../use-cases/uc-w9-view-run.md)) |
 | `models.TriggerState` | Model | What is watched for one enabled workflow: the polling cursor, the next check, the id of the webhook registered at the service |
 | `models.ProcessedEvent` | Model | An event id already handed to a workflow. Claimed once, so a webhook delivered twice runs once. Kept 15 days ([RG25](../data-model/business-rules.md#rg25)) |
 | `triggers.Triggers` | Use case | [UC-X1](../use-cases/uc-x1-detect-action.md). `Arm` and `Disarm` are called when a workflow is enabled, changed, disabled or deleted. `deliver` checks the workflow can run ([RG22](../data-model/business-rules.md#rg22)), claims the event, and submits it |
-| `engine.Engine` | Use case | [UC-X2](../use-cases/uc-x2-run-workflow.md). Puts each submitted event in the `Queue`, in order, and runs at most 20 `Execution`s at once for the whole server |
+| `engine.Engine` | Use case | [UC-X2](../use-cases/uc-x2-run-workflow.md). Puts each submitted event in the `Queue`, an unbounded FIFO in memory, so `Submit` never blocks; runs at most `engine.Workers` (20, fixed) `Execution`s at once for the whole server. `Start` first ends as failed the runs a crash cut off. It reads tokens through `Connections.Token` and writes through a `RunRepository`, both small interfaces |
 | `engine.Execution` | Use case | One run: walks the graph from the trigger, resolves each `{{ … }}` from `values` ([UC-W2](../use-cases/uc-w2-map-data.md)), evaluates the condition, calls each REAction's `Run`, and records each step |
 | `models.Run`, `models.Step` | Model | The run record and its steps, a snapshot: workflow, service and operation are copies ([RG26](../data-model/business-rules.md#rg26)). Kept 15 days ([RG28](../data-model/business-rules.md#rg28)) |
 | `engine.ProgressHub` | Class | Streams step events to the run's owner as Server-Sent Events, and keeps them 5 minutes after the run ([ADR 0009](../../decisions/0009-run-progress-events.md)) |
@@ -849,3 +847,4 @@ classDiagram
 | 2026-12-10 | `WithGoogle` moves to `usecases.GoogleSignIn`, with `Begin`; `oauth.Flow`, `oauth.Google` and `NotConfigured` added (AREA-296). | Liam |
 | 2026-12-10 | `Connections` methods as built; `Cipher.Seal` and `Open` bind a token to its row and column (AREA-306). | Liam |
 | 2026-12-10 | Workflows (AREA-307): `catalog.ActionSpec.Check`; `models.Problem` becomes `graph.Issue` (Huma names schemas by type, and `Problem` is the error body); `Graph.Before`; `Workflows.Create`; `Checker.Check` takes the user; the comparison rules. | Liam |
+| 2026-12-10 | Runs (AREA-308): `Event` moves to `engine` with `TriggeredBy`; `Submit` returns nothing (the worker inserts the run); `Start` takes a context and fails the runs a crash cut off. | Liam |

@@ -9,6 +9,7 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/auth"
 	"github.com/lyzer-px/AREA/server/internal/catalog"
 	"github.com/lyzer-px/AREA/server/internal/database"
+	"github.com/lyzer-px/AREA/server/internal/engine"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
 	"github.com/lyzer-px/AREA/server/internal/mail"
 	"github.com/lyzer-px/AREA/server/internal/oauth"
@@ -55,15 +56,25 @@ func (a *App) Deps() handlers.Deps {
 		Ping:   func(ctx context.Context) error { return a.DB.WithContext(ctx).Exec("SELECT 1").Error },
 		Accounts: usecases.NewAccounts(repositories.NewTx(a.DB), repositories.NewUsers(a.DB), repositories.NewAccountTokens(a.DB),
 			repositories.NewSessions(a.DB), repositories.NewSignInLocks(a.DB), mail.NewSMTP(a.Config), a.Log, a.Config.PublicURL),
-		SignIn:    usecases.NewSignIn(repositories.NewUsers(a.DB), repositories.NewSignInLocks(a.DB), repositories.NewSessions(a.DB)),
-		Catalog:   usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB)),
-		Google:    a.googleSignIn(),
-		CookieKey: auth.DeriveKey(a.Config.EncryptionKey, auth.CookiesKey),
-		Connections: usecases.NewConnections(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB),
-			repositories.NewTx(a.DB), repositories.NewWorkflows(a.DB), a.Cipher, a.Config.ServerURL, a.Log),
+		SignIn:      usecases.NewSignIn(repositories.NewUsers(a.DB), repositories.NewSignInLocks(a.DB), repositories.NewSessions(a.DB)),
+		Catalog:     usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB)),
+		Google:      a.googleSignIn(),
+		CookieKey:   auth.DeriveKey(a.Config.EncryptionKey, auth.CookiesKey),
+		Connections: a.connections(),
 		Workflows: usecases.NewWorkflows(repositories.NewWorkflows(a.DB),
 			usecases.NewChecker(a.Registry, repositories.NewSubscriptions(a.DB))),
+		Runs: usecases.NewRuns(repositories.NewRuns(a.DB)),
 	}
+}
+
+func (a *App) connections() *usecases.Connections {
+	return usecases.NewConnections(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB),
+		repositories.NewTx(a.DB), repositories.NewWorkflows(a.DB), a.Cipher, a.Config.ServerURL, a.Log)
+}
+
+// Engine runs the workflows, reading the services' tokens through Connections (3.5).
+func (a *App) Engine() *engine.Engine {
+	return engine.New(a.Registry, a.connections(), repositories.NewRuns(a.DB), a.Log)
 }
 
 // googleSignIn is nil while GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are empty: /auth/google then answers 503.

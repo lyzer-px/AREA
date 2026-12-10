@@ -43,6 +43,7 @@ type fakeDiscord struct {
 	challenge string   // the PKCE challenge of the last authorization URL
 	deleted   []string // the webhook paths deleted
 	deleteErr bool     // DELETE answers 500
+	messages  []string // the texts posted through the webhook
 }
 
 func (f *fakeDiscord) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -62,6 +63,11 @@ func (f *fakeDiscord) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			`"scope":"identify webhook.incoming","webhook":{"id":"` + hookID + `","token":"` + hookToken + `"}}`))
 	case r.Method == http.MethodGet && r.URL.Path == "/users/@me" && r.Header.Get("Authorization") == "Bearer "+accessToken:
 		_, _ = w.Write([]byte(`{"id":"42","username":"jmk_discord"}`))
+	case r.Method == http.MethodPost && r.URL.Path == "/webhooks/"+hookID+"/"+hookToken:
+		var msg struct{ Content string }
+		_ = json.NewDecoder(r.Body).Decode(&msg)
+		f.messages = append(f.messages, msg.Content)
+		_, _ = fmt.Fprintf(w, `{"id":"message-%d"}`, len(f.messages))
 	case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/webhooks/"):
 		f.deleted = append(f.deleted, r.URL.Path)
 		if f.deleteErr {
@@ -79,6 +85,7 @@ type connServer struct {
 	*server
 	discord     *fakeDiscord
 	connections *usecases.Connections
+	registry    *catalog.Registry
 	cookieKey   []byte
 	logs        *bytes.Buffer
 	session     string // area_session of jmk, signed in on the web
@@ -110,7 +117,7 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 	logs := &bytes.Buffer{}
 	log := slog.New(slog.NewTextHandler(logs, nil))
 	subs := repositories.NewSubscriptions(s.db)
-	cs := &connServer{server: s, discord: fake, logs: logs, cookieKey: bytes.Repeat([]byte{7}, 32),
+	cs := &connServer{server: s, discord: fake, logs: logs, registry: reg, cookieKey: bytes.Repeat([]byte{7}, 32),
 		connections: usecases.NewConnections(reg, states, subs, repositories.NewTx(s.db), repositories.NewWorkflows(s.db), cipher, "http://api.test", log)}
 	s.h = handlers.NewRouter(handlers.Deps{
 		Config:      &config.Config{Version: "test", PublicURL: "http://web.test"},
@@ -120,6 +127,7 @@ func newConnServer(t *testing.T, configured bool) *connServer {
 		Connections: cs.connections,
 		CookieKey:   cs.cookieKey,
 		Workflows:   usecases.NewWorkflows(repositories.NewWorkflows(s.db), usecases.NewChecker(reg, subs)),
+		Runs:        usecases.NewRuns(repositories.NewRuns(s.db)),
 	})
 	s.addSignInUser(models.StateActive, true, passwordHash())
 	cs.session = s.webSignIn()
