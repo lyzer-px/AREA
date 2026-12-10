@@ -116,6 +116,7 @@ func FuzzSaveWorkflow(f *testing.F)    { fuzzRoute(f, http.MethodPut, "/workflow
 func FuzzDeleteWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodDelete, "/workflows/{id}") }
 func FuzzEnableWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/workflows/{id}/enable") }
 func FuzzDisableWorkflow(f *testing.F) { fuzzRoute(f, http.MethodPost, "/workflows/{id}/disable") }
+func FuzzRunWorkflow(f *testing.F)     { fuzzRoute(f, http.MethodPost, "/workflows/{id}/run") }
 func FuzzExportWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodGet, "/workflows/{id}/export") }
 func FuzzImportWorkflow(f *testing.F)  { fuzzRoute(f, http.MethodPost, "/workflows/import") }
 func FuzzListTemplates(f *testing.F)   { fuzzRoute(f, http.MethodGet, "/templates") }

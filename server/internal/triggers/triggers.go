@@ -27,7 +27,8 @@ type States interface {
 
 // Engine runs a workflow for an event: engine.Engine.
 type Engine interface {
-	Submit(w *usecases.Workflow, ev engine.Event)
+	Submit(w *usecases.Workflow, ev engine.Event) uuid.UUID
+	SubmitIdle(w *usecases.Workflow, ev engine.Event) (uuid.UUID, bool)
 }
 
 // Triggers watches the triggers of the enabled workflows.
@@ -59,6 +60,21 @@ func (t *Triggers) Arm(_ context.Context, w *usecases.Workflow) (*models.Trigger
 // Disarm stops watching w's trigger: its state is dropped (RG24). It joins a transaction carried in ctx.
 func (t *Triggers) Disarm(ctx context.Context, w *usecases.Workflow) error {
 	return t.states.Delete(ctx, w.ID)
+}
+
+// RunNow starts a run of w by hand, with what its trigger publishes at this moment, and answers the run's id
+// (UC-W11). It is no event: nothing is claimed (RG25). The caller has checked that w may run. Refused while a run
+// of w is queued or running.
+func (t *Triggers) RunNow(_ context.Context, w *usecases.Workflow) (uuid.UUID, error) {
+	iv, err := interval(w)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	id, ok := t.engine.SubmitIdle(w, engine.Event{TriggeredBy: "Run by hand", Values: iv.Publishes(t.now())})
+	if !ok {
+		return uuid.Nil, usecases.Conflict("run_in_progress")
+	}
+	return id, nil
 }
 
 // interval reads w's time block. Every Action of the catalogue is a time block for now: another one is an error

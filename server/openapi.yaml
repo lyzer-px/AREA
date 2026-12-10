@@ -505,6 +505,15 @@ components:
       required:
         - run
       type: object
+    RunStartedOutputBody:
+      additionalProperties: false
+      properties:
+        run_id:
+          description: The run's id, for GET /runs/{id}; it may still be queued
+          type: string
+      required:
+        - run_id
+      type: object
     RunStepView:
       additionalProperties: false
       properties:
@@ -621,12 +630,24 @@ components:
     ServiceDetail:
       additionalProperties: false
       properties:
+        account_name:
+          description: The account at the service, when connected
+          examples:
+            - jmk
+          type: string
         actions:
           items:
             $ref: "#/components/schemas/ActionOutput"
           type:
             - array
             - "null"
+        connection:
+          description: "none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows"
+          enum:
+            - none
+            - active
+            - revoked
+          type: string
         description:
           examples:
             - Messages in a Discord channel
@@ -654,16 +675,29 @@ components:
         - enabled
         - actions
         - reactions
+        - connection
       type: object
     ServiceSummary:
       additionalProperties: false
       properties:
+        account_name:
+          description: The account at the service, when connected
+          examples:
+            - jmk
+          type: string
         actions:
           items:
             $ref: "#/components/schemas/OperationSummary"
           type:
             - array
             - "null"
+        connection:
+          description: "none: not connected. revoked: the service ended AREA's access; reconnect to resume the workflows"
+          enum:
+            - none
+            - active
+            - revoked
+          type: string
         description:
           examples:
             - Messages in a Discord channel
@@ -693,6 +727,7 @@ components:
         - enabled
         - actions
         - reactions
+        - connection
       type: object
     SessionOutput:
       additionalProperties: false
@@ -788,8 +823,45 @@ components:
         definition:
           $ref: "#/components/schemas/Graph"
           description: The document, as saved
+        enabled:
+          type: boolean
+        errors:
+          description: "What makes it invalid: broken rules, unknown keys, bad key paths"
+          items:
+            $ref: "#/components/schemas/Issue"
+          type:
+            - array
+            - "null"
+        id:
+          type: string
+        missing:
+          description: "What makes it a draft: empty required fields, services not connected"
+          items:
+            $ref: "#/components/schemas/Issue"
+          type:
+            - array
+            - "null"
+        name:
+          type: string
+        status:
+          description: Set by the server at every save (RG20)
+          enum:
+            - complete
+            - draft
+            - invalid
+          type: string
+        updated_at:
+          format: date-time
+          type: string
       required:
         - definition
+        - id
+        - name
+        - status
+        - enabled
+        - missing
+        - errors
+        - updated_at
       type: object
     WorkflowDetailOutputBody:
       additionalProperties: false
@@ -826,6 +898,13 @@ components:
           type: boolean
         id:
           type: string
+        missing:
+          description: What makes it a draft, so a client can say why it cannot be switched on
+          items:
+            $ref: "#/components/schemas/Issue"
+          type:
+            - array
+            - "null"
         name:
           type: string
         notices:
@@ -850,6 +929,7 @@ components:
         - trigger
         - status
         - enabled
+        - missing
         - notices
       type: object
     WorkflowView:
@@ -1785,6 +1865,54 @@ paths:
         - session: []
         - bearer: []
       summary: Enable a workflow
+      tags:
+        - Workflows
+  /workflows/{id}/run:
+    post:
+      description: Starts a run of the workflow by hand, on or off, with what its trigger publishes at this moment (UC-W11). It answers at once, with the run's id. Refused unless it is `complete` (422 `workflow_not_complete`) and its services are usable (422 `service_disabled`, `service_revoked`), and while a run of it is queued or running (409 `run_in_progress`).
+      operationId: run-workflow
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunStartedOutputBody"
+          description: Accepted
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - session: []
+        - bearer: []
+      summary: Run a workflow now
       tags:
         - Workflows
   /workflows/{id}/runs:

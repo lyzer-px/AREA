@@ -21,10 +21,12 @@ type Workflows interface {
 	List(ctx context.Context, userID uuid.UUID) ([]usecases.Workflow, error)
 	Enable(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
 	Disable(ctx context.Context, userID, id uuid.UUID) (*usecases.Workflow, error)
+	Run(ctx context.Context, userID, id uuid.UUID) (uuid.UUID, error)
 	Delete(ctx context.Context, userID, id uuid.UUID) error
 }
 
-type workflowView struct {
+// WorkflowView is a saved workflow and its status. Exported: Huma leaves unexported embedded structs out of the schema.
+type WorkflowView struct {
 	ID        uuid.UUID     `json:"id"`
 	Name      string        `json:"name"`
 	Status    string        `json:"status" enum:"complete,draft,invalid" doc:"Set by the server at every save (RG20)"`
@@ -35,17 +37,18 @@ type workflowView struct {
 }
 
 type workflowDetail struct {
-	workflowView
+	WorkflowView
 	Definition graph.Graph `json:"definition" doc:"The document, as saved"`
 }
 
 type workflowSummary struct {
-	ID      uuid.UUID `json:"id"`
-	Name    string    `json:"name"`
-	Trigger string    `json:"trigger" doc:"service.action of the trigger, such as timeblock.every; empty when there is none"`
-	Status  string    `json:"status" enum:"complete,draft,invalid"`
-	Enabled bool      `json:"enabled"`
-	Notices []notice  `json:"notices" doc:"The workflow's open notices, such as a service to reconnect"`
+	ID      uuid.UUID     `json:"id"`
+	Name    string        `json:"name"`
+	Trigger string        `json:"trigger" doc:"service.action of the trigger, such as timeblock.every; empty when there is none"`
+	Status  string        `json:"status" enum:"complete,draft,invalid"`
+	Enabled bool          `json:"enabled"`
+	Missing []graph.Issue `json:"missing" doc:"What makes it a draft, so a client can say why it cannot be switched on"`
+	Notices []notice      `json:"notices" doc:"The workflow's open notices, such as a service to reconnect"`
 }
 
 type notice struct {
@@ -68,13 +71,19 @@ type saveWorkflowInput struct {
 
 type workflowOutput struct {
 	Body struct {
-		Workflow workflowView `json:"workflow"`
+		Workflow WorkflowView `json:"workflow"`
 	}
 }
 
 type workflowDetailOutput struct {
 	Body struct {
 		Workflow workflowDetail `json:"workflow"`
+	}
+}
+
+type runStartedOutput struct {
+	Body struct {
+		RunID uuid.UUID `json:"run_id" doc:"The run's id, for GET /runs/{id}; it may still be queued"`
 	}
 }
 
@@ -93,8 +102,8 @@ func workflowID(s string) (uuid.UUID, error) {
 	return id, nil
 }
 
-func viewOf(w *usecases.Workflow) workflowView {
-	return workflowView{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Missing: w.Missing,
+func viewOf(w *usecases.Workflow) WorkflowView {
+	return WorkflowView{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Missing: w.Missing,
 		Errors: w.Errors, UpdatedAt: w.UpdatedAt}
 }
 
@@ -142,7 +151,7 @@ func registerWorkflows(api huma.API, deps Deps) {
 		out := &workflowListOutput{}
 		out.Body.Workflows = make([]workflowSummary, 0, len(ws))
 		for _, w := range ws {
-			s := workflowSummary{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Notices: []notice{}}
+			s := workflowSummary{ID: w.ID, Name: w.Name, Status: w.Status, Enabled: w.Enabled, Missing: w.Missing, Notices: []notice{}}
 			if t := w.Definition.Trigger(); t != nil {
 				s.Trigger = t.Service + "." + t.Action
 			}
@@ -170,7 +179,7 @@ func registerWorkflows(api huma.API, deps Deps) {
 			return nil, middleware.ToHTTPError(ctx, err)
 		}
 		out := &workflowDetailOutput{}
-		out.Body.Workflow = workflowDetail{workflowView: viewOf(w), Definition: w.Definition}
+		out.Body.Workflow = workflowDetail{WorkflowView: viewOf(w), Definition: w.Definition}
 		return out, nil
 	})
 
@@ -228,6 +237,32 @@ func registerWorkflows(api huma.API, deps Deps) {
 			return saved(ctx, w, err)
 		})
 	}
+
+	huma.Register(api, huma.Operation{
+		OperationID: "run-workflow",
+		Method:      http.MethodPost,
+		Path:        "/workflows/{id}/run",
+		Summary:     "Run a workflow now",
+		Description: "Starts a run of the workflow by hand, on or off, with what its trigger publishes at this moment " +
+			"(UC-W11). It answers at once, with the run's id. Refused unless it is `complete` (422 `workflow_not_complete`) " +
+			"and its services are usable (422 `service_disabled`, `service_revoked`), and while a run of it is queued " +
+			"or running (409 `run_in_progress`).",
+		Tags:          []string{"Workflows"},
+		Security:      SignedIn,
+		DefaultStatus: http.StatusAccepted,
+		Errors:        []int{http.StatusNotFound, http.StatusConflict, http.StatusUnprocessableEntity},
+	}, func(ctx context.Context, in *workflowIDInput) (*runStartedOutput, error) {
+		id, err := workflowID(in.ID)
+		if err == nil {
+			id, err = deps.Workflows.Run(ctx, middleware.User(ctx).ID, id)
+		}
+		if err != nil {
+			return nil, middleware.ToHTTPError(ctx, err)
+		}
+		out := &runStartedOutput{}
+		out.Body.RunID = id
+		return out, nil
+	})
 
 	huma.Register(api, huma.Operation{
 		OperationID:   "delete-workflow",

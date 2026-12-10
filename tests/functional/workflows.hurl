@@ -92,6 +92,8 @@ HTTP 200
 [Asserts]
 jsonpath "$.workflow.definition.nodes" count == 4
 jsonpath "$.workflow.definition.nodes[0].fields.value" == 1
+jsonpath "$.workflow.status" == "draft"
+jsonpath "$.workflow.missing[0].service" == "discord"
 
 GET {{base_url}}/workflows
 Authorization: Bearer {{bearer}}
@@ -99,6 +101,7 @@ HTTP 200
 [Asserts]
 jsonpath "$.workflows" count == 1
 jsonpath "$.workflows[0].trigger" == "timeblock.every"
+jsonpath "$.workflows[0].missing[0].service" == "discord"
 jsonpath "$.workflows[0].notices" count == 0
 
 # The second message emptied: a required field is missing too, still a draft.
@@ -135,6 +138,13 @@ HTTP 422
 [Asserts]
 jsonpath "$.code" == "workflow_not_complete"
 jsonpath "$.errors" count == 2
+
+# Nor run by hand (UC-W11 2a).
+POST {{base_url}}/workflows/{{id}}/run
+Authorization: Bearer {{bearer}}
+HTTP 422
+[Asserts]
+jsonpath "$.code" == "workflow_not_complete"
 
 # Disabling a disabled workflow answers it unchanged.
 POST {{base_url}}/workflows/{{id}}/disable

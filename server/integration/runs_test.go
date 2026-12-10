@@ -214,3 +214,36 @@ func TestRunsAtStart(t *testing.T) {
 		t.Error("two steps at one position")
 	}
 }
+
+// UC-W11: the demo workflow, switched off, runs by hand: 202 with the run's id, then the run is found and ended.
+func TestRunByHand(t *testing.T) {
+	s := newRunServer(t)
+	rec := s.send(http.MethodPost, "/workflows/"+s.workflow.String()+"/run", "area_session="+s.session)
+	var started struct {
+		RunID string `json:"run_id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &started); rec.Code != http.StatusAccepted || err != nil || started.RunID == "" {
+		t.Fatalf("POST run: status %d, body %s", rec.Code, rec.Body)
+	}
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		body := s.getJSON("/runs/"+started.RunID, s.session, http.StatusOK)
+		run, _ := body["run"].(map[string]any)
+		if run["outcome"] != models.RunRunning {
+			if run["triggered_by"] != "Run by hand" || run["outcome"] != models.RunSucceeded {
+				t.Errorf("run %v", run)
+			}
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the run did not end")
+		}
+	}
+	if n := s.count(&models.ProcessedEvent{}); n != 0 {
+		t.Errorf("%d processed events: a run by hand claims none", n)
+	}
+
+	// Another user's workflow is not found.
+	if rec := s.send(http.MethodPost, "/workflows/"+s.workflow.String()+"/run", "area_session="+s.signInOther()); rec.Code != http.StatusNotFound {
+		t.Errorf("another user: status %d", rec.Code)
+	}
+}

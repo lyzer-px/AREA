@@ -163,13 +163,14 @@ Every route the server answers, by group. Each group is one file of `handlers/` 
 
 | Method and path | Auth | Does | Success | Mobile | Use case |
 |---|---|---|---|---|---|
-| `GET /workflows` | S | The user's workflows: name, status, enabled, paused and why, last run | 200 | Yes | [UC-W5](../use-cases/uc-w5-list-workflows.md) |
+| `GET /workflows` | S | The user's workflows: name, status, `missing`, enabled, paused and why, last run | 200 | Yes | [UC-W5](../use-cases/uc-w5-list-workflows.md) |
 | `POST /workflows` | S | Creates a workflow from a graph, empty or from a template. Checked as a save | 201 | | [UC-W1](../use-cases/uc-w1-create-workflow.md), [W3](../use-cases/uc-w3-save-workflow.md), [T2](../use-cases/uc-t2-add-template.md) |
 | `GET /workflows/{id}` | S | One workflow: name, graph, status, `missing`, `errors`, enabled | 200 | | [UC-W4](../use-cases/uc-w4-edit-workflow.md) |
 | `PUT /workflows/{id}` | S | Saves the whole workflow. The server sets the status ([RG20](../data-model/business-rules.md#rg20)) | 200 | | [UC-W3](../use-cases/uc-w3-save-workflow.md), [W4](../use-cases/uc-w4-edit-workflow.md) |
 | `DELETE /workflows/{id}` | S | Deletes it. Its run records stay ([RG26](../data-model/business-rules.md#rg26)) | 204 | | [UC-W7](../use-cases/uc-w7-delete-workflow.md) |
 | `POST /workflows/{id}/enable` | S | Enables it, if `complete` and its services usable: else 422 `workflow_not_complete` (the missing items and errors in `errors`), `service_disabled` or `service_revoked`. Answers the workflow, as `PUT` does | 200 | Yes | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
 | `POST /workflows/{id}/disable` | S | Disables it. A run in progress finishes. Answers the workflow | 200 | Yes | [UC-W6](../use-cases/uc-w6-enable-disable-workflow.md) |
+| `POST /workflows/{id}/run` | S | Starts a run by hand, on or off, with the trigger's keys of this moment; answers `{run_id}` at once. Refused as an enable is (422), and with 409 `run_in_progress` while a run of it is queued or running | 202 | Yes | [UC-W11](../use-cases/uc-w11-run-now.md) |
 | `GET /workflows/{id}/export` | S | The portable JSON document, with no credential ([X15](../../requirements/constraints.md#x15)) | 200 | | [UC-T3](../use-cases/uc-t3-copy-json.md) |
 | `POST /workflows/import` | S | Creates a workflow from a pasted document. Refused as a whole on any error ([X16](../../requirements/constraints.md#x16), [X17](../../requirements/constraints.md#x17)) | 201 | | [UC-T4](../use-cases/uc-t4-import-json.md) |
 | `GET /templates` | S | Built-in templates and the user's own | 200 | | [UC-T1](../use-cases/uc-t1-browse-templates.md) |
@@ -285,7 +286,7 @@ The status comes from the error kind of the use case ([3.2](layers.md#errors)). 
 | 401 | No valid session, wrong password, wrong hook signature | `not_signed_in`, `wrong_credentials`, `bad_signature` |
 | 403 | Signed in but not allowed; a cross-site request; an account not confirmed or not active | `admin_only`, `cross_site_request`, `account_not_confirmed`, `account_unavailable` |
 | 404 | Not found, **or owned by someone else** | `not_found` |
-| 409 | The state forbids it, or the value is taken | `username_taken`, `already_confirmed`, `service_already_connected`, `last_admin` |
+| 409 | The state forbids it, or the value is taken | `username_taken`, `already_confirmed`, `service_already_connected`, `last_admin`, `run_in_progress` |
 | 413 | Body over 1 MiB | `request_too_large` |
 | 422 | The input breaks a rule | `invalid_input`, `link_invalid`, `link_expired`, `workflow_not_complete`, `service_revoked`, `service_disabled`, `import_invalid` |
 | 429 | Too many attempts | `too_many_attempts`, with `Retry-After` |
@@ -440,7 +441,7 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 
 | # | Point | Proposal |
 |---|---|---|
-| 1 | [ADR 0009](../../decisions/0009-run-progress-events.md) names `GET /runs?unseen=true` and `POST /runs/{id}/seen`. Since then, the data model has a `NOTICES` table, which also holds the reconnect notices | `GET /notices` and `POST /notices/{id}/seen`, as above. ADR 0009's routes need a note pointing here. Its `POST /workflows/{id}/run` is left out: a manual run is not in the MVP ([open question](../use-cases/README.md)) |
+| 1 | [ADR 0009](../../decisions/0009-run-progress-events.md) names `GET /runs?unseen=true` and `POST /runs/{id}/seen`. Since then, the data model has a `NOTICES` table, which also holds the reconnect notices | `GET /notices` and `POST /notices/{id}/seen`, as above. ADR 0009's routes need a note pointing here. Its `POST /workflows/{id}/run` exists ([UC-W11](../use-cases/uc-w11-run-now.md)), and answers `{run_id}` with 202 as the ADR says |
 | 2 | UC-W10 shows a notice "at once" when the app is open | The clients ask `GET /notices?unseen=true` every 30 seconds while open. A per-user event stream can replace this later |
 | 3 | The cookie works when the web client and the API share a site (`localhost`, or two subdomains of one domain). Two unrelated domains would need `SameSite=None` | One domain with two subdomains in production ([3.8](configuration-and-deployment.md#production)) |
 
@@ -461,3 +462,5 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | The codes of a workflow's `errors` (AREA-307). | Liam |
 | 2026-12-10 | Runs (AREA-308): the page size of the history, and the fields of a step. | Liam |
 | 2026-12-10 | Enabling and disabling answer the workflow, and their refusals (AREA-309). | Liam |
+| 2026-12-10 | `GET /workflows` lists each workflow's `missing`, so a client can say why it cannot be switched on (AREA-312). | Liam |
+| 2026-12-10 | `POST /workflows/{id}/run` and `run_in_progress` (409): a run by hand (AREA-312). | Liam |

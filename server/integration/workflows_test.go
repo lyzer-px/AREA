@@ -29,15 +29,15 @@ const demoWorkflow = `{
   ]
 }`
 
-type savedWorkflow struct {
-	Workflow struct {
-		ID      string
-		Status  string
-		Enabled bool
-		Missing []map[string]string
-		Errors  []map[string]string
-	}
+type savedWorkflowFields struct {
+	ID      string
+	Status  string
+	Enabled bool
+	Missing []map[string]string
+	Errors  []map[string]string
 }
+
+type savedWorkflow struct{ Workflow savedWorkflowFields }
 
 // save sends the demo workflow with method to target, as the user of session, and reads the answer.
 func (s *connServer) save(method, target, session string, wantStatus int) savedWorkflow {
@@ -58,6 +58,11 @@ func TestWorkflows(t *testing.T) {
 	w := s.save(http.MethodPost, "/workflows", s.session, http.StatusCreated).Workflow
 	if w.Status != "draft" || len(w.Missing) != 1 || w.Missing[0]["service"] != "discord" || w.Enabled {
 		t.Fatalf("created %+v", w)
+	}
+	var drafts struct{ Workflows []savedWorkflowFields }
+	if rec := s.send(http.MethodGet, "/workflows", "area_session="+s.session); json.Unmarshal(rec.Body.Bytes(), &drafts) != nil ||
+		len(drafts.Workflows) != 1 || len(drafts.Workflows[0].Missing) != 1 || drafts.Workflows[0].Missing[0]["service"] != "discord" {
+		t.Fatalf("list of drafts: %s", rec.Body)
 	}
 	s.connect()
 	if w = s.save(http.MethodPut, "/workflows/"+w.ID, s.session, http.StatusOK).Workflow; w.Status != "complete" || len(w.Missing) != 0 {
