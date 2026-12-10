@@ -16,6 +16,7 @@ func CORS(publicURL string) gin.HandlerFunc {
 		if allowed {
 			h.Set("Access-Control-Allow-Origin", publicURL)
 			h.Set("Access-Control-Allow-Credentials", "true")
+			h.Set("Access-Control-Expose-Headers", "Retry-After") // the sign-in page tells how long to wait
 		}
 		if c.Request.Method == http.MethodOptions && c.GetHeader("Access-Control-Request-Method") != "" {
 			if allowed {

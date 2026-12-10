@@ -42,16 +42,16 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  # web:
-  #   build: ./web
-  #   environment:
-  #     # The Next.js server calls the API inside the Compose network (ADR 0013).
-  #     AREA_API_URL: ${AREA_API_URL:-http://server:8080}
-  #   ports:
-  #     - "8081:8081"
-  #   depends_on:
-  #     - server
-  #   restart: unless-stopped
+  web:
+    build: ./web
+    environment:
+      # The browser calls the API at this address, read at request time (ADR 0020).
+      AREA_SERVER_URL: ${AREA_SERVER_URL:-http://localhost:8080}
+    ports:
+      - "8081:8081"
+    depends_on:
+      - server
+    restart: unless-stopped
 
   db:
     image: postgres:19-alpine

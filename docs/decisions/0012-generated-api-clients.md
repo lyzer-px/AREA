@@ -9,7 +9,7 @@ Layer 7, the API client, calls the server API from both clients. The server API 
 
 ## Decision
 
-- Layer 7 code is generated from `server/internal/api/openapi.yaml`. Nobody edits it by hand.
+- Layer 7 code is generated from `server/openapi.yaml` ([ADR 0019](0019-openapi-generated-with-huma.md)). Nobody edits it by hand.
 - The web client generates its types with `openapi-typescript`, and calls the API with `openapi-fetch` from TanStack Query. The generated code lives in `web/src/api/`. The Next.js server uses the same client for server-rendered pages ([ADR 0013](0013-nextjs-web-client.md)).
 - The Flutter client generates its client with OpenAPI Generator, using the `dart-dio` generator. The generated code lives in `mobile/lib/api/`.
 - The generated code is committed. CI regenerates it and fails when the result differs from the committed code.
