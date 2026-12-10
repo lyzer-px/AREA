@@ -15,14 +15,15 @@ import (
 
 // Deps holds what the handlers need: the use cases, as they are written, and the configuration.
 type Deps struct {
-	Config    *config.Config
-	Log       *slog.Logger
-	Ping      func(context.Context) error // checks the database, for /health
-	Accounts  Accounts
-	SignIn    SignIn
-	Catalog   Catalog
-	Google    GoogleSignIn // nil when Google sign-in is not configured
-	CookieKey []byte       // seals the area_oauth cookie (auth.CookiesKey)
+	Config      *config.Config
+	Log         *slog.Logger
+	Ping        func(context.Context) error // checks the database, for /health
+	Accounts    Accounts
+	SignIn      SignIn
+	Catalog     Catalog
+	Google      GoogleSignIn // nil when Google sign-in is not configured
+	CookieKey   []byte       // seals the area_oauth cookie (auth.CookiesKey)
+	Connections Connections
 }
 
 // NewRouter builds the HTTP handler of the server.
@@ -45,6 +46,7 @@ func RegisterAll(api huma.API, deps Deps) {
 	registerSignOut(api, deps)
 	registerCatalog(api, deps)
 	registerGoogle(api, deps)
+	registerConnections(api, deps)
 }
 
 // newAPI builds the Gin router with its middleware, and the Huma API on it.

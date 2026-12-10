@@ -608,7 +608,7 @@ sequenceDiagram
     H->>C: Start(user, github)
     C->>DB: SERVICES: is github enabled? (RG16)
     C->>F: AuthURL(github settings, state)
-    C-->>U: 302 to GitHub's consent page, state in a signed cookie
+    C-->>U: 302 to GitHub's consent page, state in the sealed area_oauth cookie
     U->>SV: accept
     SV-->>U: 302 to the callback, code, state
     U->>H: callback, code, state, cookie
@@ -641,7 +641,7 @@ flowchart TD
     RQ -- No --> WARN["Tell the user to revoke AREA<br/>in the service's settings (4a)"]
     RQ -- Yes --> TX
     WARN --> TX["One transaction: delete the subscription,<br/>disable the workflows, check them again (draft, RG18)"]
-    TX --> OUT(("204"))
+    TX --> OUT(("200, with revoke_failed"))
 ```
 
 ## Background work
@@ -746,3 +746,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-08 | Time block rules and the 30-second limit on each REAction, from the former workflow engine page. | Jean-Marc |
 | 2026-12-08 | OAuth state open point settled in 3.7 Security. | Jean-Marc |
 | 2026-12-10 | Google sign-in: `usecases.GoogleSignIn` and `oauth.Google`; the nonce goes with the verifier (AREA-296). | Liam |
+| 2026-12-10 | Disconnecting answers 200 with `revoke_failed`; the connect flow's cookie is sealed (AREA-306). | Liam |

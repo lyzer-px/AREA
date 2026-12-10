@@ -440,9 +440,9 @@ classDiagram
     }
     class Connections {
         <<use case>>
-        +Start(user, service) redirectURL
-        +Complete(state, code) Subscription
-        +Disconnect(user, service)
+        +Start(user, service) redirectURL, FlowState
+        +Complete(user, FlowState, code)
+        +Disconnect(user, service) DisconnectResult
         +Token(user, service) string
         +MarkRevoked(subscription)
         +RefreshDue()
@@ -455,8 +455,8 @@ classDiagram
         +Refresh(settings, refreshToken) Token
     }
     class Cipher {
-        +Encrypt(plain) bytes
-        +Decrypt(sealed) plain
+        +Seal(plain, id, column) bytes
+        +Open(sealed, id, column) plain
     }
     class Registry {
         <<use case>>
@@ -484,7 +484,7 @@ classDiagram
 | `models.Subscription` | Model | A user's account at one service, at most one per service ([UC-S2](../use-cases/uc-s2-connect-service.md)). Tokens are stored encrypted. `WatchID` is the push watch of Gmail or Calendar, renewed before `WatchExpiresAt` |
 | `usecases.Connections` | Use case | Connects, disconnects and reconnects services ([UC-S2](../use-cases/uc-s2-connect-service.md) to [S4](../use-cases/uc-s4-reconnect-service.md)). `Token` returns a valid access token and refreshes it when needed, one refresh at a time per subscription ([UC-X3](../use-cases/uc-x3-refresh-token.md)). `MarkRevoked` follows [UC-X4](../use-cases/uc-x4-mark-revoked.md). `RefreshDue` and `RenewWatches` are called by the scheduler ([3.5](runtime-flows.md#background-work)) |
 | `oauth.Flow` | Use case | The OAuth 2.0 authorization code flow, from `golang.org/x/oauth2`, shared by Google sign-in and every service |
-| `auth.Cipher` | Class | AES-256-GCM with the key from `AREA_ENCRYPTION_KEY` |
+| `auth.Cipher` | Class | AES-256-GCM with the key derived from `AREA_ENCRYPTION_KEY` for tokens (`auth.TokensKey`). A sealed value is bound to its row id and column, so it cannot be copied to another row ([3.7](security.md#service-tokens-at-rest)) |
 | `Notices`, `Watches` | Interface | What `Connections` needs from `notices` and `triggers`: the reconnect notice, and stopping the webhooks and watches of a disconnected service |
 
 ## Workflows and templates
@@ -842,3 +842,4 @@ classDiagram
 | 2026-12-09 | `Accounts.ResetPassword` returns the number of sessions it closed (UC-A6 output `sessions_closed`), which is logged. | Liam |
 | 2026-12-10 | Catalogue (AREA-305): `NewRegistry` refuses repeated IDs; `OAuthSettings` gains `ClientID`, `ClientSecret`, `Account` and `Configured`; `FieldSpec.Options`; `Account`, `FieldError`, `ServiceError` and `usecases.Catalog` added. | Liam |
 | 2026-12-10 | `WithGoogle` moves to `usecases.GoogleSignIn`, with `Begin`; `oauth.Flow`, `oauth.Google` and `NotConfigured` added (AREA-296). | Liam |
+| 2026-12-10 | `Connections` methods as built; `Cipher.Seal` and `Open` bind a token to its row and column (AREA-306). | Liam |

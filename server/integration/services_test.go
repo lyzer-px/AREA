@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/lyzer-px/AREA/server/internal/catalog"
 	"github.com/lyzer-px/AREA/server/internal/models"
 	"github.com/lyzer-px/AREA/server/internal/repositories"
@@ -41,7 +43,7 @@ func TestSyncStates(t *testing.T) {
 		t.Errorf("discord = %+v, want disabled for %q", s, reason)
 	}
 
-	views, err := usecases.NewCatalog(reg, repo).List(ctx)
+	views, err := usecases.NewCatalog(reg, repo, repositories.NewSubscriptions(db)).List(ctx, uuid.New())
 	if err != nil {
 		t.Fatal(err)
 	}

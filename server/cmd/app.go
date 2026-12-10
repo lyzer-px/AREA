@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 
 	"github.com/lyzer-px/AREA/server/config"
@@ -22,6 +23,7 @@ type App struct {
 	Log      *slog.Logger
 	DB       *database.DB
 	Registry *catalog.Registry
+	Cipher   *auth.Cipher // the service tokens at rest
 }
 
 // newApp builds the catalogue and opens the database with the loaded configuration. Close it when the
@@ -35,7 +37,11 @@ func newApp() (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &App{Config: cfg, Log: slog.Default(), DB: db, Registry: registry}, nil
+	cipher, err := auth.NewCipher(auth.DeriveKey(cfg.EncryptionKey, auth.TokensKey))
+	if err != nil {
+		return nil, errors.Join(err, database.Close(db))
+	}
+	return &App{Config: cfg, Log: slog.Default(), DB: db, Registry: registry, Cipher: cipher}, nil
 }
 
 // Close closes the database.
@@ -50,9 +56,11 @@ func (a *App) Deps() handlers.Deps {
 		Accounts: usecases.NewAccounts(repositories.NewTx(a.DB), repositories.NewUsers(a.DB), repositories.NewAccountTokens(a.DB),
 			repositories.NewSessions(a.DB), repositories.NewSignInLocks(a.DB), mail.NewSMTP(a.Config), a.Log, a.Config.PublicURL),
 		SignIn:    usecases.NewSignIn(repositories.NewUsers(a.DB), repositories.NewSignInLocks(a.DB), repositories.NewSessions(a.DB)),
-		Catalog:   usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB)),
+		Catalog:   usecases.NewCatalog(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB)),
 		Google:    a.googleSignIn(),
 		CookieKey: auth.DeriveKey(a.Config.EncryptionKey, auth.CookiesKey),
+		Connections: usecases.NewConnections(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB),
+			a.Cipher, a.Config.ServerURL, a.Log),
 	}
 }
 
