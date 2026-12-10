@@ -25,7 +25,9 @@ The design is made in a Claude design canvas, [AREA – Web and mobile design](h
 
 Every image comes in two themes: `name.png` (light) and `name-dark.png` (dark). An image is 1440 pixels wide on the web and 390 × 844 on mobile.
 
-SCR-01 has one image per message and state, numbered in the order of its section. The other screens have one image of their main state for now, with their other states written under it; they get one image per state as they are designed in detail.
+SCR-01 and SCR-09 have one image per message and state, numbered. The other screens have one image of their main state for now, with their other states written under it; they get one image per state as they are designed in detail.
+
+The builder (SCR-09) works like a node editor: the workflow runs from left to right, nodes are tiles joined by links, and a **+** ends each branch. A node is added by dragging it from the picker onto a **+**, or by clicking it; every drag has a click and keyboard equivalent. A node opens in an editor over the canvas, with the data from earlier nodes on the left, its fields in the middle and its settings on the right.
 
 ## Rules every screen follows
 
@@ -279,7 +281,7 @@ Web only. Opened empty (New workflow), on an existing workflow (`GET /workflows/
 
 **Design:** [web](SCR-09/web/).
 
-![SCR-09. Builder](SCR-09/web/builder.png)
+![SCR-09. Builder](SCR-09/web/02-loaded.png)
 
 ### SCR-10. Run history
 
@@ -505,3 +507,4 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../../
 |---|---|---|
 | 2026-12-08 | First version: 23 screens from the use cases, with their actions, routes, messages and states, the navigation on both clients, shared elements, dialogs and open points. | Jean-Marc |
 | 2026-12-10 | Moved to `screens/README.md`, with the design: images of every screen, web and mobile, light and dark, exported from the design canvas; SCR-01 shown in each of its messages and states. Dark theme designed. | Jean-Marc |
+| 2026-12-10 | SCR-09 Builder redesigned as a node editor (left to right, drag and drop, node editor over the canvas), with one image per state. | Jean-Marc |
