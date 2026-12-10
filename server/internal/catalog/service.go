@@ -26,6 +26,8 @@ type ActionSpec struct {
 	Detection   Detection
 	Fields      []FieldSpec
 	Publishes   []KeySpec
+	// Check refuses fields the types and options cannot, with a *FieldError, when a workflow is saved. Optional.
+	Check func(Values) error
 }
 
 // ReactionSpec is an operation the service performs, and the function that performs it.

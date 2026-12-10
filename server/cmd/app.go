@@ -60,7 +60,9 @@ func (a *App) Deps() handlers.Deps {
 		Google:    a.googleSignIn(),
 		CookieKey: auth.DeriveKey(a.Config.EncryptionKey, auth.CookiesKey),
 		Connections: usecases.NewConnections(a.Registry, repositories.NewServices(a.DB), repositories.NewSubscriptions(a.DB),
-			a.Cipher, a.Config.ServerURL, a.Log),
+			repositories.NewTx(a.DB), repositories.NewWorkflows(a.DB), a.Cipher, a.Config.ServerURL, a.Log),
+		Workflows: usecases.NewWorkflows(repositories.NewWorkflows(a.DB),
+			usecases.NewChecker(a.Registry, repositories.NewSubscriptions(a.DB))),
 	}
 }
 

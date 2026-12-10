@@ -266,7 +266,7 @@ The [audit log brief](../../planning/questions/audit-log.md) recommends an appen
 | Every input has a type | Huma checks paths, queries and bodies against the operation's structs before the handler runs, and answers 422 when they do not match ([3.6](http-api.md#errors)) |
 | Business rules in the use cases | Usernames, emails and passwords are checked in `usecases/validate.go`, never only in the clients ([G3](../../requirements/constraints.md#g3)) |
 | No SQL is built from strings | Every query goes through GORM with parameters. Raw SQL, where needed, uses `?` placeholders only. Checked in review, and by `gosec` in golangci-lint |
-| Key paths are text substitution only | `{{ node.key }}` and `{{ node.key ?? "default" }}` are read by a small parser in `engine/`, which looks the key up in the run's values and inserts the text. No template engine, no expressions, no function calls ([B12](../../requirements/constraints.md#b12)). The default is a quoted literal |
+| Key paths are text substitution only | `{{ node.key }}` and `{{ node.key ?? "default" }}` are read by a small parser in `graph/` (`graph.KeyPaths`), used by the save checks and by the engine, which looks the key up in the run's values and inserts the text. No template engine, no expressions, no function calls ([B12](../../requirements/constraints.md#b12)). The default is a quoted literal |
 | Condition tests are fixed operators | The eight text operators of [3.4](class-model.md#workflows-and-templates), nothing evaluated |
 | Imported JSON is untrusted | An import is checked as a save, and refused as a whole on any error ([X17](../../requirements/constraints.md#x17)). It never carries a credential ([X15](../../requirements/constraints.md#x15)) |
 | Email content | User-supplied values (a username) are escaped by `html/template` in the email templates |
@@ -331,3 +331,4 @@ There is no general rate limit per address in the MVP. The reverse proxy can add
 | 2026-12-08 | First version: assets, trust boundaries, threats, passwords, tokens, sessions, OAuth, service tokens, keys, hooks, authorization, administration, input, outgoing requests, secrets, limits, dependencies. | Jean-Marc |
 | 2026-12-09 | The email limit counts each kind on its own (confirmation, reset), so a reset asked for right after another account email still arrives (AREA-294). | Liam |
 | 2026-12-10 | `area_oauth` is encrypted with AES-256-GCM, not only signed, and carries the nonce; HKDF from the standard library (AREA-296). | Liam |
+| 2026-12-10 | The key-path parser is `graph.KeyPaths`, shared by the save checks and the engine (AREA-307). | Liam |
