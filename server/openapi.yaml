@@ -50,6 +50,43 @@ components:
       required:
         - status
       type: object
+    DisabledWorkflow:
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+      type: object
+    DisconnectOutputBody:
+      additionalProperties: false
+      properties:
+        disabled_workflows:
+          description: The workflows using the service, now disabled
+          items:
+            $ref: "#/components/schemas/DisabledWorkflow"
+          type:
+            - array
+            - "null"
+        disconnected:
+          description: "Always true: the subscription and its tokens are deleted"
+          type: boolean
+        revoke_failed:
+          description: "True when the service did not end AREA's access: remove AREA in the service's settings"
+          type: boolean
+        service:
+          examples:
+            - discord
+          type: string
+      required:
+        - service
+        - disconnected
+        - disabled_workflows
+        - revoke_failed
+      type: object
     ErrorDetail:
       additionalProperties: false
       properties:
@@ -804,6 +841,177 @@ paths:
         - session: []
         - bearer: []
       summary: Get a service
+      tags:
+        - Services
+  /services/{id}/callback:
+    get:
+      description: Where the service sends the browser back. Stores the connection, then redirects to the web client's `/services?connected=<id>`. On any refusal, redirects to `/services?error=<code>`, with `connect_cancelled`, `connect_failed`, `not_signed_in`, `service_already_connected`, `service_disabled` or `service_not_configured`. Always expires `area_oauth`. Reads the `area_session` cookie itself.
+      operationId: connect-service-callback
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            examples:
+              - discord
+            maxLength: 32
+            type: string
+        - description: The service's one-time code
+          explode: false
+          in: query
+          name: code
+          schema:
+            description: The service's one-time code
+            maxLength: 2048
+            type: string
+        - description: Must equal the state of the area_oauth cookie
+          explode: false
+          in: query
+          name: state
+          schema:
+            description: Must equal the state of the area_oauth cookie
+            maxLength: 256
+            type: string
+        - description: The service's error, such as access_denied when the user refuses
+          explode: false
+          in: query
+          name: error
+          schema:
+            description: The service's error, such as access_denied when the user refuses
+            maxLength: 256
+            type: string
+        - description: The flow's cookie, set by GET /services/{id}/connect
+          in: cookie
+          name: area_oauth
+          schema:
+            description: The flow's cookie, set by GET /services/{id}/connect
+            type: string
+        - description: "The web session: the user who started the flow must finish it"
+          in: cookie
+          name: area_session
+          schema:
+            description: "The web session: the user who started the flow must finish it"
+            type: string
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error
+      summary: A service's return
+      tags:
+        - Services
+  /services/{id}/connect:
+    get:
+      description: "Opened as a page by the web client, not called: sends the browser to the service's consent page, with the flow in the `area_oauth` cookie for 10 minutes. `service_already_connected` (409), `service_disabled` (422) when an admin disabled it, `service_not_configured` (503) when its OAuth client is not set on this server."
+      operationId: connect-service
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            examples:
+              - discord
+            maxLength: 32
+            type: string
+      responses:
+        "302":
+          description: Found
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Service Unavailable
+      security:
+        - session: []
+        - bearer: []
+      summary: Connect a service
+      tags:
+        - Services
+  /services/{id}/connection:
+    delete:
+      description: Revokes AREA's access at the service, then deletes the connection and its tokens, even when the service refused to revoke (`revoke_failed`). The workflows using the service are disabled.
+      operationId: disconnect-service
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            examples:
+              - discord
+            maxLength: 32
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisconnectOutputBody"
+          description: OK
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Internal Server Error
+      security:
+        - session: []
+        - bearer: []
+      summary: Disconnect a service
       tags:
         - Services
   /sessions:

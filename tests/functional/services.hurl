@@ -64,6 +64,8 @@ jsonpath "$.services[0].actions[0].id" == "every"
 jsonpath "$.services[0].actions[0].fields" not exists
 jsonpath "$.services[1].id" == "discord"
 jsonpath "$.services[1].reactions[0].id" == "send_message"
+jsonpath "$.services[1].connection" == "none"
+jsonpath "$.services[1].account_name" not exists
 
 # One service, with its fields and published keys.
 GET {{base_url}}/services/timeblock
@@ -86,3 +88,22 @@ Authorization: Bearer {{bearer}}
 HTTP 404
 [Asserts]
 jsonpath "$.code" == "not_found"
+
+
+# Connections (UC-S2, UC-S3), whether or not Discord's client is set on this stack.
+# Disconnecting a service never connected.
+DELETE {{base_url}}/services/discord/connection
+Authorization: Bearer {{bearer}}
+HTTP 404
+[Asserts]
+jsonpath "$.code" == "not_found"
+
+# A return from the service with no area_oauth cookie: back to the web client, nothing stored.
+GET {{base_url}}/services/discord/callback
+[QueryStringParams]
+code: forged
+state: forged
+HTTP 302
+[Asserts]
+header "Location" == "{{web_url}}/services?error=connect_failed"
+header "Set-Cookie" contains "area_oauth=;"

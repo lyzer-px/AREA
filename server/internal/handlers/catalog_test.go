@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/lyzer-px/AREA/server/config"
 	"github.com/lyzer-px/AREA/server/internal/catalog"
 	"github.com/lyzer-px/AREA/server/internal/models"
@@ -18,6 +19,10 @@ import (
 )
 
 type allEnabled struct{}
+
+func (allEnabled) ByUser(context.Context, uuid.UUID) (map[string]models.Subscription, error) {
+	return nil, nil
+}
 
 func (allEnabled) States(context.Context) (map[string]models.ServiceState, error) {
 	return map[string]models.ServiceState{"timeblock": {Enabled: true}, "discord": {Enabled: true}}, nil
@@ -31,7 +36,7 @@ func catalogRouter(t *testing.T) http.Handler {
 		t.Fatal(err)
 	}
 	return NewRouter(Deps{Config: &config.Config{Version: testVersion}, Log: slog.New(slog.DiscardHandler),
-		SignIn: &tokenSignIn{}, Catalog: usecases.NewCatalog(reg, allEnabled{})})
+		SignIn: &tokenSignIn{}, Catalog: usecases.NewCatalog(reg, allEnabled{}, allEnabled{})})
 }
 
 func signedGet(h http.Handler, target string) *httptest.ResponseRecorder {
