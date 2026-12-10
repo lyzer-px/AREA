@@ -186,10 +186,14 @@ classDiagram
     class SignIn {
         <<use case>>
         +WithPassword(username, password) Session
-        +WithGoogle(code) Session
         +WithPasskey(assertion) Session
         +SignOut(sessionID)
         +Lookup(token) User, sessionID
+    }
+    class GoogleSignIn {
+        <<use case>>
+        +Begin() authURL, FlowState
+        +WithGoogle(code, verifier, nonce) Session
     }
     class Passkeys {
         <<use case>>
@@ -229,6 +233,9 @@ classDiagram
 | `models.SignInLock` | Model | Failed password attempts for one username, existing or not ([UC-A3](../use-cases/uc-a3-sign-in-local.md#lockout-rules)) |
 | `usecases.Accounts` | Use case | Registration, confirmation, password reset, language, account deletion ([UC-A1](../use-cases/uc-a1-register.md), [A2](../use-cases/uc-a2-confirm-account.md), [A6](../use-cases/uc-a6-reset-password.md), [A7](../use-cases/uc-a7-choose-language.md), [A12](../use-cases/uc-a12-delete-account.md)) |
 | `usecases.SignIn` | Use case | The three ways to sign in, sign-out, and `Lookup`, which the session middleware calls on every request ([UC-A3](../use-cases/uc-a3-sign-in-local.md), [A4](../use-cases/uc-a4-sign-in-google.md), [A5](../use-cases/uc-a5-sign-out.md), [A11](../use-cases/uc-a11-sign-in-passkey.md)) |
+| `usecases.GoogleSignIn` | Use case | Sign-in with Google ([UC-A4](../use-cases/uc-a4-sign-in-google.md)): `Begin` gives Google's page and the flow's state; `WithGoogle` exchanges the code, checks the ID token through `GoogleIdentity` (`oauth.Google`), then finds, creates or links the account and opens a session in one transaction. Built only when `GOOGLE_CLIENT_ID` is set |
+| `oauth.Flow`, `oauth.Google` | Value | The authorization code flow with PKCE, which the service connections reuse, and Google's ID token check with go-oidc. `Exchange` returns a `catalog.TokenResponse`: no `x/oauth2` type leaves `internal/oauth` (3.2, L8) |
+| `usecases.NotConfigured` | Value | The error kind of a feature whose variables are not set: 503, such as `google_unavailable` |
 | `usecases.Passkeys` | Use case | Adding and removing passkeys ([UC-A10](../use-cases/uc-a10-add-passkey.md)) |
 | `mail.Mailer` | Interface | Sends an email from a template, in the user's language. Mailpit catches them in development |
 
@@ -834,3 +841,4 @@ classDiagram
 | 2026-12-09 | `SignIn.Lookup` also returns the session id, which `SignOut` takes: the session middleware has already found it. | Liam |
 | 2026-12-09 | `Accounts.ResetPassword` returns the number of sessions it closed (UC-A6 output `sessions_closed`), which is logged. | Liam |
 | 2026-12-10 | Catalogue (AREA-305): `NewRegistry` refuses repeated IDs; `OAuthSettings` gains `ClientID`, `ClientSecret`, `Account` and `Configured`; `FieldSpec.Options`; `Account`, `FieldError`, `ServiceError` and `usecases.Catalog` added. | Liam |
+| 2026-12-10 | `WithGoogle` moves to `usecases.GoogleSignIn`, with `Begin`; `oauth.Flow`, `oauth.Google` and `NotConfigured` added (AREA-296). | Liam |

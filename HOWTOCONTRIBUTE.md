@@ -16,6 +16,16 @@ docker compose up --build
 - Mailpit (caught emails): `http://localhost:8025`
 - Secrets live in `.env`, never in git. `.env.example` lists every variable with an empty value.
 
+### Google sign-in (optional)
+
+Without it, the server starts and `GET /auth/google` answers 503 `google_unavailable`. To turn it on:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the OAuth consent screen (External, scopes `openid`, `email` and `profile`, your address as a test user).
+2. Create an OAuth client ID of type **Web application**.
+3. Add the authorized redirect URI `http://localhost:8080/auth/google/callback`: `AREA_SERVER_URL` followed by `/auth/google/callback`.
+4. Put its client ID and secret in `.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then restart the server.
+5. Open `http://localhost:8080/auth/google`: after Google, you land signed in on `http://localhost:8081/`.
+
 ## 2. Project layout
 
 - `server/`: Go API, workflow engine, hooks

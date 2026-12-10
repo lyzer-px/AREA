@@ -70,12 +70,17 @@ func registerSignIn(api huma.API, deps Deps) {
 		if in.Body.Client == "mobile" {
 			out.Body.Session = &sessionOutput{Token: token, ExpiresAt: s.ExpiresAt.UTC()}
 		} else {
-			c := http.Cookie{Name: middleware.SessionCookie, Value: token, Path: "/", Expires: s.ExpiresAt,
-				HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
-			out.SetCookie = c.String()
+			out.SetCookie = sessionCookie(token, s.ExpiresAt)
 		}
 		return out, nil
 	})
+}
+
+// sessionCookie carries a web session's token: HttpOnly, so no script reads it (3.7 Sessions in the browser).
+func sessionCookie(token string, expires time.Time) string {
+	c := http.Cookie{Name: middleware.SessionCookie, Value: token, Path: "/", Expires: expires,
+		HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
+	return c.String()
 }
 
 type signOutOutput struct {

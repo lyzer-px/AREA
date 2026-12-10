@@ -141,8 +141,8 @@ Three flows use the authorization code: Google sign-in, linking Google ([UC-A9](
 
 | Cookie `area_oauth` | Value |
 |---|---|
-| Content | `state` (32 random bytes), the PKCE verifier, the flow (`signin`, `link`, `connect`), the service, the user id for `link` and `connect`, the client (`web`, `mobile`), the expiry |
-| Protection | HMAC-SHA-256 with the cookie key ([keys](#keys)). The content holds no secret of value once the flow ends |
+| Content | `state` (32 random bytes), the PKCE verifier, the `nonce` (Google), the flow (`signin`, `link`, `connect`), the service, the user id for `link` and `connect`, the client (`web`, `mobile`), the expiry |
+| Protection | Encrypted and authenticated with AES-256-GCM and the cookie key ([keys](#keys)): the browser can neither read the state, the verifier and the nonce, nor change them |
 | Lifetime | 10 minutes, then refused |
 | Attributes | `HttpOnly`, `Secure`, `SameSite=Lax` (the callback is a top-level navigation from the provider, which `Lax` allows), `Path=/` |
 | Deleted | At the callback, whatever the result |
@@ -151,7 +151,7 @@ At the callback, before exchanging the code, the server checks, in order:
 
 ```mermaid
 flowchart TD
-    CB(("Callback: code, state")) --> C1{"area_oauth present,<br/>HMAC valid, not expired?"}
+    CB(("Callback: code, state")) --> C1{"area_oauth present,<br/>decrypts, not expired?"}
     C1 -- No --> R(("Refused, nothing stored"))
     C1 -- Yes --> C2{"state equals the cookie's,<br/>compared in constant time?"}
     C2 -- No --> R
@@ -202,13 +202,13 @@ func (c *Cipher) Seal(plain []byte, subscriptionID uuid.UUID, column string) []b
 
 ## Keys
 
-One secret, `AREA_ENCRYPTION_KEY`, gives every key the server needs, each for one purpose, with HKDF-SHA-256 (`golang.org/x/crypto/hkdf`). A key used for one purpose can never be used for another, and the operator has one secret to keep.
+One secret, `AREA_ENCRYPTION_KEY`, gives every key the server needs, each for one purpose, with HKDF-SHA-256 (`crypto/hkdf`, `auth.DeriveKey`). A key used for one purpose can never be used for another, and the operator has one secret to keep.
 
 ```mermaid
 flowchart LR
     K["AREA_ENCRYPTION_KEY<br/>32 random bytes"] --> H{"HKDF-SHA-256"}
     H -- "info: area/tokens/v1" --> T["Token key<br/>AES-256-GCM, service tokens"]
-    H -- "info: area/cookies/v1" --> C["Cookie key<br/>HMAC, area_oauth"]
+    H -- "info: area/cookies/v1" --> C["Cookie key<br/>AES-256-GCM, area_oauth"]
     H -- "info: area/hooks/v1" --> W["Hook key<br/>HMAC, one secret per hook"]
 ```
 
@@ -330,3 +330,4 @@ There is no general rate limit per address in the MVP. The reverse proxy can add
 |---|---|---|
 | 2026-12-08 | First version: assets, trust boundaries, threats, passwords, tokens, sessions, OAuth, service tokens, keys, hooks, authorization, administration, input, outgoing requests, secrets, limits, dependencies. | Jean-Marc |
 | 2026-12-09 | The email limit counts each kind on its own (confirmation, reset), so a reset asked for right after another account email still arrives (AREA-294). | Liam |
+| 2026-12-10 | `area_oauth` is encrypted with AES-256-GCM, not only signed, and carries the nonce; HKDF from the standard library (AREA-296). | Liam |

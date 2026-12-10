@@ -15,6 +15,7 @@ const (
 	KindForbidden                       // 403: signed in, but not allowed
 	KindLimited                         // 429: too many attempts
 	KindUnavailable                     // 502: an external service did not answer
+	KindNotConfigured                   // 503: the feature's variables are not set on this server
 )
 
 // FieldError names one input field at fault.
@@ -63,3 +64,6 @@ func Limited(code string, retryAfter time.Duration) *Error {
 
 // Unavailable reports an external service that did not answer.
 func Unavailable(code string) *Error { return &Error{Kind: KindUnavailable, Code: code} }
+
+// NotConfigured reports a feature this server runs without, such as Google sign-in with no client ID.
+func NotConfigured(code string) *Error { return &Error{Kind: KindNotConfigured, Code: code} }
