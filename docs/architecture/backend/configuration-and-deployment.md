@@ -94,7 +94,8 @@ flowchart LR
 | `AREA_ENCRYPTION_KEY` | Yes | None | Yes | 32 random bytes in base64 (`openssl rand -base64 32`). The keys for service tokens, the OAuth cookie and the webhook secrets are derived from it ([3.7](security.md#keys)). Changing it makes every stored token unreadable |
 | `AREA_PUBLIC_URL` | Yes | `http://localhost:8081` | | The web client's address: email links, redirects after OAuth, the CORS origin and the `Origin` check ([3.6](http-api.md#authentication)) |
 | `AREA_SERVER_URL` | Yes | `http://localhost:8080` | | **New.** The server's public address: the OAuth callback URLs, the webhook URL registered at the services (`AREA_SERVER_URL/hooks/github`), and the address the web client's pages call. Read by `server` and `web` |
-| `SMTP_HOST`, `SMTP_PORT` | Yes | `mailpit`, `1025` | | The mail server |
+| `SMTP_HOST`, `SMTP_PORT` | Yes | `mailpit`, `1025` | | The mail server. The server sends with STARTTLS when the mail server offers it, so use port 587, not 465 |
+| `DOCKER_SMTP_HOST`, `DOCKER_SMTP_PORT` | | Empty: Mailpit | | Read by Compose only: the mail server the containers use instead of Mailpit, to receive real emails, such as `smtp.gmail.com`, `587`. Set `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM` for it too |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Production | Empty | The password | SMTP authentication. Empty for Mailpit |
 | `SMTP_FROM` | Yes | `AREA <no-reply@area.local>` | | Sender of the account emails |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google sign-in | None | The secret | Google sign-in. When empty, the server starts and `/auth/google` answers 503: local sign-in still works ([SV2](../../requirements/constraints.md#sv2)) |
@@ -299,3 +300,4 @@ The brief names golang-migrate, from the [persistence study](../../selection/stu
 | 2026-12-08 | Keys derived from `AREA_ENCRYPTION_KEY`; links to 3.7. | Jean-Marc |
 | 2026-12-10 | `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` (AREA-305). | Liam |
 | 2026-12-10 | The `web` service is on, with `AREA_SERVER_URL` read at request time; `AREA_API_URL` is removed, since the browser calls the API ([ADR 0020](../../decisions/0020-browser-calls-the-api.md), AREA-311). | Liam |
+| 2026-12-10 | `DOCKER_SMTP_HOST` and `DOCKER_SMTP_PORT`, to send real emails from the Docker stack. | Liam |
