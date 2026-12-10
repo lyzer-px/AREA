@@ -50,7 +50,6 @@ Pasted by the user, as produced by [UC-T3](uc-t3-copy-json.md):
       "service": "discord",
       "reaction": "send_message",
       "fields": {
-        "channel": "dev",
         "text": "New issue: {{ issue.title }}"
       }
     },
@@ -125,7 +124,6 @@ Loaded into the builder, not stored:
         "service": "discord",
         "reaction": "send_message",
         "fields": {
-          "channel": "dev",
           "text": "New issue: {{ issue.title }}"
         }
       },
@@ -237,3 +235,4 @@ Rejected (alternatives 2a, 3a), nothing is loaded:
 | 2026-12-07 | `state` renamed `status`. Unlike a save, an import with errors still creates nothing. | Jean-Marc |
 | 2026-12-07 | The pasted JSON is checked like a save and opens in the builder; invalid JSON is rejected. No checksum. Nothing is stored until the user saves. | Jean-Marc |
 | 2026-12-07 | Validated. The imported workflow keeps its name, which the user can change. | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |

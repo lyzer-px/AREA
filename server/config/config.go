@@ -21,20 +21,22 @@ var version = "dev"
 
 // Config holds the server settings.
 type Config struct {
-	DatabaseURL        string
-	EncryptionKey      []byte // decoded, 32 bytes
-	PublicURL          string // the web client, no trailing slash
-	ServerURL          string // this server, no trailing slash
-	SMTPHost           string
-	SMTPPort           int
-	SMTPUsername       string
-	SMTPPassword       string
-	SMTPFrom           string
-	GoogleClientID     string // empty with GoogleClientSecret: Google sign-in is off
-	GoogleClientSecret string
-	LogLevel           slog.Level
-	Env                string // the stage: dev, staging or prod
-	Version            string
+	DatabaseURL         string
+	EncryptionKey       []byte // decoded, 32 bytes
+	PublicURL           string // the web client, no trailing slash
+	ServerURL           string // this server, no trailing slash
+	SMTPHost            string
+	SMTPPort            int
+	SMTPUsername        string
+	SMTPPassword        string
+	SMTPFrom            string
+	GoogleClientID      string // empty with GoogleClientSecret: Google sign-in is off
+	GoogleClientSecret  string
+	DiscordClientID     string // empty with DiscordClientSecret: Discord shows disabled in the catalogue
+	DiscordClientSecret string
+	LogLevel            slog.Level
+	Env                 string // the stage: dev, staging or prod
+	Version             string
 }
 
 var logLevels = map[string]slog.Level{
@@ -77,17 +79,19 @@ func Load() (*Config, error) {
 	}
 
 	c := &Config{
-		DatabaseURL:        postgresURL(mustGetenv("POSTGRES_USER"), mustGetenv("POSTGRES_PASSWORD"), mustGetenv("POSTGRES_HOST"), port("POSTGRES_PORT"), mustGetenv("POSTGRES_DB")),
-		PublicURL:          baseURL("AREA_PUBLIC_URL"),
-		ServerURL:          baseURL("AREA_SERVER_URL"),
-		SMTPHost:           mustGetenv("SMTP_HOST"),
-		SMTPPort:           port("SMTP_PORT"),
-		SMTPUsername:       os.Getenv("SMTP_USERNAME"),
-		SMTPPassword:       os.Getenv("SMTP_PASSWORD"),
-		SMTPFrom:           mustGetenv("SMTP_FROM"),
-		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
-		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
-		Version:            version,
+		DatabaseURL:         postgresURL(mustGetenv("POSTGRES_USER"), mustGetenv("POSTGRES_PASSWORD"), mustGetenv("POSTGRES_HOST"), port("POSTGRES_PORT"), mustGetenv("POSTGRES_DB")),
+		PublicURL:           baseURL("AREA_PUBLIC_URL"),
+		ServerURL:           baseURL("AREA_SERVER_URL"),
+		SMTPHost:            mustGetenv("SMTP_HOST"),
+		SMTPPort:            port("SMTP_PORT"),
+		SMTPUsername:        os.Getenv("SMTP_USERNAME"),
+		SMTPPassword:        os.Getenv("SMTP_PASSWORD"),
+		SMTPFrom:            mustGetenv("SMTP_FROM"),
+		GoogleClientID:      os.Getenv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret:  os.Getenv("GOOGLE_CLIENT_SECRET"),
+		DiscordClientID:     os.Getenv("DISCORD_CLIENT_ID"),
+		DiscordClientSecret: os.Getenv("DISCORD_CLIENT_SECRET"),
+		Version:             version,
 	}
 
 	if v := mustGetenv("AREA_ENCRYPTION_KEY"); v != "" {
@@ -110,6 +114,9 @@ func Load() (*Config, error) {
 	}
 	if (c.GoogleClientID == "") != (c.GoogleClientSecret == "") {
 		bad("GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET", "must be both set or both empty")
+	}
+	if (c.DiscordClientID == "") != (c.DiscordClientSecret == "") {
+		bad("DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET", "must be both set or both empty")
 	}
 
 	if len(problems) > 0 {
@@ -142,6 +149,8 @@ func (c *Config) LogValue() slog.Value {
 		slog.String("smtp_from", c.SMTPFrom),
 		slog.String("google_client_id", c.GoogleClientID),
 		slog.String("google_client_secret", secret(c.GoogleClientSecret != "")),
+		slog.String("discord_client_id", c.DiscordClientID),
+		slog.String("discord_client_secret", secret(c.DiscordClientSecret != "")),
 		slog.String("log_level", c.LogLevel.String()),
 		slog.String("env", c.Env),
 		slog.String("version", c.Version),

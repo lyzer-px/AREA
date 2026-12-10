@@ -44,7 +44,6 @@
         "service": "discord",
         "reaction": "send_message",
         "fields": {
-          "channel": "dev",
           "text": "New issue: {{ issue.title }}"
         }
       },
@@ -140,3 +139,4 @@ The same as [UC-W3](uc-w3-save-workflow.md):
 | 2026-12-06 | The example uses the graph format ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). | Jean-Marc |
 | 2026-12-07 | `state` renamed `status`, and the output lists `errors` ([UC-W3](uc-w3-save-workflow.md#statuses)). | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |

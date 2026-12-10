@@ -44,7 +44,6 @@ The workflow as built in the editor, sent when it is saved. It is a list of node
       "service": "discord",
       "reaction": "send_message",
       "fields": {
-        "channel": "dev",
         "text": "New issue: {{ issue.title }}"
       },
       "continue_on_failure": true
@@ -151,3 +150,4 @@ NA
 | 2026-12-06 | Reaction nodes have a "continue if it fails" setting, `continue_on_failure`. | Jean-Marc |
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-07 | Polling triggers have a `poll` setting (poll times). | Jean-Marc |
+| 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |

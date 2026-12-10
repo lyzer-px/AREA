@@ -13,7 +13,12 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/lyzer-px/AREA/server/config"
+	"github.com/lyzer-px/AREA/server/internal/catalog"
 	"github.com/lyzer-px/AREA/server/internal/handlers"
+	"github.com/lyzer-px/AREA/server/internal/repositories"
+	"github.com/lyzer-px/AREA/server/internal/services/discord"
+	"github.com/lyzer-px/AREA/server/internal/services/timeblock"
 	"github.com/lyzer-px/AREA/server/migrations"
 )
 
@@ -36,6 +41,9 @@ var serveCmd = &cobra.Command{
 			err = migrations.Check(cmd.Context(), sqlDB)
 		}
 		if err == nil {
+			err = app.Registry.SyncStates(cmd.Context(), repositories.NewServices(app.DB))
+		}
+		if err == nil {
 			err = serve(cmd.Context(), handlers.NewRouter(app.Deps()))
 		}
 		if err = errors.Join(err, app.Close()); err == nil {
@@ -47,6 +55,14 @@ var serveCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(serveCmd)
+}
+
+// newRegistry lists the services, in the order the catalogue shows them. Add a service here, and nowhere else (docs/services).
+func newRegistry(c *config.Config) (*catalog.Registry, error) {
+	return catalog.NewRegistry(
+		timeblock.New(),
+		discord.New(c.DiscordClientID, c.DiscordClientSecret, discord.BaseURL),
+	)
 }
 
 // serve answers on :8080 until a signal, then lets the requests in progress finish.
