@@ -7,7 +7,7 @@ Owners follow the team's current assignments on the project board.
 ## Rules
 
 - **Baseline** is the common base the subject requires.
-- **Mandatory** is the selected features the subject requires (9 points).
+- **Mandatory** is the selected features the subject requires (17 points, see [features](../requirements/features.md)).
 - Baseline and mandatory must be complete at least two weeks before the delivery, so by Sunday 03/01/2027.
 - **Area features** are features the team builds on purpose. They are not bonuses. They are built during the phases below, and they must not change any baseline or mandatory behaviour.
 - **Subject bonus** is extra work the subject allows for extra points. It starts only after the baseline is complete.
@@ -113,7 +113,11 @@ Phase 5 runs in parallel with phase 4.
 | <a id="task-b16"></a>B16 | [SYS-HEALTH](../requirements/features.md#sys-health): one endpoint for database, auth providers and hooks | Liam Lequet | [F4](#task-f4), [M3](#task-m3) | It answers in under one second and exposes no secret. |
 | <a id="task-b17"></a>B17 | [ENG-ADMIN](../requirements/features.md#eng-admin): admin role, inspect and disable users and services, audit log | Lucas Boucher | [B1](#task-b1), [B4](#task-b4) | Each admin action appears in the audit log, linked to its execution. |
 | <a id="task-b18"></a>B18 | [ENG-TEMPLATES](../requirements/features.md#eng-templates): predefined templates, copy and paste of workflow JSON, import | Edouard Silvestre | [B8](#task-b8) | Each criterion in [features](../requirements/features.md) can be observed. |
-| <a id="task-b19"></a>B19 | Baseline review against the subject | All | [B1](#task-b1) to [B18](#task-b18) | Every subject requirement is covered, or its gap is recorded. |
+| <a id="task-b20"></a>B20 | [ENG-ADR](../requirements/features.md#eng-adr): at least three significant decision records, one about the workflow engine, with real alternatives | Jean-Marc Guigonon KOTTIN | [B4](#task-b4) | Each criterion in [features](../requirements/features.md) can be observed. |
+| <a id="task-b21"></a>B21 | [ENG-ASYNC](../requirements/features.md#eng-async): runs carried by a job queue, a separate worker, documented timeouts, worker count in configuration | Liam Lequet | [B4](#task-b4), [B5](#task-b5) | A stopped worker, runs queued, then a restart: no run is lost. |
+| <a id="task-b22"></a>B22 | [SEC-AUTH](../requirements/features.md#sec-auth): exact redirect allow list, callback replay and PKCE, rate limits on registration and sign-in, on web and mobile | Lucas Boucher | [B1](#task-b1), [B10](#task-b10) | Each criterion can be observed, and the evidence note is committed. |
+| <a id="task-b23"></a>B23 | [SEC-GDPR](../requirements/features.md#sec-gdpr): data inventory, export from the web, deletion with token revocation, run record retention, backup policy | Jean-Marc Guigonon KOTTIN | [B3](#task-b3) | Each criterion can be observed, and the evidence note is committed. |
+| <a id="task-b19"></a>B19 | Baseline review against the subject | All | [B1](#task-b1) to [B18](#task-b18), [B20](#task-b20) to [B23](#task-b23) | Every subject requirement is covered, or its gap is recorded. |
 
 Owner note for [B7](#task-b7): Gmail, Discord, Google Calendar, GitHub and Spotify all belong to Lucas Boucher, following the board. The load is high, see the risks below.
 
@@ -139,6 +143,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | Service added in under one hour | Team | Adds no points | No sixth service is committed. Each service needs a service page. |
 | Fuzzer: save and replay each input that causes a crash or a 5xx | Team | Not in the subject, confirmed | Each tool needs its own tests. |
 | Dashboards on mobile | Notes, open idea | Not in the subject | Dropped. |
+| Teams of users | Team, 10/12/2026 | Not in the subject | Users create teams, and a user can be in several teams. The creator is a moderator. Moderators manage the team from a team panel, which is not the product-wide admin area of [ENG-ADMIN](../requirements/features.md#eng-admin), and can give roles to other members, Discord-style, through role-based access control. Team workflows, shared by the members, are planned for the last sprint, from 04/01/2027. Not designed yet: the roles and their permissions, and whose connected services a team workflow uses. |
 
 ## Phase 5: Delivery
 
@@ -170,6 +175,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | Date | Change | Reason | Consequences |
 | --- | --- | --- | --- |
 | 30/11/2026 | The web client is built with Next.js, on React and TypeScript ([ADR 0013](../decisions/0013-nextjs-web-client.md)). | Server-side rendering of the first screen, and a session check before a protected screen is sent. | [F6](#task-f6) stays Done and is extended by [ADR 0013](../decisions/0013-nextjs-web-client.md). [P3](#task-p3) measures React on Next.js. The AREA-15 sub-tickets build Next.js routes, and their tests check the server HTML. The web client runs as a Node.js service in [F2](#task-f2) and [B13](#task-b13). No date changes. |
+| 10/12/2026 | Feature selection revised at the MVP: [ENG-ADR](../requirements/features.md#eng-adr), [ENG-ASYNC](../requirements/features.md#eng-async), [SEC-AUTH](../requirements/features.md#sec-auth) and [SEC-GDPR](../requirements/features.md#sec-gdpr) added, 17 points in total. | The subject allows one revision at the MVP, and the team chose these four. | New tasks [B20](#task-b20) to [B23](#task-b23), before the review [B19](#task-b19). Lucas Boucher and Jean-Marc Guigonon KOTTIN each take a second feature. [ENG-ASYNC](../requirements/features.md#eng-async) replaces the in-memory run queue with a job queue and a separate worker. No date changes. |
 
 ## Open points
 
