@@ -351,6 +351,14 @@ const strings = {
   "workflows.runRefused": { en: "Could not run this workflow.", fr: "Impossible d'exécuter ce workflow." },
   "workflows.missingCount": { en: "{count} missing field", fr: "{count} champ manquant" },
   "workflows.errorsCount": { en: "{count} errors", fr: "{count} erreurs" },
+  "workflows.missingCountMany": { en: "{count} missing fields", fr: "{count} champs manquants" },
+  "workflows.lost": { en: "{service} access was lost.", fr: "L'accès à {service} a été perdu." },
+  "workflows.pausedOne": { en: "is paused until you reconnect.", fr: "est en pause jusqu'à la reconnexion." },
+  "workflows.pausedMany": { en: "are paused until you reconnect.", fr: "sont en pause jusqu'à la reconnexion." },
+  "workflows.reconnect": { en: "Reconnect {service}", fr: "Reconnecter {service}" },
+  "workflows.pausedReconnect": { en: "Paused: reconnect {service}", fr: "En pause : reconnectez {service}" },
+  "time.today": { en: "Today, {time}", fr: "Aujourd'hui, {time}" },
+  "time.yesterday": { en: "Yesterday, {time}", fr: "Hier, {time}" },
 
   // SCR-09 Builder (the fixed MVP form, until the node editor exists)
   "builder.new": { en: "New workflow", fr: "Nouveau workflow" },
