@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { answer, problem, renderPage, requests, router, serverURL } from "../../test/setup";
+import Account from "../account/page";
 import Workflows from "./page";
 
 const draft = { id: "w1", name: "Saturday ping", trigger: "timeblock.every", status: "draft", enabled: false, missing: [{ service: "discord", reason: "not connected" }], notices: [] };
@@ -17,15 +18,14 @@ test("a 401 goes to sign in", async () => {
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
+// Sign out is on the Account screen (SCR-17), not in the main menu.
 test("sign out ends the session, then goes to sign in", async () => {
-  answer(200, { workflows: [] });
   answer(204);
-  renderPage(<Workflows />);
-  await screen.findByText("No workflow yet");
+  renderPage(<Account />);
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/sign-in"));
-  expect(requests[1].method).toBe("DELETE");
-  expect(requests[1].url).toBe(`${serverURL}/sessions/current`);
+  expect(requests[0].method).toBe("DELETE");
+  expect(requests[0].url).toBe(`${serverURL}/sessions/current`);
 });
 
 // Test case 7.

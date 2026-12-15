@@ -7,7 +7,6 @@ import type { components } from "../api/schema";
 import { useT } from "../lib/lang";
 import LanguageSwitch from "./language-switch";
 import ThemeSwitch from "./theme-switch";
-import SignOut from "./sign-out";
 
 // The sections of the main menu (4.1 Shared elements). The admin area shows for an admin, from the sign-in answer.
 export type Section = "workflows" | "templates" | "services" | "notices" | "account" | "users" | "adminServices" | "audit";
@@ -64,10 +63,10 @@ export default function Shell({
             </nav>
           </>
         )}
+        {/* Sign out lives on the Account screen (SCR-17), as in the mockups. */}
         <div className="sidebar-foot">
           <LanguageSwitch />
           <ThemeSwitch />
-          <SignOut />
         </div>
       </aside>
       <main id="content" className="content" tabIndex={-1}>

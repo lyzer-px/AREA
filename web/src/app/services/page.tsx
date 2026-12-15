@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { components } from "../../api/schema";
 import ConfirmDialog from "../../components/confirm-dialog";
+import { CheckIcon } from "../../components/icons";
 import QueryState from "../../components/query-state";
 import Shell from "../../components/shell";
 import { call, errorCode, signedOut, useApi, useServerURL } from "../../lib/api";
@@ -40,6 +41,7 @@ export default function Services() {
     <Shell current="services" title={t("services.title")} subtitle={t("services.subtitle")}>
       {back.connected && (
         <p role="status" className="banner banner-success">
+          <CheckIcon />
           {t("services.connected", { name: name(back.connected) })}
         </p>
       )}
@@ -70,15 +72,30 @@ export default function Services() {
         </div>
       )}
       <QueryState query={services} />
-      <ul className="card-grid">
+      <ul className="svc-grid">
         {list.map((s) => (
-          <li key={s.id} className="card">
-            <h2>{s.name}</h2>
-            <p className="muted">{s.description}</p>
-            <Connection service={s} serverURL={serverURL} onDisconnect={() => setConfirming(s)} />
-            <p>
-              <Link href={`/services/${s.id}`}>{t("services.details")}</Link>
+          <li key={s.id} className={s.enabled && s.connection === "revoked" ? "svc-card svc-card-lost" : "svc-card"}>
+            <div className="svc-head">
+              <span className={`svc-avatar svc-avatar-${s.id}`} aria-hidden="true">
+                {letter(s)}
+              </span>
+              <div>
+                <h2>{s.name}</h2>
+                <State service={s} />
+              </div>
+            </div>
+            <p className="svc-desc">{s.id === "timeblock" ? t("services.timeBlockNote") : s.description}</p>
+            <p className="svc-ops">
+              <strong>{t("services.actions")}:</strong> {ops(s.actions)}
+              <br />
+              <strong>{t("services.reactions")}:</strong> {ops(s.reactions)}
             </p>
+            <div className="svc-buttons">
+              <Connection service={s} serverURL={serverURL} onDisconnect={() => setConfirming(s)} />
+              <Link href={`/services/${s.id}`} className="svc-details">
+                {t("services.details")}
+              </Link>
+            </div>
           </li>
         ))}
       </ul>
@@ -100,42 +117,52 @@ export default function Services() {
   );
 }
 
+// The letter on a service's square, as in the mockups; other services show their first letter.
+const letters: Record<string, string> = { gmail: "M", google_calendar: "C" };
+const letter = (s: { id: string; name: string }) => letters[s.id] ?? s.name.charAt(0).toUpperCase();
+
+const ops = (list: { name: string }[] | null) => (list && list.length > 0 ? list.map((o) => o.name).join(", ") : "—");
+
+// The line under a service's name: its connection, a symbol and words, never colour alone.
+function State({ service: s }: { service: Service }) {
+  const { t } = useT();
+  const line = (tone: string, symbol: string, text: string) => (
+    <p className={`svc-state ${tone}`}>
+      {symbol && <span aria-hidden="true">{symbol} </span>}
+      <span>{text}</span>
+    </p>
+  );
+  if (s.id === "timeblock") return line("svc-state-ok", "✓", t("services.alwaysAvailable"));
+  if (!s.enabled) return line("", "", t("err.service_not_configured"));
+  if (s.connection === "active") return line("svc-state-ok", "✓", t("services.connectedAs", { account: s.account_name ?? "" }));
+  if (s.connection === "revoked") return line("svc-state-warn", "!", t("services.accessLostShort"));
+  return line("", "○", t("status.notConnected"));
+}
+
 function Connection({ service: s, serverURL, onDisconnect }: { service: Service; serverURL: string; onDisconnect: () => void }) {
   const { t } = useT();
   // The time block is the only service of the catalogue with no account.
-  if (s.id === "timeblock") return <p className="muted">{t("services.alwaysAvailable")}</p>;
-  if (!s.enabled) return <p className="muted">{t("err.service_not_configured")}</p>;
+  if (s.id === "timeblock" || !s.enabled) return null;
   // Connecting is a page the browser opens, not a call: the server sends it on to the service (UC-S2).
   const connect = `${serverURL}/services/${s.id}/connect`;
-  if (s.connection === "active")
-    return (
-      <div className="actions-row">
-        <span className="pill pill-success">
-          <span aria-hidden="true">✓</span> {t("status.connected")}
-        </span>
-        <span>{t("services.connectedAs", { account: s.account_name ?? "" })}</span>
-        <button type="button" className="btn btn-danger-outline btn-small" onClick={onDisconnect}>
-          {t("services.disconnect")}
-        </button>
-      </div>
-    );
+  const disconnect = (
+    <button type="button" className="btn" onClick={onDisconnect}>
+      {t("services.disconnect")}
+    </button>
+  );
+  if (s.connection === "active") return disconnect;
   if (s.connection === "revoked")
     return (
-      <div className="banner banner-warn">
-        <p>{t("services.accessLost", { name: s.name })}</p>
-        <a className="btn btn-small" href={connect}>
+      <>
+        <a className="btn btn-primary" href={connect}>
           {t("services.reconnect")}
         </a>
-      </div>
+        {disconnect}
+      </>
     );
   return (
-    <div className="actions-row">
-      <span className="pill">
-        <span aria-hidden="true">○</span> {t("status.notConnected")}
-      </span>
-      <a className="btn btn-primary btn-small" href={connect}>
-        {t("services.connect")}
-      </a>
-    </div>
+    <a className="btn btn-primary" href={connect}>
+      {t("services.connect")}
+    </a>
   );
 }
