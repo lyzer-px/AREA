@@ -74,6 +74,9 @@
   --brand-ink: #ffffff;
   --brand-muted: #c7ccd4;
   --focus: #2350c8;
+  --control-border: #c4cad3;
+  --success-soft: #e3f4ea;
+  --accent-ink: #193c9c;
   --skeleton: #e9ecf1;
   --toast-bg: #15181d;
   --toast-ink: #ffffff;
@@ -88,7 +91,10 @@
     --ink: #e8ebef;
     --muted: #a3abb7;
     --accent: #7ea2ff;
-    --accent-soft: #1e2a4a;
+    --accent-soft: #1b2743;
+    --control-border: #4a5361;
+    --success-soft: #133022;
+    --accent-ink: #b4c8ff;
     --on-accent: #0f1216;
     --success: #5fd08f;
     --warn: #f0a35e;
@@ -111,7 +117,10 @@
     --ink: #e8ebef;
     --muted: #a3abb7;
     --accent: #7ea2ff;
-    --accent-soft: #1e2a4a;
+    --accent-soft: #1b2743;
+    --control-border: #4a5361;
+    --success-soft: #133022;
+    --accent-ink: #b4c8ff;
     --on-accent: #0f1216;
     --success: #5fd08f;
     --warn: #f0a35e;
@@ -199,7 +208,7 @@ small,
   gap: 0.4rem;
   min-height: 44px;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
@@ -273,7 +282,7 @@ textarea {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
@@ -408,7 +417,7 @@ select[aria-invalid="true"] {
 }
 
 .banner-success {
-  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  background: var(--success-soft);
   color: var(--success);
 }
 
@@ -662,7 +671,7 @@ select[aria-invalid="true"] {
 .language-switch {
   width: auto;
   min-height: 2.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
@@ -723,6 +732,74 @@ select[aria-invalid="true"] {
 
 .auth-column > .field-hint {
   margin-top: 1.3rem;
+}
+
+.mail-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  /* Merges with .auth-column's top margin: net tile top at 116px */
+  margin: -0.125rem 0 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.auth-column .card h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.auth:not(.auth-with-panel) .auth-column .mail-tile + h1 {
+  margin: 1.4rem 0 1.1875rem;
+}
+
+.mail-tile + h1 + p {
+  margin-bottom: 1.16rem;
+  line-height: 1.53;
+}
+
+.auth-column .card .field {
+  margin-bottom: 0;
+}
+
+.auth-column .card .muted {
+  font-size: 0.875rem;
+  margin: 0.8rem 0 0.6875rem;
+}
+
+.auth-column .card .btn {
+  min-height: 44px;
+  margin-top: 0.75rem;
+}
+
+.auth-column .banner-success {
+  margin: 1.25rem 0 0;
+  gap: 0.8rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  align-items: flex-start;
+}
+
+.auth-column .banner-success svg {
+  margin-top: 0.125rem;
+}
+
+.auth-column .auth-links {
+  margin: 1.25rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.auth-controls .language-switch {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding-right: 0.6875rem;
+}
+
+.mail-tile + h1 + p strong {
+  font-weight: 600;
 }
 
 .auth-column h1 {

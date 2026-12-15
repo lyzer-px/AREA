@@ -18,7 +18,7 @@ export default function Register() {
   const { t } = useT();
   const register = useMutation({
     mutationFn: (body: Body) => call(api.POST("/account", { body })),
-    onSuccess: () => router.push("/check-email"),
+    onSuccess: (_, body) => router.push(`/check-email?email=${encodeURIComponent(body.email)}`),
   });
 
   const error = register.error;

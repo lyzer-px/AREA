@@ -35,3 +35,20 @@ export function MoonIcon() {
     </svg>
   );
 }
+
+export function MailIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="1" y="3" width="22" height="18" rx="2" />
+      <path d="M2 5.5 12 13l10-7.5" />
+    </svg>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M1.5 6.2 4.9 9.6 14.5 1.5" />
+    </svg>
+  );
+}

@@ -244,9 +244,14 @@ const strings = {
   // SCR-03 Check your email (and the resend form)
   "checkEmail.title": { en: "Check your email", fr: "Vérifiez vos e-mails" },
   "checkEmail.sent": {
-    en: "We sent a link to your address. Open it within 24 hours to confirm your account. The email can take a few minutes to arrive.",
-    fr: "Nous avons envoyé un lien à votre adresse. Ouvrez-le dans les 24 heures pour confirmer votre compte. L'e-mail peut mettre quelques minutes à arriver.",
+    en: "We sent a link to **{email}**. Open it within **24 hours** to confirm your account. The email can take a few minutes to arrive; check your spam folder too.",
+    fr: "Nous avons envoyé un lien à **{email}**. Ouvrez-le dans les **24 heures** pour confirmer votre compte. L'e-mail peut mettre quelques minutes à arriver ; pensez à vérifier vos indésirables.",
   },
+  "checkEmail.sentAnon": {
+    en: "We sent a link to your address. Open it within **24 hours** to confirm your account. The email can take a few minutes to arrive; check your spam folder too.",
+    fr: "Nous avons envoyé un lien à votre adresse. Ouvrez-le dans les **24 heures** pour confirmer votre compte. L'e-mail peut mettre quelques minutes à arriver ; pensez à vérifier vos indésirables.",
+  },
+  "checkEmail.back": { en: "Back to sign in", fr: "Retour à la connexion" },
   "checkEmail.noEmail": { en: "No email?", fr: "Pas reçu d'e-mail ?" },
   "checkEmail.noEmailHint": {
     en: "Ask for a new link. For privacy, the answer is the same whether or not an account uses this address.",

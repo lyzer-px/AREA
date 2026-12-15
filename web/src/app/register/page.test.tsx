@@ -44,6 +44,6 @@ test("a 202 goes to check your email", async () => {
   answer(202, { status: "confirmation_sent" });
   renderPage(<Register />);
   submit();
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/check-email"));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/check-email?email=jm%40example.com"));
   expect(await requests[0].json()).toEqual({ username: "jmk", email: "jm@example.com", password: "jmk-password" });
 });
