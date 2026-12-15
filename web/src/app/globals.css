@@ -2070,3 +2070,20 @@ dialog .form-actions {
   color: var(--muted);
   font-size: 0.9375rem;
 }
+
+/* Forgot password (SCR-05) */
+.auth:not(.auth-with-panel) .auth-column form.forgot-form {
+  margin-top: calc(1.1rem - 2px);
+}
+
+.forgot-form .field label {
+  margin-bottom: calc(0.25rem + 1px);
+}
+
+.forgot-form .field {
+  margin-bottom: calc(1rem + 2px);
+}
+
+.forgot-form + .auth-links {
+  margin-top: calc(1.25rem + 1px);
+}

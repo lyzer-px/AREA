@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import AuthLayout from "../../components/auth-layout";
 import Field from "../../components/field";
+import { CheckIcon } from "../../components/icons";
 import { call, useApi } from "../../lib/api";
 import { useT } from "../../lib/lang";
 
@@ -18,6 +19,7 @@ export default function ForgotPassword() {
       <h1>{t("forgot.title")}</h1>
       <p className="muted">{t("forgot.intro")}</p>
       <form
+        className="forgot-form"
         onSubmit={(e) => {
           e.preventDefault();
           request.mutate(String(new FormData(e.currentTarget).get("email")));
@@ -29,11 +31,12 @@ export default function ForgotPassword() {
         </button>
         {(request.isSuccess || request.isError) && (
           <p role="status" className="banner banner-success">
+            <CheckIcon />
             {t("forgot.done")}
           </p>
         )}
       </form>
-      <p>
+      <p className="auth-links">
         <Link href="/sign-in">{t("forgot.backToSignIn")}</Link>
       </p>
     </AuthLayout>
