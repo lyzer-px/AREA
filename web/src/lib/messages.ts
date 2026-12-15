@@ -29,3 +29,18 @@ export function issueMessage(t: Translate, error?: string): string {
   const key = `issue.${error}`;
   return hasKey(key) ? t(key) : t("issue.invalid");
 }
+
+// The label of a field of the catalogue: `time_zone` reads "Time zone".
+export function fieldLabel(name: string): string {
+  const s = name.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// A problem of the last save at one field of a node (UC-W3), in words. short is the line under the node on the
+// canvas; otherwise it is the line of the problems list. A missing entry is a field left empty.
+export function fieldProblem(t: Translate, i: { field?: string; error?: string; key?: string }, short = false): string {
+  const field = fieldLabel(i.field ?? "");
+  if (!i.error) return t("builder.fieldEmpty", { field });
+  if (i.error === "unknown_key") return short ? t("builder.unknownKeyIn", { field }) : t("builder.keyNotPublished", { field, key: i.key ?? "" });
+  return i.field ? `${field}: ${issueMessage(t, i.error)}` : issueMessage(t, i.error);
+}

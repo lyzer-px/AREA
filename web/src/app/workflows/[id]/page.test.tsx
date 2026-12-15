@@ -51,8 +51,8 @@ test("a workflow the builder cannot draw whole is read-only", async () => {
   expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
 });
 
-// Test case 7: a failed load offers Try again, which asks again; not found says so.
-test("a failed load offers Try again, which asks again", async () => {
+// Test case 7: a failed load offers Retry, which asks again; not found says so.
+test("a failed load offers Retry, which asks again", async () => {
   route.params = { id: "w1" };
   problem(404, "not_found");
   answer(200, { workflow: { ...view, definition: graph } });
@@ -60,7 +60,7 @@ test("a failed load offers Try again, which asks again", async () => {
   renderPage(<EditWorkflow />);
 
   expect((await screen.findByRole("alert")).textContent).toContain("Not found. It may have been deleted.");
-  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
   expect(await screen.findByLabelText("Name")).toBeTruthy();
   expect(requests.filter((r) => r.url === `${serverURL}/workflows/w1`)).toHaveLength(2);
 });
