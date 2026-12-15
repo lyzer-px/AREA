@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { answer, problem, renderPage, requests, route, serverURL } from "../../../test/setup";
 import Run from "./page";
@@ -24,15 +24,15 @@ test("each step in order, with its outcome, the branch of check and the error", 
   route.params = { id: "r1" };
   answer(200, { run });
   renderPage(<Run />);
-  expect(await screen.findByRole("heading", { name: "Run of Saturday ping" })).toBeTruthy();
-  const steps = screen.getAllByRole("listitem").map((li) => li.textContent);
+  expect(await screen.findByRole("heading", { name: "Run · Saturday ping" })).toBeTruthy();
+  const steps = Array.from(document.querySelectorAll("li.step")).map((li) => li.textContent);
   expect(steps).toEqual([
-    "clock (timeblock every): succeeded",
-    "first_message (discord send_message): succeeded",
-    "check (condition): succeeded, took the then branch",
-    "second_message (discord send_message): failed. Error: Unknown Webhook (HTTP 404)",
+    "clock · timeblock every · Succeeded",
+    "first_message · discord send_message · Succeeded",
+    "check · If · Succeeded · followed the then branch",
+    "second_message · discord send_message · Failed Unknown Webhook (HTTP 404)",
   ]);
-  expect(screen.getByText(/Outcome: failed/)).toBeTruthy();
+  expect(document.querySelector(".pill-danger")?.textContent).toContain("Failed");
   expect(requests[0].url).toBe(`${serverURL}/runs/r1`);
 });
 
@@ -41,9 +41,9 @@ test("Reload asks again", async () => {
   answer(200, { run: { ...run, outcome: "running", finished_at: undefined, steps: [] } });
   answer(200, { run });
   renderPage(<Run />);
-  await screen.findByText(/Outcome: running/);
+  await waitFor(() => expect(document.querySelector(".pill-accent")?.textContent).toContain("Running"));
   fireEvent.click(screen.getByRole("button", { name: "Reload" }));
-  expect(await screen.findByText(/Outcome: failed/)).toBeTruthy();
+  await waitFor(() => expect(document.querySelector(".pill-danger")?.textContent).toContain("Failed"));
   expect(requests).toHaveLength(2);
 });
 
@@ -55,5 +55,5 @@ test("loading, then failed: Try again asks again", async () => {
   renderPage(<Run />);
   expect(screen.getByRole("status").textContent).toBe("Loading…");
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
-  expect(await screen.findByRole("heading", { name: "Run of Saturday ping" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Run · Saturday ping" })).toBeTruthy();
 });

@@ -4,8 +4,10 @@ import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import AuthLayout from "../../components/auth-layout";
 import Field from "../../components/field";
 import { ApiError, call, fieldErrors, useApi } from "../../lib/api";
+import { useT } from "../../lib/lang";
 import { fieldMessage, message } from "../../lib/messages";
 
 // SCR-06. New password (UC-A6 5 to 8), opened from the email's link /reset-password?token=….
@@ -13,12 +15,13 @@ import { fieldMessage, message } from "../../lib/messages";
 export default function ResetPassword() {
   const api = useApi();
   const router = useRouter();
+  const { t } = useT();
   const [token, setToken] = useState<string | null>();
 
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("token");
-    if (t) window.history.replaceState(null, "", "/reset-password");
-    queueMicrotask(() => setToken((old) => old ?? t)); // StrictMode runs this twice: keep the first token
+    const value = new URLSearchParams(window.location.search).get("token");
+    if (value) window.history.replaceState(null, "", "/reset-password");
+    queueMicrotask(() => setToken((old) => old ?? value)); // StrictMode runs this twice: keep the first token
   }, []);
 
   const reset = useMutation({
@@ -26,24 +29,27 @@ export default function ResetPassword() {
     onSuccess: () => router.push("/sign-in?password_changed=1"),
   });
 
-  if (token === undefined) return <main />;
+  if (token === undefined) return <AuthLayout />;
   const code = token === null ? "link_invalid" : reset.error instanceof ApiError ? reset.error.problem.code : undefined;
   if (code === "link_expired" || code === "link_invalid") {
     return (
-      <main>
-        <h1>Choose a new password</h1>
-        <p role="alert">{message(code)}</p>
+      <AuthLayout>
+        <h1>{t("reset.title")}</h1>
+        <div className="banner banner-danger" role="alert">
+          <p>{message(t, code)}</p>
+        </div>
         <p>
-          <Link href="/forgot-password">Ask for a new link</Link>
+          <Link href="/forgot-password">{t("reset.askNew")}</Link>
         </p>
-      </main>
+      </AuthLayout>
     );
   }
 
   const reason = fieldErrors(reset.error).new_password;
   return (
-    <main>
-      <h1>Choose a new password</h1>
+    <AuthLayout>
+      <h1>{t("reset.title")}</h1>
+      <p className="muted">{t("reset.intro")}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -52,17 +58,21 @@ export default function ResetPassword() {
       >
         <Field
           name="new_password"
-          label="New password"
+          label={t("reset.password")}
           type="password"
           autoComplete="new-password"
-          hint="12 to 128 characters. Not your username or email, and not a common password. Every device signed in to your account will be signed out."
-          error={reason !== undefined ? fieldMessage(reason) : undefined}
+          hint={`${t("register.passwordHint")} ${t("reset.signedOut")}`}
+          error={reason !== undefined ? fieldMessage(t, reason) : undefined}
         />
-        {reset.isError && reason === undefined && <p role="alert">{message(code)}</p>}
-        <button type="submit" disabled={reset.isPending}>
-          {reset.isPending ? "Saving…" : "Change password"}
+        {reset.isError && reason === undefined && (
+          <p role="alert" className="banner banner-danger">
+            {message(t, code)}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary" disabled={reset.isPending}>
+          {reset.isPending ? t("common.saving") : t("reset.submit")}
         </button>
       </form>
-    </main>
+    </AuthLayout>
   );
 }

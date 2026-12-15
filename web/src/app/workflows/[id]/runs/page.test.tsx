@@ -22,9 +22,9 @@ test("each run links to its page; the pages link to each other", async () => {
   renderPage(<RunHistory />);
   const link = await screen.findByRole("link", { name: new Date(run.started_at).toLocaleString() });
   expect(link.getAttribute("href")).toBe("/runs/r1");
-  expect(screen.getByText("succeeded")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Previous page" }).getAttribute("href")).toBe("/workflows/w1/runs?page=1");
-  expect(screen.getByRole("link", { name: "Next page" }).getAttribute("href")).toBe("/workflows/w1/runs?page=3");
+  expect(screen.getByText(/Succeeded/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Previous" }).getAttribute("href")).toBe("/workflows/w1/runs?page=1");
+  expect(screen.getByRole("link", { name: "Next" }).getAttribute("href")).toBe("/workflows/w1/runs?page=3");
   expect(requests[0].url).toBe(`${serverURL}/workflows/w1/runs?page=2`);
 });
 
@@ -34,7 +34,7 @@ test("a failed history offers Try again, which asks again", async () => {
   answer(200, { runs: [run], next_page: null });
   renderPage(<RunHistory />);
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
-  expect(await screen.findByText("succeeded")).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "Next page" })).toBeNull();
-  expect(screen.queryByRole("link", { name: "Previous page" })).toBeNull();
+  expect(await screen.findByText(/Succeeded/)).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Previous" })).toBeNull();
 });

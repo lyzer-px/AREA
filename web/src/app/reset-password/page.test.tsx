@@ -42,7 +42,7 @@ test.each([
   await open();
   await submit();
   expect((await screen.findByRole("alert")).textContent).toContain(text);
-  expect(screen.getByRole("link", { name: "Ask for a new link" }).getAttribute("href")).toBe("/forgot-password");
+  expect(screen.getByRole("link", { name: "Ask for a new one" }).getAttribute("href")).toBe("/forgot-password");
   expect(screen.queryByLabelText("New password")).toBeNull();
 });
 

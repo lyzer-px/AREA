@@ -1,73 +1,67 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { answer, problem, renderPage, requests, router, serverURL } from "../../../test/setup";
+import { details, services } from "../../../test/catalogue";
+import { answer, answerAt, renderPage, requests, router, serverURL } from "../../../test/setup";
 import NewWorkflow from "./page";
 
-const saved = { id: "w1", name: "Saturday ping", enabled: false, updated_at: "2026-12-10T10:00:00Z" };
+const saved = { id: "w1", name: "", enabled: false, updated_at: "2026-12-10T10:00:00Z" };
 
-function fill() {
-  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Saturday ping" } });
-  fireEvent.change(screen.getByLabelText("Every"), { target: { value: "1" } });
-  fireEvent.change(screen.getByLabelText("First message"), { target: { value: "It is {{ clock.time }}" } });
-  fireEvent.change(screen.getByLabelText("Value"), { target: { value: "saturday" } });
+function catalogue() {
+  answerAt("/services", 200, services);
+  answerAt("/services/timeblock", 200, details.timeblock);
+  answerAt("/services/discord", 200, details.discord);
 }
 
-function fieldset(legend: string, index = 0) {
-  return within(screen.getAllByRole("group", { name: legend })[index]);
+// Adds Every as the trigger, then Send message after it, with its text.
+async function buildPing() {
+  // The trigger picker is open on an empty workflow.
+  fireEvent.click(await screen.findByRole("button", { name: /^Every/ }));
+  // The time zone starts at the browser's.
+  expect((screen.getByLabelText("time_zone") as HTMLInputElement).value).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // The + opens a menu: a reaction, or the condition.
+  fireEvent.click(screen.getByRole("button", { name: "Add a node" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Add a reaction/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Send message/ }));
+  fireEvent.change(screen.getByLabelText("text"), { target: { value: "Hi" } });
 }
 
-// Test case 4.
-test("the time zone is the browser's, and the value goes away for is empty", () => {
+// Test case 1: a new workflow starts with a trigger, and Save posts the whole of it.
+test("a new workflow starts with a trigger; Save posts the whole workflow", async () => {
+  catalogue();
+  answer(201, { workflow: { ...saved, status: "complete", missing: [], errors: [] } });
   renderPage(<NewWorkflow />);
-  expect((screen.getByLabelText("Time zone") as HTMLSelectElement).value).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  expect(screen.getByLabelText("Value")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Comparison"), { target: { value: "is_empty" } });
-  expect(screen.queryByLabelText("Value")).toBeNull();
-  expect(screen.getByText(/\{\{ first_message\.message_id \}\}/)).toBeTruthy();
+  expect(await screen.findByText("Every workflow starts with one: an Action of a service, or a time block.")).toBeTruthy();
+
+  await buildPing();
+  expect(screen.getByRole("button", { name: "Time block, Every" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Discord, Send message" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/workflows/w1"));
+  const post = requests.find((r) => r.method === "POST");
+  expect(post?.url).toBe(`${serverURL}/workflows`);
+  expect(await post?.json()).toEqual({
+    version: 1,
+    name: "",
+    nodes: [
+      { id: "n1", type: "trigger", service: "timeblock", action: "every", fields: { time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone } },
+      { id: "n2", type: "reaction", service: "discord", reaction: "send_message", fields: { text: "Hi" } },
+    ],
+    connections: [{ from: "n1", to: "n2" }],
+  });
 });
 
-// Test case 3.
-test("a draft: Connect Discord, Required next to the empty second message, and the address of the saved workflow", async () => {
-  answer(201, { workflow: { ...saved, status: "draft", missing: [{ service: "discord", reason: "not connected" }, { node: "second_message", field: "text" }], errors: [] } });
+// Test case 3: a draft says what is missing, with a Connect link and the required field at its node.
+test("a draft shows the service to connect and the required field at its node", async () => {
+  catalogue();
+  answer(201, {
+    workflow: { ...saved, status: "draft", missing: [{ service: "discord", reason: "not connected" }, { node: "n1", field: "value" }], errors: [] },
+  });
   renderPage(<NewWorkflow />);
-  fill();
+  await buildPing();
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
   expect((await screen.findByRole("link", { name: "Connect Discord" })).getAttribute("href")).toBe("/services");
-  expect(screen.getByRole("status").textContent).toContain("Status: draft");
-  expect(screen.getByLabelText("Second message").getAttribute("aria-invalid")).toBe("true");
-  expect(fieldset("Then send to Discord", 1).getByRole("alert").textContent).toBe("Required.");
-  expect(router.replace).toHaveBeenCalledWith("/workflows/w1");
-
-  expect(requests[0].method).toBe("POST");
-  expect(requests[0].url).toBe(`${serverURL}/workflows`);
-  const body = await requests[0].json();
-  expect(body.nodes[0].fields.value).toBe(1);
-  expect(body.nodes[1].fields.text).toBe("It is {{ clock.time }}"); // sent as typed
-  expect(body.nodes[2].tests).toEqual([{ value: "{{ clock.weekday }}", operator: "is", compare_to: "saturday" }]);
-  expect(screen.getByRole("checkbox", { name: "On" })).toBeTruthy();
-  expect((screen.getByRole("button", { name: "Run now" }) as HTMLButtonElement).disabled).toBe(true); // a draft
-});
-
-test("invalid: the error on check is shown next to the condition; the next save is a PUT", async () => {
-  answer(201, { workflow: { ...saved, status: "invalid", missing: [], errors: [{ error: "unknown_key", node: "check", field: "tests[0].value", key: "clock.titel" }] } });
-  answer(200, { workflow: { ...saved, status: "complete", missing: [], errors: [] } });
-  renderPage(<NewWorkflow />);
-  fill();
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect((await fieldset("If").findByRole("alert")).textContent).toBe("This key does not exist here.");
-
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect(await screen.findByText("Status: complete")).toBeTruthy();
-  expect(fieldset("If").queryByRole("alert")).toBeNull();
-  expect(requests[1].method).toBe("PUT");
-  expect(requests[1].url).toBe(`${serverURL}/workflows/w1`);
-});
-
-test("a document the server cannot read shows its message at the top", async () => {
-  problem(422, "invalid_input", [{ location: "body.nodes[0]", message: "unexpected" }]);
-  renderPage(<NewWorkflow />);
-  fill();
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect((await screen.findByRole("alert")).textContent).toBe("This workflow cannot be read by the server. Reload the page and try again.");
-  expect(router.replace).not.toHaveBeenCalled();
+  expect(screen.getByText("Time block · value: Required.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Time block, Every, Problems" })).toBeTruthy();
 });

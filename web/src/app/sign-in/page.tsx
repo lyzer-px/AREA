@@ -1,19 +1,23 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import AuthLayout from "../../components/auth-layout";
 import Field from "../../components/field";
 import { ApiError, call, useApi, useServerURL } from "../../lib/api";
+import { useT } from "../../lib/lang";
 import { message, waitMessage } from "../../lib/messages";
 
-// SCR-01. Sign in, with a password or with Google (UC-A3, UC-A4).
+// SCR-01. Sign in, with a password or with Google (UC-A3, UC-A4). After sign-in, the account's language replaces the device's (UC-A7).
 export default function SignIn() {
   const api = useApi();
   const serverURL = useServerURL();
   const router = useRouter();
   const params = useSearchParams();
+  const queryClient = useQueryClient();
+  const { t, setLang } = useT();
   const [googleError] = useState(() => params.get("error"));
   const [passwordChanged] = useState(() => params.has("password_changed"));
 
@@ -24,18 +28,29 @@ export default function SignIn() {
 
   const signIn = useMutation({
     mutationFn: (body: { username: string; password: string }) => call(api.POST("/sessions", { body: { ...body, client: "web" } })),
-    onSuccess: () => router.push("/workflows"),
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData(["me"], user);
+      setLang(user.language);
+      router.push("/workflows");
+    },
     meta: { handles401: true },
   });
 
   const error = signIn.error;
   const code = error instanceof ApiError ? error.problem.code : googleError;
-  const text = !error && !googleError ? null : code === "too_many_attempts" && error instanceof ApiError ? waitMessage(error.response.headers.get("Retry-After")) : message(code ?? undefined);
+  const text = !error && !googleError ? null : code === "too_many_attempts" && error instanceof ApiError ? waitMessage(t, error.response.headers.get("Retry-After")) : message(t, code ?? undefined);
 
   return (
-    <main>
-      <h1>Sign in</h1>
-      {passwordChanged && <p role="status">Your password was changed. Sign in with the new one.</p>}
+    <AuthLayout panel>
+      <h1>{t("signin.title")}</h1>
+      <p className="muted">
+        {t("signin.newHere")} <Link href="/register">{t("signin.create")}</Link>
+      </p>
+      {passwordChanged && (
+        <p role="status" className="banner banner-success">
+          {t("signin.passwordChanged")}
+        </p>
+      )}
       <form
         aria-describedby={text ? "sign-in-error" : undefined}
         onSubmit={(e) => {
@@ -44,32 +59,43 @@ export default function SignIn() {
           signIn.mutate({ username: String(form.get("username")), password: String(form.get("password")) });
         }}
       >
-        <Field name="username" label="Username" autoComplete="username" />
-        <Field name="password" label="Password" type="password" autoComplete="current-password" />
+        <Field name="username" label={t("signin.username")} autoComplete="username" />
+        <div className="field">
+          <div className="actions-row" style={{ justifyContent: "space-between" }}>
+            <label htmlFor="password">{t("signin.password")}</label>
+            <Link href="/forgot-password">{t("signin.forgot")}</Link>
+          </div>
+          <input id="password" name="password" type="password" required autoComplete="current-password" />
+        </div>
         {text && (
-          <p id="sign-in-error" role="alert">
+          <p id="sign-in-error" role="alert" className="banner banner-danger">
             {text}
             {code === "account_not_confirmed" && (
               <>
                 {" "}
-                <Link href="/check-email">Send a new link</Link>
+                <Link href="/check-email">{t("signin.sendNew")}</Link>
               </>
             )}
           </p>
         )}
-        <button type="submit" disabled={signIn.isPending}>
-          {signIn.isPending ? "Signing in…" : "Sign in"}
+        <button type="submit" className="btn btn-primary" disabled={signIn.isPending}>
+          {signIn.isPending ? t("signin.submitting") : t("signin.submit")}
         </button>
       </form>
+      <div className="or">{t("signin.or")}</div>
       <p>
-        <Link href="/forgot-password">Forgot your password?</Link>
+        <a className="btn" href={`${serverURL}/auth/google`}>
+          {t("signin.google")}
+        </a>
       </p>
       <p>
-        <a href={`${serverURL}/auth/google`}>Sign in with Google</a>
+        <button type="button" className="btn" aria-disabled="true" aria-describedby="passkey-note">
+          {t("signin.passkey")}
+        </button>
       </p>
-      <p>
-        No account yet? <Link href="/register">Register</Link>
-      </p>
-    </main>
+      <small id="passkey-note" className="field-hint">
+        {t("signin.passkeyUnavailable")}
+      </small>
+    </AuthLayout>
   );
 }

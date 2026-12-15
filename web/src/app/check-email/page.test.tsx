@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { answer, problem, renderPage, requests, serverURL } from "../../test/setup";
 import CheckEmail from "./page";
 
-const sent = "If this address has an account waiting for confirmation, a new link is on its way.";
+const sent = "If an account waits for confirmation at this address, a new link is on its way.";
 
 test.each([
   ["accepted", () => answer(202, { status: "confirmation_sent" })],
@@ -11,7 +11,7 @@ test.each([
 ])("the same message when the API %s", async (_, next) => {
   next();
   renderPage(<CheckEmail />);
-  expect(screen.getByText(/It works for 24 hours/)).toBeDefined();
+  expect(screen.getByText(/Open it within 24 hours/)).toBeDefined();
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "jm@example.com" } });
   fireEvent.click(screen.getByRole("button", { name: "Send a new link" }));
   expect((await screen.findByRole("status")).textContent).toBe(sent);

@@ -7,7 +7,7 @@ function submit() {
   fireEvent.change(screen.getByLabelText("Username"), { target: { value: "jmk" } });
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "jm@example.com" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "jmk-password" } });
-  fireEvent.click(screen.getByRole("button", { name: "Register" }));
+  fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 }
 
 const describedBy = (label: string) => screen.getByLabelText(label).getAttribute("aria-describedby") ?? "";

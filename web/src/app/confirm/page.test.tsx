@@ -4,10 +4,10 @@ import { answer, problem, renderPage, requests, serverURL } from "../../test/set
 import Confirm from "./page";
 
 test.each([
-  ["confirmed", () => answer(204), "Your account is confirmed."],
-  ["already confirmed", () => problem(409, "already_confirmed"), "Your account is already confirmed."],
-  ["expired", () => problem(422, "link_expired"), "This link has expired."],
-  ["invalid", () => problem(422, "link_invalid"), "This link is not valid."],
+  ["confirmed", () => answer(204), "Your account is confirmed"],
+  ["already confirmed", () => problem(409, "already_confirmed"), "Already confirmed"],
+  ["expired", () => problem(422, "link_expired"), "This link has expired"],
+  ["invalid", () => problem(422, "link_invalid"), "This link is not valid"],
 ])("%s: posts the token once and drops it from the address", async (_, next, text) => {
   next();
   window.history.replaceState(null, "", "/confirm?token=c2f1e8");

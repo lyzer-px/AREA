@@ -3,12 +3,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { ApiError, call, useApi } from "../lib/api";
-import { message } from "../lib/messages";
+import { useT } from "../lib/lang";
 
 // SignOut ends this session only (UC-A5), then goes to /sign-in.
 export default function SignOut() {
   const api = useApi();
   const router = useRouter();
+  const { t } = useT();
   const signOut = useMutation({
     mutationFn: () => call(api.DELETE("/sessions/current")),
     onSuccess: () => router.replace("/sign-in"),
@@ -17,10 +18,14 @@ export default function SignOut() {
   const failed = signOut.isError && !(signOut.error instanceof ApiError && signOut.error.response.status === 401);
   return (
     <>
-      <button type="button" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-        Sign out
+      <button type="button" className="btn" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+        {t("nav.signOut")}
       </button>
-      {failed && <span role="alert">{message()}</span>}
+      {failed && (
+        <span role="alert" className="field-error">
+          {t("common.signOutFailed")}
+        </span>
+      )}
     </>
   );
 }

@@ -1,13 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { components } from "../../api/schema";
 import ConfirmDialog from "../../components/confirm-dialog";
-import Nav from "../../components/nav";
 import QueryState from "../../components/query-state";
+import Shell from "../../components/shell";
 import { call, errorCode, signedOut, useApi, useServerURL } from "../../lib/api";
+import { useT } from "../../lib/lang";
 import { message } from "../../lib/messages";
 
 type Service = components["schemas"]["ServiceSummary"];
@@ -16,6 +18,7 @@ type Service = components["schemas"]["ServiceSummary"];
 export default function Services() {
   const api = useApi();
   const serverURL = useServerURL();
+  const { t } = useT();
   const queryClient = useQueryClient();
   const params = useSearchParams();
   // The server sends the browser back with ?connected=<id> or ?error=<code>: shown once, then dropped from the address bar.
@@ -34,18 +37,28 @@ export default function Services() {
   const name = (id: string) => list.find((s) => s.id === id)?.name ?? id;
 
   return (
-    <main>
-      <Nav />
-      <h1>Services</h1>
-      {back.connected && <p role="status">{name(back.connected)} connected.</p>}
-      {back.error && <p role="alert">{message(back.error)}</p>}
-      {disconnect.isError && !signedOut(disconnect.error) && <p role="alert">{message(errorCode(disconnect.error))}</p>}
+    <Shell current="services" title={t("services.title")} subtitle={t("services.subtitle")}>
+      {back.connected && (
+        <p role="status" className="banner banner-success">
+          {t("services.connected", { name: name(back.connected) })}
+        </p>
+      )}
+      {back.error && (
+        <p role="alert" className="banner banner-danger">
+          {message(t, back.error)}
+        </p>
+      )}
+      {disconnect.isError && !signedOut(disconnect.error) && (
+        <p role="alert" className="banner banner-danger">
+          {message(t, errorCode(disconnect.error))}
+        </p>
+      )}
       {disconnect.isSuccess && (
-        <div role="status">
-          <p>{disconnect.variables.name} disconnected.</p>
+        <div role="status" className="banner banner-success">
+          <p>{t("services.disconnected", { name: disconnect.variables.name })}</p>
           {(disconnect.data.disabled_workflows ?? []).length > 0 && (
             <>
-              <p>These workflows were switched off:</p>
+              <p>{t("services.switchedOff")}</p>
               <ul>
                 {disconnect.data.disabled_workflows?.map((w) => (
                   <li key={w.id}>{w.name}</li>
@@ -53,60 +66,76 @@ export default function Services() {
               </ul>
             </>
           )}
-          {disconnect.data.revoke_failed && <p>Remove AREA in {disconnect.variables.name}’s settings: the server could not do it.</p>}
+          {disconnect.data.revoke_failed && <p>{t("services.revokeFailed", { name: disconnect.variables.name })}</p>}
         </div>
       )}
       <QueryState query={services} />
-      <ul>
+      <ul className="card-grid">
         {list.map((s) => (
-          <li key={s.id}>
+          <li key={s.id} className="card">
             <h2>{s.name}</h2>
-            <p>{s.description}</p>
+            <p className="muted">{s.description}</p>
             <Connection service={s} serverURL={serverURL} onDisconnect={() => setConfirming(s)} />
+            <p>
+              <Link href={`/services/${s.id}`}>{t("services.details")}</Link>
+            </p>
           </li>
         ))}
       </ul>
       {confirming && (
         <ConfirmDialog
-          title={`Disconnect ${confirming.name}?`}
-          confirm="Disconnect"
+          title={t("services.disconnectTitle", { name: confirming.name })}
+          confirm={t("services.disconnect")}
+          danger
           onCancel={() => setConfirming(null)}
           onConfirm={() => {
             disconnect.mutate(confirming);
             setConfirming(null);
           }}
         >
-          <p>The workflows using {confirming.name} will be switched off.</p>
+          <p>{t("services.disconnectBody", { name: confirming.name })}</p>
         </ConfirmDialog>
       )}
-    </main>
+    </Shell>
   );
 }
 
 function Connection({ service: s, serverURL, onDisconnect }: { service: Service; serverURL: string; onDisconnect: () => void }) {
+  const { t } = useT();
   // The time block is the only service of the catalogue with no account.
-  if (s.id === "timeblock") return <p>No account needed.</p>;
-  if (!s.enabled) return <p>{s.name} is not available on this server.</p>;
+  if (s.id === "timeblock") return <p className="muted">{t("services.alwaysAvailable")}</p>;
+  if (!s.enabled) return <p className="muted">{t("err.service_not_configured")}</p>;
   // Connecting is a page the browser opens, not a call: the server sends it on to the service (UC-S2).
   const connect = `${serverURL}/services/${s.id}/connect`;
   if (s.connection === "active")
     return (
-      <p>
-        Connected as {s.account_name}.{" "}
-        <button type="button" onClick={onDisconnect}>
-          Disconnect
+      <div className="actions-row">
+        <span className="pill pill-success">
+          <span aria-hidden="true">✓</span> {t("status.connected")}
+        </span>
+        <span>{t("services.connectedAs", { account: s.account_name ?? "" })}</span>
+        <button type="button" className="btn btn-danger-outline btn-small" onClick={onDisconnect}>
+          {t("services.disconnect")}
         </button>
-      </p>
+      </div>
     );
   if (s.connection === "revoked")
     return (
-      <p>
-        {s.name} ended AREA’s access. <a href={connect}>Reconnect</a>
-      </p>
+      <div className="banner banner-warn">
+        <p>{t("services.accessLost", { name: s.name })}</p>
+        <a className="btn btn-small" href={connect}>
+          {t("services.reconnect")}
+        </a>
+      </div>
     );
   return (
-    <p>
-      Not connected. <a href={connect}>Connect</a>
-    </p>
+    <div className="actions-row">
+      <span className="pill">
+        <span aria-hidden="true">○</span> {t("status.notConnected")}
+      </span>
+      <a className="btn btn-primary btn-small" href={connect}>
+        {t("services.connect")}
+      </a>
+    </div>
   );
 }
