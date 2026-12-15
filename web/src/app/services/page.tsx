@@ -9,6 +9,7 @@ import ConfirmDialog from "../../components/confirm-dialog";
 import { CheckIcon } from "../../components/icons";
 import QueryState from "../../components/query-state";
 import Shell from "../../components/shell";
+import { serviceLetter } from "../../lib/catalogue";
 import { call, errorCode, signedOut, useApi, useServerURL } from "../../lib/api";
 import { useT } from "../../lib/lang";
 import { message } from "../../lib/messages";
@@ -77,7 +78,7 @@ export default function Services() {
           <li key={s.id} className={s.enabled && s.connection === "revoked" ? "svc-card svc-card-lost" : "svc-card"}>
             <div className="svc-head">
               <span className={`svc-avatar svc-avatar-${s.id}`} aria-hidden="true">
-                {letter(s)}
+                {serviceLetter(s)}
               </span>
               <div>
                 <h2>{s.name}</h2>
@@ -117,9 +118,6 @@ export default function Services() {
   );
 }
 
-// The letter on a service's square, as in the mockups; other services show their first letter.
-const letters: Record<string, string> = { gmail: "M", google_calendar: "C" };
-const letter = (s: { id: string; name: string }) => letters[s.id] ?? s.name.charAt(0).toUpperCase();
 
 const ops = (list: { name: string }[] | null) => (list && list.length > 0 ? list.map((o) => o.name).join(", ") : "—");
 
