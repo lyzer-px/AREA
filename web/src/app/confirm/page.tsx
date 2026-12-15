@@ -62,8 +62,8 @@ export default function Confirm() {
 
   return (
     <AuthLayout>
-      <div className="state-stage">
-        <h1 className="visually-hidden">{t("confirm.title")}</h1>
+      <h1>{t("confirm.title")}</h1>
+      <p className="state-intro">{t("confirm.intro")}</p>
       {result === undefined && (
         <StateCard tone="neutral" icon={<ClockIcon />} title={t("confirm.checking")} role="status" busy>
           <p className="state-text">{t("confirm.checkingHint")}</p>
@@ -100,7 +100,6 @@ export default function Confirm() {
           </Link>
         </StateCard>
       )}
-      </div>
     </AuthLayout>
   );
 }

@@ -268,7 +268,7 @@ const strings = {
   // SCR-04 Confirm account
   "confirm.title": { en: "Confirm account", fr: "Confirmer le compte" },
   "confirm.intro": {
-    en: "Opened from the email link. The page sends the token, then shows the result.",
+    en: "Opened from the email link (/confirm?token=…). The page posts the token, then shows one of these results.",
     fr: "Ouvert depuis le lien de l'e-mail. La page envoie le jeton, puis affiche le résultat.",
   },
   "confirm.checking": { en: "Checking your link…", fr: "Vérification de votre lien…" },
