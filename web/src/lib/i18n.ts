@@ -499,6 +499,10 @@ const strings = {
     fr: "Les données reçues et publiées par chaque étape ne sont pas conservées : seulement ce qui a été exécuté, quand, et toute erreur.",
   },
   "run.running": { en: "In progress", fr: "En cours" },
+  "run.trigger": { en: "Trigger", fr: "Déclencheur" },
+  "run.condition": { en: "Condition", fr: "Condition" },
+  "run.partialOne": { en: "Partial: {count} step failed", fr: "Partiel : {count} étape en échec" },
+  "run.partialMany": { en: "Partial: {count} steps failed", fr: "Partiel : {count} étapes en échec" },
 
   // SCR-13 Services
   "services.title": { en: "Services", fr: "Services" },

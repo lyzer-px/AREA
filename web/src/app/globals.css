@@ -2722,3 +2722,101 @@ dialog .form-actions {
   background: var(--surface);
   opacity: 1;
 }
+
+/* SCR-11 run */
+.run-outcome {
+  margin-top: 1px;
+}
+.run-outcome .pill {
+  min-height: 30px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.run-outcome .pill-warn { background: var(--tone-warn); color: var(--tone-warn-ink); }
+.run-outcome .pill-success { background: var(--tone-success); color: var(--tone-success-ink); }
+.run-outcome .pill-danger { background: var(--tone-danger); color: var(--tone-danger-ink); }
+.run-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.run-step.step {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 16px 20px 15px;
+  margin-bottom: 13px;
+  border-color: var(--border);
+}
+.run-step-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+}
+.run-step-succeeded .run-step-icon { background: var(--tone-success); color: var(--tone-success-ink); }
+.run-step-failed .run-step-icon { background: var(--tone-danger); color: var(--tone-danger-ink); }
+.run-step-not_run .run-step-icon { background: var(--tone-neutral); color: var(--tone-neutral-ink); }
+.run-step strong {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+}
+.run-step-outcome {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.run-step-succeeded .run-step-outcome { color: var(--success); }
+.run-step-failed .run-step-outcome { color: var(--danger); }
+.run-step-not_run .run-step-outcome { color: var(--tone-neutral-ink); }
+.run-step-error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--tone-danger);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 21px;
+}
+.run-step .run-step-error {
+  grid-column: auto;
+}
+.run-step-time {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.run-note {
+  margin: 27px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.run-step .run-step-error {
+  grid-column: 2 / 4;
+  margin-top: -6px;
+}
+.run-step.step {
+  margin-bottom: 12px;
+}
+.run-note {
+  margin-top: 23px;
+}
+.content:has(.run-steps) .crumbs {
+  margin: -1px 0 20px;
+}
+.content:has(.run-steps) .page-head h1 {
+  margin-bottom: 10px;
+}
+.content:has(.run-steps) .crumbs {
+  margin-bottom: 21px;
+}
+.content:has(.run-steps) .page-head h1 {
+  margin-bottom: 11px;
+}
