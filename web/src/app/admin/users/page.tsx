@@ -4,7 +4,7 @@ import Shell from "../../../components/shell";
 import NotConnected from "../../../components/not-connected";
 import { useT } from "../../../lib/lang";
 
-// SCR-20. Admin: users. The admin routes are not in the API description yet (3.6), so the list is not shown.
+// SCR-19. Admin: users. The admin routes are not in the API description yet (3.6), so the list is not shown.
 export default function Users() {
   const { t } = useT();
   return (

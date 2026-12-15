@@ -5,7 +5,7 @@ import NotConnected from "../../../../components/not-connected";
 import Shell from "../../../../components/shell";
 import { useT } from "../../../../lib/lang";
 
-// SCR-21. Admin: one user and what an admin can do to them. The admin routes are not in the API description yet (3.6).
+// SCR-20. Admin: one user and what an admin can do to them. The admin routes are not in the API description yet (3.6).
 export default function AdminUser() {
   const { t } = useT();
   const { id } = useParams<{ id: string }>();

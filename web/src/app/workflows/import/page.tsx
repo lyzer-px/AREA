@@ -4,7 +4,7 @@ import Shell from "../../../components/shell";
 import NotConnected from "../../../components/not-connected";
 import { useT } from "../../../lib/lang";
 
-// SCR-18. Import a workflow from its JSON document. The route is not in the API description yet (3.6): the
+// SCR-16. Import a workflow from its JSON document. The route is not in the API description yet (3.6): the
 // form is shown, and cannot be sent.
 export default function Import() {
   const { t } = useT();

@@ -4,7 +4,7 @@ import Shell from "../../../components/shell";
 import NotConnected from "../../../components/not-connected";
 import { useT } from "../../../lib/lang";
 
-// SCR-19. Passkeys: sign in without a password. The API does not describe them yet (3.6), so nothing is listed.
+// SCR-18. Passkeys: sign in without a password. The API does not describe them yet (3.6), so nothing is listed.
 export default function Passkeys() {
   const { t } = useT();
   return (
