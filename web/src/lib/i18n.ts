@@ -519,6 +519,7 @@ const strings = {
     en: "Remove AREA in {name}’s settings: the server could not do it.",
     fr: "Retirez AREA dans les paramètres de {name} : le serveur n'a pas pu le faire.",
   },
+  "services.accessLostShort": { en: "Access lost: reconnect", fr: "Accès perdu : reconnecter" },
   "services.back": { en: "Services", fr: "Services" },
   "services.accessLost": {
     en: "Access to {name} was lost. Workflows using it are paused until you reconnect.",
