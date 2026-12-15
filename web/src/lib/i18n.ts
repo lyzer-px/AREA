@@ -482,6 +482,7 @@ const strings = {
   "runs.empty": { en: "This workflow has not run yet.", fr: "Ce workflow n'a pas encore été exécuté." },
   "runs.emptyPage": { en: "No run on this page.", fr: "Aucune exécution sur cette page." },
   "runs.seconds": { en: "{seconds} s", fr: "{seconds} s" },
+  "runs.page": { en: "Page {page}", fr: "Page {page}" },
 
   // SCR-11 Run
   "run.title": { en: "Run", fr: "Exécution" },

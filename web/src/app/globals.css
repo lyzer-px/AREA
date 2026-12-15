@@ -2651,3 +2651,74 @@ dialog .form-actions {
 .content:has(.wf-table) .page-head > .actions-row .btn {
   padding-inline: 20px;
 }
+
+/* SCR-10 run history */
+.rh-table {
+  margin: 0 20px 0 0;
+}
+.rh-table .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rh-table th,
+.rh-table td {
+  padding: 0 0 0 16px;
+  height: 50px;
+  font-size: 15px;
+  border-bottom-color: var(--tone-neutral);
+}
+.rh-table th {
+  height: 40px;
+  font-size: 12px;
+}
+.rh-table th:nth-child(1) { width: 236px; }
+.rh-table th:nth-child(2) { width: 397px; }
+.rh-table th:nth-child(3) { width: 359px; }
+.rh-when {
+  font-weight: 600;
+}
+.rh-table td a {
+  font-weight: 600;
+}
+.rh-table .pill {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.rh-table .pill-success { background: var(--tone-success); color: var(--tone-success-ink); }
+.rh-table .pill-warn { background: var(--tone-warn); color: var(--tone-warn-ink); }
+.rh-table .pill-danger { background: var(--tone-danger); color: var(--tone-danger-ink); }
+.rh-table .pill:not([class*="pill-"]) { background: var(--tone-neutral); color: var(--tone-neutral-ink); }
+.rh-pager {
+  gap: 12px;
+  margin: 20px 20px 0 0;
+}
+.rh-pager .btn {
+  min-height: 44px;
+  padding-inline: 18px;
+}
+.rh-pager .btn[aria-disabled="true"] {
+  color: var(--ink);
+}
+.rh-table table {
+  table-layout: fixed;
+}
+.rh-table td {
+  height: 51px;
+}
+.content:has(.rh-table) .crumbs {
+  margin: -1px 0 20px;
+}
+.content:has(.rh-table) .page-head {
+  margin-bottom: 19px;
+}
+.content:has(.rh-table) .page-head h1 {
+  margin-bottom: 5px;
+}
+.rh-pager .btn[aria-disabled="true"] {
+  background: var(--surface);
+  opacity: 1;
+}
