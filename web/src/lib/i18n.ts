@@ -31,6 +31,7 @@ const strings = {
   "common.notSignedIn": { en: "Not signed in", fr: "Non connecté" },
   "common.language": { en: "Language", fr: "Langue" },
   "common.theme": { en: "Theme", fr: "Thème" },
+  "common.darkTheme": { en: "Dark theme", fr: "Thème sombre" },
   "theme.system": { en: "System", fr: "Système" },
   "theme.light": { en: "Light", fr: "Clair" },
   "theme.dark": { en: "Dark", fr: "Sombre" },

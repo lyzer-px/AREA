@@ -32,8 +32,10 @@ export default function AuthLayout({ panel = false, children }: { panel?: boolea
           <Link href="/sign-in" className="brand auth-top-brand">
             {t("app.name")}
           </Link>
-          <LanguageSwitch />
-          <ThemeSwitch />
+          <div className="auth-controls">
+            <ThemeSwitch />
+            <LanguageSwitch />
+          </div>
         </div>
         <div className="auth-column">{children}</div>
       </main>

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import AuthLayout from "../../components/auth-layout";
 import Field from "../../components/field";
+import { GoogleIcon, KeyIcon } from "../../components/icons";
 import { ApiError, call, useApi, useServerURL } from "../../lib/api";
 import { useT } from "../../lib/lang";
 import { message, waitMessage } from "../../lib/messages";
@@ -20,6 +21,7 @@ export default function SignIn() {
   const { t, setLang } = useT();
   const [googleError] = useState(() => params.get("error"));
   const [passwordChanged] = useState(() => params.has("password_changed"));
+  const [passkeyNote, setPasskeyNote] = useState(false);
 
   // A refusal from Google (?error=<code>) or a new password (?password_changed, UC-A6 8): shown once, then dropped from the address bar.
   useEffect(() => {
@@ -85,17 +87,21 @@ export default function SignIn() {
       <div className="or">{t("signin.or")}</div>
       <p>
         <a className="btn" href={`${serverURL}/auth/google`}>
+          <GoogleIcon />
           {t("signin.google")}
         </a>
       </p>
       <p>
-        <button type="button" className="btn" aria-disabled="true" aria-describedby="passkey-note">
+        <button type="button" className="btn" onClick={() => setPasskeyNote(true)}>
+          <KeyIcon />
           {t("signin.passkey")}
         </button>
       </p>
-      <small id="passkey-note" className="field-hint">
-        {t("signin.passkeyUnavailable")}
-      </small>
+      {passkeyNote && (
+        <p role="status" className="banner banner-warn">
+          {t("signin.passkeyUnavailable")}
+        </p>
+      )}
     </AuthLayout>
   );
 }

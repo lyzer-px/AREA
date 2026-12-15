@@ -8,16 +8,18 @@ afterEach(() => {
   document.cookie = "area_theme=; path=/; max-age=0";
 });
 
-// The choice applies to the page at once, and is kept on the device for the next visit.
-test("choosing dark sets the page's theme and keeps the choice in a cookie", () => {
+// The toggle turns dark on and off, applies it to the page at once, and keeps the choice in a cookie.
+test("the sun and moon toggle switches the page between light and dark", () => {
   renderPage(<ThemeSwitch />);
-  const select = screen.getByRole("combobox", { name: "Theme" }) as HTMLSelectElement;
-  expect(select.value).toBe("system");
+  const toggle = screen.getByRole("switch", { name: "Dark theme" });
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
 
-  fireEvent.change(select, { target: { value: "dark" } });
+  fireEvent.click(toggle);
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(document.cookie).toContain("area_theme=dark");
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
 
-  fireEvent.change(select, { target: { value: "system" } });
-  expect(document.documentElement.dataset.theme).toBeUndefined();
+  fireEvent.click(toggle);
+  expect(document.documentElement.dataset.theme).toBe("light");
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
 });

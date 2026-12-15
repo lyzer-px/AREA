@@ -589,6 +589,54 @@ select[aria-invalid="true"] {
   font: inherit;
 }
 
+.auth-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-toggle {
+  position: relative;
+  width: 3.75rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.theme-toggle svg:first-of-type {
+  left: 0.6rem;
+}
+
+.theme-toggle svg:last-of-type {
+  right: 0.6rem;
+}
+
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.2s ease;
+}
+
+.theme-toggle[aria-checked="true"]::after {
+  transform: translateX(1.75rem);
+}
+
 .language-switch {
   width: auto;
   min-height: 2.75rem;
