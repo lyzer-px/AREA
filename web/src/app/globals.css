@@ -2894,3 +2894,12 @@ dialog .form-actions {
 .err-card h2 {
   margin-bottom: 12px;
 }
+
+/* SCR-23 crashed rocket above the not-found card */
+.crashed-rocket {
+  display: block;
+  margin: 40px auto 0;
+}
+.auth-column .crashed-rocket + .err-card {
+  margin-top: 16px;
+}

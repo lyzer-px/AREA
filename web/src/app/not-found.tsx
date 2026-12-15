@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AuthLayout from "../components/auth-layout";
+import CrashedRocket from "../components/crashed-rocket";
 import { SearchIcon } from "../components/icons";
 import { useT } from "../lib/lang";
 
@@ -10,6 +11,7 @@ export default function NotFound() {
   const { t } = useT();
   return (
     <AuthLayout>
+      <CrashedRocket />
       <section className="err-card tone-neutral">
         <span className="err-icon">
           <SearchIcon />
