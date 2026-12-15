@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AuthLayout from "../../components/auth-layout";
 import Field from "../../components/field";
+import { AlertIcon, InfoIcon } from "../../components/icons";
 import { ApiError, call, fieldErrors, useApi } from "../../lib/api";
 import { useT } from "../../lib/lang";
 import { fieldMessage, message } from "../../lib/messages";
@@ -35,12 +36,12 @@ export default function ResetPassword() {
     return (
       <AuthLayout>
         <h1>{t("reset.title")}</h1>
-        <div className="banner banner-danger" role="alert">
-          <p>{message(t, code)}</p>
-        </div>
-        <p>
+        <p className="muted">{t("reset.intro")}</p>
+        <div className="banner reset-banner tone-danger" role="alert">
+          <AlertIcon />
+          <p>{code === "link_expired" ? t("reset.expired") : message(t, code)}</p>
           <Link href="/forgot-password">{t("reset.askNew")}</Link>
-        </p>
+        </div>
       </AuthLayout>
     );
   }
@@ -50,7 +51,12 @@ export default function ResetPassword() {
     <AuthLayout>
       <h1>{t("reset.title")}</h1>
       <p className="muted">{t("reset.intro")}</p>
+      <p className="banner reset-banner tone-info">
+        <InfoIcon />
+        {t("reset.signedOut")}
+      </p>
       <form
+        className="reset-form"
         onSubmit={(e) => {
           e.preventDefault();
           reset.mutate(String(new FormData(e.currentTarget).get("new_password")));
@@ -61,8 +67,8 @@ export default function ResetPassword() {
           label={t("reset.password")}
           type="password"
           autoComplete="new-password"
-          hint={`${t("register.passwordHint")} ${t("reset.signedOut")}`}
-          error={reason !== undefined ? fieldMessage(t, reason) : undefined}
+          hint={t("register.passwordHint")}
+          error={reason !== undefined ? fieldMessage(t, reason, "new_password") : undefined}
         />
         {reset.isError && reason === undefined && (
           <p role="alert" className="banner banner-danger">

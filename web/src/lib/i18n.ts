@@ -153,6 +153,8 @@ const strings = {
   "reason.invalid": { en: "Not valid.", fr: "Non valide." },
   "reason.contains_username": { en: "Must not contain your username.", fr: "Ne doit pas contenir votre nom d'utilisateur." },
   "reason.contains_email": { en: "Must not contain your email.", fr: "Ne doit pas contenir votre adresse e-mail." },
+  "reason.new_password.too_common": { en: "Too common: choose a less obvious password", fr: "Trop courant : choisissez un mot de passe moins évident" },
+  "reason.new_password.too_short": { en: "Too short: at least 12 characters", fr: "Trop court : au moins 12 caractères" },
   "reason.too_common": { en: "Too common. Choose another one.", fr: "Trop courant. Choisissez-en un autre." },
 
   // Problems of a saved workflow (UC-W3)
@@ -303,7 +305,7 @@ const strings = {
 
   // SCR-06 New password
   "reset.title": { en: "Choose a new password", fr: "Choisissez un nouveau mot de passe" },
-  "reset.intro": { en: "Opened from the reset email.", fr: "Ouvert depuis l'e-mail de réinitialisation." },
+  "reset.intro": { en: "Opened from the reset email (/reset-password?token=…).", fr: "Ouvert depuis l'e-mail de réinitialisation (/reset-password?token=…)." },
   "reset.signedOut": {
     en: "Every device signed in to your account will be signed out.",
     fr: "Tous les appareils connectés à votre compte seront déconnectés.",
