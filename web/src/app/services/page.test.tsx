@@ -17,13 +17,13 @@ test("Connect opens the server's connect page; the time block needs no account",
   expect(screen.getByRole("status").textContent).toBe("Loading…");
   await screen.findByText("Discord");
   expect(card("Discord").getByRole("link", { name: "Connect" }).getAttribute("href")).toBe(`${serverURL}/services/discord/connect`);
-  expect(card("Time block").getByText("No account needed.")).toBeTruthy();
+  expect(card("Time block").getByText("Always available")).toBeTruthy();
 });
 
 test("a service the server cannot connect has no button", async () => {
   answer(200, { services: [{ ...discord, enabled: false }] });
   renderPage(<Services />);
-  expect(await screen.findByText("Discord is not available on this server.")).toBeTruthy();
+  expect(await screen.findByText("This service is not available on this server.")).toBeTruthy();
   expect(screen.queryByRole("link", { name: "Connect" })).toBeNull();
 });
 
@@ -32,7 +32,7 @@ test("back from Discord: connected, then the address loses its query", async () 
   search.params = new URLSearchParams("connected=discord");
   answer(200, { services: [{ ...discord, connection: "active", account_name: "jmk" }] });
   renderPage(<Services />);
-  expect(await screen.findByText("Discord connected.")).toBeTruthy();
+  expect(await screen.findByText("Discord is connected.")).toBeTruthy();
   expect(window.location.search).toBe("");
   expect(await screen.findByText(/Connected as jmk/)).toBeTruthy();
 });

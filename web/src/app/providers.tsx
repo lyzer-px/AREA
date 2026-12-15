@@ -3,11 +3,14 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import ToastProvider from "../components/toast";
 import { ApiError, ServerURL } from "../lib/api";
+import type { Lang } from "../lib/i18n";
+import { LangProvider } from "../lib/lang";
 
-// Providers gives every page the API address and one query client.
+// Providers gives every page the API address, the language in use, the short messages and one query client.
 // A 401 means the session is gone: the page goes to /sign-in, unless the call handles it (sign-in itself).
-export default function Providers({ serverURL, children }: { serverURL: string; children: ReactNode }) {
+export default function Providers({ serverURL, lang = "en", children }: { serverURL: string; lang?: Lang; children: ReactNode }) {
   const router = useRouter();
   const [client] = useState(() => {
     const signedOut = (error: Error, meta?: Record<string, unknown>) => {
@@ -21,7 +24,11 @@ export default function Providers({ serverURL, children }: { serverURL: string; 
   });
   return (
     <ServerURL value={serverURL}>
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <LangProvider initial={lang}>
+        <ToastProvider>
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        </ToastProvider>
+      </LangProvider>
     </ServerURL>
   );
 }

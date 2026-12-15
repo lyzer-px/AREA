@@ -21,7 +21,7 @@ test("sign out ends the session, then goes to sign in", async () => {
   answer(200, { workflows: [] });
   answer(204);
   renderPage(<Workflows />);
-  await screen.findByText("No workflow yet.");
+  await screen.findByText("No workflow yet");
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/sign-in"));
   expect(requests[1].method).toBe("DELETE");
@@ -33,7 +33,7 @@ test("loading, then empty", async () => {
   answer(200, { workflows: [] });
   renderPage(<Workflows />);
   expect(screen.getByRole("status").textContent).toBe("Loading…");
-  await screen.findByText("No workflow yet.");
+  await screen.findByText("No workflow yet");
   expect(screen.getByRole("link", { name: "New workflow" }).getAttribute("href")).toBe("/workflows/new");
 });
 
@@ -55,8 +55,8 @@ test("a draft cannot be switched on, and says why", async () => {
   expect(on.disabled).toBe(true);
   expect(row("Saturday ping").getByText(/Not complete: Discord is not connected/)).toBeTruthy();
   expect((row("Daily").getByRole("checkbox", { name: "On" }) as HTMLInputElement).disabled).toBe(false);
-  expect(row("Daily").getByRole("link", { name: "Edit" }).getAttribute("href")).toBe("/workflows/w2");
-  expect(row("Daily").getByRole("link", { name: "Runs" }).getAttribute("href")).toBe("/workflows/w2/runs");
+  expect(row("Daily").getByRole("link", { name: "Open in the builder" }).getAttribute("href")).toBe("/workflows/w2");
+  expect(row("Daily").getByRole("link", { name: "Run history" }).getAttribute("href")).toBe("/workflows/w2/runs");
 });
 
 test("a refused enable shows its message on the row", async () => {
@@ -96,7 +96,7 @@ test("Delete asks first: Cancel sends nothing, Delete deletes", async () => {
   answer(200, { workflows: [] });
   fireEvent.click(row("Daily").getByRole("button", { name: "Delete" }));
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
-  await screen.findByText("No workflow yet.");
+  await screen.findByText("No workflow yet");
   expect(requests[1].method).toBe("DELETE");
   expect(requests[1].url).toBe(`${serverURL}/workflows/w2`);
 });

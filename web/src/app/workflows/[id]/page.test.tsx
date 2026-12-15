@@ -18,7 +18,7 @@ test("loads the workflow into the form; saving puts it back", async () => {
   expect((screen.getByRole("checkbox", { name: "On" }) as HTMLInputElement).checked).toBe(true);
   expect((screen.getByRole("button", { name: "Run now" }) as HTMLButtonElement).disabled).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await screen.findByText("Status: complete");
+  await screen.findByText(/Complete/);
   expect(requests[0].url).toBe(`${serverURL}/workflows/w1`);
   expect(requests[1].method).toBe("PUT");
   expect(await requests[1].json()).toEqual(toDocument(form));

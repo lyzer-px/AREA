@@ -33,7 +33,7 @@ test("a draft: Connect Discord, Required next to the empty second message, and t
   fill();
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect((await screen.findByRole("link", { name: "Connect Discord" })).getAttribute("href")).toBe("/services");
-  expect(screen.getByRole("status").textContent).toContain("Status: draft");
+  expect(screen.getByRole("status").textContent).toContain("Draft");
   expect(screen.getByLabelText("Second message").getAttribute("aria-invalid")).toBe("true");
   expect(fieldset("Then send to Discord", 1).getByRole("alert").textContent).toBe("Required.");
   expect(router.replace).toHaveBeenCalledWith("/workflows/w1");
@@ -57,7 +57,7 @@ test("invalid: the error on check is shown next to the condition; the next save 
   expect((await fieldset("If").findByRole("alert")).textContent).toBe("This key does not exist here.");
 
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect(await screen.findByText("Status: complete")).toBeTruthy();
+  expect(await screen.findByText(/Complete/)).toBeTruthy();
   expect(fieldset("If").queryByRole("alert")).toBeNull();
   expect(requests[1].method).toBe("PUT");
   expect(requests[1].url).toBe(`${serverURL}/workflows/w1`);
