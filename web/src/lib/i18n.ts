@@ -721,6 +721,8 @@ const strings = {
     fr: "Votre session a pris fin. Reconnectez-vous et nous vous ramènerons sur cette page.",
   },
   "errors.unreachableTitle": { en: "Can’t reach the server", fr: "Impossible de joindre le serveur" },
+  "errors.retry": { en: "Retry", fr: "Réessayer" },
+  "errors.unreachableWeb": { en: "Check your connection and try again.", fr: "Vérifiez votre connexion et réessayez." },
   "errors.unreachableText": {
     en: "Check your connection and try again. On mobile, you can also check the server address.",
     fr: "Vérifiez votre connexion et réessayez. Sur mobile, vous pouvez aussi vérifier l'adresse du serveur.",

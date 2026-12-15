@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import {
   answer,
   answerAt,
@@ -142,4 +142,15 @@ test("loading, then failed: Try again asks again", async () => {
       name: new RegExp(`^${title} 12 Dec, `),
     }),
   ).toBeTruthy();
+});
+
+// SCR-23: no answer at all says the server cannot be reached, and Retry asks again.
+test("an unreachable server offers Retry", async () => {
+  route.params = { id: "r1" };
+  vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  answer(200, { run });
+  renderPage(<Run />);
+  expect((await screen.findByRole("alert")).textContent).toContain("Can’t reach the server");
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByText("Trigger · Time block · Every")).toBeTruthy();
 });

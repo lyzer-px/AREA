@@ -2820,3 +2820,77 @@ dialog .form-actions {
 .content:has(.run-steps) .page-head h1 {
   margin-bottom: 11px;
 }
+
+/* SCR-23 not found and errors: one card, sized as the cards of the board */
+.err-card {
+  box-sizing: border-box;
+  width: 356px;
+  min-height: 295px;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.auth-column .err-card {
+  margin-top: 90px;
+}
+.err-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+.err-card.tone-neutral .err-icon { background: var(--tone-neutral); color: var(--tone-neutral-ink); }
+.err-card.tone-danger .err-icon { background: var(--tone-danger); color: var(--tone-danger-ink); }
+.err-card h1,
+.err-card h2 {
+  margin: 18px 0 12px;
+  font-size: 21px;
+  line-height: 32px;
+}
+.err-card p {
+  margin: 0 0 15px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}
+.err-card .btn {
+  min-height: 44px;
+  padding-inline: 18px;
+  width: auto;
+}
+.auth-column .err-card {
+  margin-top: 151px;
+}
+.err-card h1,
+.err-card h2 {
+  margin: 13px 0 17px;
+  font-size: 22px;
+}
+.err-card p {
+  margin-bottom: 12px;
+}
+.auth:not(.auth-with-panel) .auth-column .err-card h1 {
+  margin-bottom: 12px;
+}
+.err-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.err-card .btn {
+  font-size: 15px;
+}
+.err-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.err-card h1,
+.err-card h2 {
+  font-size: 21px;
+  letter-spacing: 0.02em;
+}
+.err-card h2 {
+  margin-bottom: 12px;
+}
