@@ -233,6 +233,20 @@ export function SearchIcon() {
   );
 }
 
+// Builder (SCR-09): the drag handle of a draggable item, the trigger's bolt, the fit-to-screen corners.
+export function GripIcon() {
+  return (
+    <svg width="6" height="10" viewBox="0 0 6 10" fill="currentColor" aria-hidden="true" focusable="false">
+      <circle cx="1" cy="1" r="1" />
+      <circle cx="5" cy="1" r="1" />
+      <circle cx="1" cy="5" r="1" />
+      <circle cx="5" cy="5" r="1" />
+      <circle cx="1" cy="9" r="1" />
+      <circle cx="5" cy="9" r="1" />
+    </svg>
+  );
+}
+
 export function LinkIcon() {
   return (
     <svg
@@ -249,6 +263,22 @@ export function LinkIcon() {
     >
       <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
       <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+    </svg>
+  );
+}
+
+export function BoltIcon() {
+  return (
+    <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M6 0 0 7h4l-1 5 7-7.5H6Z" />
+    </svg>
+  );
+}
+
+export function FitIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" focusable="false">
+      <path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" />
     </svg>
   );
 }

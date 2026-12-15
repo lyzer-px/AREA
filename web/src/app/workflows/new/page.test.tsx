@@ -17,12 +17,11 @@ async function buildPing() {
   // The trigger picker is open on an empty workflow.
   fireEvent.click(await screen.findByRole("button", { name: /^Every/ }));
   // The time zone starts at the browser's.
-  expect((screen.getByLabelText("time_zone") as HTMLInputElement).value).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  // The + opens a menu: a reaction, or the condition.
-  fireEvent.click(screen.getByRole("button", { name: "Add a node" }));
-  fireEvent.click(screen.getByRole("button", { name: /^Add a reaction/ }));
+  expect((screen.getByLabelText(/^Time zone/) as HTMLInputElement).value).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // The + after the trigger opens the picker: the condition, or a reaction.
+  fireEvent.click(screen.getByRole("button", { name: "Add a node here" }));
   fireEvent.click(await screen.findByRole("button", { name: /^Send message/ }));
-  fireEvent.change(screen.getByLabelText("text"), { target: { value: "Hi" } });
+  fireEvent.change(screen.getByLabelText(/^Text/), { target: { value: "Hi" } });
 }
 
 // Test case 1: a new workflow starts with a trigger, and Save posts the whole of it.
@@ -62,6 +61,6 @@ test("a draft shows the service to connect and the required field at its node", 
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   expect((await screen.findByRole("link", { name: "Connect Discord" })).getAttribute("href")).toBe("/services");
-  expect(screen.getByText("Time block · value: Required.")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Time block, Every, Problems" })).toBeTruthy();
+  expect(screen.getByText(/› Value is empty$/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Time block, Value is empty" })).toBeTruthy();
 });
