@@ -5,21 +5,17 @@ import { useState } from "react";
 import { accessOf, type Catalogue, type Summary } from "../lib/catalogue";
 import { useT } from "../lib/lang";
 
-// Picker lists what a node can be: the Actions of the services for the trigger, their REActions after it, and
-// Condition where one can go (the end of the line, when there is none yet). A service not connected is marked.
+// Picker lists what a node can be: the Actions of the services for the trigger, their REActions after it. A service
+// not connected is marked. The condition is chosen on the canvas, from the + menu.
 export default function Picker({
   kind,
-  allowCondition,
   catalogue,
   onPick,
-  onCondition,
   onClose,
 }: {
   kind: "trigger" | "reaction";
-  allowCondition: boolean;
   catalogue: Catalogue;
   onPick: (service: string, op: string) => void;
-  onCondition: () => void;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -45,16 +41,6 @@ export default function Picker({
       </div>
       {kind === "trigger" && <p className="muted picker-lead">{t("builder.pickerLead")}</p>}
       <input type="search" className="picker-search" aria-label={t("builder.search")} placeholder={t("builder.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
-
-      {allowCondition && (
-        <section aria-labelledby="picker-flow">
-          <h3 id="picker-flow">{t("builder.flow")}</h3>
-          <button type="button" className="pick" onClick={onCondition}>
-            <strong>{t("builder.condition")}</strong>
-            <span>{t("builder.conditionHint")}</span>
-          </button>
-        </section>
-      )}
 
       {services.map((s) => {
         const access = accessOf(s);

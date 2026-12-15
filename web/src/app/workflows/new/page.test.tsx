@@ -18,7 +18,9 @@ async function buildPing() {
   fireEvent.click(await screen.findByRole("button", { name: /^Every/ }));
   // The time zone starts at the browser's.
   expect((screen.getByLabelText("time_zone") as HTMLInputElement).value).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // The + opens a menu: a reaction, or the condition.
   fireEvent.click(screen.getByRole("button", { name: "Add a node" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Add a reaction/ }));
   fireEvent.click(await screen.findByRole("button", { name: /^Send message/ }));
   fireEvent.change(screen.getByLabelText("text"), { target: { value: "Hi" } });
 }

@@ -152,6 +152,19 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     }
   };
 
+  // Ctrl+C (Cmd+C) copies the JSON, as the button does, unless text is selected or a field has the focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "c") return;
+      if ((e.target as Element | null)?.closest("input, textarea, select, [contenteditable]")) return;
+      if (window.getSelection()?.toString()) return;
+      e.preventDefault();
+      void copy();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const shown = selected !== null && (stepOf(model, selected) !== undefined || model.condition?.id === selected) ? selected : null;
   const refused = save.isError && !signedOut(save.error);
 
@@ -234,16 +247,10 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
               setPicking(null);
             }}
             onSlot={(line) => setPicking({ line })}
+            onCondition={onCondition}
           />
           {picking && (
-            <Picker
-              kind={picking.line === "trigger" ? "trigger" : "reaction"}
-              allowCondition={!picking.id && picking.line === "main" && !model.condition}
-              catalogue={catalogue}
-              onPick={onPick}
-              onCondition={onCondition}
-              onClose={() => setPicking(null)}
-            />
+            <Picker kind={picking.line === "trigger" ? "trigger" : "reaction"} catalogue={catalogue} onPick={onPick} onClose={() => setPicking(null)} />
           )}
           {!picking && shown && (
             <Panel

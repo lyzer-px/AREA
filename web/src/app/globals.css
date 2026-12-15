@@ -903,7 +903,10 @@ dialog .form-actions {
 .canvas-scroll {
   flex: 1 1 520px;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   border: 0;
   border-radius: 0;
   background: var(--bg);
@@ -912,12 +915,18 @@ dialog .form-actions {
 }
 
 .canvas {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 
 .canvas-links {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
   pointer-events: none;
 }
 
@@ -1031,6 +1040,18 @@ dialog .form-actions {
   font: inherit;
   font-size: 1.2rem;
   cursor: pointer;
+}
+
+.canvas-menu {
+  position: absolute;
+  display: grid;
+  gap: 0.4rem;
+  width: 15rem;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 }
 
 .slot-wide {

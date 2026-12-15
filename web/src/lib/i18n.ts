@@ -395,7 +395,7 @@ const strings = {
   "builder.addTrigger": { en: "Add a trigger", fr: "Ajouter un déclencheur" },
   "builder.addReaction": { en: "Add a reaction", fr: "Ajouter une réaction" },
   "builder.addNode": { en: "Add a node", fr: "Ajouter un nœud" },
-  "builder.flow": { en: "Flow", fr: "Logique" },
+  "builder.reactionHint": { en: "A service action that runs after this node.", fr: "Une action de service exécutée après ce nœud." },
   "builder.conditionHint": { en: "Only one per workflow.", fr: "Une seule par workflow." },
   "builder.chooseService": { en: "Choose a service", fr: "Choisir un service" },
   "builder.connectService": { en: "Connect", fr: "Connecter" },
