@@ -16,5 +16,5 @@ test.each([
   expect(requests[0].method).toBe("POST");
   expect(requests[0].url).toBe(`${serverURL}/password-reset`);
   expect(await requests[0].json()).toEqual({ email: "jm@example.com" });
-  expect(screen.getByRole("link", { name: "Back" }).getAttribute("href")).toBe("/sign-in");
+  expect(screen.getByRole("link", { name: "Back to sign in" }).getAttribute("href")).toBe("/sign-in");
 });

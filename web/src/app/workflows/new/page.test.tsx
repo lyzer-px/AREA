@@ -14,7 +14,7 @@ function catalogue() {
 
 // Adds Every as the trigger, then Send message after it, with its text.
 async function buildPing() {
-  fireEvent.click(await screen.findByRole("button", { name: "Add a trigger" }));
+  // The trigger picker is open on an empty workflow.
   fireEvent.click(await screen.findByRole("button", { name: /^Every/ }));
   // The time zone starts at the browser's.
   expect((screen.getByLabelText("time_zone") as HTMLInputElement).value).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -28,7 +28,7 @@ test("a new workflow starts with a trigger; Save posts the whole workflow", asyn
   catalogue();
   answer(201, { workflow: { ...saved, status: "complete", missing: [], errors: [] } });
   renderPage(<NewWorkflow />);
-  expect(await screen.findByText("Start with a trigger: the event that starts this workflow.")).toBeTruthy();
+  expect(await screen.findByText("Every workflow starts with one: an Action of a service, or a time block.")).toBeTruthy();
 
   await buildPing();
   expect(screen.getByRole("button", { name: "Time block, Every" })).toBeTruthy();

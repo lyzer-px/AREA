@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import type { components } from "../api/schema";
 import { useT } from "../lib/lang";
 import LanguageSwitch from "./language-switch";
-import Logo from "./logo";
 import ThemeSwitch from "./theme-switch";
 import SignOut from "./sign-out";
 
@@ -46,7 +45,6 @@ export default function Shell({
       </a>
       <aside className="sidebar">
         <Link href="/workflows" className="brand">
-          <Logo />
           {t("app.name")}
         </Link>
         <nav aria-label={t("nav.main")}>

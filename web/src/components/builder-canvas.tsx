@@ -101,13 +101,7 @@ export default function Canvas({
 
         {slots.map((s) => {
           const p = at(s.col, s.row);
-          if (!s.from) {
-            return (
-              <button key="slot-trigger" type="button" className="slot slot-wide" style={{ left: p.x, top: p.y + (H - SLOT) / 2 }} onClick={() => onSlot(s.line)}>
-                <span aria-hidden="true">+</span> {t("builder.addTrigger")}
-              </button>
-            );
-          }
+          if (!s.from) return null; // an empty canvas shows the trigger tile instead
           return (
             <button
               key={`slot-${s.line}-${s.from}`}
@@ -122,12 +116,14 @@ export default function Canvas({
           );
         })}
 
-        {!model.trigger && (
-          <p className="canvas-hint" style={{ left: X0, top: 40 }}>
-            {t("builder.startHint")}
-          </p>
-        )}
       </div>
+      {!model.trigger && (
+        <button type="button" className="start-empty" onClick={() => onSlot("trigger")}>
+          <span className="start-plus" aria-hidden="true">+</span>
+          <strong>{t("builder.addTrigger")}</strong>
+          <span>{t("builder.triggerLead")}</span>
+        </button>
+      )}
     </div>
   );
 }

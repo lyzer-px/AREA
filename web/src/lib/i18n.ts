@@ -75,6 +75,7 @@ const strings = {
   "common.saving": { en: "Saving…", fr: "Enregistrement…" },
   "common.delete": { en: "Delete", fr: "Supprimer" },
   "common.back": { en: "Back", fr: "Retour" },
+  "forgot.backToSignIn": { en: "Back to sign in", fr: "Retour à la connexion" },
   "common.next": { en: "Next", fr: "Suivant" },
   "common.previous": { en: "Previous", fr: "Précédent" },
   "common.pageOf": { en: "Page {page} of {total}", fr: "Page {page} sur {total}" },
@@ -343,6 +344,17 @@ const strings = {
 
   // SCR-09 Builder (the fixed MVP form, until the node editor exists)
   "builder.new": { en: "New workflow", fr: "Nouveau workflow" },
+  "builder.namePlaceholder": { en: "Name this workflow", fr: "Nommer ce workflow" },
+  "builder.notSaved": { en: "Not saved", fr: "Non enregistré" },
+  "builder.triggerLead": {
+    en: "Every workflow starts with one: an Action of a service, or a time block.",
+    fr: "Chaque workflow commence par un déclencheur : une action d'un service, ou un bloc temporel.",
+  },
+  "builder.pickerLead": {
+    en: "What starts the workflow: an Action of a service, or a time block. Click one to add it.",
+    fr: "Ce qui démarre le workflow : une action d'un service, ou un bloc temporel. Cliquez pour l'ajouter.",
+  },
+  "builder.search": { en: "Search services and actions", fr: "Rechercher services et actions" },
   "builder.name": { en: "Name", fr: "Nom" },
   "builder.saved": { en: "Workflow saved.", fr: "Workflow enregistré." },
   "builder.when": { en: "When", fr: "Quand" },

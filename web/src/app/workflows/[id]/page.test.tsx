@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { details, services } from "../../../test/catalogue";
 import { answer, answerAt, problem, renderPage, requests, route, serverURL } from "../../../test/setup";
@@ -74,7 +74,7 @@ test("a link away with unsaved changes asks before leaving", async () => {
   fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Other" } });
   expect(screen.getByText("Unsaved changes")).toBeTruthy();
 
-  fireEvent.click(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByRole("link", { name: "Workflows" }));
+  fireEvent.click(screen.getByRole("link", { name: "Workflows" }));
   expect(await screen.findByRole("dialog", { name: "Leave without saving?" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Stay" }));
   expect(screen.queryByRole("dialog")).toBeNull();

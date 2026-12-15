@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { accessOf, type Catalogue, type Summary } from "../lib/catalogue";
 import { useT } from "../lib/lang";
 
@@ -22,8 +23,11 @@ export default function Picker({
   onClose: () => void;
 }) {
   const { t } = useT();
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
   const ops = (s: Summary) => (kind === "trigger" ? s.actions : s.reactions) ?? [];
-  const services = catalogue.services.filter((s) => ops(s).length > 0);
+  const match = (s: Summary, name: string) => !q || `${s.name} ${name}`.toLowerCase().includes(q);
+  const services = catalogue.services.filter((s) => ops(s).some((o) => match(s, o.name)));
 
   return (
     <aside
@@ -35,10 +39,12 @@ export default function Picker({
     >
       <div className="side-head">
         <h2 id="picker-title">{kind === "trigger" ? t("builder.addTrigger") : t("builder.addReaction")}</h2>
-        <button type="button" className="link-button" onClick={onClose}>
-          {t("common.close")}
+        <button type="button" className="link-button" aria-label={t("common.close")} onClick={onClose}>
+          ×
         </button>
       </div>
+      {kind === "trigger" && <p className="muted picker-lead">{t("builder.pickerLead")}</p>}
+      <input type="search" className="picker-search" aria-label={t("builder.search")} placeholder={t("builder.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
 
       {allowCondition && (
         <section aria-labelledby="picker-flow">
@@ -66,14 +72,16 @@ export default function Picker({
             </h3>
             {!s.enabled && <p className="muted">{t("builder.disabled")}</p>}
             <ul className="pick-list">
-              {ops(s).map((o) => (
-                <li key={o.id}>
-                  <button type="button" className="pick" disabled={!s.enabled} onClick={() => onPick(s.id, o.id)}>
-                    <strong>{o.name}</strong>
-                    <span>{o.description}</span>
-                  </button>
-                </li>
-              ))}
+              {ops(s)
+                .filter((o) => match(s, o.name))
+                .map((o) => (
+                  <li key={o.id}>
+                    <button type="button" className="pick" disabled={!s.enabled} onClick={() => onPick(s.id, o.id)}>
+                      <strong>{o.name}</strong>
+                      <span>{o.description}</span>
+                    </button>
+                  </li>
+                ))}
             </ul>
           </section>
         );

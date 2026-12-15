@@ -39,7 +39,8 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
   // The document as last saved (or as loaded): the workflow is dirty while the model differs from it.
   const [baseline, setBaseline] = useState(() => JSON.stringify(toGraph(initial)));
   const [selected, setSelected] = useState<string | null>(null);
-  const [picking, setPicking] = useState<Picking | null>(null);
+  // A workflow without a trigger opens the trigger picker, as in the empty builder mockup.
+  const [picking, setPicking] = useState<Picking | null>(() => (initial.trigger ? null : { line: "trigger" }));
   const [removing, setRemoving] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
@@ -158,10 +159,13 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     <div className="builder">
       <header className="builder-head">
         <div className="builder-title">
-          <input className="builder-name" aria-label={t("builder.name")} maxLength={100} value={model.name} onChange={(e) => edit((m) => ({ ...m, name: e.target.value }))} />
-          {view && <WorkflowStatus status={view.status} />}
+          <Link href="/workflows" className="builder-back">
+            <span aria-hidden="true">←</span> {t("workflows.title")}
+          </Link>
+          <input className="builder-name" aria-label={t("builder.name")} placeholder={t("builder.namePlaceholder")} maxLength={100} value={model.name} onChange={(e) => edit((m) => ({ ...m, name: e.target.value }))} />
+          {view ? <WorkflowStatus status={view.status} /> : <span className="pill">{t("builder.notSaved")}</span>}
           <span className="muted" role="status">
-            {dirty ? t("builder.unsaved") : view ? t("builder.savedAt", { time: new Date(view.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : ""}
+            {dirty ? t("builder.unsaved") : view ? t("builder.savedAt", { time: new Date(view.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("builder.new")}
           </span>
         </div>
         <div className="builder-actions">

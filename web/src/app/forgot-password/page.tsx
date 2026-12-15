@@ -34,7 +34,7 @@ export default function ForgotPassword() {
         )}
       </form>
       <p>
-        <Link href="/sign-in">{t("common.back")}</Link>
+        <Link href="/sign-in">{t("forgot.backToSignIn")}</Link>
       </p>
     </AuthLayout>
   );

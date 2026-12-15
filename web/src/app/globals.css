@@ -211,6 +211,7 @@ input[type="email"],
 input[type="password"],
 input[type="number"],
 input[type="search"],
+input:not([type]),
 select,
 textarea {
   width: 100%;
@@ -526,6 +527,7 @@ select[aria-invalid="true"] {
 }
 
 .language-switch {
+  width: auto;
   min-height: 2.25rem;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -821,9 +823,20 @@ dialog .form-actions {
 }
 
 /* Builder (SCR-09): the header, the canvas of nodes and slots, and the side panels (picker, node panel). */
+/* The editor is its own window: no app menu, the header on top, the canvas filling the rest. */
+.editor-window {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
 .builder {
-  display: grid;
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .builder-head {
@@ -832,6 +845,15 @@ dialog .form-actions {
   gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-back {
+  font-weight: 600;
+  padding-right: 0.8rem;
+  border-right: 1px solid var(--border);
 }
 
 .builder-title,
@@ -873,17 +895,17 @@ dialog .form-actions {
 
 .builder-body {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-start;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
 }
 
 .canvas-scroll {
   flex: 1 1 520px;
   min-width: 0;
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 0;
+  border-radius: 0;
   background: var(--bg);
   background-image: radial-gradient(var(--border) 1px, transparent 1px);
   background-size: 20px 20px;
@@ -1030,6 +1052,121 @@ dialog .form-actions {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1rem;
+}
+
+/* Editor window sizes, measured on the SCR-09 mockup (1440 px wide). */
+.editor-window .builder-head {
+  padding: 0.45rem 1rem;
+}
+
+.editor-window .builder-actions .btn {
+  padding: 0.5rem 1rem;
+}
+
+.editor-window .builder-name {
+  width: 21.5rem;
+  min-width: 0;
+  border-color: transparent;
+  background: var(--bg);
+  font-size: 1rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.editor-window .side {
+  flex: 0 0 400px;
+}
+
+.editor-window .side-head h2 {
+  font-size: 1.25rem;
+}
+
+.editor-window .side-head .link-button {
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.editor-window .picker-search {
+  padding: 0.75rem 0.9rem;
+}
+
+.editor-window .start-empty {
+  top: 44%;
+}
+
+/* Empty canvas: the trigger tile in the middle, as in the SCR-09 mockup. */
+.canvas-scroll {
+  position: relative;
+}
+
+.start-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 18rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.start-empty > span:last-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.start-plus {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.builder-back {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.picker-lead {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.picker-search {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* In the editor window the side panel is the full-height column on the right, as in the mockup. */
+.editor-window .side {
+  max-height: none;
+  align-self: stretch;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
 }
 
 .side h2 {
@@ -1275,6 +1412,9 @@ dialog .form-actions {
 /* Landing page: the front door of a visitor. The flow is the product in one picture. */
 .landing {
   min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 .landing-top {
@@ -1347,7 +1487,9 @@ dialog .form-actions {
   display: flex;
   flex-direction: column;
   gap: 0;
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1.25rem;

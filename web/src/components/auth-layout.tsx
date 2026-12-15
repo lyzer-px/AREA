@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useT } from "../lib/lang";
 import LanguageSwitch from "./language-switch";
-import Logo from "./logo";
 import ThemeSwitch from "./theme-switch";
 
 // AuthLayout frames the visitor screens (SCR-01 to SCR-06). Sign in shows the brand panel on a wide screen;
@@ -19,7 +18,6 @@ export default function AuthLayout({ panel = false, children }: { panel?: boolea
       {panel && (
         <aside className="auth-brand">
           <Link href="/sign-in" className="brand">
-            <Logo />
             {t("app.name")}
           </Link>
           <div>
@@ -32,7 +30,6 @@ export default function AuthLayout({ panel = false, children }: { panel?: boolea
       <main id="content" className="auth-main" tabIndex={-1}>
         <div className="auth-top">
           <Link href="/sign-in" className="brand auth-top-brand">
-            <Logo />
             {t("app.name")}
           </Link>
           <LanguageSwitch />
