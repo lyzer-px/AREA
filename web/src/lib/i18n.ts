@@ -30,6 +30,44 @@ const strings = {
   "common.breadcrumb": { en: "Breadcrumb", fr: "Fil d'Ariane" },
   "common.notSignedIn": { en: "Not signed in", fr: "Non connecté" },
   "common.language": { en: "Language", fr: "Langue" },
+  "common.theme": { en: "Theme", fr: "Thème" },
+  "theme.system": { en: "System", fr: "Système" },
+  "theme.light": { en: "Light", fr: "Clair" },
+  "theme.dark": { en: "Dark", fr: "Sombre" },
+
+  // The landing page (the front door of a visitor)
+  "landing.signIn": { en: "Sign in", fr: "Se connecter" },
+  "landing.getStarted": { en: "Get started", fr: "Commencer" },
+  "landing.eyebrow": { en: "Workflows that react", fr: "Des workflows qui réagissent" },
+  "landing.title": { en: "Your services react the moment something happens.", fr: "Vos services réagissent dès qu'un événement arrive." },
+  "landing.lead": {
+    en: "Pick a trigger, add the steps that follow, and AREA runs them every time it fires. No code to write.",
+    fr: "Choisissez un déclencheur, ajoutez les étapes qui suivent : AREA les exécute à chaque déclenchement. Aucun code à écrire.",
+  },
+  "landing.flowTitle": { en: "A workflow, as it runs", fr: "Un workflow, pendant son exécution" },
+  "landing.flowTrigger": { en: "Time block", fr: "Bloc temporel" },
+  "landing.flowTriggerSub": { en: "Every day", fr: "Chaque jour" },
+  "landing.flowCondition": { en: "weekday is saturday", fr: "jour de la semaine est samedi" },
+  "landing.flowReaction": { en: "Discord", fr: "Discord" },
+  "landing.flowReactionSub": { en: "Send message", fr: "Envoyer un message" },
+  "landing.featuresTitle": { en: "Built to react fast", fr: "Conçu pour réagir vite" },
+  "landing.f1Title": { en: "Reacts as events arrive", fr: "Réagit dès l'arrivée des événements" },
+  "landing.f1Text": {
+    en: "Services that push events start their workflow the moment the event arrives. Others are checked regularly.",
+    fr: "Les services qui envoient leurs événements lancent leur workflow dès leur arrivée. Les autres sont vérifiés régulièrement.",
+  },
+  "landing.f2Title": { en: "Build it on a canvas", fr: "Construisez-le sur un canevas" },
+  "landing.f2Text": {
+    en: "Add a trigger, then reactions, then a condition with its then and else branches. Reuse data from earlier steps.",
+    fr: "Ajoutez un déclencheur, puis des réactions, puis une condition avec ses branches alors et sinon. Réutilisez les données des étapes précédentes.",
+  },
+  "landing.f3Title": { en: "Every run is on record", fr: "Chaque exécution est consignée" },
+  "landing.f3Text": {
+    en: "Follow each run step by step, and see what failed and why.",
+    fr: "Suivez chaque exécution étape par étape, et voyez ce qui a échoué et pourquoi.",
+  },
+  "landing.services": { en: "Available now: the time block and Discord.", fr: "Disponibles maintenant : le bloc temporel et Discord." },
+  "landing.ctaTitle": { en: "Launch your first workflow in minutes.", fr: "Lancez votre premier workflow en quelques minutes." },
   "common.loading": { en: "Loading…", fr: "Chargement…" },
   "common.retry": { en: "Try again", fr: "Réessayer" },
   "common.cancel": { en: "Cancel", fr: "Annuler" },
@@ -338,6 +376,47 @@ const strings = {
   "builder.leave": { en: "Leave without saving", fr: "Quitter sans enregistrer" },
   "builder.problems": { en: "Problems", fr: "Problèmes" },
   "builder.toggle": { en: "On", fr: "Activé" },
+  "builder.startHint": {
+    en: "Start with a trigger: the event that starts this workflow.",
+    fr: "Commencez par un déclencheur : l'événement qui lance ce workflow.",
+  },
+  "builder.addTrigger": { en: "Add a trigger", fr: "Ajouter un déclencheur" },
+  "builder.addReaction": { en: "Add a reaction", fr: "Ajouter une réaction" },
+  "builder.addNode": { en: "Add a node", fr: "Ajouter un nœud" },
+  "builder.flow": { en: "Flow", fr: "Logique" },
+  "builder.conditionHint": { en: "Only one per workflow.", fr: "Une seule par workflow." },
+  "builder.chooseService": { en: "Choose a service", fr: "Choisir un service" },
+  "builder.connectService": { en: "Connect", fr: "Connecter" },
+  "builder.disabled": { en: "Disabled on this server", fr: "Désactivé sur ce serveur" },
+  "builder.unsaved": { en: "Unsaved changes", fr: "Modifications non enregistrées" },
+  "builder.savedAt": { en: "Saved {time}", fr: "Enregistré à {time}" },
+  "builder.copyJson": { en: "Copy JSON", fr: "Copier le JSON" },
+  "builder.copied": { en: "JSON copied.", fr: "JSON copié." },
+  "builder.required": { en: "Required", fr: "Obligatoire" },
+  "builder.continueOnFailure": { en: "Continue if this step fails", fr: "Continuer si cette étape échoue" },
+  "builder.remove": { en: "Remove this node", fr: "Supprimer ce nœud" },
+  "builder.removeTitle": { en: "Remove this condition?", fr: "Supprimer cette condition ?" },
+  "builder.removeBody": { en: "Its then and else steps are removed too.", fr: "Ses étapes then et else sont supprimées aussi." },
+  "builder.removeConfirm": { en: "Remove", fr: "Supprimer" },
+  "builder.change": { en: "Change", fr: "Changer" },
+  "builder.matchAll": { en: "All tests pass", fr: "Tous les tests passent" },
+  "builder.matchAny": { en: "Any test passes", fr: "Un test au moins passe" },
+  "builder.tests": { en: "Tests", fr: "Tests" },
+  "builder.testN": { en: "Test {n}", fr: "Test {n}" },
+  "builder.addTest": { en: "Add a test", fr: "Ajouter un test" },
+  "builder.removeTest": { en: "Remove test", fr: "Supprimer le test" },
+  "builder.compareTo": { en: "Compare to", fr: "Comparer à" },
+  "builder.parameters": { en: "Parameters", fr: "Paramètres" },
+  "builder.settings": { en: "Settings", fr: "Réglages" },
+  "builder.noParameters": { en: "No parameters.", fr: "Aucun paramètre." },
+  "builder.dataBefore": { en: "Data from earlier nodes", fr: "Données des nœuds précédents" },
+  "builder.pickField": { en: "Choose a field, then a key to insert it.", fr: "Choisissez un champ, puis une clé à insérer." },
+  "builder.noKeys": { en: "No data before this node yet.", fr: "Aucune donnée avant ce nœud pour l'instant." },
+  "builder.show": { en: "Show", fr: "Afficher" },
+  "builder.condition": { en: "Condition", fr: "Condition" },
+  "builder.then": { en: "then", fr: "alors" },
+  "builder.else": { en: "else", fr: "sinon" },
+  "builder.oneLine": { en: "One value per line.", fr: "Une valeur par ligne." },
 
   // Fixed options of the MVP form
   "unit.minutes": { en: "minutes", fr: "minutes" },
@@ -601,6 +680,14 @@ const strings = {
     fr: "Vérifiez votre connexion et réessayez. Sur mobile, vous pouvez aussi vérifier l'adresse du serveur.",
   },
 } satisfies Record<string, Bilingual>;
+
+// The theme the user picks: system follows the device's setting; light and dark override it. Kept on the device, like the language.
+export const themes = ["system", "light", "dark"] as const;
+export type Theme = (typeof themes)[number];
+export const themeCookie = "area_theme";
+export function isTheme(value: unknown): value is Theme {
+  return typeof value === "string" && (themes as readonly string[]).includes(value);
+}
 
 export type Key = keyof typeof strings;
 export type Vars = Record<string, string | number>;

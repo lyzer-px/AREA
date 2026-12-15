@@ -3,11 +3,11 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useT } from "../lib/lang";
 
-type Props = { title: string; confirm: string; danger?: boolean; onConfirm: () => void; onCancel: () => void; children: ReactNode };
+type Props = { title: string; confirm: string; cancel?: string; danger?: boolean; onConfirm: () => void; onCancel: () => void; children: ReactNode };
 
 // ConfirmDialog asks before an action that deletes or cannot be undone, and says what will happen (4.1 Dialogs).
 // The safe button has the focus, and Escape cancels.
-export default function ConfirmDialog({ title, confirm, danger = false, onConfirm, onCancel, children }: Props) {
+export default function ConfirmDialog({ title, confirm, cancel, danger = false, onConfirm, onCancel, children }: Props) {
   const { t } = useT();
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
@@ -33,7 +33,7 @@ export default function ConfirmDialog({ title, confirm, danger = false, onConfir
       {children}
       <div className="form-actions">
         <button type="button" className="btn" autoFocus onClick={onCancel}>
-          {t("common.cancel")}
+          {cancel ?? t("common.cancel")}
         </button>
         <button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} onClick={onConfirm}>
           {confirm}

@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import type { components } from "../api/schema";
 import { useT } from "../lib/lang";
 import LanguageSwitch from "./language-switch";
+import Logo from "./logo";
+import ThemeSwitch from "./theme-switch";
 import SignOut from "./sign-out";
 
 // The sections of the main menu (4.1 Shared elements). The admin area shows for an admin, from the sign-in answer.
@@ -44,6 +46,7 @@ export default function Shell({
       </a>
       <aside className="sidebar">
         <Link href="/workflows" className="brand">
+          <Logo />
           {t("app.name")}
         </Link>
         <nav aria-label={t("nav.main")}>
@@ -65,6 +68,7 @@ export default function Shell({
         )}
         <div className="sidebar-foot">
           <LanguageSwitch />
+          <ThemeSwitch />
           <SignOut />
         </div>
       </aside>

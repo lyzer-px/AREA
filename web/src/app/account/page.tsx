@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import type { components } from "../../api/schema";
 import LanguageSwitch from "../../components/language-switch";
+import ThemeSwitch from "../../components/theme-switch";
 import NotConnected from "../../components/not-connected";
 import Shell from "../../components/shell";
 import SignOut from "../../components/sign-out";
@@ -34,6 +35,7 @@ export default function Account() {
         <h2 id="account-language">{t("account.languageTitle")}</h2>
         <p className="muted">{t("account.languageNote")}</p>
         <LanguageSwitch />
+          <ThemeSwitch />
       </section>
       <section className="card" aria-labelledby="account-passkeys">
         <h2 id="account-passkeys">{t("account.passkeys")}</h2>
