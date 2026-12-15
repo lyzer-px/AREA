@@ -3,10 +3,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { components } from "../api/schema";
 import { call, errorCode, signedOut, useApi } from "../lib/api";
-import { addCondition, addStep, mapStep, nextId, removeNode, stepOf, toGraph, type Graph, type Line, type Model, type Step } from "../lib/builder";
+import { addCondition, addStep, fromGraph, mapStep, nextId, removeNode, stepOf, toGraph, type Graph, type Line, type Model, type Step } from "../lib/builder";
 import { lookupOp, useCatalogue } from "../lib/catalogue";
 import { useT } from "../lib/lang";
 import { issueMessage, message } from "../lib/messages";
@@ -44,10 +44,27 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
   const [removing, setRemoving] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
+  const [pasting, setPasting] = useState<Model | null>(null); // a paste waiting for the user to drop the unsaved changes
+  const [sheet, setSheet] = useState(0); // a new workflow on the canvas: the canvas starts again, its view and moves reset
 
   const graph = toGraph(model);
   const dirty = JSON.stringify(graph) !== baseline;
-  const edit = (change: (m: Model) => Model) => setModel(change);
+  // Undo: the workflow before each change, up to 50. Changes to the same nodes within 0.8 s of the last one (typing in
+  // a field) are one step. The name is left out.
+  const history = useRef<Model[]>([]);
+  const lastChange = useRef(0);
+  const ids = (m: Model) => toGraph(m).nodes?.map((n) => n.id).join() ?? "";
+  const apply = (next: Model) => {
+    const burst = Date.now() - lastChange.current < 800 && ids(next) === ids(model);
+    if (!burst) history.current = [...history.current.slice(-49), model];
+    lastChange.current = Date.now();
+    setModel(next);
+  };
+  const edit = (change: (m: Model) => Model) => apply(change(model));
+  const undo = () => {
+    const prev = history.current.pop();
+    if (prev) setModel(prev);
+  };
 
   const save = useMutation({
     mutationFn: (g: Graph) => call(view ? api.PUT("/workflows/{id}", { params: { path: { id: view.id } }, body: g }) : api.POST("/workflows", { body: g })),
@@ -137,6 +154,7 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
   };
 
   const remove = (id: string) => {
+    if (model.trigger?.id === id) return; // the trigger is changed, not removed
     const c = model.condition;
     if (c?.id === id && (c.then.length > 0 || c.else.length > 0)) return setRemoving(id);
     edit((m) => removeNode(m, id));
@@ -152,20 +170,62 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     }
   };
 
-  // Ctrl+C (Cmd+C) copies the JSON, as the button does, unless text is selected or a field has the focus.
+  // Ctrl+V (Cmd+V) pastes a workflow copied from this editor, or from another: it replaces the one on screen.
+  const replace = (next: Model) => {
+    apply(next);
+    setSelected(null);
+    setPicking(null);
+    setSheet((n) => n + 1);
+    show(t("builder.pasted"));
+  };
+  const paste = (text: string) => {
+    let doc: unknown;
+    try {
+      doc = JSON.parse(text);
+    } catch {
+      show(t("builder.pasteInvalid"));
+      return;
+    }
+    const g = doc as Graph;
+    const next = typeof doc === "object" && doc !== null && Array.isArray(g.nodes) ? fromGraph(g) : null;
+    if (!next) show(t("builder.pasteInvalid"));
+    else if (dirty) setPasting(next);
+    else replace(next);
+  };
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if ((e.target as Element | null)?.closest("input, textarea, select, [contenteditable]")) return;
+      e.preventDefault();
+      paste(e.clipboardData?.getData("text") ?? "");
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  });
+
+  const shown = selected !== null && (stepOf(model, selected) !== undefined || model.condition?.id === selected) ? selected : null;
+
+  // Editor keys, when no field has the focus: Ctrl+C copies the JSON (unless text is selected), Ctrl+V pastes (above),
+  // Ctrl+Z undoes, and Backspace or Delete removes the selected node.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "c") return;
       if ((e.target as Element | null)?.closest("input, textarea, select, [contenteditable]")) return;
-      if (window.getSelection()?.toString()) return;
-      e.preventDefault();
-      void copy();
+      const mod = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey;
+      const key = e.key.toLowerCase();
+      if (mod && key === "c") {
+        if (window.getSelection()?.toString()) return;
+        e.preventDefault();
+        void copy();
+      } else if (mod && key === "z") {
+        e.preventDefault();
+        undo();
+      } else if ((key === "backspace" || key === "delete") && shown) {
+        e.preventDefault();
+        remove(shown);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-
-  const shown = selected !== null && (stepOf(model, selected) !== undefined || model.condition?.id === selected) ? selected : null;
   const refused = save.isError && !signedOut(save.error);
 
   return (
@@ -175,7 +235,7 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
           <Link href="/workflows" className="builder-back">
             <span aria-hidden="true">←</span> {t("workflows.title")}
           </Link>
-          <input className="builder-name" aria-label={t("builder.name")} placeholder={t("builder.namePlaceholder")} maxLength={100} value={model.name} onChange={(e) => edit((m) => ({ ...m, name: e.target.value }))} />
+          <input className="builder-name" aria-label={t("builder.name")} placeholder={t("builder.namePlaceholder")} maxLength={100} value={model.name} onChange={(e) => setModel((m) => ({ ...m, name: e.target.value }))} />
           {view ? <WorkflowStatus status={view.status} /> : <span className="pill">{t("builder.notSaved")}</span>}
           <span className="muted" role="status">
             {dirty ? t("builder.unsaved") : view ? t("builder.savedAt", { time: new Date(view.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : t("builder.new")}
@@ -238,6 +298,7 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
       ) : (
         <div className="builder-body">
           <Canvas
+            key={sheet}
             model={model}
             cards={cards}
             problems={problems}
@@ -265,6 +326,22 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
             />
           )}
         </div>
+      )}
+
+      {pasting && (
+        <ConfirmDialog
+          title={t("builder.pasteTitle")}
+          confirm={t("builder.paste")}
+          cancel={t("builder.stay")}
+          danger
+          onConfirm={() => {
+            replace(pasting);
+            setPasting(null);
+          }}
+          onCancel={() => setPasting(null)}
+        >
+          <p>{t("builder.pasteBody")}</p>
+        </ConfirmDialog>
       )}
 
       {leaving && (
