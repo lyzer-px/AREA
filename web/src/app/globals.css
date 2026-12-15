@@ -1953,7 +1953,8 @@ dialog .form-actions {
 /* Confirm account (SCR-04): one result card, sized as the cards of the board */
 .auth-column .state-card {
   box-sizing: border-box;
-  width: 20.1667rem;
+  width: 322px;
+  margin: 0 auto;
   min-height: 254px;
   padding: 1.5rem;
   border: 1px solid var(--border);
