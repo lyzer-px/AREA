@@ -1953,7 +1953,7 @@ dialog .form-actions {
 /* Confirm account (SCR-04): one result card, sized as the cards of the board */
 .auth-column .state-card {
   box-sizing: border-box;
-  width: 20.1667rem;
+  width: 322px;
   min-height: 254px;
   padding: 1.5rem;
   border: 1px solid var(--border);
@@ -2057,4 +2057,39 @@ dialog .form-actions {
 
 .auth-column .state-card .field label {
   margin-bottom: 0.3125rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The one result card sits in the middle of the screen; its state changes in place */
+.state-stage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 322px;
+  max-width: calc(100vw - 2rem);
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-column .state-card {
+    animation: state-in 240ms ease-out;
+  }
+}
+
+@keyframes state-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
