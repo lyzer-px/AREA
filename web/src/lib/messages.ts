@@ -9,8 +9,10 @@ export function message(t: Translate, code?: string): string {
   return code && hasKey(key) ? t(key) : t("err.fallback");
 }
 
-// fieldMessage gives the reason a field was refused (UC-A1 rules).
-export function fieldMessage(t: Translate, reason?: string): string {
+// fieldMessage gives the reason a field was refused (UC-A1 rules). A field can have its own wording for a reason.
+export function fieldMessage(t: Translate, reason?: string, field?: string): string {
+  const own = field && reason ? `reason.${field}.${reason}` : undefined;
+  if (own && hasKey(own)) return t(own);
   const key = `reason.${reason}`;
   return reason && hasKey(key) ? t(key) : t("err.fallback");
 }

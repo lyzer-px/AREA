@@ -25,12 +25,15 @@ export default function Register() {
   const code = error instanceof ApiError ? error.problem.code : undefined;
   const reasons = fieldErrors(error);
   const fieldError = (name: string) =>
-    code === "username_taken" && name === "username" ? message(t, code) : reasons[name] !== undefined ? fieldMessage(t, reasons[name]) : undefined;
+    code === "username_taken" && name === "username" ? message(t, code) : reasons[name] !== undefined ? fieldMessage(t, reasons[name], name) : undefined;
   const formError = error && code !== "username_taken" && Object.keys(reasons).length === 0 ? message(t, code) : undefined;
 
   return (
     <AuthLayout>
       <h1>{t("register.title")}</h1>
+      <p className="muted">
+        {t("register.already")} <Link href="/sign-in">{t("signin.submit")}</Link>
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -50,9 +53,6 @@ export default function Register() {
           {register.isPending ? t("register.submitting") : t("register.submit")}
         </button>
       </form>
-      <p className="muted">
-        {t("register.already")} <Link href="/sign-in">{t("signin.submit")}</Link>
-      </p>
       <p className="field-hint">{t("register.footnote")}</p>
     </AuthLayout>
   );

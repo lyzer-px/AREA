@@ -300,11 +300,12 @@ select[aria-invalid="true"] {
 }
 
 .field-error {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--danger);
-  font-size: 0.9rem;
-  margin-top: 0.25rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  margin-top: 0.125rem;
 }
 
 .form-actions {
@@ -576,7 +577,28 @@ select[aria-invalid="true"] {
 }
 
 .auth-top-brand {
-  font-weight: 600;
+  font-size: 1.375rem;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  padding: 0;
+  align-self: flex-start;
+  margin-top: 0.4375rem;
+}
+
+.auth:not(.auth-with-panel) .auth-main {
+  padding: 1.25rem 2rem 3rem;
+}
+
+.auth:not(.auth-with-panel) .auth-column {
+  margin-top: 3.375rem;
+}
+
+.auth:not(.auth-with-panel) .auth-column h1 {
+  margin-bottom: 0.42rem;
+}
+
+.auth:not(.auth-with-panel) .auth-column form {
+  margin-top: 1.1rem;
 }
 
 .link-button {
@@ -690,6 +712,19 @@ select[aria-invalid="true"] {
   margin: 2.625rem auto 0;
 }
 
+.auth:not(.auth-with-panel) .auth-column {
+  max-width: 440px;
+}
+
+.auth-column .field-hint {
+  font-size: 0.8125rem;
+  margin-top: 0.5rem;
+}
+
+.auth-column > .field-hint {
+  margin-top: 1.3rem;
+}
+
 .auth-column h1 {
   margin-bottom: 0.3rem;
 }
@@ -705,6 +740,10 @@ select[aria-invalid="true"] {
 
 .auth-column input {
   min-height: 46px;
+}
+
+.auth-column input[aria-invalid="true"] {
+  min-height: 48px;
 }
 
 .auth-column .field label,

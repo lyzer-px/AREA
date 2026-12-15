@@ -121,7 +121,7 @@ const strings = {
     fr: "Votre adresse Google n'est pas vérifiée. Vérifiez-la auprès de Google, puis réessayez.",
   },
   "err.google_unavailable": { en: "Google sign-in is not available on this server.", fr: "La connexion avec Google n'est pas disponible sur ce serveur." },
-  "err.username_taken": { en: "This username is taken.", fr: "Ce nom d'utilisateur est déjà pris." },
+  "err.username_taken": { en: "This username is taken", fr: "Ce nom d'utilisateur est déjà pris" },
   "err.already_confirmed": { en: "Your account is already confirmed.", fr: "Votre compte est déjà confirmé." },
   "err.link_expired": { en: "This link has expired. Ask for a new one below.", fr: "Ce lien a expiré. Demandez-en un nouveau ci-dessous." },
   "err.link_invalid": { en: "This link is not valid.", fr: "Ce lien n'est pas valide." },
@@ -230,9 +230,10 @@ const strings = {
   "register.emailHint": { en: "We send a link to confirm it.", fr: "Nous envoyons un lien pour la confirmer." },
   "register.password": { en: "Password", fr: "Mot de passe" },
   "register.passwordHint": {
-    en: "12 to 128 characters. Spaces and any characters are allowed. Not the username or email, and not a common password.",
-    fr: "De 12 à 128 caractères. Espaces et tous caractères autorisés. Ni le nom d'utilisateur ni l'adresse e-mail, ni un mot de passe courant.",
+    en: "At least 12 characters. Any characters, spaces too. Not one of the most common passwords.",
+    fr: "Au moins 12 caractères. Tous caractères, espaces compris. Pas un des mots de passe les plus courants.",
   },
+  "reason.password.too_short": { en: "Too short: at least 12 characters", fr: "Trop court : au moins 12 caractères" },
   "register.submit": { en: "Create account", fr: "Créer le compte" },
   "register.submitting": { en: "Creating…", fr: "Création…" },
   "register.footnote": {
