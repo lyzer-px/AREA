@@ -87,3 +87,12 @@ export function AlertIcon() {
     </svg>
   );
 }
+
+export function WarnIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9 1.8 16.6 15.4H1.4Z" />
+      <path d="M9 7v3.8M9 13h.01" />
+    </svg>
+  );
+}

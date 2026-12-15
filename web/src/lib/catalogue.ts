@@ -12,6 +12,10 @@ export type Catalogue = { services: Summary[]; details: Map<string, Detail> };
 // never marked Not connected. Replace this with the catalogue's answer when the API gives it.
 const withoutAccount = new Set(["timeblock"]);
 
+// The letter on a service's square, as in the mockups; other services show their first letter.
+const letters: Record<string, string> = { gmail: "M", google_calendar: "C" };
+export const serviceLetter = (s: { id: string; name: string }) => letters[s.id] ?? s.name.charAt(0).toUpperCase();
+
 export type Access = "none" | "connected" | "lost" | "notConnected";
 
 export function accessOf(s: Summary): Access {

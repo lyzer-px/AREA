@@ -17,6 +17,7 @@ export default function Shell({
   current,
   title,
   subtitle,
+  icon,
   crumbs,
   actions,
   children,
@@ -24,6 +25,7 @@ export default function Shell({
   current: Section;
   title: string;
   subtitle?: ReactNode;
+  icon?: ReactNode;
   crumbs?: Crumb[];
   actions?: ReactNode;
   children: ReactNode;
@@ -80,6 +82,7 @@ export default function Shell({
           </nav>
         )}
         <div className="page-head">
+          {icon}
           <div>
             <h1>{title}</h1>
             {subtitle && <p>{subtitle}</p>}
