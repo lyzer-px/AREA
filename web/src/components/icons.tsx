@@ -52,3 +52,38 @@ export function CheckIcon() {
     </svg>
   );
 }
+
+export function ClockIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="11" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+export function ConfirmedIcon() {
+  return (
+    <svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M1.5 8.5 7.5 14.5 20.5 1.5" />
+    </svg>
+  );
+}
+
+export function InfoIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="13" cy="13" r="12" />
+      <path d="M13 12.5V18M13 8h.01" />
+    </svg>
+  );
+}
+
+export function AlertIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="13" cy="13" r="12" />
+      <path d="M13 7.5V14M13 18h.01" />
+    </svg>
+  );
+}

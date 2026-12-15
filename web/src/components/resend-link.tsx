@@ -8,14 +8,14 @@ import Field from "./field";
 
 // ResendLink asks for a new confirmation link. The answer is the same for any email (UC-A2 3a),
 // so whatever happens, the same message is shown. The heading and hint are given where the card has them.
-export default function ResendLink({ email = "", heading, hint }: { email?: string; heading?: string; hint?: string }) {
+export default function ResendLink({ email = "", heading, hint, bare = false }: { email?: string; heading?: string; hint?: string; bare?: boolean }) {
   const api = useApi();
   const { t } = useT();
   const resend = useMutation({ mutationFn: (address: string) => call(api.POST("/account/confirm/resend", { body: { email: address } })) });
   return (
     <>
       <form
-        className="card"
+        className={bare ? undefined : "card"}
         onSubmit={(e) => {
           e.preventDefault();
           resend.mutate(String(new FormData(e.currentTarget).get("email")));

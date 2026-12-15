@@ -65,6 +65,16 @@
   --accent: #2350c8;
   --accent-soft: #e8eefc;
   --on-accent: #ffffff;
+  --tone-neutral: #eceef1;
+  --tone-neutral-ink: #3d434c;
+  --tone-success: #e3f4ea;
+  --tone-success-ink: #1b7a43;
+  --tone-info: #e8eefc;
+  --tone-info-ink: #1a3d9c;
+  --tone-warn: #fff1e3;
+  --tone-warn-ink: #6b3600;
+  --tone-danger: #fce8e6;
+  --tone-danger-ink: #8c1d17;
   --success: #1b7a43;
   --warn: #8a4500;
   --danger: #b3261e;
@@ -95,7 +105,17 @@
     --control-border: #4a5361;
     --success-soft: #133022;
     --accent-ink: #b4c8ff;
-    --on-accent: #0f1216;
+    --on-accent: #0b1530;
+  --tone-neutral: #262b33;
+  --tone-neutral-ink: #c9ced6;
+  --tone-success: #133022;
+  --tone-success-ink: #5fd08f;
+  --tone-info: #1e2a4a;
+  --tone-info-ink: #b4c8ff;
+  --tone-warn: #3a2610;
+  --tone-warn-ink: #f6c089;
+  --tone-danger: #3b1714;
+  --tone-danger-ink: #ffb4ab;
     --success: #5fd08f;
     --warn: #f0a35e;
     --danger: #ff8a80;
@@ -121,7 +141,17 @@
     --control-border: #4a5361;
     --success-soft: #133022;
     --accent-ink: #b4c8ff;
-    --on-accent: #0f1216;
+    --on-accent: #0b1530;
+  --tone-neutral: #262b33;
+  --tone-neutral-ink: #c9ced6;
+  --tone-success: #133022;
+  --tone-success-ink: #5fd08f;
+  --tone-info: #1e2a4a;
+  --tone-info-ink: #b4c8ff;
+  --tone-warn: #3a2610;
+  --tone-warn-ink: #f6c089;
+  --tone-danger: #3b1714;
+  --tone-danger-ink: #ffb4ab;
     --success: #5fd08f;
     --warn: #f0a35e;
     --danger: #ff8a80;
@@ -1918,4 +1948,113 @@ dialog .form-actions {
   .flow-avatar-trigger {
     animation: none;
   }
+}
+
+/* Confirm account (SCR-04): one result card, sized as the cards of the board */
+.auth-column .state-card {
+  box-sizing: border-box;
+  width: 20.1667rem;
+  min-height: 254px;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.auth-column .state-card.tone-warn,
+.auth-column .state-card.tone-danger {
+  min-height: 314px;
+}
+
+.auth-column .state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+
+.tone-neutral .state-icon {
+  background: var(--tone-neutral);
+  color: var(--tone-neutral-ink);
+}
+
+.tone-success .state-icon {
+  background: var(--tone-success);
+  color: var(--tone-success-ink);
+}
+
+.tone-info .state-icon {
+  background: var(--tone-info);
+  color: var(--tone-info-ink);
+}
+
+.tone-warn .state-icon {
+  background: var(--tone-warn);
+  color: var(--tone-warn-ink);
+}
+
+.tone-danger .state-icon {
+  background: var(--tone-danger);
+  color: var(--tone-danger-ink);
+}
+
+.auth-column .state-card h2 {
+  margin: 13px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.auth-column .state-text {
+  margin: 0.6875rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.auth-column .state-progress {
+  display: block;
+  height: 6px;
+  margin-top: 0.75rem;
+  border-radius: 3px;
+  background: var(--tone-neutral);
+  overflow: hidden;
+}
+
+.auth-column .state-progress::before {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--accent);
+}
+
+.auth-column .state-card .btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.auth-column .state-card .state-link {
+  display: inline-block;
+  margin-top: 0.625rem;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.auth:not(.auth-with-panel) .auth-column .state-card form {
+  margin-top: 0.5625rem;
+}
+
+.auth-column .state-card .field {
+  margin-bottom: 0;
+}
+
+.auth-column .state-card .field label {
+  margin-bottom: 0.3125rem;
 }

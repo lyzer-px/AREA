@@ -285,6 +285,7 @@ const strings = {
     fr: "Vérifiez que vous avez ouvert le lien complet du dernier e-mail.",
   },
   "confirm.signIn": { en: "Sign in", fr: "Se connecter" },
+  "confirm.back": { en: "Back to sign in", fr: "Retour à la connexion" },
 
   // SCR-05 Forgot password
   "forgot.title": { en: "Forgot your password?", fr: "Mot de passe oublié ?" },
