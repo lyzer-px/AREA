@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft - to be reviewed by the whole team |
-| **Last updated** | 2026-12-01 |
+| **Last updated** | 2026-12-10 |
 | **Owner** | Jean-Marc |
 | **Constraints** | [constraints](constraints.md) |
 
@@ -33,6 +33,10 @@ A requirement that [constraints](constraints.md) already states appears here by 
 | [X1](constraints.md#x1) to [X8](constraints.md#x8) | [features](features.md) |
 | [X9](constraints.md#x9), [X10](constraints.md#x10) | [features](features.md), [health reporting](../planning/questions/health-reporting.md) |
 | [X11](constraints.md#x11) to [X18](constraints.md#x18) | [features](features.md) |
+| [X19](constraints.md#x19), [X20](constraints.md#x20) | [features](features.md), [decisions](../decisions/) |
+| [X21](constraints.md#x21) to [X24](constraints.md#x24) | [features](features.md) |
+| [X25](constraints.md#x25) to [X30](constraints.md#x30) | [features](features.md), [security](../architecture/backend/security.md) |
+| [X31](constraints.md#x31) to [X35](constraints.md#x35) | [features](features.md), [UC-A12](../architecture/use-cases/uc-a12-delete-account.md) |
 
 ## Functional requirements
 
@@ -70,3 +74,4 @@ The work that meets each requirement is in the [roadmap](../planning/roadmap.md)
 | 2026-12-01 | Moved from `docs/architecture/requirements.md`. Requirements already stated in the constraints are listed by ID only. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
 | 2026-12-08 | Links to the former flows, interfaces and workflow engine pages moved to the backend chapter and the use cases. | Jean-Marc |
+| 2026-12-10 | Coverage rows for X19 to X35, the four features added at the MVP. | Liam |

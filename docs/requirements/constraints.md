@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft - to be reviewed by the whole team |
-| **Last updated** | 2026-11-29 |
+| **Last updated** | 2026-12-10 |
 | **Owner** | Jean-Marc |
 
 ## Purpose
@@ -102,7 +102,7 @@ Every criterion we use must trace back to at least one constraint in this file. 
 
 ## 7. Constraints from the selected additional features
 
-Features we are leaning toward (not final): **[SYS-RELEASE](features.md#sys-release) (2), [SYS-SECRETS](features.md#sys-secrets) (1), [SYS-HEALTH](features.md#sys-health) (1), [ENG-ADMIN](features.md#eng-admin) (2), [ENG-TEMPLATES](features.md#eng-templates) (3)** - total 9 >= 8.
+Selected features, revised at the MVP on 2026-12-10: **[SYS-RELEASE](features.md#sys-release) (2), [SYS-SECRETS](features.md#sys-secrets) (1), [SYS-HEALTH](features.md#sys-health) (1), [ENG-ADMIN](features.md#eng-admin) (2), [ENG-TEMPLATES](features.md#eng-templates) (3), [ENG-ADR](features.md#eng-adr) (1), [ENG-ASYNC](features.md#eng-async) (3), [SEC-AUTH](features.md#sec-auth) (2), [SEC-GDPR](features.md#sec-gdpr) (2)** - total 17 >= 8.
 If the selection changes, update this section and every criterion that cites it.
 
 | ID | Constraint | Layer | Type | Source |
@@ -125,6 +125,23 @@ If the selection changes, update this section and every criterion that cites it.
 | <a id="x16"></a>X16 | Import binds the template to the importing user's own subscriptions; a missing subscription is reported by name and **nothing is created** (import is atomic). | Server, DB | C | [ENG-TEMPLATES](features.md#eng-templates) |
 | <a id="x17"></a>X17 | A tampered or structurally invalid definition is rejected at import and nothing is created. | Server | C | [ENG-TEMPLATES](features.md#eng-templates) |
 | <a id="x18"></a>X18 | The template format is documented and versioned, including a policy for older versions. | Server | C | [ENG-TEMPLATES](features.md#eng-templates) |
+| <a id="x19"></a>X19 | At least three significant decision records, one about the workflow engine, each with context, real alternatives, decision and accepted consequences. | Docs | C | [ENG-ADR](features.md#eng-adr) |
+| <a id="x20"></a>X20 | Decision records are dated and carry a status; a superseded record links to its replacement. | Docs | C | [ENG-ADR](features.md#eng-adr) |
+| <a id="x21"></a>X21 | A run continues outside the request that started it; the request answers before the run ends. | Server | C | [ENG-ASYNC](features.md#eng-async) |
+| <a id="x22"></a>X22 | Pending runs are held by an **existing broker or job queue**, not an in-memory queue; the choice is justified. | Server, Ops | F+C | [ENG-ASYNC](features.md#eng-async) |
+| <a id="x23"></a>X23 | A worker runs separately from the API server; stopping it, queuing runs and restarting it loses no run. | Server, Ops | F | [ENG-ASYNC](features.md#eng-async) |
+| <a id="x24"></a>X24 | Every wait on a third party has a documented timeout, and worker capacity is configuration, not code. | Server | C | [ENG-ASYNC](features.md#eng-async) |
+| <a id="x25"></a>X25 | OAuth redirect targets follow an exact allow list with a documented owner; a near match is rejected. | Server | C | [SEC-AUTH](features.md#sec-auth) |
+| <a id="x26"></a>X26 | Unsolicited and replayed OAuth callbacks are rejected; authorization code interception is mitigated (PKCE). | Server, Mobile | C | [SEC-AUTH](features.md#sec-auth) |
+| <a id="x27"></a>X27 | The same protections apply to the mobile sign-in. | Mobile | C | [SEC-AUTH](features.md#sec-auth) |
+| <a id="x28"></a>X28 | Registration and sign-in are rate limited with documented limits; over a limit answers `429` with a retry signal; no permanent lockout. | Server | C | [SEC-AUTH](features.md#sec-auth) |
+| <a id="x29"></a>X29 | Limited attempts are logged with address and time, never the password. | Server | C | [SEC-AUTH](features.md#sec-auth) |
+| <a id="x30"></a>X30 | Each SEC feature has an evidence note: attack scenario, reproduction, observation, protection and where it lives, protected result, limitations. | Docs | C | [SEC-AUTH](features.md#sec-auth), [SEC-GDPR](features.md#sec-gdpr) |
+| <a id="x31"></a>X31 | A committed data inventory maps personal data to purpose, storage location and retention. | Docs, DB | C | [SEC-GDPR](features.md#sec-gdpr) |
+| <a id="x32"></a>X32 | A signed-in user exports their own data from the web client as a machine-readable file. | Server, Web | C | [SEC-GDPR](features.md#sec-gdpr) |
+| <a id="x33"></a>X33 | Account deletion leaves no personal data beyond what is documented as kept, and revokes or destroys third-party tokens. | Server, DB | C | [SEC-GDPR](features.md#sec-gdpr) |
+| <a id="x34"></a>X34 | Retention of run records is stated and enforced by the server. | Server, DB | C | [SEC-GDPR](features.md#sec-gdpr) |
+| <a id="x35"></a>X35 | What deletion means for backups is documented. | Docs, Ops | C | [SEC-GDPR](features.md#sec-gdpr) |
 
 ## 8. Team constraints
 
@@ -187,7 +204,6 @@ Tentative set: **GitHub, Google (Gmail / Drive / Calendar), Discord, Spotify, pl
 | <a id="q1"></a>Q1 | Exact MVP date (Milestone 1 confirmed: 2026-11-30). | [S2](#s2), planning | - |
 | <a id="q2"></a>Q2 | Who owns the Azure for Students subscription, and how do other members and the CI pipeline get access ([P6](#p6))? | [P5](#p5)–[P7](#p7), [X1](#x1)–[X4](#x4), [O4](#o4) | Liam |
 | <a id="q5"></a>Q5 | Final services list and which ones use OAuth2. | [G5](#g5), [SV1](#sv1), [SV2](#sv2) | - |
-| <a id="q6"></a>Q6 | Final selection of additional features (revisable once at the MVP). | Section 7 | Team |
 
 ### Resolved
 
@@ -196,6 +212,7 @@ Tentative set: **GitHub, Google (Gmail / Drive / Calendar), Discord, Spotify, pl
 | <a id="q3"></a>Q3 | Yes, one member uses an Apple Silicon Mac. | T7 |
 | <a id="q4"></a>Q4 | Team has used MySQL, PostgreSQL and SQLite. | T8 |
 | <a id="q7"></a>Q7 | Google, for now. | [B5](#b5), [SV2](#sv2) |
+| <a id="q6"></a>Q6 | Nine features, 17 points, revised at the MVP on 2026-12-10. | Section 7, [features](features.md) |
 
 ---
 
@@ -207,3 +224,4 @@ Tentative set: **GitHub, Google (Gmail / Drive / Calendar), Discord, Spotify, pl
 | 2026-11-29 | Milestone 1 date confirmed; added T7 (ARM Mac), T8 (database experience), deployment constraints P1–P4 with a proposed target; Google as OIDC provider; resolved Q3, Q4, Q7. | Jean-Marc |
 | 2026-11-29 | Deployment target decided: Azure for Students VM (DigitalOcean as fallback); added consequences P5 to P7. | Jean-Marc |
 | 2026-12-04 | Rule, criterion, decision and use case IDs linked to where they are defined. | Jean-Marc |
+| 2026-12-10 | Feature selection final (Q6 resolved): ENG-ADR, ENG-ASYNC, SEC-AUTH and SEC-GDPR added, constraints X19 to X35. | Liam |
