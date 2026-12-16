@@ -33,8 +33,8 @@ The rules the stored data must follow. Each rule links to the use case or decisi
 - <a id="rg37"></a>**RG37** — A passkey belongs to one account, and an account has at most 10 passkeys. Only its public key is stored. Adding one emails the owner ([UC-A10](../use-cases/uc-a10-add-passkey.md#passkey-rules)).
 - <a id="rg38"></a>**RG38** — A passkey sign-in is refused when the sign counter did not increase while both the stored and the received values are above zero ([UC-A11](../use-cases/uc-a11-sign-in-passkey.md), 5c).
 - <a id="rg39"></a>**RG39** — A passkey challenge is single-use and valid 5 minutes.
-- <a id="rg40"></a>**RG40** — 5 failed password sign-ins within 15 minutes for the same username lock password sign-in for that username for 15 minutes, whether an account has it or not ([UC-A3](../use-cases/uc-a3-sign-in-local.md#lockout-rules)).
-- <a id="rg41"></a>**RG41** — A successful password sign-in and a password reset clear the count and the lock of that username. Google and passkey sign-ins are never locked.
+- <a id="rg40"></a>**RG40** — 5 failed password sign-ins within 15 minutes for the same account, whether its username or its email was typed, lock password sign-in for that account for 15 minutes. A login that no account has is counted under itself, the same way ([UC-A3](../use-cases/uc-a3-sign-in-local.md#lockout-rules)).
+- <a id="rg41"></a>**RG41** — A successful password sign-in and a password reset clear the count and the lock of that account. Google and passkey sign-ins are never locked.
 
 ## Services
 

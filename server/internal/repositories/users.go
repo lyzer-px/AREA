@@ -31,6 +31,11 @@ func (r *Users) ByUsername(ctx context.Context, username string) (*models.User, 
 	return r.first(ctx, "lower(username) = lower(?)", username)
 }
 
+// ByLogin finds the account whose username or email is login, without regard to case, or gives ErrNotFound (UC-A3).
+func (r *Users) ByLogin(ctx context.Context, login string) (*models.User, error) {
+	return r.first(ctx, "lower(username) = lower(?) OR lower(email) = lower(?)", login, login)
+}
+
 // ByID finds the account id, or gives ErrNotFound.
 func (r *Users) ByID(ctx context.Context, id uuid.UUID) (*models.User, error) {
 	return r.first(ctx, "id = ?", id)

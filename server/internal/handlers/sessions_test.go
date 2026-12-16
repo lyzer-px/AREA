@@ -112,7 +112,7 @@ func TestSignInErrors(t *testing.T) {
 		{name: "locked", body: body, err: usecases.Limited("too_many_attempts", 899500*time.Millisecond),
 			status: http.StatusTooManyRequests, code: "too_many_attempts", retryAfter: "900"},
 		{name: "unknown client", body: `{"username":"jmk","password":"x","client":"desktop"}`, status: http.StatusUnprocessableEntity, code: "invalid_input"},
-		{name: "username longer than any account's", body: `{"username":"` + strings.Repeat("a", 31) + `","password":"x"}`,
+		{name: "login longer than an email can be", body: `{"username":"` + strings.Repeat("a", 255) + `","password":"x"}`,
 			status: http.StatusUnprocessableEntity, code: "invalid_input"},
 	}
 	for _, tc := range tests {

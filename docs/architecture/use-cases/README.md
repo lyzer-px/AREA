@@ -59,7 +59,7 @@ An admin is also a user and can do everything a user can.
 |---|---|---|---|
 | [UC-A1](uc-a1-register.md) | Register with a username and a password | Visitor | Web, mobile |
 | [UC-A2](uc-a2-confirm-account.md) | Confirm the account | Visitor | Web |
-| [UC-A3](uc-a3-sign-in-local.md) | Sign in with a username and a password | Visitor | Web, mobile |
+| [UC-A3](uc-a3-sign-in-local.md) | Sign in with a username or an email and a password | Visitor | Web, mobile |
 | [UC-A4](uc-a4-sign-in-google.md) | Sign in with Google | Visitor | Web, mobile |
 | [UC-A5](uc-a5-sign-out.md) | Sign out | User | Web, mobile |
 | [UC-A6](uc-a6-reset-password.md) | Reset a forgotten password | Visitor | Web, mobile |
@@ -114,7 +114,7 @@ Full description: [UC-A2](uc-a2-confirm-account.md).
 
 The visitor opens the link from the confirmation email. The server checks the single-use token, marks the account as confirmed, and the visitor can sign in. An expired or already used link is refused, and the visitor can ask for a new email. Traces to [B4](../../requirements/constraints.md#b4).
 
-### UC-A3. Sign in with a username and a password
+### UC-A3. Sign in with a username or an email and a password
 
 Full description: [UC-A3](uc-a3-sign-in-local.md).
 

@@ -24,11 +24,13 @@ type signInFakes struct {
 	rehashed string
 }
 
-func (f *signInFakes) ByUsername(_ context.Context, username string) (*models.User, error) {
-	f.calls = append(f.calls, "ByUsername")
-	if u, ok := f.users[strings.ToLower(username)]; ok {
-		c := *u
-		return &c, nil
+func (f *signInFakes) ByLogin(_ context.Context, login string) (*models.User, error) {
+	f.calls = append(f.calls, "ByLogin")
+	for _, u := range f.users {
+		if strings.EqualFold(u.Username, login) || strings.EqualFold(u.Email, login) {
+			c := *u
+			return &c, nil
+		}
 	}
 	return nil, repositories.ErrNotFound
 }
@@ -94,7 +96,7 @@ var signInNow = time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
 // newSignInTest returns SignIn on fakes holding one account jmk, with a fake clock and a fake Argon2id that records
 // the hash it was given.
 func newSignInTest(state string, confirmed bool, passwordHash *string) (*SignIn, *signInFakes, *[]string) {
-	u := &models.User{ID: uuid.New(), Username: "jmk", Role: models.RoleUser, State: state, Language: models.LanguageEN, PasswordHash: passwordHash}
+	u := &models.User{ID: uuid.New(), Username: "jmk", Email: "jmk@example.com", Role: models.RoleUser, State: state, Language: models.LanguageEN, PasswordHash: passwordHash}
 	if confirmed {
 		u.ConfirmedAt = &signInNow
 	}
@@ -125,25 +127,31 @@ func TestSignInWithPassword(t *testing.T) {
 		wantCalls          string
 	}{
 		{name: "right password", state: models.StateActive, confirmed: true, hash: ptr(storedHash), username: "jmk", password: rightPassword,
-			wantVerified: storedHash, wantCalls: "ByUsername Clear"},
+			wantVerified: storedHash, wantCalls: "ByLogin Clear"},
 		{name: "username in another case", state: models.StateActive, confirmed: true, hash: ptr(storedHash), username: "JMK", password: rightPassword,
-			wantVerified: storedHash, wantCalls: "ByUsername Clear"},
+			wantVerified: storedHash, wantCalls: "ByLogin Clear"},
+		{name: "email in another case", state: models.StateActive, confirmed: true, hash: ptr(storedHash), username: "JMK@Example.com", password: rightPassword,
+			wantVerified: storedHash, wantCalls: "ByLogin Clear"},
+		{name: "wrong password with the email", state: models.StateActive, confirmed: true, hash: ptr(storedHash), username: "jmk@example.com", password: "wrong",
+			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: storedHash, wantCalls: "ByLogin RecordFailure"},
 		{name: "wrong password", state: models.StateActive, confirmed: true, hash: ptr(storedHash), username: "jmk", password: "wrong",
-			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: storedHash, wantCalls: "ByUsername RecordFailure"},
+			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: storedHash, wantCalls: "ByLogin RecordFailure"},
 		{name: "unknown username runs Argon2id on the dummy hash", state: models.StateActive, username: "nobody", password: rightPassword,
-			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: auth.DummyHash, wantCalls: "ByUsername RecordFailure"},
+			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: auth.DummyHash, wantCalls: "ByLogin RecordFailure"},
 		{name: "Google-only account", state: models.StateActive, confirmed: true, username: "jmk", password: rightPassword,
-			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: auth.DummyHash, wantCalls: "ByUsername RecordFailure"},
+			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: auth.DummyHash, wantCalls: "ByLogin RecordFailure"},
 		{name: "locked: no password check, even the right one", state: models.StateActive, confirmed: true, hash: ptr(storedHash), locked: true,
-			username: "jmk", password: rightPassword, wantKind: KindLimited, wantCode: "too_many_attempts"},
+			username: "jmk", password: rightPassword, wantKind: KindLimited, wantCode: "too_many_attempts", wantCalls: "ByLogin"},
+		{name: "locked account, signed in with its email", state: models.StateActive, confirmed: true, hash: ptr(storedHash), locked: true,
+			username: "jmk@example.com", password: rightPassword, wantKind: KindLimited, wantCode: "too_many_attempts", wantCalls: "ByLogin"},
 		{name: "unconfirmed, right password", state: models.StateActive, hash: ptr(storedHash), username: "jmk", password: rightPassword,
-			wantKind: KindForbidden, wantCode: "account_not_confirmed", wantVerified: storedHash, wantCalls: "ByUsername Clear"},
+			wantKind: KindForbidden, wantCode: "account_not_confirmed", wantVerified: storedHash, wantCalls: "ByLogin Clear"},
 		{name: "unconfirmed, wrong password: the state is not shown", state: models.StateActive, hash: ptr(storedHash), username: "jmk", password: "wrong",
-			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: storedHash, wantCalls: "ByUsername RecordFailure"},
+			wantKind: KindUnauthenticated, wantCode: "wrong_credentials", wantVerified: storedHash, wantCalls: "ByLogin RecordFailure"},
 		{name: "disabled", state: models.StateDisabled, confirmed: true, hash: ptr(storedHash), username: "jmk", password: rightPassword,
-			wantKind: KindForbidden, wantCode: "account_unavailable", wantVerified: storedHash, wantCalls: "ByUsername Clear"},
+			wantKind: KindForbidden, wantCode: "account_unavailable", wantVerified: storedHash, wantCalls: "ByLogin Clear"},
 		{name: "banned", state: models.StateBanned, confirmed: true, hash: ptr(storedHash), username: "jmk", password: rightPassword,
-			wantKind: KindForbidden, wantCode: "account_unavailable", wantVerified: storedHash, wantCalls: "ByUsername Clear"},
+			wantKind: KindForbidden, wantCode: "account_unavailable", wantVerified: storedHash, wantCalls: "ByLogin Clear"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

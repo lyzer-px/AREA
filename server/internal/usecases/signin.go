@@ -14,15 +14,15 @@ import (
 
 // SignInUserRepository is what SignIn needs from USERS (L5).
 type SignInUserRepository interface {
-	ByUsername(ctx context.Context, username string) (*models.User, error)
+	ByLogin(ctx context.Context, login string) (*models.User, error)
 	SetPasswordHash(ctx context.Context, id uuid.UUID, hash string) error
 }
 
 // SignInLockRepository is what SignIn needs from SIGN_IN_LOCKS.
 type SignInLockRepository interface {
-	Get(ctx context.Context, username string) (*models.SignInLock, error)
-	RecordFailure(ctx context.Context, username string, now time.Time) (*models.SignInLock, error)
-	Clear(ctx context.Context, username string) error
+	Get(ctx context.Context, key string) (*models.SignInLock, error)
+	RecordFailure(ctx context.Context, key string, now time.Time) (*models.SignInLock, error)
+	Clear(ctx context.Context, key string) error
 }
 
 // SessionRepository is what SignIn needs from SESSIONS.
@@ -52,11 +52,20 @@ func NewSignIn(users SignInUserRepository, locks SignInLockRepository, sessions 
 	return &SignIn{users: users, locks: locks, sessions: sessions, now: time.Now, verify: auth.VerifyPassword}
 }
 
-// WithPassword carries out UC-A3, in the order of 3.5: the lock, then the password, then the account's state, so a
-// stranger learns neither whether a username exists nor the state of an account (TH2).
-func (u *SignIn) WithPassword(ctx context.Context, username, password string) (*Session, string, error) {
+// WithPassword carries out UC-A3, in the order of 3.5: the account, then the lock, then the password, then the account's
+// state, so a stranger learns neither whether a username or an email exists nor the state of an account (TH2). The lock
+// belongs to the account, so its username and its email share one count.
+func (u *SignIn) WithPassword(ctx context.Context, login, password string) (*Session, string, error) {
 	now := u.now()
-	lock, err := u.locks.Get(ctx, username)
+	user, err := u.users.ByLogin(ctx, login)
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		return nil, "", err
+	}
+	key := login // an unknown login is counted under itself, as an unknown username always was
+	if user != nil {
+		key = user.Username
+	}
+	lock, err := u.locks.Get(ctx, key)
 	switch {
 	case errors.Is(err, repositories.ErrNotFound):
 	case err != nil:
@@ -65,11 +74,7 @@ func (u *SignIn) WithPassword(ctx context.Context, username, password string) (*
 		return nil, "", Limited("too_many_attempts", lock.LockedUntil.Sub(now)) // 2b: no password check
 	}
 
-	user, err := u.users.ByUsername(ctx, username)
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
-		return nil, "", err
-	}
-	hash := auth.DummyHash // an unknown username, or a Google-only account, takes as long as a wrong password
+	hash := auth.DummyHash // an unknown login, or a Google-only account, takes as long as a wrong password
 	if user != nil && user.PasswordHash != nil {
 		hash = *user.PasswordHash
 	}
@@ -80,13 +85,13 @@ func (u *SignIn) WithPassword(ctx context.Context, username, password string) (*
 	// shortcut: failures checked during the ~100 ms hash can pass the 5th before the lock lands; fine for one
 	// person guessing, revisit with a row lock if the lockout must be exact.
 	if !ok || hash == auth.DummyHash {
-		if _, err := u.locks.RecordFailure(ctx, username, now); err != nil {
+		if _, err := u.locks.RecordFailure(ctx, key, now); err != nil {
 			return nil, "", err
 		}
 		return nil, "", Unauthenticated("wrong_credentials") // 2a
 	}
 
-	if err := u.locks.Clear(ctx, username); err != nil { // RG41
+	if err := u.locks.Clear(ctx, key); err != nil { // RG41
 		return nil, "", err
 	}
 	if rehash {

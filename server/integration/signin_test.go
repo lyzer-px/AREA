@@ -107,6 +107,31 @@ func TestSignIn(t *testing.T) {
 		}
 	})
 
+	t.Run("2b. email in another case", func(t *testing.T) {
+		s := newServer(t)
+		s.addSignInUser(models.StateActive, true, passwordHash())
+		if rec, _ := s.signIn("JM@example.com", password); rec.Code != http.StatusCreated {
+			t.Fatalf("status %d, body %s", rec.Code, rec.Body)
+		}
+	})
+
+	t.Run("2c. the email and the username share one lock", func(t *testing.T) {
+		s := newServer(t)
+		s.addSignInUser(models.StateActive, true, passwordHash())
+		s.fail("jm@example.com", 5)
+		rec, _ := s.signIn("jmk", password)
+		s.checkCode(rec, "too_many_attempts")
+	})
+
+	t.Run("3b. an unknown email longer than 30 characters is counted under itself", func(t *testing.T) {
+		s := newServer(t)
+		s.addSignInUser(models.StateActive, true, passwordHash())
+		s.fail("someone.with.a.long.address@example.com", 1)
+		if l := s.lock("someone.with.a.long.address@example.com"); l == nil || l.FailedCount != 1 {
+			t.Errorf("lock %+v, want failed_count 1", l)
+		}
+	})
+
 	t.Run("3 and 4. wrong password and unknown username: the same 401, both counted", func(t *testing.T) {
 		s := newServer(t)
 		s.addSignInUser(models.StateActive, true, passwordHash())
