@@ -210,6 +210,7 @@ const strings = {
   "signin.newHere": { en: "New to AREA?", fr: "Nouveau sur AREA ?" },
   "signin.create": { en: "Create an account", fr: "Créer un compte" },
   "signin.username": { en: "Username", fr: "Nom d'utilisateur" },
+  "signin.usernameOrEmail": { en: "Username or email", fr: "Nom d'utilisateur ou email" },
   "signin.password": { en: "Password", fr: "Mot de passe" },
   "signin.forgot": { en: "Forgot password?", fr: "Mot de passe oublié ?" },
   "signin.submit": { en: "Sign in", fr: "Se connecter" },

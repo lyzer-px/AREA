@@ -295,7 +295,7 @@ export interface paths {
         put?: never;
         /**
          * Sign in with a password
-         * @description Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username from a wrong password. 5 failures in 15 minutes lock the username for 15 minutes: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session.
+         * @description Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username or email from a wrong password. 5 failures in 15 minutes lock the account for 15 minutes, whichever of its username or email was typed: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session.
          */
         post: operations["sign-in"];
         delete?: never;
@@ -838,7 +838,7 @@ export interface components {
             /** @example correct horse battery staple */
             password: string;
             /**
-             * @description Without regard to case
+             * @description The username or the email of the account, without regard to case
              * @example jmk
              */
             username: string;

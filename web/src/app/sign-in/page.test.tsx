@@ -4,7 +4,7 @@ import { answer, later, problem, renderPage, requests, router, search, serverURL
 import SignIn from "./page";
 
 function submit(username = "jmk", password = "correct horse battery staple") {
-  fireEvent.change(screen.getByLabelText("Username"), { target: { value: username } });
+  fireEvent.change(screen.getByLabelText("Username or email"), { target: { value: username } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 }
@@ -19,6 +19,14 @@ test("signs in as the web client, then goes to the workflows", async () => {
   expect(requests[0].url).toBe(`${serverURL}/sessions`);
   expect(requests[0].credentials).toBe("include");
   expect(await requests[0].json()).toEqual({ username: "jmk", password: "correct horse battery staple", client: "web" });
+});
+
+test("an email signs in as typed, like a username", async () => {
+  answer(201, { user: {} });
+  renderPage(<SignIn />);
+  submit("jm@example.com");
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/workflows"));
+  expect(await requests[0].json()).toEqual({ username: "jm@example.com", password: "correct horse battery staple", client: "web" });
 });
 
 test.each([

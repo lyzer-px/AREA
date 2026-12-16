@@ -61,7 +61,7 @@ export default function SignIn() {
           signIn.mutate({ username: String(form.get("username")), password: String(form.get("password")) });
         }}
       >
-        <Field name="username" label={t("signin.username")} autoComplete="username" />
+        <Field name="username" label={t("signin.usernameOrEmail")} autoComplete="username" />
         <div className="field">
           <div className="actions-row" style={{ justifyContent: "space-between" }}>
             <label htmlFor="password">{t("signin.password")}</label>
