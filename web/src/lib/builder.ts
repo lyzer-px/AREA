@@ -190,6 +190,22 @@ export function removeNode(m: Model, id: string): Model {
   };
 }
 
+// truncateAt removes the node `id` and everything after it on its segment: the rest of its line, and the condition
+// too when `id` is on the main chain (the condition follows the chain). It is "cut the link into this node".
+export function truncateAt(m: Model, id: string): Model {
+  if (m.trigger?.id === id) return m; // the trigger has no incoming link
+  if (m.condition?.id === id) return { ...m, condition: null };
+  const i = m.chain.findIndex((s) => s.id === id);
+  if (i >= 0) return { ...m, chain: m.chain.slice(0, i), condition: null };
+  const c = m.condition;
+  if (!c) return m;
+  for (const output of ["then", "else"] as const) {
+    const j = c[output].findIndex((s) => s.id === id);
+    if (j >= 0) return { ...m, condition: { ...c, [output]: c[output].slice(0, j) } };
+  }
+  return m;
+}
+
 // stepOf gives the trigger or reaction with this id, wherever it is.
 export function stepOf(m: Model, id: string): Step | undefined {
   return [m.trigger, ...m.chain, ...(m.condition?.then ?? []), ...(m.condition?.else ?? [])].find((s) => s?.id === id) ?? undefined;

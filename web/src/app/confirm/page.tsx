@@ -1,11 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import AuthLayout from "../../components/auth-layout";
+import { AlertIcon, ClockIcon, ConfirmedIcon, InfoIcon } from "../../components/icons";
 import ResendLink from "../../components/resend-link";
 import { ApiError, call, useApi } from "../../lib/api";
 import { useT } from "../../lib/lang";
+
+type Tone = "neutral" | "success" | "info" | "warn" | "danger";
+
+// One result card (SCR-04). The page shows the card for the state it is in.
+function StateCard({
+  tone,
+  icon,
+  title,
+  role,
+  busy,
+  children,
+}: {
+  tone: Tone;
+  icon: ReactNode;
+  title: string;
+  role: "status" | "alert";
+  busy?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <section className={`state-card tone-${tone}`} role={role} aria-busy={busy || undefined}>
+      <span className="state-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 // SCR-04. Confirm account (UC-A2), opened from the email's link /confirm?token=….
 // The token is posted, never sent by a GET (3.7 Tokens), and dropped from the address bar.
@@ -30,47 +60,45 @@ export default function Confirm() {
     );
   }, [api]);
 
-  const done = (title: string, hint: string) => (
-    <div className="banner banner-success" role="status">
-      <p>
-        <strong>{title}</strong>
-      </p>
-      <p>{hint}</p>
-      <p>
-        <Link href="/sign-in">{t("confirm.signIn")}</Link>
-      </p>
-    </div>
-  );
-
   return (
     <AuthLayout>
       <h1>{t("confirm.title")}</h1>
+      <p className="state-intro">{t("confirm.intro")}</p>
       {result === undefined && (
-        <div role="status" aria-busy="true">
-          <p>{t("confirm.checking")}</p>
-          <p className="muted">{t("confirm.checkingHint")}</p>
-        </div>
+        <StateCard tone="neutral" icon={<ClockIcon />} title={t("confirm.checking")} role="status" busy>
+          <p className="state-text">{t("confirm.checkingHint")}</p>
+          <span className="state-progress" aria-hidden="true" />
+        </StateCard>
       )}
-      {result === "confirmed" && done(t("confirm.doneTitle"), t("confirm.doneHint"))}
-      {result === "already_confirmed" && done(t("confirm.alreadyTitle"), t("confirm.alreadyHint"))}
+      {result === "confirmed" && (
+        <StateCard tone="success" icon={<ConfirmedIcon />} title={t("confirm.doneTitle")} role="status">
+          <p className="state-text">{t("confirm.doneHint")}</p>
+          <Link className="btn btn-primary state-action" href="/sign-in">
+            {t("confirm.signIn")}
+          </Link>
+        </StateCard>
+      )}
+      {result === "already_confirmed" && (
+        <StateCard tone="info" icon={<InfoIcon />} title={t("confirm.alreadyTitle")} role="status">
+          <p className="state-text">{t("confirm.alreadyHint")}</p>
+          <Link className="btn btn-primary state-action" href="/sign-in">
+            {t("confirm.signIn")}
+          </Link>
+        </StateCard>
+      )}
       {result === "link_expired" && (
-        <>
-          <div className="banner banner-warn" role="alert">
-            <p>
-              <strong>{t("confirm.expiredTitle")}</strong>
-            </p>
-            <p>{t("confirm.expiredHint")}</p>
-          </div>
-          <ResendLink />
-        </>
+        <StateCard tone="warn" icon={<ClockIcon />} title={t("confirm.expiredTitle")} role="alert">
+          <p className="state-text">{t("confirm.expiredHint")}</p>
+          <ResendLink bare />
+        </StateCard>
       )}
       {result !== undefined && !["confirmed", "already_confirmed", "link_expired"].includes(result) && (
-        <div className="banner banner-danger" role="alert">
-          <p>
-            <strong>{t("confirm.invalidTitle")}</strong>
-          </p>
-          <p>{t("confirm.invalidHint")}</p>
-        </div>
+        <StateCard tone="danger" icon={<AlertIcon />} title={t("confirm.invalidTitle")} role="alert">
+          <p className="state-text">{t("confirm.invalidHint")}</p>
+          <Link className="state-link" href="/sign-in">
+            {t("confirm.back")}
+          </Link>
+        </StateCard>
       )}
     </AuthLayout>
   );

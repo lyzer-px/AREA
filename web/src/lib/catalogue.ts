@@ -12,6 +12,26 @@ export type Catalogue = { services: Summary[]; details: Map<string, Detail> };
 // never marked Not connected. Replace this with the catalogue's answer when the API gives it.
 const withoutAccount = new Set(["timeblock"]);
 
+// The letter on a service's square, as in the mockups; other services show their first letter.
+const letters: Record<string, string> = { gmail: "M", google_calendar: "C" };
+export const serviceLetter = (s: { id: string; name: string }) => letters[s.id] ?? s.name.charAt(0).toUpperCase();
+
+// The tile of a service on the canvas and in the picker: a letter on its colour, as the SCR-09 mockups draw them.
+// A service not listed here gets its initial on a neutral tile.
+const brands: Record<string, [string, string]> = {
+  discord: ["D", "#4b55c9"],
+  gmail: ["M", "#b3261e"],
+  github: ["G", "#24292f"],
+  google_calendar: ["C", "#1a73c8"],
+  spotify: ["S", "#1b7a43"],
+  timeblock: ["T", "#3d434c"],
+};
+
+export function brandOf(id: string, name = id): { letter: string; color: string } {
+  const b = brands[id];
+  return { letter: b?.[0] ?? (name.charAt(0).toUpperCase() || "?"), color: b?.[1] ?? "#3d434c" };
+}
+
 export type Access = "none" | "connected" | "lost" | "notConnected";
 
 export function accessOf(s: Summary): Access {

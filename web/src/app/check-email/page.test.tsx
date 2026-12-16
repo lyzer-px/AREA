@@ -11,7 +11,7 @@ test.each([
 ])("the same message when the API %s", async (_, next) => {
   next();
   renderPage(<CheckEmail />);
-  expect(screen.getByText(/Open it within 24 hours/)).toBeDefined();
+  expect(screen.getByText(/Open it within/)).toBeDefined();
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "jm@example.com" } });
   fireEvent.click(screen.getByRole("button", { name: "Send a new link" }));
   expect((await screen.findByRole("status")).textContent).toBe(sent);

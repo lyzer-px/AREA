@@ -15,7 +15,7 @@ const describedBy = (label: string) => screen.getByLabelText(label).getAttribute
 test("the rules show before typing", () => {
   renderPage(<Register />);
   expect(document.getElementById(describedBy("Username"))?.textContent).toContain("3 to 30 characters");
-  expect(document.getElementById(describedBy("Password"))?.textContent).toContain("12 to 128 characters");
+  expect(document.getElementById(describedBy("Password"))?.textContent).toContain("At least 12 characters");
 });
 
 test("each wrong field shows its reason next to it", async () => {
@@ -37,13 +37,13 @@ test("a taken username is shown next to it", async () => {
   renderPage(<Register />);
   submit();
   expect((await screen.findByRole("alert")).id).toBe("username-error");
-  expect(screen.getByRole("alert").textContent).toBe("This username is taken.");
+  expect(screen.getByRole("alert").textContent).toBe("This username is taken");
 });
 
 test("a 202 goes to check your email", async () => {
   answer(202, { status: "confirmation_sent" });
   renderPage(<Register />);
   submit();
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/check-email"));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/check-email?email=jm%40example.com"));
   expect(await requests[0].json()).toEqual({ username: "jmk", email: "jm@example.com", password: "jmk-password" });
 });

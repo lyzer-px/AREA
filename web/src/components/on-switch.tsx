@@ -18,8 +18,16 @@ export function offReason(t: Translate, w: Workflow): string | null {
 }
 
 // OnSwitch switches a workflow on or off (UC-W6). It is locked, with the reason, until the workflow is complete;
-// one already on can always be switched off.
-export default function OnSwitch({ workflow, onToggled }: { workflow: Workflow; onToggled?: (w: components["schemas"]["WorkflowView"]) => void }) {
+// one already on can always be switched off. showState labels it On or Off, as the builder's header does.
+export default function OnSwitch({
+  workflow,
+  onToggled,
+  showState,
+}: {
+  workflow: Workflow;
+  onToggled?: (w: components["schemas"]["WorkflowView"]) => void;
+  showState?: boolean;
+}) {
   const api = useApi();
   const { t } = useT();
   const queryClient = useQueryClient();
@@ -43,7 +51,7 @@ export default function OnSwitch({ workflow, onToggled }: { workflow: Workflow; 
           aria-describedby={reason ? `${id}-reason` : failed ? `${id}-error` : undefined}
           onChange={(e) => toggle.mutate(e.target.checked)}
         />
-        <span>{t("status.on")}</span>
+        <span>{t(showState && !workflow.enabled ? "status.off" : "status.on")}</span>
       </label>
       {reason && (
         <small id={`${id}-reason`} className="field-hint">
