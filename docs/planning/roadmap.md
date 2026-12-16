@@ -144,6 +144,20 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | Fuzzer: save and replay each input that causes a crash or a 5xx | Team | Not in the subject, confirmed | Each tool needs its own tests. |
 | Dashboards on mobile | Notes, open idea | Not in the subject | Dropped. |
 | Teams of users | Team, 10/12/2026 | Not in the subject | Users create teams, and a user can be in several teams. The creator is a moderator. Moderators manage the team from a team panel, which is not the product-wide admin area of [ENG-ADMIN](../requirements/features.md#eng-admin), and can give roles to other members, Discord-style, through role-based access control. Team workflows, shared by the members, are planned for the last sprint, from 04/01/2027. Not designed yet: the roles and their permissions, and whose connected services a team workflow uses. |
+| Super-admin role and platform dashboard | Team, 15/12/2026 | Not in the subject | A super-admin role above admin, and a dashboard for the platform. Tasks [A1](#task-a1) and [A2](#task-a2). |
+
+## Area tasks
+
+Proposed on 15/12/2026. Each item needs the team's agreement before it starts, and its owner is still to be assigned. None of them changes the baseline.
+
+| ID | Task | Owner | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| <a id="task-a1"></a>A1 | Super-admin role: a role above `admin`, granted only by the seed or a command, which can grant and revoke the `admin` role | To assign | [A5](#task-a5), [B17](#task-b17) | A super admin promotes and demotes an admin, and each change appears in the audit log. |
+| <a id="task-a2"></a>A2 | Platform dashboard for super admins: counts of users, workflows and runs, service and health status, recent audit entries | To assign | [A1](#task-a1), [B16](#task-b16) | A super admin sees live counts, and an admin is refused. |
+| <a id="task-a3"></a>A3 | Teams: create a team, add members, a user in several teams, the creator is moderator | To assign | [A5](#task-a5), [M1](#task-m1) | Two users share a team, and a non-member cannot see it. |
+| <a id="task-a4"></a>A4 | Team panel for moderators: manage members and give roles through role-based access control, separate from the admin area | To assign | [A3](#task-a3) | A plain member cannot change roles, and a moderator can. |
+| <a id="task-a5"></a>A5 | Decision record and data model for roles, permissions and team ownership of services | To assign | none | An accepted ADR, and the data model lists the new roles and tables. |
+| <a id="task-a6"></a>A6 | Team workflows, shared by the members, using the connected services of whom (decision open) | To assign | [A4](#task-a4), [A5](#task-a5) | A member runs a team workflow. Planned from 04/01/2027. |
 
 ## Phase 5: Delivery
 
@@ -176,6 +190,7 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | --- | --- | --- | --- |
 | 30/11/2026 | The web client is built with Next.js, on React and TypeScript ([ADR 0013](../decisions/0013-nextjs-web-client.md)). | Server-side rendering of the first screen, and a session check before a protected screen is sent. | [F6](#task-f6) stays Done and is extended by [ADR 0013](../decisions/0013-nextjs-web-client.md). [P3](#task-p3) measures React on Next.js. The AREA-15 sub-tickets build Next.js routes, and their tests check the server HTML. The web client runs as a Node.js service in [F2](#task-f2) and [B13](#task-b13). No date changes. |
 | 10/12/2026 | Feature selection revised at the MVP: [ENG-ADR](../requirements/features.md#eng-adr), [ENG-ASYNC](../requirements/features.md#eng-async), [SEC-AUTH](../requirements/features.md#sec-auth) and [SEC-GDPR](../requirements/features.md#sec-gdpr) added, 17 points in total. | The subject allows one revision at the MVP, and the team chose these four. | New tasks [B20](#task-b20) to [B23](#task-b23), before the review [B19](#task-b19). Lucas Boucher and Jean-Marc Guigonon KOTTIN each take a second feature. [ENG-ASYNC](../requirements/features.md#eng-async) replaces the in-memory run queue with a job queue and a separate worker. No date changes. |
+| 15/12/2026 | Super-admin role, platform dashboard, teams and team moderators added as Area tasks [A1](#task-a1) to [A6](#task-a6). | Requested by the team. None is in the subject, so the baseline does not change. | A new role value and team tables in the data model, and a decision record ([A5](#task-a5)), before any build. Owners to assign after the team agrees. |
 
 ## Open points
 
