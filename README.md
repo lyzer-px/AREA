@@ -34,7 +34,7 @@ Example: *When a new mail arrives in Gmail, send a message on Discord.*
 
 ## Services
 
-Planned services: Discord, Gmail, Google Calendar, GitHub, and Spotify. Each service is one module with its own Actions, REActions, and auth type. See the [services README](docs/services/README.md).
+Planned services: Discord, Gmail, Google Calendar, GitHub, Spotify, Atlassian, and a Claude plugin. Each service is one module with its own Actions, REActions, and auth type. See the [services README](docs/services/README.md).
 
 ## How a workflow runs
 
@@ -62,7 +62,7 @@ The full rules are in the [use cases](docs/architecture/use-cases/README.md) and
         \                  /
          [Server (Go)] ---- [PostgreSQL]
                 |
-   Discord, Gmail, Google Calendar, GitHub, Spotify
+   Discord, Gmail, Google Calendar, GitHub, Spotify, Atlassian, Claude plugin
 ```
 
 - **Server (Go):** API, workflow engine, and hooks that detect Actions. Serves the OpenAPI description.
