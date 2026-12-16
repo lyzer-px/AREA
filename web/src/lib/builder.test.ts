@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { addCondition, addStep, earlier, emptyModel, fromGraph, layout, nextId, removeNode, toGraph, type Model, type Step } from "./builder";
+import { addCondition, addStep, earlier, emptyModel, fromGraph, layout, nextId, removeNode, toGraph, truncateAt, type Model, type Step } from "./builder";
 
 const step = (id: string, service = "discord", op = "send_message", fields = {}): Step => ({ id, service, op, fields, continueOnFailure: false });
 const trigger = step("n1", "timeblock", "every", { value: 1, unit: "days" });
@@ -102,5 +102,16 @@ describe("editing", () => {
     expect(without.condition).toBeNull();
     expect(without.chain.map((s) => s.id)).toEqual(["n2"]);
     expect(removeNode(full(), "n2").chain).toEqual([]);
+  });
+
+  test("cutting the link into a node drops it and everything after it on its segment", () => {
+    const atChain = truncateAt(full(), "n2"); // a chain node takes the condition with it
+    expect(atChain.chain).toEqual([]);
+    expect(atChain.condition).toBeNull();
+    const atThen = truncateAt(full(), "n4");
+    expect(atThen.condition?.then).toEqual([]);
+    expect(atThen.condition?.else.map((s) => s.id)).toEqual(["n5"]);
+    expect(truncateAt(full(), "n3").condition).toBeNull();
+    expect(truncateAt(full(), "n1").trigger).toEqual(trigger); // the trigger has no incoming link
   });
 });

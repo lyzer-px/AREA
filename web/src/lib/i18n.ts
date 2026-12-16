@@ -143,6 +143,7 @@ const strings = {
   "err.workflow_not_complete": { en: "This workflow is not complete: fill it in first.", fr: "Ce workflow est incomplet : complétez-le d'abord." },
   "err.run_in_progress": { en: "This workflow is already running. Wait for the run to end.", fr: "Ce workflow est déjà en cours d'exécution. Attendez la fin de l'exécution." },
   "err.too_many_attempts": { en: "Too many attempts. Try again later.", fr: "Trop de tentatives. Réessayez plus tard." },
+  "err.network": { en: "Could not reach the server. Check your connection and try again.", fr: "Le serveur est injoignable. Vérifiez votre connexion et réessayez." },
   "wait.minute": { en: "Too many attempts. Try again in 1 minute.", fr: "Trop de tentatives. Réessayez dans 1 minute." },
   "wait.minutes": { en: "Too many attempts. Try again in {minutes} minutes.", fr: "Trop de tentatives. Réessayez dans {minutes} minutes." },
 
@@ -489,6 +490,9 @@ const strings = {
   "builder.zoomOut": { en: "Zoom out", fr: "Dézoomer" },
   "builder.zoomIn": { en: "Zoom in", fr: "Zoomer" },
   "builder.zoom": { en: "Zoom", fr: "Zoom" },
+  "builder.panMode": { en: "Pan the canvas", fr: "Déplacer le canevas" },
+  "builder.selectMode": { en: "Select nodes", fr: "Sélectionner des nœuds" },
+  "builder.cutLink": { en: "Remove this link", fr: "Retirer ce lien" },
   "builder.dropHere": { en: "Drop to add here", fr: "Déposer pour ajouter ici" },
   "builder.noConnection": { en: "No connection needed", fr: "Aucune connexion requise" },
   "builder.conditionTaken": { en: "Only one per workflow: this one has it", fr: "Une seule par workflow : celui-ci en a une" },

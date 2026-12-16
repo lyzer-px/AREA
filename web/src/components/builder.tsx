@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { components } from "../api/schema";
-import { call, errorCode, signedOut, useApi } from "../lib/api";
-import { addCondition, addStep, fromGraph, mapStep, nextId, removeNode, stepOf, toGraph, type Graph, type Line, type Model, type Step } from "../lib/builder";
+import { ApiError, call, errorCode, fieldErrors, signedOut, useApi } from "../lib/api";
+import { addCondition, addStep, fromGraph, mapStep, nextId, removeNode, stepOf, toGraph, truncateAt, type Graph, type Line, type Model, type Step } from "../lib/builder";
 import type { Key } from "../lib/i18n";
 import { lookupOp, useCatalogue } from "../lib/catalogue";
 import { useT } from "../lib/lang";
-import { fieldProblem, message, type Translate } from "../lib/messages";
+import { fieldLabel, fieldMessage, fieldProblem, message, type Translate } from "../lib/messages";
 import Canvas, { ZoomBar, type Card } from "./builder-canvas";
 import Panel from "./builder-panel";
 import Picker, { type Dragged } from "./builder-picker";
@@ -235,6 +235,28 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     setSelected(null);
   };
 
+  // A marquee selection removed together (the trigger stays; removeNode skips it).
+  const removeMany = (ids: string[]) => {
+    edit((m) => ids.reduce((acc, id) => removeNode(acc, id), m));
+    setSelected(null);
+  };
+
+  // Cutting the link into a node detaches it and whatever follows on its segment; a condition with branches confirms first.
+  const cutLink = (id: string) => {
+    const c = model.condition;
+    if (c?.id === id && (c.then.length > 0 || c.else.length > 0)) return setRemoving(id);
+    edit((m) => truncateAt(m, id));
+    setSelected(null);
+  };
+
+  // Dropping a reaction on a + slot rewires it to that line (the trigger never moves).
+  const moveNode = (id: string, line: Line) => {
+    const s = stepOf(model, id);
+    if (!s || model.trigger?.id === id) return;
+    edit((m) => addStep(removeNode(m, id), line, s));
+    setSelected(id);
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(graph, null, 2));
@@ -301,6 +323,9 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     return () => window.removeEventListener("keydown", onKey);
   });
   const refused = save.isError && !signedOut(save.error);
+  // Why a save was refused: a network failure, the server's reason, and any field the server named.
+  const offline = refused && !(save.error instanceof ApiError);
+  const refusedFields = refused ? Object.entries(fieldErrors(save.error)).filter(([field]) => field) : [];
 
   return (
     <div className="builder">
@@ -334,9 +359,18 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
       </header>
 
       {refused && (
-        <p role="alert" className="banner banner-danger">
-          {message(t, errorCode(save.error))}
-        </p>
+        <div role="alert" className="banner banner-danger banner-col">
+          <p>{offline ? t("err.network") : message(t, errorCode(save.error))}</p>
+          {refusedFields.length > 0 && (
+            <ul className="banner-reasons">
+              {refusedFields.map(([field, reason]) => (
+                <li key={field}>
+                  <strong>{fieldLabel(field)}</strong> {fieldMessage(t, reason, field)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
 
       {!catalogue ? (
@@ -354,6 +388,9 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
             }}
             onSlot={(line) => setPicking({ line })}
             onDrop={onDrop}
+            onRemoveMany={removeMany}
+            onCutLink={cutLink}
+            onMoveNode={moveNode}
             onAddNode={picking ? undefined : () => setPicking({ line: model.condition ? "then" : "main" })}
           >
             {view && view.status !== "complete" && (issues.length > 0 || services.length > 0) && hidden !== view.updated_at && (
