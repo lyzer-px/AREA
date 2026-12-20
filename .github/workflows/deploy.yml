@@ -1,0 +1,51 @@
+# Continuous deploy (roadmap B14): on merge to main, build and push the images
+# tagged :latest to GHCR. The server (/srv/lyzer/app) auto-pulls :latest every 2 min.
+# Same build-push as release.yml, but the moving :latest tag instead of x.x.x.
+# shortcut: not gated on ci.yml being green; a red main still ships. Add a workflow_run
+# gate on "CI" if main is allowed to break.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-latest
+  cancel-in-progress: false
+
+jobs:
+  deploy_job:
+    name: deploy_job
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        component: [server, web]
+    steps:
+      - uses: actions/checkout@v7
+      - id: image
+        name: Image name
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/area-${{ matrix.component }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push ${{ matrix.component }}
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.component }}
+          push: true
+          tags: ${{ steps.image.outputs.name }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
