@@ -19,7 +19,7 @@ Example: *When a new mail arrives in Gmail, send a message on Discord.*
 | Action | An event that AREA detects in a service |
 | REAction | A task that AREA performs in a service |
 | AREA | One Action linked to one REAction |
-| Workflow | A trigger, a chain of reactions, and at most one condition with its `if` and `else` branches |
+| Workflow | A trigger, then reactions and conditions. It can split into parallel branches, and a condition can hold another in its `then` or `else` branch |
 | Draft | A saved workflow that cannot run, because a required field is missing |
 | Time block | A trigger that runs a workflow on a schedule, in minutes, hours, days, months, or years |
 
@@ -41,14 +41,14 @@ Planned services: Discord, Gmail, Google Calendar, GitHub, Spotify, Atlassian, a
 - A hook detects an Action: a webhook or a push from the service, or polling at the poll times set on the trigger (every minute at most). The time block fires on its schedule.
 - The hook hands the event to the engine. An event already handled for a workflow is dropped before a run starts.
 - Before the run, the engine checks access to each service. If access was revoked, the run stops before any reaction, and the user is asked to reconnect.
-- Reactions run in order. A condition tests values with `all` or `any` of its tests, and sends the run down `then` or `else`.
-- Each reaction call times out after 30 seconds. A failed node stops the run and shows a warning in the app, unless the node is set to continue on failure; the run then ends as partial. Failed runs are not retried.
+- Reactions of a branch run in order; parallel branches run at the same time. A condition tests values with `all` or `any` of its tests, and sends the run down `then` or `else`.
+- Each reaction call times out after 30 seconds. A failed node stops its branch, the other branches go on to their end, and the run is marked failed; it shows a warning in the app, unless the node is set to continue on failure; the run then ends as partial. Failed runs are not retried.
 - No client needs to be open. The app follows a run live, or shows its outcome at the next login.
 
 | Rule | Detail |
 |---|---|
-| Structure | One trigger, first. A linear chain. At most one condition. Branches never merge, and conditions never nest. |
-| Empty branch | Valid. It ends the workflow. |
+| Structure | One trigger, first. A node may lead to several nodes, which run side by side. Conditions can nest, at any depth. Branches never merge, and nothing loops back. |
+| Empty branch | Valid. That branch ends there. |
 | Data | Use `{{ node.key }}` in text fields. The key must be declared by an earlier node on the same path. |
 | Missing value | The default written after `??` is used; an optional field is left empty; a required field fails the node. |
 | Concurrency | Each event starts its own run at once, even for the same workflow. At most 20 runs at the same time on the server; the others wait. |

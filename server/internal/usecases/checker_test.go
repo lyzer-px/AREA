@@ -58,6 +58,13 @@ func TestCheckerDemo(t *testing.T) {
 	}
 }
 
+// nest adds the condition inner after from, testing value.
+func nest(g *graph.Graph, from, output, value string) {
+	g.Nodes = append(g.Nodes, graph.Node{ID: "inner", Type: graph.TypeCondition, Match: "all",
+		Tests: []graph.Test{{Value: value, Operator: "is_not_empty"}}})
+	g.Connections = append(g.Connections, graph.Connection{From: from, To: "inner", Output: output})
+}
+
 func TestCheckerProblems(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -112,9 +119,18 @@ func TestCheckerProblems(t *testing.T) {
 				{Error: "unknown_key", Node: "ping", Field: "text", Key: "clock.time"},
 				{Error: "unknown_key", Node: "sat", Field: "tests[0].value", Key: "clock.weekday"}}},
 		// A broken structure stops the other checks.
-		{"two next nodes", func(g *graph.Graph) {
+		{"branches that join", func(g *graph.Graph) {
 			g.Connections = append(g.Connections, graph.Connection{From: "clock", To: "weekend"})
-		}, models.WorkflowInvalid, nil, []graph.Issue{{Error: "two_next", Node: "clock"}}},
+		}, models.WorkflowInvalid, nil, []graph.Issue{{Error: "branches_join", Node: "weekend"}}},
+		// AREA-316: a node reads the nodes before it on its own path, never another branch's.
+		{"a nested condition", func(g *graph.Graph) { nest(g, "weekend", "", "{{ weekend.message_id }}") },
+			models.WorkflowComplete, nil, nil},
+		{"a nested condition reads the other branch", func(g *graph.Graph) { nest(g, "sat", graph.OutputElse, "{{ weekend.message_id }}") },
+			models.WorkflowInvalid, nil, []graph.Issue{{Error: "unknown_key", Node: "inner", Field: "tests[0].value", Key: "weekend.message_id"}}},
+		{"a parallel branch", func(g *graph.Graph) { nest(g, "clock", "", "{{ clock.time }}") },
+			models.WorkflowComplete, nil, nil},
+		{"a parallel branch reads another", func(g *graph.Graph) { nest(g, "clock", "", "{{ ping.message_id }}") },
+			models.WorkflowInvalid, nil, []graph.Issue{{Error: "unknown_key", Node: "inner", Field: "tests[0].value", Key: "ping.message_id"}}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

@@ -164,7 +164,7 @@ flowchart TD
     PARSE -- No --> R422(("422, nothing stored"))
     PARSE -- Yes --> OWN{"New, or owned<br/>by this user?"}
     OWN -- No --> R404(("404"))
-    OWN -- Yes --> STRUCT["Structure rules (graph):<br/>one trigger, no loop, one condition…"]
+    OWN -- Yes --> STRUCT["Structure rules (graph):<br/>one trigger, no loop,<br/>branches never rejoin…"]
     STRUCT --> KEYS["Each key path names a key<br/>published by an earlier node.<br/>Each default is quoted text"]
     KEYS --> CAT["Each node exists in the catalogue.<br/>Required fields filled.<br/>Each service connected"]
     CAT --> ST{"Problems found?"}
@@ -387,12 +387,14 @@ flowchart TD
         C2 -- "A service is revoked" --> STOP["Stopped (UC-X4)"]
         C2 -- "Temporary failure" --> FAIL
         C2 -- Yes --> C3["values = the event's values.<br/>node = the trigger, step succeeded"]
-        C3 --> C4{"Next node?<br/>Graph.Next"}
-        C4 -- "None" --> END{"Did a step fail?"}
+        C3 --> C4{"Next nodes?<br/>Graph.Next.<br/>Several: one goroutine each"}
+        C4 -- "None" --> JOIN["The branch ends.<br/>Wait for the others"]
+        JOIN --> END{"Did a step fail?"}
         END -- No --> OK["Succeeded"]
-        END -- Yes --> PART["Partial"]
+        END -- "Yes, and its branch went on" --> PART["Partial"]
+        END -- "Yes, and its branch stopped" --> FAIL
         C4 -- Condition --> D1["Resolve the tests' values,<br/>evaluate with all or any"]
-        D1 --> D2["Step succeeded, Branch = then or else.<br/>The other branch: not_run"]
+        D1 --> D2["Step succeeded, Branch = then or else.<br/>The other output: not_run"]
         D2 --> C4
         C4 -- Reaction --> E1["resolve: replace each key path<br/>with a value from earlier nodes"]
         E1 --> E2{"A value missing?"}
@@ -407,7 +409,8 @@ flowchart TD
         E6 --> C4
         EF --> E7{"continue_on_failure?"}
         E7 -- Yes --> C4
-        E7 -- No --> FAIL["Failed.<br/>Remaining steps: not_run"]
+        E7 -- No --> JOIN
+        FAIL["Failed.<br/>Remaining steps: not_run"]
     end
 
     STOP --> F1
@@ -424,6 +427,7 @@ Points worth knowing:
 - **The order of the checks in `deliver` matters.** RG22 comes before the claim, so an event dropped while a workflow is paused is not marked as handled. It does not matter in practice: services never resend old events, and a reconnected workflow starts from now.
 - **Claim, then submit.** The insert in `PROCESSED_EVENTS` is what makes a webhook delivered twice start one run ([B8](../../requirements/constraints.md#b8)). It is a plain insert that fails on the unique pair (workflow, event id), so two deliveries arriving at the same moment cannot both win.
 - **`values` lives only in memory**, keyed by node id, for the length of the run. It is never stored ([RG27](../data-model/business-rules.md#rg27)).
+- **Branches share the run, not their data.** `values`, the steps' positions and the outcome are behind one mutex, and a node only reads the nodes before it on its path, as the save checked. A failed REAction stops its branch; the run waits for the others.
 - **Each step is written when it ends**, and its event is sent to the `ProgressHub`, which streams it to the owner's open run page ([ADR 0009](../../decisions/0009-run-progress-events.md)).
 - **Each REAction call has 30 seconds.** `Execution` gives `Run` a context with a 30-second deadline; a call that takes longer fails its step, like any other error.
 - **No transaction spans the run.** A run can last minutes and calls external services; each write (the run, each step, the outcome) is its own short statement.
@@ -809,3 +813,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-10 | Runs (AREA-308): where the errors of a run go; the 20 workers are a constant; `Engine.Start` fails the runs a crash cut off. | Liam |
 | 2026-12-10 | Time blocks (AREA-309): the anchor, a paused workflow, the event id; re-arming on save and disarming on disconnect. | Liam |
 | 2026-12-10 | Running a workflow by hand (AREA-312): the sequence, and its entry into the run's path. | Liam |
+| 2026-12-23 | Parallel branches in the run's path (AREA-316). | Liam |

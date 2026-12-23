@@ -21,7 +21,7 @@ export function ServiceTile({ id, name, className = "svc-tile" }: { id: string; 
 }
 
 // Picker lists what a node can be: the Actions of the services for the trigger; the condition and the REActions
-// after it. Each item is clicked, or dragged onto a + of the canvas. A service not connected is marked, with Connect.
+// after it (canCondition: not when changing a reaction). Each item is clicked, or dragged onto a + of the canvas. A service not connected is marked, with Connect.
 export default function Picker({
   kind,
   catalogue,
@@ -44,7 +44,7 @@ export default function Picker({
   const ops = (s: Summary) => (kind === "trigger" ? s.actions : s.reactions) ?? [];
   const match = (group: string, name: string) => !q || `${group} ${name}`.toLowerCase().includes(q);
   const services = catalogue.services.filter((s) => ops(s).some((o) => match(s.name, o.name)));
-  const flow = kind === "reaction" && match(t("builder.flow"), t("builder.condition"));
+  const flow = kind === "reaction" && canCondition && match(t("builder.flow"), t("builder.condition"));
   const drag = (data: Dragged) => ({
     onDragStart: (e: DragEvent) => {
       e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(data));
@@ -80,11 +80,11 @@ export default function Picker({
           </h3>
           <ul className="pick-list">
             <li>
-              <button type="button" className="pick" disabled={!canCondition} draggable={canCondition} {...drag({ condition: true })} onClick={onCondition}>
+              <button type="button" className="pick" draggable {...drag({ condition: true })} onClick={onCondition}>
                 <GripIcon />
                 <span className="pick-text">
                   <strong>{t("builder.condition")}</strong>
-                  <span>{canCondition ? t("builder.conditionHint") : t("builder.conditionTaken")}</span>
+                  <span>{t("builder.conditionHint")}</span>
                 </span>
               </button>
             </li>

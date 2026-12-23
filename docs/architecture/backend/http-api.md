@@ -318,7 +318,7 @@ A saved workflow lists its problems in `errors`, each with a stable code in `err
 
 | Code | When |
 |---|---|
-| `trigger_count`, `connection_into_trigger`, `unknown_node`, `bad_output`, `two_next`, `loop`, `unreachable`, `condition_count`, `condition_after_condition`, `branches_join`, `no_tests`, `bad_match`, `bad_operator`, `duplicate_node` | A [structure rule](../use-cases/uc-w3-save-workflow.md#structure-rules) is broken. The other checks wait until the structure is right |
+| `trigger_count`, `connection_into_trigger`, `unknown_node`, `bad_output`, `loop`, `unreachable`, `branches_join`, `no_tests`, `bad_match`, `bad_operator`, `duplicate_node` | A [structure rule](../use-cases/uc-w3-save-workflow.md#structure-rules) is broken. The other checks wait until the structure is right |
 | `unknown_service`, `unknown_action`, `unknown_reaction`, `unknown_field` | The node or field is not in the catalogue |
 | `wrong_type`, `unknown_option` | The field's value is not of its catalogue type, or not one of its options |
 | `unknown_key`, `bad_key_path`, `list_operator` | A key path names no key published before the node, is not `{{ node.key }}` with an optional quoted default, or uses a list where text is expected ([UC-W2](../use-cases/uc-w2-map-data.md#comparison-rules)) |
@@ -464,3 +464,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | Enabling and disabling answer the workflow, and their refusals (AREA-309). | Liam |
 | 2026-12-10 | `GET /workflows` lists each workflow's `missing`, so a client can say why it cannot be switched on (AREA-312). | Liam |
 | 2026-12-10 | `POST /workflows/{id}/run` and `run_in_progress` (409): a run by hand (AREA-312). | Liam |
+| 2026-12-23 | `two_next`, `condition_count` and `condition_after_condition` are gone from the codes of `errors` (AREA-316). | Liam |

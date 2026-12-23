@@ -139,13 +139,13 @@ Features the team builds on purpose. They are not bonuses. Each is built during 
 | Password reset | [UC-A6](../architecture/use-cases/uc-a6-reset-password.md) | Not required by the subject | Already designed. |
 | Time block trigger | Notes | Not a service Action | Stored as a unit and an integer. |
 | Combined conditions with `O` | Notes, optional | Beyond the base | Most likely OR. |
-| Nested conditions | Notes, optional | The subject says conditions are not nested | Only if the base stays valid. |
+| Nested conditions | Notes, optional | The subject says conditions are not nested | Done with AREA-316: the base stays valid. |
 | Service added in under one hour | Team | Adds no points | No sixth service is committed. Each service needs a service page. |
 | Fuzzer: save and replay each input that causes a crash or a 5xx | Team | Not in the subject, confirmed | Each tool needs its own tests. |
 | Dashboards on mobile | Notes, open idea | Not in the subject | Dropped. |
 | Atlassian service | Team, 16/12/2026 | Not in the subject, beyond the five services of [B7](#task-b7) | Retained by the team on 16/12/2026. Owner, Actions and REActions not defined. Listed in the [README](../../README.md). |
 | Claude plugin service | Team, 16/12/2026 | Not in the subject, beyond the five services of [B7](#task-b7) | Retained by the team on 16/12/2026. Owner, Actions and REActions not defined. Listed in the [README](../../README.md). |
-| Multiple branches | Team, 16/12/2026 | Beyond the base: the base is a linear chain, and branches never merge | Each branch outside the condition runs in its own goroutine. Changes the engine and the structure rule in the [README](../../README.md). Retained by the team on 16/12/2026. |
+| Multiple branches | Team, 16/12/2026 | Beyond the base: the base is a linear chain, and branches never merge | Each branch outside the condition runs in its own goroutine. Changes the engine and the structure rule in the [README](../../README.md). Retained by the team on 16/12/2026. Done with AREA-316. |
 | Delay before an action (sleep block) | Team, 16/12/2026 | Beyond the base; the Delay step exists in Zapier | Waits before the next reaction, for a custom duration set in the block. Each reaction times out after 30 seconds, so the wait must not count as a reaction. Retained by the team on 16/12/2026. |
 | Clickable variable blocks | Team, 16/12/2026 | Editor; follows the picker decision | Replaces the typed `{{ node.key }}` with clickable blocks. Earlier outputs are already chosen from a picker. Retained by the team on 16/12/2026. |
 | Two-factor authentication (TOTP) | Team, 16/12/2026 | Not in the subject; not part of [SEC-AUTH](../requirements/features.md#sec-auth) unless the team decides it | Six-digit code from an authenticator app such as Google Authenticator, alongside passkeys. Retained by the team on 16/12/2026. |

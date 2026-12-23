@@ -123,15 +123,17 @@ func (g *Graph) Trigger() *Node {
 	return nil
 }
 
-// Next is the node after id for output ("" from a trigger or a reaction), or nil at the end.
-func (g *Graph) Next(id, output string) *Node {
+// Next lists the nodes after id for output ("" from a trigger or a reaction): one per branch, none at the end.
+func (g *Graph) Next(id, output string) []*Node {
+	var next []*Node
 	for _, c := range g.Connections {
 		if c.From == id && c.Output == output {
-			n, _ := g.Node(c.To)
-			return n
+			if n, ok := g.Node(c.To); ok {
+				next = append(next, n)
+			}
 		}
 	}
-	return nil
+	return next
 }
 
 // Before lists the nodes the connections pass through before id, nearest first. On a graph Check accepts, each

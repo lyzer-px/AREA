@@ -27,7 +27,7 @@ Every image comes in two themes: `name.png` (light) and `name-dark.png` (dark). 
 
 SCR-01 and SCR-09 have one image per message and state, numbered. The other screens have one image of their main state for now, with their other states written under it; they get one image per state as they are designed in detail.
 
-The builder (SCR-09) works like a node editor: the workflow runs from left to right, nodes are tiles joined by links, and a **+** ends each branch. A node is added by dragging it from the picker onto a **+**, or by clicking it; every drag has a click and keyboard equivalent. A node opens in an editor over the canvas, with the data from earlier nodes on the left, its fields in the middle and its settings on the right. Until it is built, the web client uses the fixed MVP form described in SCR-09.
+The builder (SCR-09) works like a node editor: the workflow runs from left to right, nodes are tiles joined by links, and a **+** ends each branch; a smaller **+** beside what follows a node starts a parallel branch. A node is added by dragging it from the picker onto a **+**, or by clicking it; every drag has a click and keyboard equivalent. A node opens in an editor over the canvas, with the data from earlier nodes on the left, its fields in the middle and its settings on the right.
 
 ## Rules every screen follows
 
@@ -270,14 +270,14 @@ The home screen after sign-in, on both clients.
 
 Web only. Opened empty (New workflow), on an existing workflow (`GET /workflows/{id}`), from a template (`GET /templates/{id}`), or from an import (SCR-16). The hardest screen: it gets its own wireframes before the others ([W2](../../../requirements/constraints.md#w2)).
 
-Until the builder exists, `/workflows/new` and `/workflows/{id}` show a fixed form for the MVP workflow only: a time block, a Discord message, one condition on the time block's keys, then a second Discord message. A workflow of another shape opens read-only there.
+A document the canvas cannot draw whole (a node nothing leads to, two triggers, branches that rejoin) opens read-only.
 
 | Part | What it does |
 |---|---|
 | **Header** | The workflow's name (empty with the template's name as a suggestion when started from a template, [UC-T2](../../use-cases/uc-t2-add-template.md) 3), its status, Save, and once saved the on/off switch and Run now, which runs the saved version ([UC-W11](../../use-cases/uc-w11-run-now.md)) |
-| **Canvas** | The nodes and their connections: the trigger first, the chain of reactions, and at most one condition with its `then` and `else` branches ([UC-W1](../../use-cases/uc-w1-create-workflow.md), [structure rules](../../use-cases/uc-w3-save-workflow.md#structure-rules)). Adding a node after the last one, or in a branch; removing a node |
+| **Canvas** | The nodes and their connections: the trigger first, then its branches side by side, each on its own rows; a condition has its `then` branches above it and its `else` branches below, and can hold other conditions ([UC-W1](../../use-cases/uc-w1-create-workflow.md), [structure rules](../../use-cases/uc-w3-save-workflow.md#structure-rules)). Adding a node at the end of a branch, or beside what follows a node to start a parallel branch, by click, keyboard or drag. Pulling a link from a node's port to an empty place adds a node there; to another node, the link shows in red and is refused. Removing a node; removing a condition removes its branches, and Ctrl+Z brings them back |
 | **Node picker** | The services and their Actions (for the trigger) or REActions (after it), grouped by service, plus the time block; from `GET /services` and `GET /services/{id}`. Services not connected are marked, with Connect ([UC-S2](../../use-cases/uc-s2-connect-service.md)) |
-| **Node panel** | The selected node's fields, from the catalogue: required ones marked; the [node settings](../../use-cases/uc-w1-create-workflow.md#node-settings); for the condition, its tests, `all` or `any`, and the [operators](../../use-cases/uc-w1-create-workflow.md#condition-rules) |
+| **Node panel** | The selected node's fields, from the catalogue: required ones marked; the [node settings](../../use-cases/uc-w1-create-workflow.md#node-settings); for a condition, its tests, `all` or `any`, and the [operators](../../use-cases/uc-w1-create-workflow.md#condition-rules) |
 | **Data picker** | On a field, the keys published by the earlier nodes on the same path, with type and example; picking one inserts `{{ node.key }}`; a default can follow `??` ([UC-W2](../../use-cases/uc-w2-map-data.md)) |
 | **Problems** | After a save, the `missing` and `errors` lists ([statuses](../../use-cases/uc-w3-save-workflow.md#statuses)), each pointing to its node and field, which are marked in red on the canvas |
 | **Missing services** | From a template or an import, the services the user has not connected, with Connect ([UC-T2](../../use-cases/uc-t2-add-template.md) 4, [UC-T4](../../use-cases/uc-t4-import-json.md) 4) |
@@ -310,7 +310,7 @@ Until the builder exists, `/workflows/new` and `/workflows/{id}` show a fixed fo
 | | |
 |---|---|
 | **Web path** | `/runs/{id}` |
-| **Shows** | Each node in order ([UC-W9](../../use-cases/uc-w9-view-run.md)): service and Action or REAction, whether it ran, outcome, start and end, and the error when it failed; for the condition, the branch followed. Never the data the nodes published |
+| **Shows** | Each node in order ([UC-W9](../../use-cases/uc-w9-view-run.md)): service and Action or REAction, whether it ran, outcome, start and end, and the error when it failed; for each condition, the branch followed. Never the data the nodes published |
 | **Live** | While the run is in progress, the steps update as they happen: `GET /runs/{id}/events` (Server-Sent Events, [ADR 0009](../../../decisions/0009-run-progress-events.md)). When the stream ends or breaks, the screen reloads `GET /runs/{id}` |
 | **States** | Loading; loaded (in progress or finished); failed |
 
@@ -524,3 +524,4 @@ Web only, in an admin area reached from the main menu by admins ([X11](../../../
 | 2026-12-10 | Moved to `screens/README.md`, with the design: images of every screen, web and mobile, light and dark, exported from the design canvas; SCR-01 shown in each of its messages and states. Dark theme designed. | Jean-Marc |
 | 2026-12-10 | SCR-09 Builder designed as a node editor (left to right, drag and drop, node editor over the canvas), with one image per state. | Jean-Marc |
 | 2026-12-10 | SCR-05 and SCR-06 built on the web, with the "Forgot your password?" link on SCR-01 (AREA-311). | Liam |
+| 2026-12-23 | SCR-09: parallel branches and nested conditions, links pulled from a port, and the rows 140 px apart (AREA-316). | Liam |

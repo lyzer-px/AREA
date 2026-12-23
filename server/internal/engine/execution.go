@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -24,7 +25,8 @@ const (
 	errPanic   = "the service failed unexpectedly"
 )
 
-// Execution is one run of a workflow: it walks the graph from the trigger and records each step as it ends.
+// Execution is one run of a workflow: it walks the graph from the trigger, its branches side by side, and records
+// each step as it ends.
 type Execution struct {
 	e        *Engine
 	workflow *usecases.Workflow
@@ -32,11 +34,14 @@ type Execution struct {
 	event    Event
 	runID    uuid.UUID
 	run      *models.Run
-	tokens   map[string]string         // by service
+	tokens   map[string]string // by service; only read once the branches start
+
+	mu       sync.Mutex                // guards the fields below, which the branches share
 	values   map[string]catalog.Values // by node id; in memory only (RG27)
 	recorded map[string]bool           // nodes with a step
 	next     int                       // the next step's position
 	partial  bool                      // a continue_on_failure step failed
+	failed   bool                      // a branch stopped before its end
 }
 
 func (e *Engine) newExecution(j job) *Execution {
@@ -92,30 +97,55 @@ func (x *Execution) walk(ctx context.Context) (outcome, stopReason string) {
 	x.values[trigger.ID] = x.event.Values
 	x.record(rec, trigger, models.StepSucceeded, nil, "", x.run.StartedAt)
 
-	for node := x.graph.Next(trigger.ID, ""); node != nil; {
-		if ctx.Err() != nil {
-			return models.RunFailed, ""
-		}
-		switch node.Type {
-		case graph.TypeCondition:
-			started := x.e.now()
-			branch := x.evaluate(node)
-			x.record(rec, node, models.StepSucceeded, &branch, "", started)
-			node = x.graph.Next(node.ID, branch)
-		default:
-			if !x.react(ctx, node) {
-				if !node.ContinueOnFailure || ctx.Err() != nil {
-					return models.RunFailed, ""
-				}
-				x.partial = true
-			}
-			node = x.graph.Next(node.ID, "")
-		}
-	}
-	if x.partial {
+	x.follow(ctx, x.graph.Next(trigger.ID, ""))
+	switch {
+	case x.failed:
+		return models.RunFailed, ""
+	case x.partial:
 		return models.RunPartial, ""
 	}
 	return models.RunSucceeded, ""
+}
+
+// follow runs nodes and all that comes after them, and returns once every branch ended. A chain stays in one
+// goroutine; where it splits, each branch gets its own. A failure stops its branch only.
+func (x *Execution) follow(ctx context.Context, nodes []*graph.Node) {
+	for len(nodes) == 1 {
+		nodes = x.step(ctx, nodes[0])
+	}
+	var wg sync.WaitGroup
+	for _, n := range nodes {
+		wg.Go(func() { x.follow(ctx, x.step(ctx, n)) })
+	}
+	wg.Wait()
+}
+
+// step runs one node and gives the nodes that come next: none at the end of the branch, or when it stops there.
+func (x *Execution) step(ctx context.Context, n *graph.Node) []*graph.Node {
+	if ctx.Err() != nil {
+		x.mark(&x.failed)
+		return nil
+	}
+	if n.Type == graph.TypeCondition {
+		started := x.e.now()
+		branch := x.evaluate(n)
+		x.record(context.WithoutCancel(ctx), n, models.StepSucceeded, &branch, "", started)
+		return x.graph.Next(n.ID, branch)
+	}
+	if !x.react(ctx, n) {
+		if !n.ContinueOnFailure || ctx.Err() != nil {
+			x.mark(&x.failed)
+			return nil
+		}
+		x.mark(&x.partial)
+	}
+	return x.graph.Next(n.ID, "")
+}
+
+func (x *Execution) mark(flag *bool) {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	*flag = true
 }
 
 // readTokens reads the credential of each service the workflow uses, before any reaction. On a revoked
@@ -171,7 +201,9 @@ func (x *Execution) react(ctx context.Context, n *graph.Node) bool {
 		x.record(rec, n, models.StepFailed, nil, x.stepError(ctx, err, n.Service), started)
 		return false
 	}
+	x.mu.Lock()
 	x.values[n.ID] = out
+	x.mu.Unlock()
 	x.record(rec, n, models.StepSucceeded, nil, "", started)
 	return true
 }
@@ -205,8 +237,10 @@ func (x *Execution) stepError(ctx context.Context, err error, service string) st
 	return msg
 }
 
-// record writes n's step, at the next position.
+// record writes n's step, at the next position. One at a time, so the positions follow the order of the ends.
 func (x *Execution) record(ctx context.Context, n *graph.Node, outcome string, branch *string, msg string, started time.Time) {
+	x.mu.Lock()
+	defer x.mu.Unlock()
 	s := &models.RunStep{ID: uuid.New(), RunID: x.run.ID, Position: x.next, NodeID: n.ID, NodeType: n.Type,
 		Outcome: outcome, Branch: branch}
 	x.next++

@@ -3072,6 +3072,11 @@ dialog .form-actions {
   stroke-dasharray: 3 3;
 }
 
+.editor-window .link-refused {
+  stroke: var(--danger);
+  stroke-width: 2.5;
+}
+
 .editor-window .link-label {
   transform: translate(-50%, -50%);
   padding: 0 7px;
@@ -3100,6 +3105,7 @@ dialog .form-actions {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
+.editor-window .wf-node-refused,
 .editor-window .wf-node-problem {
   border: 2px solid var(--danger);
 }
@@ -3135,6 +3141,17 @@ dialog .form-actions {
   width: 12px;
   height: 12px;
   top: 33px;
+}
+
+/* A link is pulled from an out port: a wider grip than the 12 px dot */
+.editor-window .wf-port:not(.wf-port-in) {
+  cursor: crosshair;
+}
+
+.editor-window .wf-port:not(.wf-port-in)::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 .editor-window .wf-port-in {
@@ -3218,6 +3235,15 @@ dialog .form-actions {
   font-size: 18px;
   font-weight: 600;
   line-height: 1;
+}
+
+.editor-window .slot-beside {
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 14px;
 }
 
 .slot-drop {

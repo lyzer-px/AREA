@@ -64,3 +64,74 @@ test("a draft shows the service to connect and the required field at its node", 
   expect(screen.getByText(/› Value is empty$/)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Time block, Value is empty" })).toBeTruthy();
 });
+
+const pick = async (place: string, item: RegExp) => {
+  fireEvent.click(screen.getByRole("button", { name: place }));
+  fireEvent.click(await screen.findByRole("button", { name: item }));
+};
+const every = "Time block · Every";
+const aCondition = /^Condition ?then and else/; // in the picker, not the nodes on the canvas
+
+// AREA-316: two parallel branches, one with an if in an if, built with buttons only (no mouse drag), then saved.
+test("parallel branches and a condition in a condition are built and saved", async () => {
+  catalogue();
+  answer(201, { workflow: { ...saved, status: "complete", missing: [], errors: [] } });
+  renderPage(<NewWorkflow />);
+  await buildPing(); // n1 → n2
+  await pick(`Add a parallel branch after ${every}`, aCondition); // n3
+  await pick("Add a node after Condition · all tests pass (then)", aCondition); // n4
+  expect(screen.getAllByRole("button", { name: "Condition, all tests pass" })).toHaveLength(2);
+
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
+  expect((await requests.find((r) => r.method === "POST")?.json()).connections).toEqual([
+    { from: "n1", to: "n2" },
+    { from: "n1", to: "n3" },
+    { from: "n3", to: "n4", output: "then" },
+  ]);
+});
+
+// The data of the other branch is not offered; removing a condition takes its branches, and undo brings them back.
+test("a branch sees only its own path, and undo restores a removed condition with its branches", async () => {
+  catalogue();
+  renderPage(<NewWorkflow />);
+  await buildPing();
+  await pick(`Add a parallel branch after ${every}`, aCondition);
+  expect(screen.getByRole("button", { name: /^n1\.time/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^n2\./ })).toBeNull();
+  await pick("Add a node after Condition · all tests pass (else)", /^Send message/);
+  expect(screen.getAllByRole("button", { name: "Discord, Send message" })).toHaveLength(2);
+
+  fireEvent.click(screen.getByRole("button", { name: "Condition, all tests pass" }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove this node" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+  expect(screen.getAllByRole("button", { name: "Discord, Send message" })).toHaveLength(1);
+  fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+  expect(screen.getAllByRole("button", { name: "Discord, Send message" })).toHaveLength(2);
+  expect(screen.getByRole("button", { name: "Condition, all tests pass" })).toBeTruthy();
+});
+
+// A link pulled from a port onto a node of another branch is red, then refused; onto an empty place it adds a node.
+test("a link that would join two branches is refused", async () => {
+  catalogue();
+  const { container } = renderPage(<NewWorkflow />);
+  await buildPing();
+  await pick(`Add a parallel branch after ${every}`, /^Send message/);
+  fireEvent.click(screen.getByRole("button", { name: "Back to the canvas" }));
+  const canvas = container.querySelector(".canvas-scroll")!;
+  const [first, second] = screen.getAllByRole("button", { name: "Discord, Send message" });
+  const at = { clientX: parseInt(second.style.left) + 40, clientY: parseInt(second.style.top) + 40 };
+
+  fireEvent.pointerDown(first.querySelector('[data-port="out"]')!, { button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(canvas, at);
+  expect(container.querySelector(".link-refused")).toBeTruthy();
+  fireEvent.pointerUp(canvas, at);
+  expect(await screen.findByText(/^Link refused/)).toBeTruthy();
+  expect(container.querySelector(".link-refused")).toBeNull();
+  expect(container.querySelectorAll(".link:not(.link-slot)")).toHaveLength(2);
+
+  fireEvent.pointerDown(first.querySelector('[data-port="out"]')!, { button: 0, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(canvas, { clientX: 2000, clientY: 2000 });
+  fireEvent.pointerUp(canvas, { clientX: 2000, clientY: 2000 });
+  expect(await screen.findByRole("heading", { name: "Add a reaction" })).toBeTruthy();
+});

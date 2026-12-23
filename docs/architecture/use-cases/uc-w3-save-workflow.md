@@ -181,19 +181,19 @@ Refused (alternative 2b), nothing is stored:
 
 ## Structure rules
 
-The format can describe any graph of nodes ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). The rules of the subject ([B9](../../requirements/constraints.md#b9)) are checked here, when the workflow is saved:
+The format can describe any graph of nodes ([ADR 0016](../../decisions/0016-workflows-as-graphs.md)). These rules are checked here, when the workflow is saved. They allow more than the subject asks ([B9](../../requirements/constraints.md#b9)), whose workflow stays valid:
 
-| Rule | MVP | Later |
+| Rule | Value | Before AREA-316 |
 |---|---|---|
-| Trigger | Exactly one node of type `trigger`, with no connection leading to it | Unchanged |
-| Connections | Each connection joins two existing nodes, and nothing loops back | Unchanged |
-| Next node | Each node has at most one next node; a condition has at most one per output (`then`, `else`) | Several next nodes, to run reactions side by side |
-| Conditions | At most one, never after another condition | Conditions inside branches (nested) |
-| Branches | The two branches of the condition never join again, so both end the workflow | Unchanged |
-| Tests | A condition has at least one test, and `match` is `all` or `any` ([condition rules](uc-w1-create-workflow.md#condition-rules)) | Unchanged |
-| Unreachable nodes | Every node can be reached from the trigger | Unchanged |
+| Trigger | Exactly one node of type `trigger`, with no connection leading to it | Same |
+| Connections | Each connection joins two existing nodes, and nothing loops back (`loop`) | Same |
+| Next nodes | Any number after the trigger, a reaction, or each output of a condition (`then`, `else`): they run side by side | At most one |
+| Conditions | Any number, at any depth, including in the branch of another condition | At most one |
+| Branches | Branches never join again: one connection at most leads to a node (`branches_join`) | Same |
+| Tests | A condition has at least one test, and `match` is `all` or `any` ([condition rules](uc-w1-create-workflow.md#condition-rules)) | Same |
+| Unreachable nodes | Every node can be reached from the trigger | Same |
 
-Moving to the "Later" column only loosens these checks. The saved workflows stay valid.
+AREA-316 only loosened these checks: the workflows saved before stay valid. One stored as `invalid` for a rule that is gone becomes `complete` at its next save.
 
 ## Statuses
 
@@ -232,3 +232,4 @@ When a workflow has both kinds of problem, its status is `invalid`, and both lis
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-10 | Discord's `send_message` has no `channel` field: it posts in the channel picked when connecting ([discord.md](../../services/discord.md)). | Liam |
 | 2026-12-10 | 2b lists what the document's format refuses, with each status; a field of the wrong type for the catalogue is stored invalid (AREA-307). | Liam |
+| 2026-12-23 | A node may lead to several nodes, and conditions may nest: `two_next`, `condition_count` and `condition_after_condition` are gone (AREA-316). | Liam |

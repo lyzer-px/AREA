@@ -29,7 +29,8 @@ func branch(pass bool) string {
 func (x *Execution) test(t graph.Test) bool {
 	compareTo, _ := x.resolve(t.CompareTo, "compare_to", false)
 	if paths, err := graph.KeyPaths(t.Value); err == nil && len(paths) == 1 && strings.TrimSpace(t.Value) == paths[0].Raw {
-		if list, ok := x.values[paths[0].Node][paths[0].Key].([]string); ok && graph.ListOperators[t.Operator] {
+		v, _ := x.lookup(paths[0])
+		if list, ok := v.([]string); ok && graph.ListOperators[t.Operator] {
 			return compareList(list, t.Operator, compareTo)
 		}
 	}

@@ -126,3 +126,53 @@ Authorization: Bearer {{bearer}}
 HTTP 404
 [Asserts]
 jsonpath "$.code" == "not_found"
+
+# AREA-316: two parallel branches, one with an if in an if. Conditions alone, so the run needs no service.
+POST {{base_url}}/workflows
+Authorization: Bearer {{bearer}}
+{
+  "version": 1,
+  "name": "Branches",
+  "nodes": [
+    {"id": "clock", "type": "trigger", "service": "timeblock", "action": "every",
+     "fields": {"value": 1, "unit": "days", "time_zone": "Europe/Paris"}},
+    {"id": "outer", "type": "condition", "match": "all",
+     "tests": [{"value": "a", "operator": "is", "compare_to": "a"}]},
+    {"id": "inner", "type": "condition", "match": "all",
+     "tests": [{"value": "a", "operator": "is", "compare_to": "b"}]},
+    {"id": "skipped", "type": "condition", "match": "all",
+     "tests": [{"value": "a", "operator": "is", "compare_to": "a"}]},
+    {"id": "beside", "type": "condition", "match": "any",
+     "tests": [{"value": "a", "operator": "is", "compare_to": "a"}]}
+  ],
+  "connections": [
+    {"from": "clock", "to": "outer"},
+    {"from": "outer", "output": "then", "to": "inner"},
+    {"from": "inner", "output": "then", "to": "skipped"},
+    {"from": "clock", "to": "beside"}
+  ]
+}
+HTTP 201
+[Captures]
+branches: jsonpath "$.workflow.id"
+[Asserts]
+jsonpath "$.workflow.status" == "complete"
+
+POST {{base_url}}/workflows/{{branches}}/run
+Authorization: Bearer {{bearer}}
+HTTP 202
+[Captures]
+branches_run: jsonpath "$.run_id"
+
+GET {{base_url}}/runs/{{branches_run}}
+Authorization: Bearer {{bearer}}
+[Options]
+retry: 20
+retry-interval: 250ms
+HTTP 200
+[Asserts]
+jsonpath "$.run.outcome" == "succeeded"
+jsonpath "$.run.steps[?(@.node=='outer')].branch" == "then"
+jsonpath "$.run.steps[?(@.node=='inner')].branch" == "else"
+jsonpath "$.run.steps[?(@.node=='beside')].branch" == "then"
+jsonpath "$.run.steps[?(@.node=='skipped')].outcome" == "not_run"
