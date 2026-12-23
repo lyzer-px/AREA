@@ -3547,9 +3547,9 @@ dialog .form-actions {
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  height: 48px;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 0 16px;
+  padding: 6px 16px;
   border-radius: 8px;
   background: var(--b-side);
   color: var(--muted);

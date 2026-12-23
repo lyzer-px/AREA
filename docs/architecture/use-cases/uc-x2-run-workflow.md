@@ -102,6 +102,7 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 | 3a | A reaction fails | Its branch stops there: the next nodes of that branch do not run. The other branches go on to their end, then the run is marked **failed**. It is never retried. The user is told ([UC-W10](uc-w10-failures-warnings.md)). |
 | 3b | A value is missing for a key path | Handled by the [missing value rules](uc-w2-map-data.md#missing-value-rules): the default, an empty optional field, or a failure of the node (3a or 3c). |
 | 3c | A reaction fails, and it has `continue_on_failure` set ([UC-W1](uc-w1-create-workflow.md#node-settings)) | The failure is recorded on the step, and the run goes on to the next node. The run ends as **partial**, unless another branch failed (3a), and the user is told ([UC-W10](uc-w10-failures-warnings.md)). |
+| 3d | A node is a [sleep](../../services/timeblock.md#reactions) | Its branch waits for the time set, then goes on. The access to the services is checked again before each call, so one lost meanwhile fails the node that uses it (3a or 3c). |
 
 ## Concurrent runs
 
@@ -109,7 +110,7 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 |---|---|
 | Runs of the same workflow | Each event starts its own run at once, even while an earlier run of the same workflow is still going. Runs never share data: each has its own event |
 | Order | Not guaranteed: the run of a later event can finish first, for example two Discord messages arriving in the reverse order of the issues |
-| Limit for the whole server | At most **20** runs at the same time, all workflows together. The branches of a run count as one run. Further runs wait their turn, in the order of their events, then start |
+| Limit for the whole server | At most **20** runs at the same time, all workflows together. The branches of a run count as one run. A run whose branches all [sleep](../../services/timeblock.md#reactions) does not count until one wakes up. Further runs wait their turn, in the order of their events, then start |
 | Order of the steps | The order in which they end, so it can change from one run to the next between two branches. The nodes that did not run come last |
 | Tokens | Runs that need the same subscription share its token. A refresh happens once at a time per subscription ([UC-X3](uc-x3-refresh-token.md)) |
 | Retries | None: a failed run is never retried (3a) |
@@ -131,3 +132,4 @@ The run record, read by [UC-W9](uc-w9-view-run.md):
 | 2026-12-07 | Validated. | Jean-Marc |
 | 2026-12-10 | A run can also start by hand, with no event id ([UC-W11](uc-w11-run-now.md), AREA-312). | Liam |
 | 2026-12-23 | Parallel branches run at the same time, and a failure stops only its branch. Conditions may nest (AREA-316). | Liam |
+| 2026-12-23 | A branch can sleep (3d). A run whose branches all sleep leaves its place among the 20. | Liam |

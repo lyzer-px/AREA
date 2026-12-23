@@ -21,7 +21,7 @@ Example: *When a new mail arrives in Gmail, send a message on Discord.*
 | AREA | One Action linked to one REAction |
 | Workflow | A trigger, then reactions and conditions. It can split into parallel branches, and a condition can hold another in its `then` or `else` branch |
 | Draft | A saved workflow that cannot run, because a required field is missing |
-| Time block | A trigger that runs a workflow on a schedule, in minutes, hours, days, months, or years |
+| Time block | A trigger that runs a workflow on a schedule, in minutes, hours, days, months, or years. Its Sleep block makes a branch wait, from one second to 7 days |
 
 ## Features
 
@@ -42,7 +42,7 @@ Planned services: Discord, Gmail, Google Calendar, GitHub, Spotify, Atlassian, a
 - The hook hands the event to the engine. An event already handled for a workflow is dropped before a run starts.
 - Before the run, the engine checks access to each service. If access was revoked, the run stops before any reaction, and the user is asked to reconnect.
 - Reactions of a branch run in order; parallel branches run at the same time. A condition tests values with `all` or `any` of its tests, and sends the run down `then` or `else`.
-- Each reaction call times out after 30 seconds. A failed node stops its branch, the other branches go on to their end, and the run is marked failed; it shows a warning in the app, unless the node is set to continue on failure; the run then ends as partial. Failed runs are not retried.
+- Each reaction call times out after 30 seconds, except a Sleep block, which waits as long as it is set to. A failed node stops its branch, the other branches go on to their end, and the run is marked failed; it shows a warning in the app, unless the node is set to continue on failure; the run then ends as partial. Failed runs are not retried.
 - No client needs to be open. The app follows a run live, or shows its outcome at the next login.
 
 | Rule | Detail |
@@ -51,7 +51,7 @@ Planned services: Discord, Gmail, Google Calendar, GitHub, Spotify, Atlassian, a
 | Empty branch | Valid. That branch ends there. |
 | Data | Use `{{ node.key }}` in text fields. The key must be declared by an earlier node on the same path. |
 | Missing value | The default written after `??` is used; an optional field is left empty; a required field fails the node. |
-| Concurrency | Each event starts its own run at once, even for the same workflow. At most 20 runs at the same time on the server; the others wait. |
+| Concurrency | Each event starts its own run at once, even for the same workflow. At most 20 runs at the same time on the server; the others wait. A run whose branches all sleep does not count. |
 
 The full rules are in the [use cases](docs/architecture/use-cases/README.md) and the [runtime flows](docs/architecture/backend/runtime-flows.md).
 

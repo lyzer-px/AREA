@@ -395,7 +395,9 @@ Required by the subject, in a fixed format. Public, and built from the registry 
         "actions": [
           { "name": "every", "description": "Every N minutes, hours, days, months or years, in a time zone" }
         ],
-        "reactions": []
+        "reactions": [
+          { "name": "sleep", "description": "Waits N seconds, minutes, hours or days (7 days at most), then goes on" }
+        ]
       }
     ]
   }
@@ -465,3 +467,4 @@ Required by the subject, in a fixed format. Public, and built from the registry 
 | 2026-12-10 | `GET /workflows` lists each workflow's `missing`, so a client can say why it cannot be switched on (AREA-312). | Liam |
 | 2026-12-10 | `POST /workflows/{id}/run` and `run_in_progress` (409): a run by hand (AREA-312). | Liam |
 | 2026-12-23 | `two_next`, `condition_count` and `condition_after_condition` are gone from the codes of `errors` (AREA-316). | Liam |
+| 2026-12-23 | The `/about.json` example shows the time block's `sleep`. | Liam |

@@ -5,6 +5,7 @@ package catalog
 import (
 	"context"
 	"strconv"
+	"time"
 )
 
 // Service is one service adapter, such as timeblock or discord. Its ID is stored in workflows: never change it.
@@ -38,6 +39,9 @@ type ReactionSpec struct {
 	Fields      []FieldSpec
 	Publishes   []KeySpec
 	Run         ReactionFunc
+	// Wait replaces Run for a REAction that only lets time pass: the engine waits that long itself, with no deadline.
+	// Its *FieldError refuses the fields when a workflow is saved, as an Action's Check does.
+	Wait func(Values) (time.Duration, error)
 }
 
 // ReactionFunc performs a REAction. token is the user's credential at the service, empty for a service with no

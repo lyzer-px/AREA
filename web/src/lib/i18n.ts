@@ -503,6 +503,7 @@ const strings = {
   "builder.reactionLead": { en: "Drag a block onto the canvas: it links to the nearest one. Drop it on a block to start a branch there. A click adds it at the marked +.", fr: "Glissez un bloc sur le canevas : il se relie au plus proche. Déposez-le sur un bloc pour y commencer une branche. Un clic l'ajoute au + marqué." },
 
   // Fixed options of the MVP form
+  "unit.seconds": { en: "seconds", fr: "secondes" },
   "unit.minutes": { en: "minutes", fr: "minutes" },
   "unit.hours": { en: "hours", fr: "heures" },
   "unit.days": { en: "days", fr: "jours" },
@@ -569,8 +570,8 @@ const strings = {
   "services.actions": { en: "Actions", fr: "Actions" },
   "services.reactions": { en: "REActions", fr: "REActions" },
   "services.timeBlockNote": {
-    en: "Start a workflow at a time, or every few minutes, days or weeks. Needs no connection.",
-    fr: "Démarrez un workflow à une heure donnée, ou toutes les quelques minutes, jours ou semaines. Ne nécessite aucune connexion.",
+    en: "Start a workflow at a time, or every few minutes, days or weeks, or make it wait between two steps. Needs no connection.",
+    fr: "Démarrez un workflow à une heure donnée, ou toutes les quelques minutes, jours ou semaines, ou faites-le attendre entre deux étapes. Ne nécessite aucune connexion.",
   },
   "services.connected": { en: "{name} is connected.", fr: "{name} est connecté." },
   "services.disconnectTitle": { en: "Disconnect {name}?", fr: "Déconnecter {name} ?" },

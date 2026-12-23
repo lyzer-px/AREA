@@ -65,6 +65,12 @@ func nest(g *graph.Graph, from, output, value string) {
 	g.Connections = append(g.Connections, graph.Connection{From: from, To: "inner", Output: output})
 }
 
+// pause adds a sleep after the trigger.
+func pause(g *graph.Graph, fields graph.Fields) {
+	g.Nodes = append(g.Nodes, graph.Node{ID: "pause", Type: graph.TypeReaction, Service: "timeblock", Reaction: "sleep", Fields: fields})
+	g.Connections = append(g.Connections, graph.Connection{From: "clock", To: "pause"})
+}
+
 func TestCheckerProblems(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -105,6 +111,13 @@ func TestCheckerProblems(t *testing.T) {
 			nil, []graph.Issue{{Error: "unknown_time_zone", Node: "clock", Field: "time_zone"}}},
 		{"value missing", func(g *graph.Graph) { delete(g.Nodes[0].Fields, "value") }, models.WorkflowDraft,
 			[]graph.Issue{{Node: "clock", Field: "value"}}, nil},
+		// A sleep has its own check too, once its fields are filled.
+		{"sleep 10 minutes", func(g *graph.Graph) { pause(g, graph.Fields{"value": int64(10), "unit": "minutes"}) },
+			models.WorkflowComplete, nil, nil},
+		{"sleep 8 days", func(g *graph.Graph) { pause(g, graph.Fields{"value": int64(8), "unit": "days"}) }, models.WorkflowInvalid,
+			nil, []graph.Issue{{Error: "too_large", Node: "pause", Field: "value"}}},
+		{"sleep without a unit", func(g *graph.Graph) { pause(g, graph.Fields{"value": int64(0)}) }, models.WorkflowDraft,
+			[]graph.Issue{{Node: "pause", Field: "unit"}}, nil},
 		// The catalogue.
 		{"text a number", func(g *graph.Graph) { g.Nodes[1].Fields["text"] = int64(5) }, models.WorkflowInvalid,
 			nil, []graph.Issue{{Error: "wrong_type", Node: "ping", Field: "text"}}},

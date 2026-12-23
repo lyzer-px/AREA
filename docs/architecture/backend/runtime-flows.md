@@ -430,26 +430,22 @@ Points worth knowing:
 - **Branches share the run, not their data.** `values`, the steps' positions and the outcome are behind one mutex, and a node only reads the nodes before it on its path, as the save checked. A failed REAction stops its branch; the run waits for the others.
 - **Each step is written when it ends**, and its event is sent to the `ProgressHub`, which streams it to the owner's open run page ([ADR 0009](../../decisions/0009-run-progress-events.md)).
 - **Each REAction call has 30 seconds.** `Execution` gives `Run` a context with a 30-second deadline; a call that takes longer fails its step, like any other error.
+- **A wait is not a call.** A REAction with `Wait` in place of `Run`, the time block's `sleep`, has no deadline: `Execution` waits itself. While every branch left of a run waits, the run gives its place to another run, so sleeping runs never block the server. The first branch to wake up takes a place again.
+- **The token is read before each call**, not kept from the start of the run: a branch may have slept for days since. A service disconnected meanwhile fails its step.
 - **No transaction spans the run.** A run can last minutes and calls external services; each write (the run, each step, the outcome) is its own short statement.
 
-In Go, a worker of the engine is a goroutine that takes jobs until the server stops. The limit of 20 is the number of workers:
+In Go, one goroutine takes the jobs in order, and starts each in its own goroutine once one of the 20 places is free. A channel holds the places taken:
 
 ```go
-// engine/engine.go
-func (e *Engine) Start(ctx context.Context, workers int) {
-    for range workers { // engine.Workers, 20: fixed, not configured (3.8)
-        e.wg.Add(1)
-        go func() {
-            defer e.wg.Done()
-            for {
-                select {
-                case <-ctx.Done():
-                    return
-                case job := <-e.queue:
-                    e.newExecution(job).Execute(ctx)
-                }
-            }
-        }()
+// engine/engine.go, shortened
+func (e *Engine) dispatch(ctx context.Context) {
+    for e.pending() {
+        e.places <- struct{}{} // engine.Workers, 20: fixed, not configured (3.8)
+        j, _ := e.pop()
+        e.wg.Go(func() {
+            e.newExecution(j).Execute(ctx)
+            <-e.places
+        })
     }
 }
 ```
@@ -798,6 +794,7 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2 | Where the OAuth `state` and the PKCE verifier are kept between the redirect and the callback | Settled: a signed `area_oauth` cookie, valid 10 minutes, with `state`, the PKCE verifier and the user who started the flow ([3.7](security.md#oauth-flows)) |
 | 3 | The periods (15 s, 5 min, 1 h), the batch size (100) and the stop delays (10 s, 30 s) | Defaults in `config/`, to adjust after measuring. Only the 20 workers come from a use case |
 | 4 | `Connections.RenewWatches` and the `PurgeExpired` methods are new | Added to [3.4](class-model.md) |
+| 5 | A run that sleeps lives in memory: a stop of the server fails it | Accept it: a sleep is 7 days at most, and the run shows as failed. Surviving a stop needs the published values stored, which [RG27](../data-model/business-rules.md#rg27) forbids |
 
 ## Changelog
 
@@ -814,3 +811,4 @@ Jobs still in the queue when the server stops are lost: their events are already
 | 2026-12-10 | Time blocks (AREA-309): the anchor, a paused workflow, the event id; re-arming on save and disarming on disconnect. | Liam |
 | 2026-12-10 | Running a workflow by hand (AREA-312): the sequence, and its entry into the run's path. | Liam |
 | 2026-12-23 | Parallel branches in the run's path (AREA-316). | Liam |
+| 2026-12-23 | A REAction can wait: the places of the runs, the token read before each call. | Liam |

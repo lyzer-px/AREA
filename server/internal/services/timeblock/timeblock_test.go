@@ -2,6 +2,7 @@ package timeblock
 
 import (
 	"errors"
+	"math"
 	"testing"
 	"time"
 
@@ -100,6 +101,41 @@ func TestPublishes(t *testing.T) {
 	for k, v := range want {
 		if got[k] != v {
 			t.Errorf("%s = %v, want %v", k, got[k], v)
+		}
+	}
+}
+
+func TestSleep(t *testing.T) {
+	tests := []struct {
+		value         any
+		unit          string
+		want          time.Duration
+		field, reason string
+	}{
+		{int64(10), "seconds", 10 * time.Second, "", ""},
+		{int64(5), "minutes", 5 * time.Minute, "", ""},
+		{int64(2), "hours", 2 * time.Hour, "", ""},
+		{int64(7), "days", MaxSleep, "", ""},
+		{int64(8), "days", 0, "value", "too_large"},
+		{int64(math.MaxInt64), "seconds", 0, "value", "too_large"}, // does not overflow
+		{int64(0), "seconds", 0, "value", "too_small"},
+		{int64(-1), "days", 0, "value", "too_small"},
+		{"5", "days", 0, "value", "not_an_integer"},
+		{int64(1), "months", 0, "unit", "unknown_option"},
+		{int64(1), "", 0, "unit", "unknown_option"},
+	}
+	for _, tc := range tests {
+		got, err := Sleep(catalog.Values{"value": tc.value, "unit": tc.unit})
+		var fe *catalog.FieldError
+		if tc.reason == "" && (err != nil || got != tc.want) ||
+			tc.reason != "" && (!errors.As(err, &fe) || fe.Field != tc.field || fe.Reason != tc.reason) {
+			t.Errorf("Sleep(%v %s) = %v, %v", tc.value, tc.unit, got, err)
+		}
+	}
+	// The options offered are exactly the units Sleep reads.
+	for _, u := range New().Reactions()[0].Fields[1].Options {
+		if _, err := Sleep(catalog.Values{"value": int64(1), "unit": u}); err != nil {
+			t.Errorf("unit %s: %v", u, err)
 		}
 	}
 }
