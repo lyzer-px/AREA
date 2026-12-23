@@ -283,6 +283,7 @@ classDiagram
         +Fields FieldSpec[]
         +Publishes KeySpec[]
         +Run ReactionFunc
+        +Wait(Values) Duration
     }
     class FieldSpec {
         <<value>>
@@ -394,7 +395,7 @@ type AccountFunc func(ctx context.Context, tok TokenResponse) (Account, error)
 | `usecases.Catalog` | Use case | `List` and `Get` for `GET /services` ([UC-S1](../use-cases/uc-s1-browse-catalogue.md)): the registry's services, each enabled when its `SERVICES` row is and, for a service with an account, its client is configured |
 | `catalog.Service` | Interface | One external service. Its `ID` and each Action's and REAction's `ID` are fixed: workflows store them |
 | `catalog.ActionSpec` | Value | An event the service can detect: the fields the user fills in, the keys it publishes, and its `Detection`. `Check`, optional, refuses fields their types and options cannot, such as a time zone that does not exist, with a `*FieldError`; the save calls it (UC-W3) |
-| `catalog.ReactionSpec` | Value | A task the service can carry out: its fields, the keys it publishes, and `Run`, the function that does it |
+| `catalog.ReactionSpec` | Value | A task the service can carry out: its fields, the keys it publishes, and `Run`, the function that does it, or `Wait`, for one that only lets time pass |
 | `catalog.FieldSpec`, `catalog.KeySpec` | Value | A field the user fills in, and a value a node publishes for the next nodes ([UC-W2](../use-cases/uc-w2-map-data.md)). A field's `Options`, when set, are the only values allowed. A `ValueType` is `string`, `integer` (an `int64`) or `list of strings` |
 | `catalog.Detection` | Enumeration | How an Action is noticed ([UC-X1](../use-cases/uc-x1-detect-action.md#how-each-service-is-watched)). A `polling` Action shows the `poll` setting in the editor |
 | `catalog.OAuthSettings` | Value | How a user connects the service, and how AREA revokes its credential on disconnection ([UC-S2](../use-cases/uc-s2-connect-service.md), [UC-S3](../use-cases/uc-s3-disconnect-service.md)). `ClientID` and `ClientSecret` come from the service's variables: while they are empty, `Configured` is false and the service shows disabled. `Account` reads who connected and the credential to keep |
@@ -771,8 +772,8 @@ classDiagram
 | `models.ProcessedEvent` | Model | An event id already handed to a workflow. Claimed once, so a webhook delivered twice runs once. Kept 15 days ([RG25](../data-model/business-rules.md#rg25)) |
 | `triggers.Triggers` | Use case | [UC-X1](../use-cases/uc-x1-detect-action.md). `Arm` gives the state to store and `Disarm` drops it; `usecases.Workflows` calls them, through its `Arming` interface, when a workflow is enabled, changed, disabled or deleted, and `Connections.Disconnect` when it switches workflows off. `RunNow`, also through `Arming`, submits a run by hand with the trigger's keys of this moment and claims nothing ([UC-W11](../use-cases/uc-w11-run-now.md)). `deliver` claims the event and submits it, once `usecases.Runnable` has said the workflow can run ([RG22](../data-model/business-rules.md#rg22)) |
 | `usecases.Runnable` | Use case | [RG22](../data-model/business-rules.md#rg22), in layer 3 because `triggers/` cannot read the tables: `Usable` checks the services of a graph (enabled, connected, not revoked), `Workflow` the whole rule at each event. `Workflows.Enable` uses `Usable` |
-| `engine.Engine` | Use case | [UC-X2](../use-cases/uc-x2-run-workflow.md). Puts each submitted event in the `Queue`, an unbounded FIFO in memory, so `Submit` never blocks, and answers the id the run will have; counts each workflow's jobs queued or running, so `SubmitIdle` refuses a run by hand while one is in flight ([UC-W11](../use-cases/uc-w11-run-now.md)); runs at most `engine.Workers` (20, fixed) `Execution`s at once for the whole server. `Start` first ends as failed the runs a crash cut off. It reads tokens through `Connections.Token` and writes through a `RunRepository`, both small interfaces |
-| `engine.Execution` | Use case | One run: walks the graph from the trigger, resolves each `{{ … }}` from `values` ([UC-W2](../use-cases/uc-w2-map-data.md)), evaluates the condition, calls each REAction's `Run`, and records each step |
+| `engine.Engine` | Use case | [UC-X2](../use-cases/uc-x2-run-workflow.md). Puts each submitted event in the `Queue`, an unbounded FIFO in memory, so `Submit` never blocks, and answers the id the run will have; counts each workflow's jobs queued or running, so `SubmitIdle` refuses a run by hand while one is in flight ([UC-W11](../use-cases/uc-w11-run-now.md)); runs at most `engine.Workers` (20, fixed) `Execution`s at once for the whole server, without those whose branches all wait. `Start` first ends as failed the runs a crash cut off. It reads tokens through `Connections.Token` and writes through a `RunRepository`, both small interfaces |
+| `engine.Execution` | Use case | One run: walks the graph from the trigger, resolves each `{{ … }}` from `values` ([UC-W2](../use-cases/uc-w2-map-data.md)), evaluates the condition, calls each REAction's `Run` or waits, and records each step |
 | `models.Run`, `models.Step` | Model | The run record and its steps, a snapshot: workflow, service and operation are copies ([RG26](../data-model/business-rules.md#rg26)). Kept 15 days ([RG28](../data-model/business-rules.md#rg28)) |
 | `engine.ProgressHub` | Class | Streams step events to the run's owner as Server-Sent Events, and keeps them 5 minutes after the run ([ADR 0009](../../decisions/0009-run-progress-events.md)) |
 | `models.Notice` | Model | A message for the user: a run that failed, stopped or ended partial, or a service to reconnect ([UC-W10](../use-cases/uc-w10-failures-warnings.md)) |
@@ -854,3 +855,4 @@ classDiagram
 | 2026-12-10 | Runs (AREA-308): `Event` moves to `engine` with `TriggeredBy`; `Submit` returns nothing (the worker inserts the run); `Start` takes a context and fails the runs a crash cut off. | Liam |
 | 2026-12-10 | Triggers (AREA-309): `Arm` returns the state, `FireClocks` takes the time; `usecases.Runnable` holds RG22. | Liam |
 | 2026-12-10 | A run by hand (AREA-312): `Workflows.Run`, `Triggers.RunNow`; `Submit` answers the run's id, made at submit; `SubmitIdle` and the count of jobs in flight. | Liam |
+| 2026-12-23 | `catalog.ReactionSpec.Wait`, for the time block's `sleep`. | Liam |

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { earlier, mapCondition, mapStep, stepOf, takesValue, operators, type Model, type Test } from "../lib/builder";
+import { mapCondition, mapStep, nodeOf, pathTo, takesValue, operators, type Model, type Test } from "../lib/builder";
 import { lookupOp, type Catalogue, type FieldSpec } from "../lib/catalogue";
 import { hasKey, type Key } from "../lib/i18n";
 import { useT } from "../lib/lang";
@@ -43,22 +43,23 @@ export default function Panel({
     if (!hit) return undefined;
     return hit.error ? issueMessage(t, hit.error) : fieldProblem(t, hit);
   };
-  const c = model.condition;
-  const inBranch = !!c && (c.then.some((s) => s.id === id) || c.else.some((s) => s.id === id));
-  const groups = earlier(model, id).map((s) => {
-    const kind = s.id === model.trigger?.id ? "trigger" : "reaction";
-    const op = lookupOp(catalogue, s.service, s.op, kind);
+  const before = pathTo(model, id);
+  const inBranch = before.some((n) => n.kind === "condition");
+  const groups = before.flatMap((s) => {
+    if (s.kind === "condition") return [];
+    const op = lookupOp(catalogue, s.service, s.op, s.kind);
     const name = catalogue?.services.find((x) => x.id === s.service)?.name ?? s.service;
-    return { step: s, kind, name, op: op?.name ?? s.op, keys: (op?.publishes ?? []).map((k) => ({ path: `${s.id}.${k.key}`, type: k.type })) };
+    return { step: s, kind: s.kind, name, op: op?.name ?? s.op, keys: (op?.publishes ?? []).map((k) => ({ path: `${s.id}.${k.key}`, type: k.type })) };
   });
 
   const setField = (name: string, value: unknown) => onEdit((m) => mapStep(m, id, (s) => ({ ...s, fields: { ...s.fields, [name]: value } })));
   const setTest = (i: number, patch: Partial<Test>) =>
     onEdit((m) => mapCondition(m, id, (cond) => ({ ...cond, tests: cond.tests.map((test, j) => (j === i ? { ...test, ...patch } : test)) })));
 
-  const step = stepOf(model, id);
-  const condition = c?.id === id ? c : undefined;
-  const isTrigger = model.trigger?.id === id;
+  const node = nodeOf(model, id);
+  const condition = node?.kind === "condition" ? node : undefined;
+  const step = node?.kind === "condition" ? undefined : node;
+  const isTrigger = node?.kind === "trigger";
   const op = step && lookupOp(catalogue, step.service, step.op, isTrigger ? "trigger" : "reaction");
   const service = catalogue?.services.find((s) => s.id === step?.service);
   const title = condition ? t("builder.condition") : [service?.name ?? t("builder.chooseService"), op?.name].filter(Boolean).join(" · ");
@@ -254,15 +255,12 @@ export default function Panel({
             )}
             {isTrigger && <p className="muted">{t("builder.noSettings")}</p>}
             {condition && (
-              <>
                 <p>
                   {/* then and else are the branch names, in bold as on the canvas */}
                   {t("builder.branchesHint").split(/(\{then\}|\{else\})/).map((part, i) =>
                     part === "{then}" || part === "{else}" ? <strong key={i}>{t(part === "{then}" ? "builder.then" : "builder.else")}</strong> : part,
                   )}
                 </p>
-                <p className="muted">{t("builder.oneCondition")}</p>
-              </>
             )}
             {!isTrigger && (
               <button type="button" className="btn panel-remove" onClick={onRemove}>

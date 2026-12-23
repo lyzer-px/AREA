@@ -1,6 +1,6 @@
 # Time block
 
-The time block starts a workflow at regular times. It needs no account: the catalogue shows it enabled unless an admin disables it. Package: `server/internal/services/timeblock`.
+The time block starts a workflow at regular times, and can make one wait. It needs no account: the catalogue shows it enabled unless an admin disables it. Package: `server/internal/services/timeblock`.
 
 ## Actions
 
@@ -32,7 +32,24 @@ Refusals, as a `catalog.FieldError`: `value` `not_an_integer`, `too_small` or `t
 
 ## REActions
 
-None.
+### `sleep`: wait N seconds, minutes, hours or days
+
+The next nodes of the branch start once the time has passed. The other branches go on meanwhile.
+
+| Field | Type | Required | Values |
+|---|---|---|---|
+| `value` | integer | Yes | From 1, for a wait of 7 days at most |
+| `unit` | string | Yes | `seconds`, `minutes`, `hours`, `days` (of 24 hours) |
+
+It publishes no key.
+
+- **The 30-second limit of a REAction does not apply.** `sleep` has no `Run`: it sets `Wait`, and the engine waits itself ([runtime flows](../architecture/backend/runtime-flows.md#from-an-event-to-a-finished-run)).
+- **A run whose branches all sleep is not one of the 20 runs at once**: it leaves its place to another, and takes one again when it wakes up. It may then start a little late, when 20 runs are going.
+- **A run that sleeps is still a run in progress.** It finishes even when its workflow is switched off, changed or deleted meanwhile, and the workflow cannot be run by hand until then ([UC-W11](../architecture/use-cases/uc-w11-run-now.md)).
+- **A stop of the server ends the wait.** Runs are in memory: like any other, one still asleep 30 seconds after the stop ends as `failed`.
+- **The access to a service is checked again after the wait**: a service disconnected meanwhile fails the node that uses it.
+
+Refusals, as a `catalog.FieldError`: `value` `not_an_integer`, `too_small` or `too_large`; `unit` `unknown_option`.
 
 ## Scopes
 
@@ -47,3 +64,4 @@ None. The time zones are built into the server (`time/tzdata`), so the image nee
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-10 | First version: the `every` Action (AREA-305). | Liam |
+| 2026-12-23 | The `sleep` REAction. | Liam |

@@ -39,13 +39,7 @@ func checkNodes(g *Graph) []Issue {
 	var ps []Issue
 	add := func(code, node string) { ps = append(ps, Issue{Error: code, Node: node}) }
 	seen := map[string]bool{}
-	triggers, conditions := 0, 0
-	conditionAfter := map[string]bool{} // conditions a condition leads to
-	for _, c := range g.Connections {
-		if from, ok := g.Node(c.From); ok && from.Type == TypeCondition {
-			conditionAfter[c.To] = true
-		}
-	}
+	triggers := 0
 	for _, n := range g.Nodes {
 		if seen[n.ID] {
 			add("duplicate_node", n.ID)
@@ -57,13 +51,6 @@ func checkNodes(g *Graph) []Issue {
 				add("trigger_count", n.ID)
 			}
 		case TypeCondition:
-			if conditions++; conditions == 2 {
-				if conditionAfter[n.ID] {
-					add("condition_after_condition", n.ID)
-				} else {
-					add("condition_count", n.ID)
-				}
-			}
 			switch {
 			case len(n.Tests) == 0:
 				add("no_tests", n.ID)
@@ -81,7 +68,6 @@ func checkNodes(g *Graph) []Issue {
 	if triggers == 0 {
 		add("trigger_count", "")
 	}
-	next := map[[2]string]bool{}
 	for _, c := range g.Connections {
 		from, okFrom := g.Node(c.From)
 		to, okTo := g.Node(c.To)
@@ -99,11 +85,6 @@ func checkNodes(g *Graph) []Issue {
 			from.Type != TypeCondition && c.Output != "" {
 			add("bad_output", from.ID)
 		}
-		k := [2]string{c.From, c.Output}
-		if next[k] {
-			add("two_next", from.ID)
-		}
-		next[k] = true
 	}
 	return ps
 }
@@ -168,8 +149,7 @@ func checkReachable(g *Graph) []Issue {
 	return ps
 }
 
-// checkJoins refuses a node reached by two connections: on a reachable graph with no loop, only the two branches
-// of the condition can meet.
+// checkJoins refuses a node reached by two connections: branches split and never meet again.
 func checkJoins(g *Graph) []Issue {
 	into := map[string]int{}
 	var ps []Issue

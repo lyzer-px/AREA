@@ -3072,6 +3072,11 @@ dialog .form-actions {
   stroke-dasharray: 3 3;
 }
 
+.editor-window .link-refused {
+  stroke: var(--danger);
+  stroke-width: 2.5;
+}
+
 .editor-window .link-label {
   transform: translate(-50%, -50%);
   padding: 0 7px;
@@ -3100,6 +3105,7 @@ dialog .form-actions {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
+.editor-window .wf-node-refused,
 .editor-window .wf-node-problem {
   border: 2px solid var(--danger);
 }
@@ -3135,6 +3141,17 @@ dialog .form-actions {
   width: 12px;
   height: 12px;
   top: 33px;
+}
+
+/* A link is pulled from an out port: a wider grip than the 12 px dot */
+.editor-window .wf-port:not(.wf-port-in) {
+  cursor: crosshair;
+}
+
+.editor-window .wf-port:not(.wf-port-in)::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 .editor-window .wf-port-in {
@@ -3220,21 +3237,44 @@ dialog .form-actions {
   line-height: 1;
 }
 
-.slot-drop {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 80px;
-  height: 80px;
-  box-sizing: border-box;
-  border: 2px dashed var(--accent);
-  border-radius: 14px;
+.editor-window .slot-beside {
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.editor-window .slot-on {
+  border: 2px solid var(--accent);
   background: var(--accent-soft);
-  color: var(--tone-info-ink);
-  font-size: 12px;
+  color: var(--accent);
+}
+
+/* A block held over the canvas: the link it would get, the node it would follow, and where that is in words */
+.editor-window .link-landing {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.wf-node-landing {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.drop-label {
+  position: absolute;
+  z-index: 6;
+  transform: translate(18px, 18px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
   font-weight: 600;
-  line-height: 15px;
-  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .canvas-add.btn {
@@ -3507,12 +3547,16 @@ dialog .form-actions {
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  height: 48px;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 0 16px;
+  padding: 6px 16px;
   border-radius: 8px;
   background: var(--b-side);
   color: var(--muted);
+}
+
+.editor-window .pick[draggable="true"] {
+  cursor: grab;
 }
 
 .editor-window .pick-text {

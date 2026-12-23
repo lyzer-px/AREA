@@ -58,6 +58,19 @@ func TestCheckerDemo(t *testing.T) {
 	}
 }
 
+// nest adds the condition inner after from, testing value.
+func nest(g *graph.Graph, from, output, value string) {
+	g.Nodes = append(g.Nodes, graph.Node{ID: "inner", Type: graph.TypeCondition, Match: "all",
+		Tests: []graph.Test{{Value: value, Operator: "is_not_empty"}}})
+	g.Connections = append(g.Connections, graph.Connection{From: from, To: "inner", Output: output})
+}
+
+// pause adds a sleep after the trigger.
+func pause(g *graph.Graph, fields graph.Fields) {
+	g.Nodes = append(g.Nodes, graph.Node{ID: "pause", Type: graph.TypeReaction, Service: "timeblock", Reaction: "sleep", Fields: fields})
+	g.Connections = append(g.Connections, graph.Connection{From: "clock", To: "pause"})
+}
+
 func TestCheckerProblems(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -98,6 +111,13 @@ func TestCheckerProblems(t *testing.T) {
 			nil, []graph.Issue{{Error: "unknown_time_zone", Node: "clock", Field: "time_zone"}}},
 		{"value missing", func(g *graph.Graph) { delete(g.Nodes[0].Fields, "value") }, models.WorkflowDraft,
 			[]graph.Issue{{Node: "clock", Field: "value"}}, nil},
+		// A sleep has its own check too, once its fields are filled.
+		{"sleep 10 minutes", func(g *graph.Graph) { pause(g, graph.Fields{"value": int64(10), "unit": "minutes"}) },
+			models.WorkflowComplete, nil, nil},
+		{"sleep 8 days", func(g *graph.Graph) { pause(g, graph.Fields{"value": int64(8), "unit": "days"}) }, models.WorkflowInvalid,
+			nil, []graph.Issue{{Error: "too_large", Node: "pause", Field: "value"}}},
+		{"sleep without a unit", func(g *graph.Graph) { pause(g, graph.Fields{"value": int64(0)}) }, models.WorkflowDraft,
+			[]graph.Issue{{Node: "pause", Field: "unit"}}, nil},
 		// The catalogue.
 		{"text a number", func(g *graph.Graph) { g.Nodes[1].Fields["text"] = int64(5) }, models.WorkflowInvalid,
 			nil, []graph.Issue{{Error: "wrong_type", Node: "ping", Field: "text"}}},
@@ -112,9 +132,18 @@ func TestCheckerProblems(t *testing.T) {
 				{Error: "unknown_key", Node: "ping", Field: "text", Key: "clock.time"},
 				{Error: "unknown_key", Node: "sat", Field: "tests[0].value", Key: "clock.weekday"}}},
 		// A broken structure stops the other checks.
-		{"two next nodes", func(g *graph.Graph) {
+		{"branches that join", func(g *graph.Graph) {
 			g.Connections = append(g.Connections, graph.Connection{From: "clock", To: "weekend"})
-		}, models.WorkflowInvalid, nil, []graph.Issue{{Error: "two_next", Node: "clock"}}},
+		}, models.WorkflowInvalid, nil, []graph.Issue{{Error: "branches_join", Node: "weekend"}}},
+		// AREA-316: a node reads the nodes before it on its own path, never another branch's.
+		{"a nested condition", func(g *graph.Graph) { nest(g, "weekend", "", "{{ weekend.message_id }}") },
+			models.WorkflowComplete, nil, nil},
+		{"a nested condition reads the other branch", func(g *graph.Graph) { nest(g, "sat", graph.OutputElse, "{{ weekend.message_id }}") },
+			models.WorkflowInvalid, nil, []graph.Issue{{Error: "unknown_key", Node: "inner", Field: "tests[0].value", Key: "weekend.message_id"}}},
+		{"a parallel branch", func(g *graph.Graph) { nest(g, "clock", "", "{{ clock.time }}") },
+			models.WorkflowComplete, nil, nil},
+		{"a parallel branch reads another", func(g *graph.Graph) { nest(g, "clock", "", "{{ ping.message_id }}") },
+			models.WorkflowInvalid, nil, []graph.Issue{{Error: "unknown_key", Node: "inner", Field: "tests[0].value", Key: "ping.message_id"}}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

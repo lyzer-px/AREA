@@ -206,7 +206,7 @@ AREA lost access to a service ([UC-X4](uc-x4-mark-revoked.md)), for example beca
 
 Full description: [UC-W1](uc-w1-create-workflow.md).
 
-In the web builder, the user picks a trigger (an Action or a time block), then adds reactions in a chain, and at most one condition with an `if` and an `else` branch. Each node's fields are filled from what its type declares. Building workflows is not possible on mobile. Traces to [B9](../../requirements/constraints.md#b9), [W2](../../requirements/constraints.md#w2).
+In the web builder, the user picks a trigger (an Action or a time block), then adds reactions and conditions. A node can lead to several parallel branches, and a condition, with its `if` and `else` branches, can hold another. Each node's fields are filled from what its type declares. Building workflows is not possible on mobile. Traces to [B9](../../requirements/constraints.md#b9), [W2](../../requirements/constraints.md#w2).
 
 ### UC-W2. Map data between nodes
 
