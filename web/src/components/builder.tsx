@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { components } from "../api/schema";
 import { ApiError, call, errorCode, fieldErrors, signedOut, useApi } from "../lib/api";
-import { addNode, after, endPlace, fromGraph, mapStep, moveStep, newCondition, nextId, nodeOf, removeNode, toGraph, triggerOf, truncateAt, type Graph, type Model, type Place, type Step } from "../lib/builder";
+import { addNode, after, endPlace, fromGraph, mapStep, moveNode, newCondition, nextId, nodeOf, removeNode, toGraph, triggerOf, truncateAt, type Graph, type Model, type Place, type Step } from "../lib/builder";
 import type { Key } from "../lib/i18n";
 import { lookupOp, useCatalogue } from "../lib/catalogue";
 import { useT } from "../lib/lang";
@@ -23,7 +23,7 @@ import { useToast } from "./toast";
 
 type View = components["schemas"]["WorkflowView"];
 type Issue = components["schemas"]["Issue"];
-// Picking: a new node at a place of the canvas, or the change of the operation of the node id, which is there.
+// Picking: the place of the canvas chosen for the next node, or the change of the operation of the node id, which is there.
 type Picking = { place: Place; id?: string };
 
 // savedWhen says when the workflow was last saved: just now, minutes ago, or at what time.
@@ -85,8 +85,10 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
   // The document as last saved (or as loaded): the workflow is dirty while the model differs from it.
   const [baseline, setBaseline] = useState(() => JSON.stringify(toGraph(initial)));
   const [selected, setSelected] = useState<string | null>(null);
-  // A workflow without a trigger opens the trigger picker, as in the empty builder mockup.
-  const [picking, setPicking] = useState<Picking | null>(() => (triggerOf(initial) ? null : { place: {} }));
+  const [picking, setPicking] = useState<Picking | null>(null);
+  // The picker stays open beside the canvas, so that blocks are dragged from it one after another, until it is closed.
+  const [pickerOpen, setPickerOpen] = useState(true);
+  const [chosen, setChosen] = useState(0); // how many times a + was chosen: each moves the focus to the picker
   const [removing, setRemoving] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
@@ -190,40 +192,29 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
   };
   const [hidden, setHidden] = useState<string | null>(null); // the save whose problems were closed
 
-  const onPick = (service: string, op: string) => {
-    if (!picking) return;
-    const kind = picking.place.from ? "reaction" : "trigger";
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    // A time zone field starts at the browser's zone (the time block's default, as the MVP form had it).
-    const fields = Object.fromEntries((lookupOp(catalogue, service, op, kind)?.fields ?? []).filter((f) => f.name === "time_zone").map((f) => [f.name, zone]));
-    if (picking.id) {
-      const id = picking.id;
-      edit((m) => mapStep(m, id, (s) => ({ ...s, service, op, fields })));
-      setSelected(id);
-    } else {
-      const id = nextId(model);
-      edit((m) => addNode(m, picking.place, { id, kind, service, op, fields, continueOnFailure: false }));
-      setSelected(id);
-    }
-    setPicking(null);
-  };
+  // Where a click in the picker adds: the + that was chosen, while its node is there, else the end of the first branch.
+  const place = picking && nodeOf(model, picking.place.from) ? picking.place : endPlace(model);
 
-  // A picker item dropped on a + of the canvas: added there, as a click in the picker would.
-  const onDrop = (place: Place, item: Dragged) => {
-    if ("condition" in item) return onCondition(place);
-    const kind = place.from ? "reaction" : "trigger";
-    if (!lookupOp(catalogue, item.service, item.op, kind)) return; // an Action dropped after the trigger, or the reverse
+  // add puts a block of the picker at a place, and the next click goes after it. It gives the new node's id.
+  const add = (at: Place, item: Dragged): string | undefined => {
+    const kind = at.from ? "reaction" : "trigger";
+    if ("condition" in item ? kind === "trigger" : !lookupOp(catalogue, item.service, item.op, kind)) return; // an Action after the trigger, or the reverse
     const id = nextId(model);
-    edit((m) => addNode(m, place, { id, kind, service: item.service, op: item.op, fields: {}, continueOnFailure: false }));
-    setSelected(id);
-    setPicking(null);
+    edit((m) => addNode(m, at, "condition" in item ? newCondition(id) : { id, kind, service: item.service, op: item.op, fields: startFields(item.service, item.op, kind), continueOnFailure: false }));
+    setPicking({ place: { from: id, ...("condition" in item && { output: "then" }) } });
+    return id;
   };
+  // A time zone field starts at the browser's zone (the time block's default, as the MVP form had it).
+  const startFields = (service: string, op: string, kind: "trigger" | "reaction") =>
+    Object.fromEntries((lookupOp(catalogue, service, op, kind)?.fields ?? []).filter((f) => f.name === "time_zone").map((f) => [f.name, Intl.DateTimeFormat().resolvedOptions().timeZone]));
 
-  const onCondition = (place: Place) => {
-    if (!place.from) return; // a workflow starts with its trigger
-    const id = nextId(model);
-    edit((m) => addNode(m, place, newCondition(id)));
-    setSelected(id);
+  // A click in the picker opens the new node, to fill it; a drop leaves the canvas as it is, for the next one.
+  const onPick = (item: Dragged) => {
+    const id = picking?.id;
+    if (!id) return setSelected(add(place, item) ?? null);
+    if ("condition" in item) return;
+    const { service, op } = item;
+    edit((m) => mapStep(m, id, (s) => ({ ...s, service, op, fields: startFields(service, op, s.kind) })));
     setPicking(null);
   };
 
@@ -247,12 +238,6 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     if (hasBranches(id)) return setRemoving(id);
     edit((m) => truncateAt(m, id));
     setSelected(null);
-  };
-
-  // Dropping a reaction on a + slot rewires it to that place.
-  const moveNode = (id: string, place: Place) => {
-    edit((m) => moveStep(m, id, place));
-    setSelected(id);
   };
 
   const copy = async () => {
@@ -320,6 +305,8 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+  const panel = shown !== null && !picking?.id;
+  const picker = !panel && (pickerOpen || picking?.id !== undefined);
   const refused = save.isError && !signedOut(save.error);
   // Why a save was refused: a network failure, the server's reason, and any field the server named.
   const offline = refused && !(save.error instanceof ApiError);
@@ -384,13 +371,19 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
               setSelected(id);
               setPicking(null);
             }}
-            onSlot={({ from, output }) => setPicking({ place: { from, output } })}
-            onDrop={onDrop}
+            target={picker && !picking?.id ? place : undefined}
+            onSlot={({ from, output }) => {
+              setPicking({ place: { from, output } });
+              setSelected(null);
+              setPickerOpen(true);
+              setChosen((n) => n + 1);
+            }}
+            onDrop={add}
             onRemoveMany={removeMany}
             onCutLink={cutLink}
-            onMoveNode={moveNode}
+            onMoveNode={(id, to) => edit((m) => moveNode(m, id, to))}
             onRefuseLink={() => show(t("builder.noRejoin"))}
-            onAddNode={picking ? undefined : () => setPicking({ place: endPlace(model) })}
+            onAddNode={picker ? undefined : () => setPickerOpen(true)}
           >
             {view && view.status !== "complete" && (issues.length > 0 || services.length > 0) && hidden !== view.updated_at && (
               <section className="builder-problems canvas-overlay" aria-labelledby="problems-title">
@@ -446,7 +439,7 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
                 </ul>
               </section>
             )}
-            {!picking && shown && (
+            {panel && (
               <Panel
                 model={model}
                 catalogue={catalogue}
@@ -459,14 +452,17 @@ export default function Builder({ initial, view: saved }: { initial: Model; view
               />
             )}
           </Canvas>
-          {picking && (
+          {picker && (
             <Picker
-              kind={picking.place.from ? "reaction" : "trigger"}
+              focus={chosen}
+              kind={(picking?.id ? picking.place : place).from ? "reaction" : "trigger"}
               catalogue={catalogue}
-              canCondition={!picking.id}
+              canCondition={!picking?.id}
               onPick={onPick}
-              onCondition={() => onCondition(picking.place)}
-              onClose={() => setPicking(null)}
+              onClose={() => {
+                if (!picking?.id) setPickerOpen(false);
+                setPicking(null);
+              }}
             />
           )}
         </div>

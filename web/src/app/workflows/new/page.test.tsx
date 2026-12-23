@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { createEvent, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { details, services } from "../../../test/catalogue";
 import { answer, answerAt, renderPage, requests, router, serverURL } from "../../../test/setup";
@@ -134,4 +134,77 @@ test("a link that would join two branches is refused", async () => {
   fireEvent.pointerMove(canvas, { clientX: 2000, clientY: 2000 });
   fireEvent.pointerUp(canvas, { clientX: 2000, clientY: 2000 });
   expect(await screen.findByRole("heading", { name: "Add a reaction" })).toBeTruthy();
+});
+
+// Holds a block of the picker over a point of the canvas, then drops it there. jsdom's drag events carry no position.
+function dragTo(canvas: Element, item: HTMLElement, x: number, y: number) {
+  const data = new Map<string, string>();
+  const dataTransfer = { setData: (k: string, v: string) => data.set(k, v), getData: (k: string) => data.get(k) ?? "", setDragImage: () => {}, get types() { return [...data.keys()]; } };
+  const send = (on: Element, type: "dragStart" | "dragOver" | "drop" | "dragEnd") => {
+    const e = createEvent[type](on, { dataTransfer });
+    Object.defineProperties(e, { clientX: { value: x }, clientY: { value: y } });
+    fireEvent(on, e);
+  };
+  send(item, "dragStart");
+  send(canvas, "dragOver");
+  const says = canvas.querySelector(".drop-label")?.textContent;
+  send(canvas, "drop");
+  send(item, "dragEnd");
+  return says;
+}
+
+// Blocks are dragged one after another, with no click: the picker stays, and each links to the block it is dropped on
+// or, on an empty place, to the nearest one.
+test("blocks dropped on the canvas link to the block they land on, or to the nearest", async () => {
+  catalogue();
+  answer(201, { workflow: { ...saved, status: "draft", missing: [], errors: [] } });
+  const { container } = renderPage(<NewWorkflow />);
+  const every = await screen.findByRole("button", { name: /^Every/ });
+  const canvas = container.querySelector(".canvas-scroll")!;
+  const item = (name: RegExp) => screen.getByRole("button", { name });
+  const over = (id: string, dy = 0) => {
+    const el = container.querySelector<HTMLElement>(`[data-node="${id}"]`)!;
+    return [parseInt(el.style.left) + 40, parseInt(el.style.top) + 40 + dy] as const;
+  };
+
+  dragTo(canvas, every, 500, 500); // anywhere: the trigger
+  expect(screen.queryByRole("dialog")).toBeNull(); // a drop does not open the block
+  expect(dragTo(canvas, item(/^Send message/), 600, 330)).toBe("After Time block"); // n2, on an empty place
+  expect(dragTo(canvas, item(/^Send message/), ...over("n1"))).toBe("New branch after Time block"); // n3
+  expect(dragTo(canvas, item(aCondition), ...over("n1"))).toBe("New branch after Time block"); // n4
+  expect(dragTo(canvas, item(/^Send message/), ...over("n4", 30))).toBe("After Condition (else)"); // n5
+  expect(dragTo(canvas, item(aCondition), ...over("n4", -30))).toBe("After Condition (then)"); // n6
+
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
+  expect((await requests.find((r) => r.method === "POST")?.json()).connections).toEqual([
+    { from: "n1", to: "n2" },
+    { from: "n1", to: "n3" },
+    { from: "n1", to: "n4" },
+    { from: "n4", to: "n5", output: "else" },
+    { from: "n4", to: "n6", output: "then" },
+  ]);
+});
+
+// A block already on the canvas, dragged onto another, becomes a branch of it.
+test("a block dragged onto another one branches from it", async () => {
+  catalogue();
+  const { container } = renderPage(<NewWorkflow />);
+  await buildPing(); // n1 → n2
+  fireEvent.click(screen.getByRole("button", { name: "Back to the canvas" }));
+  const canvas = container.querySelector(".canvas-scroll")!;
+  fireEvent.click(screen.getByRole("button", { name: /^Send message/ })); // n3, after n2: where the last one went
+  fireEvent.click(screen.getByRole("button", { name: "Back to the canvas" }));
+  const at = (id: string) => {
+    const el = container.querySelector<HTMLElement>(`[data-node="${id}"]`)!;
+    return { clientX: parseInt(el.style.left) + 40, clientY: parseInt(el.style.top) + 40 };
+  };
+  expect(at("n3").clientX).toBeGreaterThan(at("n2").clientX);
+
+  fireEvent.pointerDown(container.querySelector('[data-node="n3"]')!, { button: 0, ...at("n3") });
+  fireEvent.pointerMove(canvas, at("n1"));
+  expect(container.querySelector(".drop-label")?.textContent).toBe("New branch after Time block");
+  fireEvent.pointerUp(canvas, at("n1"));
+  expect(at("n3").clientY).toBeGreaterThan(at("n2").clientY); // below n2, both after n1
+  expect(container.querySelector(".drop-label")).toBeNull();
 });

@@ -496,10 +496,11 @@ const strings = {
   "builder.panMode": { en: "Pan the canvas", fr: "Déplacer le canevas" },
   "builder.selectMode": { en: "Select nodes", fr: "Sélectionner des nœuds" },
   "builder.cutLink": { en: "Remove this link", fr: "Retirer ce lien" },
-  "builder.dropHere": { en: "Drop to add here", fr: "Déposer pour ajouter ici" },
+  "builder.landNext": { en: "After {node}", fr: "Après {node}" },
+  "builder.landBranch": { en: "New branch after {node}", fr: "Nouvelle branche après {node}" },
   "builder.noConnection": { en: "No connection needed", fr: "Aucune connexion requise" },
   "builder.flow": { en: "Flow", fr: "Flux" },
-  "builder.reactionLead": { en: "Drag it onto a + on the canvas, or click it to add it after the selected node.", fr: "Glissez-la sur un + du canevas, ou cliquez pour l'ajouter après le nœud sélectionné." },
+  "builder.reactionLead": { en: "Drag a block onto the canvas: it links to the nearest one. Drop it on a block to start a branch there. A click adds it at the marked +.", fr: "Glissez un bloc sur le canevas : il se relie au plus proche. Déposez-le sur un bloc pour y commencer une branche. Un clic l'ajoute au + marqué." },
 
   // Fixed options of the MVP form
   "unit.minutes": { en: "minutes", fr: "minutes" },

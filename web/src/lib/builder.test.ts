@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { addNode, after, emptyModel, endPlace, fromGraph, layout, moveStep, newCondition, nextId, nodeOf, pathTo, removeNode, toGraph, triggerOf, truncateAt, type Condition, type Graph, type Model, type Output, type Step } from "./builder";
+import { addNode, after, emptyModel, endPlace, fromGraph, layout, moveNode, newCondition, nextId, nodeOf, pathTo, removeNode, toGraph, triggerOf, truncateAt, type Condition, type Graph, type Model, type Output, type Step } from "./builder";
 
 const step = (id: string, from?: string, output?: Output, fields = {}): Step => ({ id, kind: "reaction", service: "discord", op: "send_message", fields, continueOnFailure: false, from, output });
 const condition = (id: string, from: string, output?: Output): Condition => ({ ...newCondition(id), from, output });
@@ -177,10 +177,19 @@ describe("editing", () => {
   });
 
   test("a reaction moves to another place, even after what followed it", () => {
-    const m = moveStep(full(), "n2", { from: "n4" });
+    const m = moveNode(full(), "n2", { from: "n4" });
     expect(nodeOf(m, "n2")?.from).toBe("n4");
     expect(nodeOf(m, "n3")?.from).toBe("n1");
-    expect(moveStep(full(), "n2", { from: "n2" })).toEqual(full());
-    expect(moveStep(full(), "n3", { from: "n1" })).toEqual(full()); // a condition does not move
+    expect(moveNode(full(), "n2", { from: "n2" })).toEqual(full());
+    expect(moveNode(full(), "n1", { from: "n2" })).toEqual(full()); // the trigger stays
+  });
+
+  test("a condition moves with its branches, never into them", () => {
+    const m = moveNode(wide(), "c2", { from: "c1", output: "else" });
+    expect(ids(after(m, "c1", "else"))).toEqual(["low", "c2"]);
+    expect(ids(pathTo(m, "deep"))).toEqual(["n1", "c1", "c2", "c3"]);
+    expect(m.nodes).toHaveLength(wide().nodes.length);
+    expect(moveNode(wide(), "c1", { from: "deep" })).toEqual(wide());
+    expect(moveNode(wide(), "c1", { from: "c1", output: "else" })).toEqual(wide());
   });
 });

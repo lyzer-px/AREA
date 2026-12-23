@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent, type PointerEvent, type ReactNode } from "react";
-import { endPlace, layout, triggerOf, type Model, type Output, type Place, type Slot } from "../lib/builder";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent, type ReactNode } from "react";
+import { canFollow, layout, triggerOf, type Model, type Output, type Place, type Slot } from "../lib/builder";
 import { useT } from "../lib/lang";
 import { DRAG_TYPE, ServiceTile, type Dragged } from "./builder-picker";
 import { BoltIcon, FitIcon, HandIcon, PointerIcon } from "./icons";
@@ -17,6 +17,7 @@ const X0 = 80;
 const Y0 = 300;
 const T = 80; // the tile
 const SLOT = 32;
+const PICKER = 400; // its width, beside the canvas
 const BESIDE = 24; // the smaller + that starts a parallel branch
 const GAP = 60; // from a tile to the + after it
 const PORT = 22; // then and else leave the condition this far from its top and bottom
@@ -30,6 +31,8 @@ type Rect = { x: number; y: number; w: number; h: number };
 type Drag = { id?: string; x: number; y: number; ox: number; oy: number; moved: boolean; marquee?: boolean; group?: Record<string, Point>; link?: Place };
 // A link being drawn from a port to the pointer, and the node under the pointer.
 type Linking = { place: Place; to: Point; over?: string };
+// A block held over the canvas, at `to`: it would go in `slot` (none: it would be the trigger).
+type Landing = { slot?: Slot; to: Point };
 
 function dragged(e: DragEvent): Dragged | null {
   try {
@@ -40,8 +43,9 @@ function dragged(e: DragEvent): Dragged | null {
 }
 
 // Canvas draws the workflow: the trigger first, then its branches side by side; a condition has its branches above
-// (then) and below (else). A + ends each branch, and a smaller + beside what follows a node starts a parallel one; a
-// picker item can be dropped on both. A link pulled from a port to an empty place adds a node there; pulled to another
+// (then) and below (else). A block of the picker is dropped anywhere: on a node, it comes after that node, beside what
+// already does; elsewhere, after the nearest one, as the link drawn under the pointer shows. A + ends each branch, and a
+// smaller + beside what follows a node starts a parallel one: the same places, for a click or a key. A link pulled from a port to an empty place adds a node there; pulled to another
 // node it shows red and is refused, because branches never rejoin (UC-W3).
 // Each node and slot is a button, so the canvas works with the keyboard. Drag the background to pan, a node to move
 // it. Moves and zoom are kept on screen only: the server stores no positions.
@@ -49,6 +53,7 @@ export default function Canvas({
   model,
   cards,
   selected,
+  target,
   onSelect,
   onSlot,
   onDrop,
@@ -62,6 +67,7 @@ export default function Canvas({
   model: Model;
   cards: Map<string, Card>;
   selected: string | null;
+  target?: Place; // where a click in the picker adds: its + is marked
   onSelect: (id: string) => void;
   onSlot: (place: Place) => void;
   onDrop: (place: Place, item: Dragged) => void;
@@ -77,7 +83,7 @@ export default function Canvas({
   const [pan, setPan] = useState<Point>(() => ({ x: 0, y: Math.max(0, 60 - Y0 - ROW * Math.min(...nodes.map((n) => n.row))) })); // the top branch in view
   const [zoom, setZoom] = useState(1);
   const [offsets, setOffsets] = useState<Record<string, Point>>({});
-  const [over, setOver] = useState<string | null>(null); // the slot a picker item is dragged over
+  const [landing, setLanding] = useState<Landing | null>(null);
   const [mode, setMode] = useState<"pan" | "select">("pan");
   const [marquee, setMarquee] = useState<Rect | null>(null); // the selection rectangle, in canvas-relative pixels
   const [multi, setMulti] = useState<Set<string>>(new Set()); // nodes picked by a marquee: moved and deleted together
@@ -151,16 +157,26 @@ export default function Canvas({
     const box = scroll.current?.getBoundingClientRect();
     return { x: (cx - (box?.left ?? 0) - pan.x) / zoom, y: (cy - (box?.top ?? 0) - pan.y) / zoom };
   };
-  // The nearest one: two can be side by side. A node is never dropped on its own.
-  const slotAt = (cx: number, cy: number, id: string): Slot | undefined => {
-    const p = toCanvas(cx, cy);
-    const far = (s: Slot) => {
-      const sp = slotPos(s);
-      return Math.max(Math.abs(p.x - sp.x - slotSize(s) / 2), Math.abs(p.y - sp.y - slotSize(s) / 2)) - slotSize(s) / 2;
-    };
-    return slots.filter((s) => s.from && s.from !== id && far(s) <= 20).sort((a, b) => far(a) - far(b))[0];
+  const nodeAt = (p: Point, not?: string) => [...pos].find(([id, n]) => id !== not && p.x >= n.x && p.x <= n.x + T && p.y >= n.y && p.y <= n.y + T)?.[0];
+  const fromSlot = (s: Slot, p: Point) => {
+    const sp = slotPos(s);
+    return Math.hypot(p.x - sp.x - slotSize(s) / 2, p.y - sp.y - slotSize(s) / 2);
   };
-  const nodeAt = (p: Point) => [...pos].find(([, n]) => p.x >= n.x && p.x <= n.x + T && p.y >= n.y && p.y <= n.y + T)?.[0];
+  // Where a block let go at p goes: after the node under it, else after the nearest port or +. Every place has one slot.
+  const slotFor = (p: Point, among = slots, node = nodeAt(p)): Slot | undefined => {
+    const far = (s: Slot) => {
+      const a = exit(s.from!, s.output);
+      return Math.min(Math.hypot(p.x - a.x, p.y - a.y), fromSlot(s, p));
+    };
+    return among.filter((s) => s.from && (!node || s.from === node)).sort((a, b) => far(a) - far(b))[0];
+  };
+  // Where the node `id`, already on the canvas, is moved to: only right on a node or a +. Elsewhere, it is just put there.
+  const moveSlot = (id: string, p: Point): Slot | undefined => {
+    if (cards.get(id)?.kind === "trigger") return undefined;
+    const free = slots.filter((s) => s.from && canFollow(model, id, s.from));
+    const node = nodeAt(p, id);
+    return slotFor(p, node ? free : free.filter((s) => fromSlot(s, p) <= slotSize(s)), node);
+  };
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     const el = e.target as HTMLElement;
@@ -209,13 +225,19 @@ export default function Canvas({
       return;
     }
     if (group) setOffsets((o) => ({ ...o, ...Object.fromEntries(Object.entries(group).map(([m, p]) => [m, { x: p.x + dx / zoom, y: p.y + dy / zoom }])) }));
-    else if (id) setOffsets((o) => ({ ...o, [id]: { x: d.ox + dx / zoom, y: d.oy + dy / zoom } }));
+    else if (id) {
+      setOffsets((o) => ({ ...o, [id]: { x: d.ox + dx / zoom, y: d.oy + dy / zoom } }));
+      const to = toCanvas(e.clientX, e.clientY);
+      const slot = moveSlot(id, to);
+      setLanding(slot ? { slot, to } : null);
+    }
     else setPan({ x: d.ox + dx, y: d.oy + dy });
   };
 
   const up = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     drag.current = null;
+    setLanding(null);
     if (!d) return;
     if (d.marquee) {
       if (d.moved && marquee) {
@@ -240,9 +262,9 @@ export default function Canvas({
       else if (target !== d.link.from) onRefuseLink();
       return;
     }
-    // A reaction released over a + slot is rewired to that slot's place; other moves stay a visual offset.
-    if (d.id && !d.group && cards.get(d.id)?.kind === "reaction") {
-      const slot = slotAt(e.clientX, e.clientY, d.id);
+    // A node released on another node, or on a +, is rewired to that place; other moves stay a visual offset.
+    if (d.id && !d.group && e.type !== "pointercancel") {
+      const slot = moveSlot(d.id, toCanvas(e.clientX, e.clientY));
       if (slot) {
         onMoveNode(d.id, slot);
         setOffsets((o) => {
@@ -254,32 +276,49 @@ export default function Canvas({
     }
   };
 
-  // A slot takes a dragged picker item.
-  const dropProps = (k: string, place: Place) => ({
-    onDragOver: (e: DragEvent) => {
-      if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
-      e.preventDefault();
-      setOver(k);
-    },
-    onDragLeave: () => setOver((o) => (o === k ? null : o)),
-    onDrop: (e: DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation(); // the canvas-wide drop below must not also fire
-      setOver(null);
-      const item = dragged(e);
-      if (item) onDrop(place, item);
-    },
+  // When a node is added, the rows around it move: the node it follows stays where it was on screen, then the new one is
+  // brought into view, clear of the zoom bar (80 px) and of the picker, which comes back once the panel closes.
+  const seen = useRef(pos);
+  const follow = useEffectEvent(() => {
+    const added = model.nodes[model.nodes.length - 1];
+    const before = seen.current;
+    seen.current = pos;
+    const p = added && !before.has(added.id) ? pos.get(added.id) : undefined;
+    const box = scroll.current?.getBoundingClientRect();
+    if (!p || !box?.width) return;
+    const [was, is] = [before.get(added.from ?? ""), pos.get(added.from ?? "")];
+    const x = pan.x + (was && is ? (was.x - is.x) * zoom : 0);
+    const y = pan.y + (was && is ? (was.y - is.y) * zoom : 0);
+    const inside = (from: number, to: number, size: number) => (from < 20 ? 20 - from : Math.min(0, Math.max(size - to, 20 - from)));
+    setPan({
+      x: x + inside(p.x * zoom + x, (p.x + T + GAP + SLOT) * zoom + x + 20, box.width - (target ? 0 : PICKER)),
+      y: y + inside(p.y * zoom + y, (p.y + ROW) * zoom + y, box.height - 80),
+    });
   });
+  useLayoutEffect(() => follow(), [model.nodes]);
 
-  // A picker item dropped anywhere else on the canvas goes to the natural place: the trigger, or the end of the first branch.
-  const canvasDrop = {
-    onDragOver: (e: DragEvent) => {
-      if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault();
+  // A block of the picker, held over the canvas or dropped on it.
+  const landAt = (e: DragEvent): Landing => {
+    const to = toCanvas(e.clientX, e.clientY);
+    return { slot: slotFor(to), to };
+  };
+  const hold = (e: DragEvent) => {
+    if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+    e.preventDefault();
+    setLanding(landAt(e));
+  };
+  const dropHere = {
+    onDragEnter: hold, // Chromium sends no dragover on the first move into an element
+    onDragOver: hold,
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setLanding(null);
     },
     onDrop: (e: DragEvent) => {
-      e.preventDefault();
       const item = dragged(e);
-      if (item) onDrop(endPlace(model), item);
+      if (!item) return;
+      e.preventDefault();
+      setLanding(null);
+      onDrop(landAt(e).slot ?? {}, item);
     },
   };
 
@@ -307,8 +346,9 @@ export default function Canvas({
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      {...dropHere}
     >
-      <div className="canvas" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }} {...canvasDrop}>
+      <div className="canvas" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         <svg className="canvas-links" aria-hidden="true">
           {links.map((l) => {
             const b = pos.get(l.to);
@@ -320,6 +360,7 @@ export default function Canvas({
             const b = slotPos(s);
             return <path key={key(s)} d={curve(exit(s.from, s.output), { x: b.x, y: b.y + SLOT / 2 })} className="link link-slot" />;
           })}
+          {landing?.slot?.from && <path d={curve(exit(landing.slot.from, landing.slot.output), landing.to)} className="link link-landing" />}
           {linking?.place.from && (
             <path d={curve(exit(linking.place.from, linking.place.output), linking.to)} className={`link ${linking.over && linking.over !== linking.place.from ? "link-refused" : "link-slot"}`} />
           )}
@@ -346,7 +387,7 @@ export default function Canvas({
               key={n.id}
               type="button"
               data-node={n.id}
-              className={`wf-node wf-node-${card.kind}${card.problem ? " wf-node-problem" : ""}${multi.has(n.id) ? " wf-node-multi" : ""}${linking?.over === n.id && linking.place.from !== n.id ? " wf-node-refused" : ""}`}
+              className={`wf-node wf-node-${card.kind}${card.problem ? " wf-node-problem" : ""}${multi.has(n.id) ? " wf-node-multi" : ""}${linking?.over === n.id && linking.place.from !== n.id ? " wf-node-refused" : ""}${landing?.slot?.from === n.id ? " wf-node-landing" : ""}`}
               style={{ left: p.x, top: p.y }}
               aria-pressed={selected === n.id || multi.has(n.id)}
               aria-label={`${card.title}, ${card.problem ?? card.sub}`}
@@ -384,12 +425,10 @@ export default function Canvas({
           if (!s.from) return null; // an empty canvas shows the trigger tile instead
           const k = key(s);
           const p = slotPos(s);
-          return over === k ? (
-            <div key={k} className="slot-drop" style={{ left: p.x, top: p.y + slotSize(s) / 2 - T / 2 }} {...dropProps(k, s)}>
-              {t("builder.dropHere")}
-            </div>
-          ) : (
-            <button key={k} type="button" className={`slot${s.beside ? " slot-beside" : ""}`} style={{ left: p.x, top: p.y }} aria-label={slotLabel(s)} title={slotLabel(s)} onClick={() => onSlot(s)} {...dropProps(k, s)}>
+          const aim = landing ? landing.slot : target;
+          const on = aim && aim.from === s.from && aim.output === s.output;
+          return (
+            <button key={k} type="button" className={`slot${s.beside ? " slot-beside" : ""}${on ? " slot-on" : ""}`} style={{ left: p.x, top: p.y }} aria-label={slotLabel(s)} title={slotLabel(s)} onClick={() => onSlot(s)}>
               <span aria-hidden="true">+</span>
             </button>
           );
@@ -415,10 +454,17 @@ export default function Canvas({
         })}
       </div>
 
+      {landing?.slot && (
+        <span className="drop-label" style={{ left: landing.to.x * zoom + pan.x, top: landing.to.y * zoom + pan.y }} aria-hidden="true">
+          {t(landing.slot.beside ? "builder.landBranch" : "builder.landNext", { node: cards.get(landing.slot.from!)?.title ?? "" })}
+          {landing.slot.output && ` (${t(landing.slot.output === "then" ? "builder.then" : "builder.else")})`}
+        </span>
+      )}
+
       {marquee && <div className="marquee" style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }} aria-hidden="true" />}
 
       {!triggerOf(model) && (
-        <button type="button" className={`start-empty${over === "start" ? " start-over" : ""}`} onClick={() => onSlot({})} {...dropProps("start", {})}>
+        <button type="button" className={`start-empty${landing ? " start-over" : ""}`} onClick={() => onSlot({})}>
           <span className="start-plus" aria-hidden="true">
             +
           </span>

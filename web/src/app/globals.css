@@ -3246,21 +3246,35 @@ dialog .form-actions {
   font-size: 14px;
 }
 
-.slot-drop {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 80px;
-  height: 80px;
-  box-sizing: border-box;
-  border: 2px dashed var(--accent);
-  border-radius: 14px;
+.editor-window .slot-on {
+  border: 2px solid var(--accent);
   background: var(--accent-soft);
-  color: var(--tone-info-ink);
-  font-size: 12px;
+  color: var(--accent);
+}
+
+/* A block held over the canvas: the link it would get, the node it would follow, and where that is in words */
+.editor-window .link-landing {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.wf-node-landing {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.drop-label {
+  position: absolute;
+  z-index: 6;
+  transform: translate(18px, 18px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
   font-weight: 600;
-  line-height: 15px;
-  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .canvas-add.btn {
@@ -3539,6 +3553,10 @@ dialog .form-actions {
   border-radius: 8px;
   background: var(--b-side);
   color: var(--muted);
+}
+
+.editor-window .pick[draggable="true"] {
+  cursor: grab;
 }
 
 .editor-window .pick-text {

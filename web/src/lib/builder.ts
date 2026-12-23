@@ -128,11 +128,19 @@ export function truncateAt(m: Model, id: string): Model {
   return { ...m, nodes: m.nodes.filter((n) => n.id !== id && !pathTo(m, n.id).some((p) => p.id === id)) };
 }
 
-// moveStep takes a reaction from where it is to another place. Beside itself, it stays.
-export function moveStep(m: Model, id: string, place: Place): Model {
-  const s = nodeOf(m, id);
-  if (s?.kind !== "reaction" || place.from === id) return m;
-  return addNode(removeNode(m, id), place, s);
+// canFollow says whether the node `id` can be moved after `from`: not after itself, nor, for a condition, which moves
+// with its branches, after a node of those.
+export function canFollow(m: Model, id: string, from: string): boolean {
+  return from !== id && !(nodeOf(m, id)?.kind === "condition" && pathTo(m, from).some((n) => n.id === id));
+}
+
+// moveNode takes a reaction to another place, and what followed it follows the node before it; or a condition with all
+// its branches. The trigger stays.
+export function moveNode(m: Model, id: string, place: Place): Model {
+  const n = nodeOf(m, id);
+  if (!n || n.kind === "trigger" || !place.from || !nodeOf(m, place.from) || !canFollow(m, id, place.from)) return m;
+  if (n.kind === "reaction") return addNode(removeNode(m, id), place, n);
+  return { ...m, nodes: [...m.nodes.filter((x) => x !== n), { ...n, from: place.from, output: place.output }] };
 }
 
 // pathTo gives the nodes that run before `id` on its path, trigger first: only their keys can be used in it.
