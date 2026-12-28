@@ -29,6 +29,7 @@ func TestRouteRequest(t *testing.T) {
 		{name: "unclosed brace", route: Route{"GET", "/x/{id"}, want: "/x/{id", wantOK: true},
 		{name: "control char in content type", route: Route{"POST", "/login"}, contentType: "a\nb"},
 		{name: "control char in query", route: Route{"GET", "/runs"}, query: "a\x7f"},
+		{name: "bad escape after #", route: Route{"POST", "/password-reset"}, query: "#%X0"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -138,7 +139,7 @@ func TestRemote(t *testing.T) {
 		}
 		if r.URL.Path == "/drop" {
 			conn, _, _ := w.(http.Hijacker).Hijack()
-			conn.Close()
+			_ = conn.Close()
 			return
 		}
 		gotType = r.Header.Get("Content-Type")

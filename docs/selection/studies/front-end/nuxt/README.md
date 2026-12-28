@@ -1,0 +1,109 @@
+# Spike: Nuxt
+
+| | |
+|---|---|
+| **Technology** | Nuxt 4 with Vue 3 and TypeScript |
+| **Rendering** | Server (SSR) |
+| **Run by** | Liam |
+| **Prior experience** | Never shipped with Vue or Nuxt. Nobody in the team has ([constraints](../../../../requirements/constraints.md#8-team-constraints)) |
+| **Date** | Written on 2026-12-04, not run |
+| **Protocol** | [distance](../distance.md) |
+
+This file has one section per exploration done with Nuxt. The first one, `app/`, is the common target shared by every front-end candidate: one page, `/`, with a heading and one line of text. Add a section for every other exploration (one subfolder each).
+
+---
+
+## Exploration: `app/` (common target)
+
+### Versions
+
+Pinned in `package.json`. Latest versions read from registry.npmjs.org on 2026-12-04, except ESLint and TypeScript.
+
+| Package | Version |
+|---|---|
+| `nuxt` | 4.7.1 |
+| `vue`, `vue-router` | 3.5.47, 5.6.1 |
+| `vitest`, `@vue/test-utils`, `@vitejs/plugin-vue`, `happy-dom` | 5.1.2, 2.6.0, 6.1.1, 21.0.4 |
+| `eslint`, `@nuxt/eslint` | 9.39.5, 1.17.0 |
+| `typescript`, `vue-tsc` | 6.0.3, 3.3.14 |
+| Node.js | 22, in the build image (`node:22-alpine`) |
+
+**Note:** ESLint 9.39.5 and TypeScript 6.0.3 are pinned instead of the latest (10.16.0 and 7.0.2), the same in the three spikes. `typescript-eslint` 8.74.0 accepts TypeScript below 6.1, and `eslint-plugin-jsx-a11y` 6.10.2, which `eslint-config-next` depends on, accepts ESLint up to 9.
+
+### How to run
+
+```sh
+# from docs/selection/studies/front-end/nuxt/app/
+npm install                                       # first run: also writes package-lock.json, to commit
+npm run dev                                       # port 3000, or PORT
+npm run build && npm start
+curl -s localhost:3000/ | grep -c 'Hello from'    # F2
+npm test                                          # tests
+npm run lint                                      # linter
+npm run typecheck                                 # types
+
+docker build -t spike-web-nuxt .                # image
+docker run --rm -p 3000:3000 spike-web-nuxt     # container
+```
+
+### Files
+
+| File | Role |
+|---|---|
+| `app/app.vue` | `/`: the heading and the text, rendered on the server |
+| `app/app.test.ts` | The test (F4), with Vue Test Utils, without starting Nuxt |
+| `nuxt.config.ts` | `<html lang="en">`, the title, and `@nuxt/eslint` |
+| `Dockerfile` | `.output` on `node:22-alpine`, non-root (F3) |
+
+### Checkpoints
+
+| # | Checkpoint | Result | Notes |
+|---|---|---|---|
+| F1 | `/` on `PORT` shows the text | not run | `nuxt dev` and `.output/server/index.mjs` read `PORT` |
+| F2 | The text is in the server HTML | not run | Nuxt renders on the server by default, so the text is in the HTML. Expected: reached |
+| F3 | Docker image passes F1 | not run | `nuxt build` writes `.output/`, with its own `node_modules`; only that folder goes into the final image |
+| F4 | Test passes + linter runs | not run | `app/app.test.ts` mounts the component; `eslint .` with the config `@nuxt/eslint` generates |
+
+**Distance:** not run / 5
+
+### When the spike ended (mandatory)
+
+- **Where I was:** the code for every checkpoint is written, on 2026-12-04, but not run.
+- **Main obstacles:** *to fill in after the run.*
+- **What I would need to go further:** *to fill in after the run.*
+
+### Measurements (after the spike, no code changed)
+
+| Measurement | Command | Result |
+|---|---|---|
+| Dependency audit | `npm audit` | not run |
+| Dependencies (direct / total) | `package.json` ; `npm ls --all --parseable \| wc -l` (minus 1) | 3 direct, 8 dev / not run |
+| First-load JavaScript of `/` | Network panel, cache disabled | not run |
+| Build time | `time npm run build` | not run |
+| Image size | `docker images spike-web-nuxt` | not run |
+| Idle memory | `docker stats --no-stream` after 1 minute idle | not run |
+| arm64 build | `docker buildx build --platform linux/arm64 .` | not run |
+
+### Observations per criterion
+
+Facts from the spike code and from the official documentation. The page is one heading and one line of text, so WC1, WC2, WC4, WC5 and WC6 are **not tested in code**: their lines come from documentation only, and say which library would be used.
+
+| Criterion | Observation |
+|---|---|
+| WC1 Accessibility | Not tested in code. `@nuxt/eslint` has no accessibility rules; `eslint-plugin-vuejs-accessibility` (community) adds them. Vue Flow has an ARIA label setting ([`AriaLabelConfig`](https://vueflow.dev/api-reference/types/aria-label-config), read 2026-12-04), but no accessibility guide like React Flow's. |
+| WC2 Workflow builder | Not tested in code. Vue Flow (`@vue-flow/core` 1.48.2) has the same model as React Flow; it would run inside `<ClientOnly>`. Background and controls are separate packages. |
+| WC3 Team learning cost | Nobody in the team has shipped Vue. New to learn: single-file components, `<script setup>`, refs, Nuxt's auto-imports and folders, `useAsyncData`, route middleware. Nuxt 4 puts the app in `app/`, and the config is generated by `nuxt prepare` on install. |
+| WC4 Security | `{{ }}` escapes text; raw HTML needs `v-html`. Not tested in code. The audit and dependency count are to measure. |
+| WC5 API client | Not tested in code. The same `openapi-typescript` and `openapi-fetch`; on the server, the client must be created where the Nuxt context exists. |
+| WC6 Internationalization | Not tested in code. `@nuxtjs/i18n` 10.8.0: locale files, plurals, a cookie the server reads. |
+| WC8 Build and container | A Node.js server at run time. `.output/` holds the server and only the dependencies it uses. The image size is to measure. |
+| WC9 Rendering and session gating | Server rendering by default. Route middleware runs on the server for the first request, so a session gate is possible before HTML is sent, but not tested in code: F2 checks only that the text is in the HTML. |
+
+---
+
+## Changelog
+
+| Date | Change |
+|---|---|
+| 2026-12-04 | Spike `app/` written: code for F1 to F9, not run. |
+| 2026-12-04 | Reduced to one page of text, checkpoints F1 to F4. Login, dashboard, builder, languages, generated client and their dependencies removed. `package.json` overrides for `openapi-typescript` dropped with it. |

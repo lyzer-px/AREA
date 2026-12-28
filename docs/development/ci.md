@@ -18,8 +18,8 @@ A component is checked once its entry file exists: `server/go.mod`, `web/package
 1. `lint_job`: linters and format checks. Non-blocking: errors show on the pull request, but nothing waits on it and the run still passes.
 2. `build_job` and `mobile`: server, web client, images, APK and iOS app. Blocking.
 3. `test_job` and `functional_job`: start once the builds pass. Blocking.
-4. `coverage_job`: uploads `coverage.html` and fails below 80%. Blocking.
-5. `mirror_job`: on a push to `main` only, once everything above passed.
+4. `coverage_job`: uploads `coverage.html` and writes the total in the run summary. No minimum.
+5. `mirror_job`: on a push to `main` only, once everything above passed. `pixta-dev/repository-mirroring-action` pushes `main` and the tags.
 
 ## What each job checks
 
@@ -27,11 +27,11 @@ A component is checked once its entry file exists: `server/go.mod`, `web/package
 | --- | --- | --- | --- |
 | `lint_job` | golangci-lint (with `depguard`), `gofmt -l` | `npm run lint`, `npm run format:check` if it exists | `flutter analyze`, `dart format --set-exit-if-changed` |
 | `test_job` | `go test -race` with a coverage profile | `npm test` | `flutter test` |
-| `coverage_job` | `coverage.html`, gate at 80% | | |
+| `coverage_job` | `coverage.html`, total in the run summary | | |
 | `build_job` | `go build ./...`, image build | `npm run build`, image build | |
 | `apk_job`, `ios_job` | | | Release APK, unsigned iOS build |
 
-- `functional_job` starts the stack with `docker compose up -d`, waits for `GET /health` on port 8080, then runs every `.hurl` file in `tests/functional/`.
+- `functional_job` starts the stack with `docker compose up -d`, waits for `GET /openapi.json` on port 8080 (`GET /health` once UC-X5 exists), then runs every `.hurl` file in `tests/functional/`.
 - The test results are in the run summary. `coverage.html` is in the `coverage` artifact of each run.
 - The APK and the iOS build are the `area-android-apk` and `area-ios-build` artifacts of each run.
 
@@ -53,8 +53,8 @@ The merge then:
 | --- | --- |
 | Mirror repository, Settings, Deploy keys | The public key, with **Allow write access** checked |
 | Settings, Secrets and variables, Actions, Secrets | `GIT_SSH_PRIVATE_KEY`: the private key, without a passphrase |
-| Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`, or `MIRROR_URL` when it is not set: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
-| Settings, Secrets and variables, Actions, Variables | `MIRROR_KNOWN_HOSTS`: only for a mirror not on github.com, the output of `ssh-keyscan <host>` |
+| Settings, Secrets and variables, Actions, Secrets | `FULL_MIRROR_URL`: the mirror SSH URL, such as `git@github.com:<org>/<repo>.git` |
+| Settings, Secrets and variables, Actions, Variables | `USERNAME`: the owner of this repository (`lyzer-px`), so `mirror_job` does not run on the mirror |
 | Settings, Rules, Rulesets | Import `.github/rulesets/main.json` and `.github/rulesets/dev.json` (see below) |
 
 Create the key pair with `ssh-keygen -t ed25519 -N "" -C area-mirror -f area-mirror`. `area-mirror.pub` is the deploy key, and `area-mirror` is the secret.

@@ -1,0 +1,3 @@
+# The image installs its own dependencies (Alpine, musl): never copy the host's.
+node_modules
+.next

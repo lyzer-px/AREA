@@ -1,7 +1,7 @@
 # Question: rollback after a migration
 
 - **Owner:** Liam Lequet (release and secrets)
-- **Feature:** SYS-RELEASE, rollback
+- **Feature:** [SYS-RELEASE](../../requirements/features.md#sys-release), rollback
 - **Status:** open. Recommendation below, to confirm.
 - **Brief:** [architecture questions](../architecture-questions.md)
 
@@ -11,7 +11,7 @@ Can a release roll back to the previous image after a migration has changed the 
 
 ## Why it matters
 
-SYS-RELEASE requires a rollback when a post-deploy check fails. Migrations run on startup, so the previous image may not understand the new schema. Without a plan, a rollback can leave the app unable to start.
+[SYS-RELEASE](../../requirements/features.md#sys-release) requires a rollback when a post-deploy check fails. Migrations run on startup, so the previous image may not understand the new schema. Without a plan, a rollback can leave the app unable to start.
 
 ## Options
 
@@ -22,7 +22,7 @@ SYS-RELEASE requires a rollback when a post-deploy check fails. Migrations run o
 
 ## Recommendation
 
-Use expand-and-contract for every schema change. Take a backup before each deployment as a safety net. The migration tool is golang-migrate, as the persistence study records.
+Use expand-and-contract for every schema change. Take a backup before each deployment as a safety net. The migration tool is Goose, as the [backend chapter](../../architecture/backend/project-structure.md) records.
 
 Rule for the project: a migration must not break the image of the previous release.
 

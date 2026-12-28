@@ -65,7 +65,9 @@ func (r Route) Request(param, query, contentType string, body []byte) (Request, 
 	if query != "" {
 		path += "?" + query
 	}
-	if _, err := url.ParseRequestURI(path); err != nil {
+	// The parser Send's http.NewRequest uses: ParseRequestURI ignores a #fragment, so "?#%X0" passed it and became
+	// a harness error recorded as a 500.
+	if _, err := url.Parse(path); err != nil {
 		return Request{}, false
 	}
 	return Request{Method: r.Method, Target: path, ContentType: contentType, Body: string(body)}, true

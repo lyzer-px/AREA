@@ -1,7 +1,7 @@
 # Question: health reporting within one second
 
 - **Owner:** Jean-Marc Guigonon KOTTIN (health)
-- **Feature:** SYS-HEALTH, server health checks (roadmap B16, built by Liam Lequet)
+- **Feature:** [SYS-HEALTH](../../requirements/features.md#sys-health), server health checks (roadmap [B16](../roadmap.md#task-b16), built by Liam Lequet)
 - **Status:** open. Recommendation below, to confirm.
 - **Brief:** [architecture questions](../architecture-questions.md)
 
@@ -11,7 +11,7 @@ How do we report the state of the hooks and the auth providers within one second
 
 ## Why it matters
 
-SYS-HEALTH sets a one-second bound and forbids exposing secrets. Calling each external provider on every health request breaks the bound and adds load to the providers. A health endpoint that can time out is worse than none, because it hides the problem it should show.
+[SYS-HEALTH](../../requirements/features.md#sys-health) sets a one-second bound and forbids exposing secrets. Calling each external provider on every health request breaks the bound and adds load to the providers. A health endpoint that can time out is worse than none, because it hides the problem it should show.
 
 ## Options
 

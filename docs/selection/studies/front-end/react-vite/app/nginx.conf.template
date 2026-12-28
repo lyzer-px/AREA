@@ -1,0 +1,9 @@
+# Filled in by the nginx image at start-up: ${PORT}.
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+
+    location / {
+        try_files $uri /index.html;
+    }
+}

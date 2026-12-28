@@ -1,6 +1,6 @@
 # ADR 0005: Gin for the HTTP API
 
-- **Status:** accepted
+- **Status:** accepted. The hand-written OpenAPI description is superseded by [ADR 0019](0019-openapi-generated-with-huma.md), proposed.
 - **Date:** 2026-11-29
 
 ## Context
@@ -16,7 +16,7 @@ The HTTP API is built with the Gin web framework for Go.
 - FastAPI (Python)
 - Actix Web (Rust)
 
-The comparison criteria and the reasons are in the [back-end technology selection](../study/back-end.md).
+The comparison criteria and the reasons are in the [back-end technology selection](../selection/studies/back-end/README.md).
 
 ## Consequences
 

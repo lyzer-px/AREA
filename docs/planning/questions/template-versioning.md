@@ -1,7 +1,7 @@
 # Question: versioning the workflow JSON for templates
 
 - **Owner:** Edouard Silvestre (templates)
-- **Feature:** ENG-TEMPLATES, shareable workflows (roadmap B18)
+- **Feature:** [ENG-TEMPLATES](../../requirements/features.md#eng-templates), shareable workflows (roadmap [B18](../roadmap.md#task-b18))
 - **Status:** open. Recommendation below, to confirm.
 - **Brief:** [architecture questions](../architecture-questions.md)
 
@@ -11,7 +11,7 @@ How do we version the workflow JSON, so that a template shared today still impor
 
 ## Why it matters
 
-ENG-TEMPLATES requires a documented, versioned format. Node types change during the project, and each workflow is stored as one JSON document ([ADR 0003](../../decisions/0003-one-json-document-per-workflow.md)). A template copied with Ctrl+C and pasted by another user must still import, or the sharing feature fails for exactly the users it serves.
+[ENG-TEMPLATES](../../requirements/features.md#eng-templates) requires a documented, versioned format. Node types change during the project, and each workflow is stored as one JSON document ([ADR 0003](../../decisions/0003-one-json-document-per-workflow.md)). A template copied with Ctrl+C and pasted by another user must still import, or the sharing feature fails for exactly the users it serves.
 
 ## Options
 

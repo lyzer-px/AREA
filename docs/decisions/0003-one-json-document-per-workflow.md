@@ -1,6 +1,6 @@
 # ADR 0003: One JSON document per workflow
 
-- **Status:** accepted
+- **Status:** accepted. The shape of the document is set by [ADR 0016](0016-workflows-as-graphs.md).
 - **Date:** 2026-11-29
 
 ## Context

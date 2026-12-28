@@ -8,7 +8,7 @@ The team follows Scrum, and keeps its work on the board. This page records the r
 | --- | --- |
 | Scrum master | Liam Lequet |
 | Product owner | Liam Lequet |
-| Team | Liam Lequet, Jean-Marc Guigonon KOTTIN, Lucas Boucher, Edouard Silvestre. Each owns features, see [features](features.md). |
+| Team | Liam Lequet, Jean-Marc Guigonon KOTTIN, Lucas Boucher, Edouard Silvestre. Each owns features, see [features](../requirements/features.md). |
 
 ## Meetings
 

@@ -1,6 +1,6 @@
 # ADR 0011: Google sign-in without linking by email
 
-- **Status:** accepted
+- **Status:** superseded by [ADR 0014](0014-google-sign-in-merges-verified-emails.md), on 2026-12-05
 - **Date:** 2026-11-30
 
 ## Context

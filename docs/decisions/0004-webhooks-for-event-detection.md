@@ -1,6 +1,6 @@
 # ADR 0004: Webhooks for event detection
 
-- **Status:** accepted
+- **Status:** accepted. The polling interval is set per trigger since [ADR 0017](0017-polling-triggers-with-poll-times.md).
 - **Date:** 2026-11-29
 
 ## Context
