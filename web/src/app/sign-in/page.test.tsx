@@ -4,7 +4,7 @@ import { answer, later, problem, renderPage, requests, router, search, serverURL
 import SignIn from "./page";
 
 function submit(username = "jmk", password = "correct horse battery staple") {
-  fireEvent.change(screen.getByLabelText("Username"), { target: { value: username } });
+  fireEvent.change(screen.getByLabelText("Username or email"), { target: { value: username } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 }
@@ -19,6 +19,14 @@ test("signs in as the web client, then goes to the workflows", async () => {
   expect(requests[0].url).toBe(`${serverURL}/sessions`);
   expect(requests[0].credentials).toBe("include");
   expect(await requests[0].json()).toEqual({ username: "jmk", password: "correct horse battery staple", client: "web" });
+});
+
+test("an email signs in as typed, like a username", async () => {
+  answer(201, { user: {} });
+  renderPage(<SignIn />);
+  submit("jm@example.com");
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/workflows"));
+  expect(await requests[0].json()).toEqual({ username: "jm@example.com", password: "correct horse battery staple", client: "web" });
 });
 
 test.each([
@@ -59,7 +67,7 @@ test("links to the forgotten password page, and says once that the password was 
   search.params = new URLSearchParams("password_changed=1");
   window.history.replaceState(null, "", "/sign-in?password_changed=1");
   renderPage(<SignIn />);
-  expect(screen.getByRole("link", { name: "Forgot your password?" }).getAttribute("href")).toBe("/forgot-password");
+  expect(screen.getByRole("link", { name: "Forgot password?" }).getAttribute("href")).toBe("/forgot-password");
   expect(screen.getByRole("status").textContent).toBe("Your password was changed. Sign in with the new one.");
   expect(window.location.search).toBe("");
 });

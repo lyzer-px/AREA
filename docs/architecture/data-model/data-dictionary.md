@@ -85,11 +85,11 @@ Single-use links sent by email: account confirmation and password reset.
 
 <a id="sign_in_locks"></a>**SIGN_IN_LOCKS**
 
-Failed password sign-ins, counted per username typed, whether an account has it or not ([RG40](business-rules.md#rg40)).
+Failed password sign-ins, counted per account: its username, or the login typed when no account has it, whether it exists or not ([RG40](business-rules.md#rg40)).
 
 | Attribute | Type | Description | Nullable |
 |---|---|---|---|
-| identifier | VARCHAR(30) (PK) | The username typed, in lower case | No |
+| identifier | VARCHAR(254) (PK) | The account's username in lower case, or the login typed when no account has it (an email can be longer than a username) | No |
 | failed_count | SMALLINT | Failed attempts in the current window | No |
 | window_started_at | TIMESTAMPTZ | First failure of the current 15-minute window | No |
 | locked_until | TIMESTAMPTZ | End of the lock | Yes: null while not locked |

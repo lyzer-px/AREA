@@ -1,4 +1,4 @@
-# UC-A3. Sign in with a username and a password
+# UC-A3. Sign in with a username or an email and a password
 
 | | |
 |---|---|
@@ -29,6 +29,8 @@
 }
 ```
 
+`username` takes the username or the email of the account, without regard to case: `jm@example.com` signs in as well.
+
 ## Outputs
 
 ```json
@@ -48,8 +50,8 @@
 
 ## Main flow
 
-1. The visitor enters their username and password.
-2. The server finds the account and checks the password.
+1. The visitor enters their username or email, and their password.
+2. The server finds the account by its username or its email, and checks the password.
 3. The server checks that the account is confirmed, enabled and not banned.
 4. The server opens a session and returns its token. The session lasts **7 days** from sign-in (see [session rules](#session-rules)).
 5. The client keeps the token and shows the user's workflows ([UC-W5](uc-w5-list-workflows.md)).
@@ -58,8 +60,8 @@
 
 | Step | When | What happens |
 |---|---|---|
-| 2a | The username is unknown, or the password is wrong | The same message for both: "Wrong username or password". No session is opened. |
-| 2b | Too many failed attempts | Password sign-in for that username is locked for a while ([lockout rules](#lockout-rules)). The message says "Too many attempts, try again in 15 minutes". No session is opened. |
+| 2a | The login is unknown, or the password is wrong | The same message for both: "Wrong username or password". No session is opened. |
+| 2b | Too many failed attempts | Password sign-in for that account is locked for a while ([lockout rules](#lockout-rules)). The message says "Too many attempts, try again in 15 minutes". No session is opened. |
 | 3a | The account is not confirmed | No session is opened. The message offers a new confirmation email ([UC-A2](uc-a2-confirm-account.md)). |
 | 3b | The account is disabled or banned | No session is opened, and the message says the account is not available. |
 
@@ -78,9 +80,9 @@ The same rules apply to sessions opened with Google ([UC-A4](uc-a4-sign-in-googl
 
 | Rule | Value |
 |---|---|
-| Limit | **5** failed attempts within **15 minutes** for the same username |
-| Lock | Password sign-in for that username is refused for **15 minutes**, even with the right password |
-| Unknown usernames | Counted and locked the same way, so the lock does not reveal whether an account exists |
+| Limit | **5** failed attempts within **15 minutes** for the same account, whether its username or its email was typed |
+| Lock | Password sign-in for that account is refused for **15 minutes**, even with the right password |
+| Unknown logins | Counted under the login typed, and locked the same way, so the lock does not reveal whether an account exists |
 | Reset of the count | A successful sign-in, and a password reset ([UC-A6](uc-a6-reset-password.md)) |
 | Other ways to sign in | Not locked: the owner can still sign in with Google ([UC-A4](uc-a4-sign-in-google.md)) or a passkey ([UC-A11](uc-a11-sign-in-passkey.md)), or reset their password |
 | Storage | In the database, so a restart does not clear a lock |
@@ -99,3 +101,4 @@ Someone can lock another person's password sign-in on purpose by failing 5 times
 | 2026-12-05 | Data changes removed: the pages keep inputs and outputs only. | Jean-Marc |
 | 2026-12-07 | Lockout: 5 failed attempts in 15 minutes lock password sign-in for that username for 15 minutes, from the former persistence page. Passkey sessions follow the same rules. | Jean-Marc |
 | 2026-12-07 | Session lifetime recorded in ADR 0018. | Jean-Marc |
+| 2026-12-16 | Sign-in accepts the account's email as well as its username. The lock belongs to the account, so both share one count. | — |

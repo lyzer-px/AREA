@@ -1,4 +1,5 @@
-// Package timeblock is the time block service: an Action that is due at regular times, with no account.
+// Package timeblock is the time block service: an Action that is due at regular times and a REAction that waits, with
+// no account.
 // See docs/services/timeblock.md.
 package timeblock
 
@@ -14,18 +15,52 @@ import (
 // in the time zone, across daylight saving changes.
 var units = []string{"minutes", "hours", "days", "months", "years"}
 
-// Service is the time block. It has no account and no REAction.
+// Service is the time block. It has no account.
 type Service struct{}
 
 // New returns the time block service.
 func New() Service { return Service{} }
 
 // ID is stored in workflows: never change it.
-func (Service) ID() string                        { return "timeblock" }
-func (Service) Name() string                      { return "Time block" }
-func (Service) Description() string               { return "Starts a workflow at regular times" }
-func (Service) OAuth() *catalog.OAuthSettings     { return nil }
-func (Service) Reactions() []catalog.ReactionSpec { return nil }
+func (Service) ID() string                    { return "timeblock" }
+func (Service) Name() string                  { return "Time block" }
+func (Service) Description() string           { return "Starts a workflow at regular times, or makes it wait" }
+func (Service) OAuth() *catalog.OAuthSettings { return nil }
+
+// Reactions has one REAction, sleep.
+func (Service) Reactions() []catalog.ReactionSpec {
+	return []catalog.ReactionSpec{{
+		ID:          "sleep",
+		Name:        "Sleep",
+		Description: "Waits N seconds, minutes, hours or days (7 days at most), then goes on",
+		Fields: []catalog.FieldSpec{
+			{Name: "value", Type: catalog.Integer, Required: true},
+			{Name: "unit", Type: catalog.String, Required: true, Options: []string{"seconds", "minutes", "hours", "days"}},
+		},
+		Wait: Sleep,
+	}}
+}
+
+// MaxSleep bounds a sleep: the runs that wait are in memory, and a workflow can start one every minute.
+const MaxSleep = 7 * 24 * time.Hour
+
+// Sleep reads the fields of a sleep node. A day is 24 hours. The error is a *catalog.FieldError.
+func Sleep(fields catalog.Values) (time.Duration, error) {
+	name, _ := fields["unit"].(string)
+	unit := map[string]time.Duration{"seconds": time.Second, "minutes": time.Minute, "hours": time.Hour, "days": 24 * time.Hour}[name]
+	v, ok := fields["value"].(int64)
+	switch {
+	case !ok:
+		return 0, &catalog.FieldError{Field: "value", Reason: "not_an_integer"}
+	case v < 1:
+		return 0, &catalog.FieldError{Field: "value", Reason: "too_small"}
+	case unit == 0:
+		return 0, &catalog.FieldError{Field: "unit", Reason: "unknown_option"}
+	case v > int64(MaxSleep/unit):
+		return 0, &catalog.FieldError{Field: "value", Reason: "too_large"}
+	}
+	return time.Duration(v) * unit, nil
+}
 
 // Actions has one Action, every.
 func (Service) Actions() []catalog.ActionSpec {

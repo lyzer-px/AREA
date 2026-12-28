@@ -59,7 +59,7 @@ An admin is also a user and can do everything a user can.
 |---|---|---|---|
 | [UC-A1](uc-a1-register.md) | Register with a username and a password | Visitor | Web, mobile |
 | [UC-A2](uc-a2-confirm-account.md) | Confirm the account | Visitor | Web |
-| [UC-A3](uc-a3-sign-in-local.md) | Sign in with a username and a password | Visitor | Web, mobile |
+| [UC-A3](uc-a3-sign-in-local.md) | Sign in with a username or an email and a password | Visitor | Web, mobile |
 | [UC-A4](uc-a4-sign-in-google.md) | Sign in with Google | Visitor | Web, mobile |
 | [UC-A5](uc-a5-sign-out.md) | Sign out | User | Web, mobile |
 | [UC-A6](uc-a6-reset-password.md) | Reset a forgotten password | Visitor | Web, mobile |
@@ -114,7 +114,7 @@ Full description: [UC-A2](uc-a2-confirm-account.md).
 
 The visitor opens the link from the confirmation email. The server checks the single-use token, marks the account as confirmed, and the visitor can sign in. An expired or already used link is refused, and the visitor can ask for a new email. Traces to [B4](../../requirements/constraints.md#b4).
 
-### UC-A3. Sign in with a username and a password
+### UC-A3. Sign in with a username or an email and a password
 
 Full description: [UC-A3](uc-a3-sign-in-local.md).
 
@@ -206,7 +206,7 @@ AREA lost access to a service ([UC-X4](uc-x4-mark-revoked.md)), for example beca
 
 Full description: [UC-W1](uc-w1-create-workflow.md).
 
-In the web builder, the user picks a trigger (an Action or a time block), then adds reactions in a chain, and at most one condition with an `if` and an `else` branch. Each node's fields are filled from what its type declares. Building workflows is not possible on mobile. Traces to [B9](../../requirements/constraints.md#b9), [W2](../../requirements/constraints.md#w2).
+In the web builder, the user picks a trigger (an Action or a time block), then adds reactions and conditions. A node can lead to several parallel branches, and a condition, with its `if` and `else` branches, can hold another. Each node's fields are filled from what its type declares. Building workflows is not possible on mobile. Traces to [B9](../../requirements/constraints.md#b9), [W2](../../requirements/constraints.md#w2).
 
 ### UC-W2. Map data between nodes
 

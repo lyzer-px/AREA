@@ -15,13 +15,13 @@ import (
 // SignIn is what the session routes and the session middleware need from usecases.SignIn.
 type SignIn interface {
 	middleware.SessionLookup
-	WithPassword(ctx context.Context, username, password string) (*usecases.Session, string, error)
+	WithPassword(ctx context.Context, login, password string) (*usecases.Session, string, error)
 	SignOut(ctx context.Context, sessionID uuid.UUID) error
 }
 
 type signInInput struct {
 	Body struct {
-		Username string `json:"username" minLength:"1" maxLength:"30" example:"jmk" doc:"Without regard to case"`
+		Username string `json:"username" minLength:"1" maxLength:"254" example:"jmk" doc:"The username or the email of the account, without regard to case"`
 		Password string `json:"password" example:"correct horse battery staple"`
 		Client   string `json:"client,omitempty" enum:"web,mobile" default:"web" doc:"web: the token comes back in the area_session cookie only. mobile: in the body, to send as a bearer token"`
 	}
@@ -56,7 +56,7 @@ func registerSignIn(api huma.API, deps Deps) {
 		Method:        http.MethodPost,
 		Path:          "/sessions",
 		Summary:       "Sign in with a password",
-		Description:   "Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username from a wrong password. 5 failures in 15 minutes lock the username for 15 minutes: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session.",
+		Description:   "Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username or email from a wrong password. 5 failures in 15 minutes lock the account for 15 minutes, whichever of its username or email was typed: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session.",
 		Tags:          []string{"Sessions"},
 		DefaultStatus: http.StatusCreated,
 		Errors:        []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusUnprocessableEntity, http.StatusTooManyRequests},

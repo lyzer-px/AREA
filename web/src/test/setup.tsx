@@ -20,6 +20,12 @@ vi.mock("next/navigation", () => ({
 // answer queues the API's next answers; requests keeps what the page sent.
 export const requests: Request[] = [];
 const answers: (Response | Promise<Response>)[] = [];
+const byPath = new Map<string, () => Response>();
+
+// answerAt gives the same answer to every request for a path, for what a page reads more than once or in any order.
+export function answerAt(path: string, status: number, body: unknown) {
+  byPath.set(path, () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
+}
 
 export function answer(status: number, body?: unknown, headers?: Record<string, string>) {
   const type = status >= 400 ? "application/problem+json" : "application/json";
@@ -41,6 +47,8 @@ vi.stubGlobal(
   "fetch",
   vi.fn(async (request: Request) => {
     requests.push(request);
+    const fixed = byPath.get(new URL(request.url).pathname);
+    if (fixed) return fixed();
     return answers.shift() ?? new Response("{}", { status: 500 });
   }),
 );
@@ -60,6 +68,7 @@ afterEach(() => {
   cleanup();
   requests.length = 0;
   answers.length = 0;
+  byPath.clear();
   router.push.mockReset();
   router.replace.mockReset();
   search.params = new URLSearchParams();

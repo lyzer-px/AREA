@@ -87,7 +87,7 @@ erDiagram
       timestamptz expires_at
    }
    SIGN_IN_LOCKS {
-      varchar identifier PK "username typed"
+      varchar identifier PK "username, or login typed"
       smallint failed_count
       timestamptz window_started_at
       timestamptz locked_until

@@ -62,6 +62,7 @@ jsonpath "$.services[0].id" == "timeblock"
 jsonpath "$.services[0].enabled" == true
 jsonpath "$.services[0].actions[0].id" == "every"
 jsonpath "$.services[0].actions[0].fields" not exists
+jsonpath "$.services[0].reactions[0].id" == "sleep"
 jsonpath "$.services[1].id" == "discord"
 jsonpath "$.services[1].reactions[0].id" == "send_message"
 jsonpath "$.services[1].connection" == "none"
@@ -75,6 +76,7 @@ HTTP 200
 jsonpath "$.actions[0].detection" == "clock"
 jsonpath "$.actions[0].fields[1].options" count == 5
 jsonpath "$.actions[0].publishes[*].key" contains "weekday"
+jsonpath "$.reactions[0].fields[1].options" count == 4
 
 GET {{base_url}}/services/discord
 Authorization: Bearer {{bearer}}

@@ -29,20 +29,20 @@ test("a broken rule shows next to the field, and the form stays", async () => {
   problem(422, "invalid_input", [{ location: "body.new_password", message: "too_common" }]);
   await open();
   await submit("password1234");
-  expect((await screen.findByRole("alert")).textContent).toBe("Too common. Choose another one.");
+  expect((await screen.findByRole("alert")).textContent).toBe("Too common: choose a less obvious password");
   expect(screen.getByLabelText("New password").getAttribute("aria-invalid")).toBe("true");
   expect(screen.getByRole("button", { name: "Change password" })).toBeDefined();
 });
 
 test.each([
-  ["link_expired", "This link has expired."],
+  ["link_expired", "This link has expired or was already used."],
   ["link_invalid", "This link is not valid."],
 ])("%s: says so, with a link to ask for a new one", async (code, text) => {
   problem(422, code);
   await open();
   await submit();
   expect((await screen.findByRole("alert")).textContent).toContain(text);
-  expect(screen.getByRole("link", { name: "Ask for a new link" }).getAttribute("href")).toBe("/forgot-password");
+  expect(screen.getByRole("link", { name: "Ask for a new one" }).getAttribute("href")).toBe("/forgot-password");
   expect(screen.queryByLabelText("New password")).toBeNull();
 });
 

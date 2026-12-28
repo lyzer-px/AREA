@@ -758,10 +758,10 @@ components:
             - correct horse battery staple
           type: string
         username:
-          description: Without regard to case
+          description: The username or the email of the account, without regard to case
           examples:
             - jmk
-          maxLength: 30
+          maxLength: 254
           minLength: 1
           type: string
       required:
@@ -1525,7 +1525,7 @@ paths:
         - Services
   /sessions:
     post:
-      description: "Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username from a wrong password. 5 failures in 15 minutes lock the username for 15 minutes: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session."
+      description: "Opens a session for 7 days, never extended. A web client gets the token in the `area_session` cookie, a mobile client in the body. `wrong_credentials` (401) does not tell a wrong username or email from a wrong password. 5 failures in 15 minutes lock the account for 15 minutes, whichever of its username or email was typed: `too_many_attempts` (429), with `Retry-After`, even with the right password. After the right password only: `account_not_confirmed` or `account_unavailable` (403). Needs no session."
       operationId: sign-in
       requestBody:
         content:

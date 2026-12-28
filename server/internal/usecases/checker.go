@@ -49,22 +49,19 @@ func (c *Checker) Check(ctx context.Context, userID uuid.UUID, g *graph.Graph) (
 			c.checkTests(g, n, &r)
 			continue
 		}
-		fields, ok := c.fieldsOf(n, &r)
+		fields, check, ok := c.specOf(n, &r)
 		if !ok {
 			continue
 		}
 		before := len(r.Missing) + len(r.Errors)
 		c.checkFields(g, n, fields, &r)
-		if n.Type == graph.TypeTrigger && len(r.Missing)+len(r.Errors) == before {
-			action, _ := c.registry.Action(n.Service, n.Action)
-			if action.Check != nil {
-				if err := action.Check(catalog.Values(n.Fields)); err != nil {
-					var fe *catalog.FieldError
-					if !errors.As(err, &fe) {
-						return r, fmt.Errorf("checking %s.%s: %w", n.Service, n.Action, err)
-					}
-					r.Errors = append(r.Errors, graph.Issue{Error: fe.Reason, Node: n.ID, Field: fe.Field})
+		if check != nil && len(r.Missing)+len(r.Errors) == before {
+			if err := check(catalog.Values(n.Fields)); err != nil {
+				var fe *catalog.FieldError
+				if !errors.As(err, &fe) {
+					return r, fmt.Errorf("checking %s.%s%s: %w", n.Service, n.Action, n.Reaction, err)
 				}
+				r.Errors = append(r.Errors, graph.Issue{Error: fe.Reason, Node: n.ID, Field: fe.Field})
 			}
 		}
 		if !slices.Contains(services, n.Service) {
@@ -85,24 +82,28 @@ func (c *Checker) Check(ctx context.Context, userID uuid.UUID, g *graph.Graph) (
 	return r, nil
 }
 
-// fieldsOf finds the catalogue's fields of a trigger or a reaction, or records why it cannot.
-func (c *Checker) fieldsOf(n *graph.Node, r *Result) ([]catalog.FieldSpec, bool) {
+// specOf finds the catalogue's fields of a trigger or a reaction, and the service's own check of them (nil: none), or
+// records why it cannot.
+func (c *Checker) specOf(n *graph.Node, r *Result) (fields []catalog.FieldSpec, check func(catalog.Values) error, ok bool) {
 	if _, ok := c.registry.Service(n.Service); !ok {
 		r.Errors = append(r.Errors, graph.Issue{Error: "unknown_service", Node: n.ID})
-		return nil, false
+		return nil, nil, false
 	}
 	if n.Type == graph.TypeTrigger {
 		a, ok := c.registry.Action(n.Service, n.Action)
 		if !ok {
 			r.Errors = append(r.Errors, graph.Issue{Error: "unknown_action", Node: n.ID})
 		}
-		return a.Fields, ok
+		return a.Fields, a.Check, ok
 	}
 	re, ok := c.registry.Reaction(n.Service, n.Reaction)
 	if !ok {
 		r.Errors = append(r.Errors, graph.Issue{Error: "unknown_reaction", Node: n.ID})
 	}
-	return re.Fields, ok
+	if re.Wait != nil {
+		check = func(v catalog.Values) error { _, err := re.Wait(v); return err }
+	}
+	return re.Fields, check, ok
 }
 
 // checkFields checks each field of n: known, of its type and options, its key paths, and filled when required.

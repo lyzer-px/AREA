@@ -113,10 +113,11 @@ Points to know:
 
 - **IDs are fixed.** The service's `ID` and each Action's and REAction's `ID` are stored in workflows. Never rename one; add a new one instead.
 - **`Fields` is what the user fills in** in the editor, and what the save checks ([UC-W3](../architecture/use-cases/uc-w3-save-workflow.md)): an empty required field makes the workflow a draft.
-- **`Check` refuses what types cannot.** An Action can set `Check(fields)`, called on save once its fields are filled and typed, to refuse values such as a time zone that does not exist with a `*catalog.FieldError`. The time block sets it to its own `Parse`.
+- **`Check` refuses what types cannot.** An Action can set `Check(fields)`, called on save once its fields are filled and typed, to refuse values such as a time zone that does not exist with a `*catalog.FieldError`. The time block sets it to its own `Parse`. A REAction has no `Check`: the service itself refuses its values when it runs.
 - **`Publishes` is the contract.** A workflow can reference `{{ issue.title }}` only if the node `issue` publishes `title`; any other key is rejected on save. `Run` returns exactly the keys its `ReactionSpec` publishes.
 - **`Description` is one sentence.** It appears in the catalogue and in `GET /about.json`.
 - **`Run` gets everything it needs as arguments.** The engine resolves the fields, asks `Connections.Token` for the token (empty for a service with no account), and gives `Run` a context with a 30-second deadline. The package never reads the database.
+- **`Wait` replaces `Run` for a REAction that only lets time pass**, such as the time block's `sleep`. It turns the fields into a duration, and the engine waits, with no deadline. Its `*catalog.FieldError` refuses the fields on save.
 - **The token is a secret.** Never log it, and never put it, or a URL that carries it, in an error: the error is stored on the run's step and shown to the user. Go's `*url.Error` prints the whole URL: return its cause instead. A refusal by the service is a `*catalog.ServiceError`, a field the service refuses a `*catalog.FieldError`.
 - **The base URL is a constant** of the package, passed to `New` so the tests can give an `httptest` server. Path values go through `url.PathEscape`, and the client refuses redirects (3.7 Outgoing requests).
 
