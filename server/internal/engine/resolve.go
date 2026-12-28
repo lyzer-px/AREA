@@ -69,6 +69,8 @@ func (x *Execution) resolve(text, field string, required bool) (string, error) {
 
 // lookup finds the value kp names. A key that is absent or null is missing (UC-W2).
 func (x *Execution) lookup(kp graph.KeyPath) (any, bool) {
+	x.mu.Lock()
+	defer x.mu.Unlock()
 	v, ok := x.values[kp.Node][kp.Key]
 	return v, ok && v != nil
 }

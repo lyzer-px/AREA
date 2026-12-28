@@ -86,7 +86,7 @@ func TestGetService(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := body.Actions[0]
-	if body.ID != "timeblock" || len(body.Reactions) != 0 || a.Detection != "clock" {
+	if body.ID != "timeblock" || len(body.Reactions) != 1 || a.Detection != "clock" {
 		t.Errorf("service = %+v", body)
 	}
 	wantFields := []fieldOutput{

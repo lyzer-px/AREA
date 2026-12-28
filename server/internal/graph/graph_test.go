@@ -24,7 +24,7 @@ func TestCheckDemo(t *testing.T) {
 	if p := Check(g); p != nil {
 		t.Fatalf("problems %v", p)
 	}
-	if g.Trigger().ID != "clock" || g.Next("sat", OutputThen).ID != "weekend" || g.Next("sat", OutputElse) != nil {
+	if next := g.Next("sat", OutputThen); g.Trigger().ID != "clock" || len(next) != 1 || next[0].ID != "weekend" || g.Next("sat", OutputElse) != nil {
 		t.Error("Trigger or Next")
 	}
 	var before []string
@@ -62,18 +62,16 @@ func TestCheckRules(t *testing.T) {
 			g.Nodes = append(g.Nodes, reaction("a"))
 			g.Connections = append(g.Connections, Connection{From: "weekend", To: "a"}, Connection{From: "a", To: "ping"})
 		}, Issue{Error: "loop", Node: "ping"}},
-		{"two next nodes", func(g *Graph) {
-			g.Nodes = append(g.Nodes, reaction("a"))
-			g.Connections = append(g.Connections, Connection{From: "clock", To: "a"})
-		}, Issue{Error: "two_next", Node: "clock"}},
-		{"two conditions", func(g *Graph) {
-			g.Nodes = append(g.Nodes, Node{ID: "c2", Type: TypeCondition, Match: "any", Tests: g.Nodes[2].Tests})
-			g.Connections = append(g.Connections, Connection{From: "weekend", To: "c2"})
-		}, Issue{Error: "condition_count", Node: "c2"}},
-		{"a condition after a condition", func(g *Graph) {
-			g.Nodes = append(g.Nodes, Node{ID: "c2", Type: TypeCondition, Match: "any", Tests: g.Nodes[2].Tests})
+		{"parallel branches that join", func(g *Graph) {
+			g.Connections = append(g.Connections, Connection{From: "clock", To: "weekend"})
+		}, Issue{Error: "branches_join", Node: "weekend"}},
+		{"the same connection twice", func(g *Graph) {
+			g.Connections = append(g.Connections, g.Connections[0])
+		}, Issue{Error: "branches_join", Node: "ping"}},
+		{"a nested condition with no test", func(g *Graph) {
+			g.Nodes = append(g.Nodes, Node{ID: "c2", Type: TypeCondition, Match: "any"})
 			g.Connections = append(g.Connections, Connection{From: "sat", To: "c2", Output: OutputElse})
-		}, Issue{Error: "condition_after_condition", Node: "c2"}},
+		}, Issue{Error: "no_tests", Node: "c2"}},
 		{"branches that join", func(g *Graph) {
 			g.Nodes = append(g.Nodes, reaction("weekday"), reaction("end"))
 			g.Connections = append(g.Connections, Connection{From: "sat", To: "weekday", Output: OutputElse},
@@ -109,6 +107,34 @@ func TestCheckRules(t *testing.T) {
 				t.Errorf("Check = %v, want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+// AREA-316: conditions nest at any depth, in then and in else, and any output may lead to several nodes.
+func TestCheckBranches(t *testing.T) {
+	g := demo()
+	for _, id := range []string{"c2", "c3", "c4"} {
+		g.Nodes = append(g.Nodes, Node{ID: id, Type: TypeCondition, Match: "any", Tests: g.Nodes[2].Tests})
+	}
+	g.Nodes = append(g.Nodes, Node{ID: "side", Type: TypeReaction}, Node{ID: "deep", Type: TypeReaction})
+	g.Connections = append(g.Connections,
+		Connection{From: "sat", To: "c2", Output: OutputThen}, // beside weekend
+		Connection{From: "c2", To: "c3", Output: OutputElse},
+		Connection{From: "c3", To: "deep", Output: OutputThen},
+		Connection{From: "sat", To: "c4", Output: OutputElse},
+		Connection{From: "clock", To: "side"})
+	if p := Check(g); p != nil {
+		t.Fatalf("problems %v", p)
+	}
+	if next := g.Next("sat", OutputThen); len(next) != 2 || next[0].ID != "weekend" || next[1].ID != "c2" {
+		t.Errorf("Next = %v", next)
+	}
+	var before []string
+	for _, n := range g.Before("deep") {
+		before = append(before, n.ID)
+	}
+	if !reflect.DeepEqual(before, []string{"c3", "c2", "sat", "ping", "clock"}) {
+		t.Errorf("Before = %v", before)
 	}
 }
 

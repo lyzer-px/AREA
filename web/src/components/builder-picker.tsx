@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { accessOf, brandOf, type Catalogue, type Summary } from "../lib/catalogue";
 import { useT } from "../lib/lang";
 import { GripIcon } from "./icons";
@@ -21,34 +21,41 @@ export function ServiceTile({ id, name, className = "svc-tile" }: { id: string; 
 }
 
 // Picker lists what a node can be: the Actions of the services for the trigger; the condition and the REActions
-// after it. Each item is clicked, or dragged onto a + of the canvas. A service not connected is marked, with Connect.
+// after it (canCondition: not when changing a reaction). Each item is dragged onto the canvas, or clicked. A service not connected is marked, with Connect.
 export default function Picker({
   kind,
   catalogue,
   canCondition,
+  focus,
   onPick,
-  onCondition,
   onClose,
 }: {
   kind: "trigger" | "reaction";
   catalogue: Catalogue;
   canCondition: boolean;
-  onPick: (service: string, op: string) => void;
-  onCondition: () => void;
+  focus: number; // each new value moves the focus here; not into the search, so that the editor's keys still work
+  onPick: (item: Dragged) => void;
   onClose: () => void;
 }) {
   const { t } = useT();
   const [query, setQuery] = useState("");
+  const aside = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (focus) aside.current?.focus();
+  }, [focus]);
   const [dragging, setDragging] = useState<string | null>(null); // the item being dragged, faded in the list
   const q = query.trim().toLowerCase();
   const ops = (s: Summary) => (kind === "trigger" ? s.actions : s.reactions) ?? [];
   const match = (group: string, name: string) => !q || `${group} ${name}`.toLowerCase().includes(q);
   const services = catalogue.services.filter((s) => ops(s).some((o) => match(s.name, o.name)));
-  const flow = kind === "reaction" && match(t("builder.flow"), t("builder.condition"));
+  const flow = kind === "reaction" && canCondition && match(t("builder.flow"), t("builder.condition"));
   const drag = (data: Dragged) => ({
     onDragStart: (e: DragEvent) => {
       e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(data));
       e.dataTransfer.effectAllowed = "copy";
+      // What follows the pointer is the block's tile, not the whole row: it would hide the canvas.
+      const tile = e.currentTarget.closest("section")?.querySelector(".svc-tile");
+      if (tile) e.dataTransfer.setDragImage(tile, 12, 12);
       setDragging(JSON.stringify(data));
     },
     onDragEnd: () => setDragging(null),
@@ -57,6 +64,8 @@ export default function Picker({
 
   return (
     <aside
+      ref={aside}
+      tabIndex={-1}
       className="side picker"
       aria-labelledby="picker-title"
       onKeyDown={(e) => {
@@ -80,11 +89,11 @@ export default function Picker({
           </h3>
           <ul className="pick-list">
             <li>
-              <button type="button" className="pick" disabled={!canCondition} draggable={canCondition} {...drag({ condition: true })} onClick={onCondition}>
+              <button type="button" className="pick" draggable {...drag({ condition: true })} onClick={() => onPick({ condition: true })}>
                 <GripIcon />
                 <span className="pick-text">
                   <strong>{t("builder.condition")}</strong>
-                  <span>{canCondition ? t("builder.conditionHint") : t("builder.conditionTaken")}</span>
+                  <span>{t("builder.conditionHint")}</span>
                 </span>
               </button>
             </li>
@@ -113,7 +122,7 @@ export default function Picker({
                 .filter((o) => match(s.name, o.name))
                 .map((o) => (
                   <li key={o.id}>
-                    <button type="button" className="pick" disabled={!s.enabled} draggable={s.enabled} {...drag({ service: s.id, op: o.id })} onClick={() => onPick(s.id, o.id)}>
+                    <button type="button" className="pick" disabled={!s.enabled} draggable={s.enabled} {...drag({ service: s.id, op: o.id })} onClick={() => onPick({ service: s.id, op: o.id })}>
                       <GripIcon />
                       <span className="pick-text">
                         <strong>{o.name}</strong>

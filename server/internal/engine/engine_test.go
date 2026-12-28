@@ -19,7 +19,7 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/usecases"
 )
 
-// fakeService has one REAction, act, whose Run each test sets.
+// fakeService has two REActions: act, whose Run each test sets, and nap, which waits for its text, such as 20ms.
 type fakeService struct{ run catalog.ReactionFunc }
 
 func (fakeService) ID() string                    { return "svc" }
@@ -34,7 +34,9 @@ func (s fakeService) Reactions() []catalog.ReactionSpec {
 		{Name: "text", Type: catalog.String, Required: true},
 		{Name: "note", Type: catalog.String},
 		{Name: "mode", Type: catalog.String},
-	}}}
+	}}, {ID: "nap", Fields: []catalog.FieldSpec{{Name: "text", Type: catalog.String, Required: true}},
+		Wait: func(v catalog.Values) (time.Duration, error) { return time.ParseDuration(v["text"].(string)) },
+	}}
 }
 
 type fakeTokens map[string]error

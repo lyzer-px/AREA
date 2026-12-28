@@ -18,7 +18,7 @@ The first shape was a tree: an ordered list of nodes, with the condition's branc
 - A connection goes `from` one node `to` another. A connection from a condition also names its `output`: `then` or `else`.
 - The document carries a `version` field, starting at 1.
 - The rules of the subject are checks made when the workflow is saved ([structure rules](../architecture/use-cases/uc-w3-save-workflow.md#structure-rules)), not limits of the format.
-- In the MVP, the engine follows the connections from the trigger, one node at a time.
+- In the MVP, the engine follows the connections from the trigger, one node at a time. Since AREA-316 (2026-12-23), a node may lead to several nodes, each branch running in its own goroutine, and conditions may nest.
 
 ## Alternatives considered
 
@@ -27,8 +27,8 @@ The first shape was a tree: an ordered list of nodes, with the condition's branc
 
 ## Consequences
 
-- Allowing several next nodes or nested conditions later only loosens the save checks. Stored workflows and templates stay valid.
+- Allowing several next nodes and nested conditions (AREA-316) only loosened the save checks: the format did not change. Stored workflows and templates stay valid.
 - The order of execution comes from the connections, not from the order of the list.
 - "Earlier nodes on the same path", used for data mapping ([UC-W2](../architecture/use-cases/uc-w2-map-data.md)), means the nodes the connections pass through before a node.
-- The save must check more than with a tree: one trigger, no loops, no unreachable nodes, and the branches of the condition never joining again.
-- Running several branches at the same time will change how run progress is reported ([ADR 0009](0009-run-progress-events.md)). That change is for later; the format does not need to change for it.
+- The save must check more than with a tree: one trigger, no loops, no unreachable nodes, and branches never joining again.
+- Running several branches at the same time will change how run progress is reported ([ADR 0009](0009-run-progress-events.md)). That change comes with the live progress; the format does not need to change for it.

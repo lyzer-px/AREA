@@ -301,6 +301,7 @@ So no user can make the server send a request to an address of their choosing (S
 | Password sign-in | 5 failures per username in 15 minutes | TH1 |
 | Emails sent on request (confirmation, reset) | One per address and per kind per minute, in memory: a confirmation or "account exists" email never holds a reset email back | Using AREA to flood someone's inbox |
 | Runs | 20 at once, server-wide ([UC-X2](../use-cases/uc-x2-run-workflow.md#concurrent-runs)) | A flood of events |
+| Sleep | 7 days, without a place among the 20 runs | Runs that wait piling up in memory |
 | REAction call | 30 s | A service that hangs |
 
 There is no general rate limit per address in the MVP. The reverse proxy can add one without changing the server.
