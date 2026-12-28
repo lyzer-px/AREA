@@ -23,7 +23,21 @@ flutter run
 
 `flutter run` installs the app on the running emulator or the connected device. In the terminal, `r` reloads the code, `R` restarts the app, and `q` quits.
 
-On the first launch, set the server address on the Server address screen. From the Android emulator, a server running on the computer is at `http://10.0.2.2:8080`.
+### Server address
+
+The app calls the server at one address. It takes, in order:
+
+1. The address saved on the Server address screen.
+2. The address given to the build in `AREA_SERVER_URL`. It also fills the field of the Server address screen.
+3. Nothing: the user types the address on the Server address screen.
+
+No address is written in the code. From the Android emulator, a server running on the computer is at `http://10.0.2.2:8080`:
+
+```bash
+flutter run --dart-define=AREA_SERVER_URL=http://10.0.2.2:8080
+```
+
+An address that does not start with `http://` or `https://` is ignored.
 
 ## Test and lint
 
@@ -40,10 +54,10 @@ The test rules are in [testing](../docs/development/testing.md).
 ## Build
 
 ```bash
-flutter build apk --release
+flutter build apk --release --dart-define=AREA_SERVER_URL=https://<server address>
 ```
 
-The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The iOS build needs macOS and Xcode.
+Without `--dart-define`, the app has no default address. The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The iOS build needs macOS and Xcode.
 
 ## Layout
 

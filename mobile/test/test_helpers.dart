@@ -9,10 +9,16 @@ void useEmptyDeviceStorage() {
       InMemorySharedPreferencesAsync.empty();
 }
 
-Future<Widget> withServerAddressStore(Widget child) async {
+Future<Widget> withServerAddressStore(
+  Widget child, {
+  String? buildAddress,
+}) async {
   final store = await ServerAddressStore.create();
   return ProviderScope(
-    overrides: [serverAddressStoreProvider.overrideWithValue(store)],
+    overrides: [
+      serverAddressStoreProvider.overrideWithValue(store),
+      buildServerAddressProvider.overrideWithValue(buildAddress),
+    ],
     child: child,
   );
 }

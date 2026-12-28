@@ -13,10 +13,11 @@ const invalidCases = <({String name, String input})>[
 
 const errorText = 'Enter an address that starts with http:// or https://';
 
-Future<void> openScreen(WidgetTester tester) async {
+Future<void> openScreen(WidgetTester tester, {String? buildAddress}) async {
   await tester.pumpWidget(
     await withServerAddressStore(
       const MaterialApp(home: ServerSettingsScreen()),
+      buildAddress: buildAddress,
     ),
   );
 }
@@ -44,6 +45,12 @@ void main() {
     await openScreen(tester);
 
     expect(fieldText(tester), isEmpty);
+  });
+
+  testWidgets('ServerSettingsScreen shows the build address', (tester) async {
+    await openScreen(tester, buildAddress: 'https://area.test');
+
+    expect(fieldText(tester), 'https://area.test');
   });
 
   for (final tc in invalidCases) {
