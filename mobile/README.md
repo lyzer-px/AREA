@@ -59,6 +59,16 @@ flutter build apk --release --dart-define=AREA_SERVER_URL=https://<server addres
 
 Without `--dart-define`, the app has no default address. The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The iOS build needs macOS and Xcode.
 
+## API client
+
+The client in `api/` is generated from `server/openapi.yaml` with OpenAPI Generator and its `dart-dio` generator ([ADR 0012](../docs/decisions/0012-generated-api-clients.md)). It is committed, and never edited by hand. After a change to `server/openapi.yaml`, regenerate it:
+
+```bash
+./tool/generate_api.sh
+```
+
+The script needs Docker. It runs a fixed version of the generator, then writes the JSON code with `build_runner` and formats the result. Two runs on the same `openapi.yaml` give the same files. `api/.openapi-generator-ignore` lists the files the generator must not write: its documentation and its empty tests.
+
 ## Layout
 
 | Path | Content |
@@ -68,7 +78,8 @@ Without `--dart-define`, the app has no default address. The APK is written to `
 | `lib/router.dart` | The path of each screen, and the screen it opens |
 | `lib/screens/` | One file per screen |
 | `lib/settings/` | The server address: its check, its storage on the device, and the Riverpod provider that shares it |
-| `lib/api/` | The API client, generated from `server/internal/api/openapi.yaml`. Never edited by hand ([ADR 0012](../docs/decisions/0012-generated-api-clients.md)). Not created yet. |
+| `api/` | The generated API client, a Dart package of its own. Never edited by hand, and left out of `flutter analyze` |
+| `tool/generate_api.sh` | Regenerates `api/` from `server/openapi.yaml` |
 | `test/` | The tests |
 
 ## Troubleshooting
