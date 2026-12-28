@@ -15,7 +15,7 @@ const errorText = 'Enter an address that starts with http:// or https://';
 
 Future<void> openScreen(WidgetTester tester, {String? buildAddress}) async {
   await tester.pumpWidget(
-    await withServerAddressStore(
+    await withAppScope(
       const MaterialApp(home: ServerSettingsScreen()),
       buildAddress: buildAddress,
     ),

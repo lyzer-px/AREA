@@ -1,20 +1,29 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../placeholder_data.dart';
 import '../router.dart';
+import '../session/session_store.dart';
 
-class WorkflowListScreen extends StatefulWidget {
+class WorkflowListScreen extends ConsumerStatefulWidget {
   const WorkflowListScreen({super.key});
 
   @override
-  State<WorkflowListScreen> createState() => _WorkflowListScreenState();
+  ConsumerState<WorkflowListScreen> createState() => _WorkflowListScreenState();
 }
 
-class _WorkflowListScreenState extends State<WorkflowListScreen> {
+class _WorkflowListScreenState extends ConsumerState<WorkflowListScreen> {
   late final List<bool> _enabled = [
     for (final workflow in placeholderWorkflows) workflow.enabled,
   ];
+
+  Future<void> _signOut() async {
+    await ref.read(sessionActionsProvider).signOut();
+    if (mounted) {
+      context.go(Routes.landing);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +35,11 @@ class _WorkflowListScreenState extends State<WorkflowListScreen> {
             tooltip: 'Runs and warnings',
             icon: const Icon(Icons.history),
             onPressed: () => context.push(Routes.runs),
+          ),
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: _signOut,
           ),
         ],
       ),

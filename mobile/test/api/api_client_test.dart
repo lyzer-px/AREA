@@ -107,12 +107,8 @@ final messageCases = <({ApiFailureKind kind, String message})>[
 ];
 
 Future<ProviderContainer> containerWith({String? buildAddress}) async {
-  final store = await ServerAddressStore.create();
   return ProviderContainer.test(
-    overrides: [
-      serverAddressStoreProvider.overrideWithValue(store),
-      buildServerAddressProvider.overrideWithValue(buildAddress),
-    ],
+    overrides: await appOverrides(buildAddress: buildAddress),
   );
 }
 

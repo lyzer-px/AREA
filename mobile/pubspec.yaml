@@ -41,6 +41,7 @@ dependencies:
   dio: ^5.12.0
   area_api:
     path: api
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

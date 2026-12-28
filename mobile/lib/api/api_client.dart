@@ -2,26 +2,36 @@ import 'package:area_api/area_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../session/session_store.dart';
 import '../settings/server_address_store.dart';
 
 const requestTimeout = Duration(seconds: 10);
+
+final httpAdapterProvider = Provider<HttpClientAdapter?>((ref) => null);
 
 final apiProvider = Provider<AreaApi?>((ref) {
   final address = ref.watch(serverAddressProvider);
   if (address == null) {
     return null;
   }
-  final api = AreaApi(
-    dio: Dio(
-      BaseOptions(
-        baseUrl: address,
-        connectTimeout: requestTimeout,
-        sendTimeout: requestTimeout,
-        receiveTimeout: requestTimeout,
-      ),
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: address,
+      connectTimeout: requestTimeout,
+      sendTimeout: requestTimeout,
+      receiveTimeout: requestTimeout,
     ),
   );
-  ref.onDispose(api.dio.close);
+  final adapter = ref.watch(httpAdapterProvider);
+  if (adapter != null) {
+    dio.httpClientAdapter = adapter;
+  }
+  final api = AreaApi(dio: dio);
+  final token = ref.watch(sessionProvider.select((session) => session?.token));
+  if (token != null) {
+    api.setBearerAuth('bearer', token);
+  }
+  ref.onDispose(dio.close);
   return api;
 });
 
