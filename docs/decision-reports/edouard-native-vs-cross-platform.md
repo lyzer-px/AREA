@@ -71,7 +71,7 @@ Five options were looked at. The [mobile study](../selection/studies/mobile/READ
 
 ## 3. Choice
 
-**Flutter: one Dart code base, built into a native Android app and a native iOS app.** The team decided it at the Plan milestone ([ADR 0006](../decisions/0006-flutter-mobile-client.md), 2026-11-29). I own the mobile study and the mobile client, and built the app on this decision.
+**Flutter: one Dart code base, built into a native Android app and a native iOS app.** The team decided it at the Plan milestone ([ADR 0006](../decisions/0006-flutter-mobile-client.md), 2026-11-29). The study page names me as its owner, but Liam and Jean-Marc wrote its content. My part is the mobile client: I built the app on this decision, and took the decisions inside it ([section 6](#6-my-contribution)).
 
 ### Why
 
@@ -169,9 +169,58 @@ The study planned three checks: the start-up time on each platform, the time to 
 
 None of these numbers compares Flutter with another option: no native or React Native app was built on the same machine. The start-up time is measured with software rendering on an emulator, which is slower than a phone; it shows the app starts in a few seconds, not how it compares.
 
+## 6. My contribution
+
+### What I built
+
+| Ticket | Work | Main files | Pull request |
+|---|---|---|---|
+| AREA-24 | The Flutter project for Android and iOS, the navigation between five screens, the README | `mobile/lib/main.dart`, `mobile/lib/app.dart`, `mobile/lib/router.dart`, `mobile/README.md` | [#31](https://github.com/lyzer-px/AREA/pull/31), merged 2026-12-02 |
+| AREA-25 | The landing, login, workflow and run screens, and the server address saved on the phone | `mobile/lib/screens/`, `mobile/lib/settings/` | [#32](https://github.com/lyzer-px/AREA/pull/32), merged 2026-12-03 |
+| AREA-17 | The mobile skeleton merged into `dev` | | [#33](https://github.com/lyzer-px/AREA/pull/33), merged 2026-12-07 |
+| AREA-313 | The server address from the build, the generated API client, one network client, the sign-in, the real workflow list | `mobile/lib/api/`, `mobile/lib/session/`, `mobile/lib/workflows/`, `mobile/api/`, `mobile/tool/generate_api.sh` | [#81](https://github.com/lyzer-px/AREA/pull/81), merged into `front_mobile` 2026-12-31 |
+
+### Decisions I took inside the Flutter choice
+
+| Need | Choice | Alternative left out | Why |
+|---|---|---|---|
+| Move between screens | `go_router` | Flutter's `Navigator` | All the routes in one file, and an address per screen. `go` empties the history after sign-in, so the back button does not return to the form |
+| Share the server address and the session | Riverpod | `setState` alone, `provider`, `bloc` | The state does not belong to one screen, and tests replace the storage with a fake |
+| Keep the server address | `shared_preferences` | A database, a file | One short value, not a secret |
+| Keep the session token | `flutter_secure_storage` | `shared_preferences` | The token gives access to the account: it must be encrypted |
+| Call the server | Client generated with `dart-dio` and `built_value` | `json_serializable`, a hand-written client | With `json_serializable`, the generated code did not compile without changes by hand. `built_value` compiled as generated |
+| A new server address | The session is forgotten without calling either server | Calling `DELETE /sessions/current` | The client already points to the new address: the call would send the old token to the new server |
+
+### Observed result
+
+On the Android emulator, the release APK built with `--dart-define=AREA_SERVER_URL=http://10.0.2.2:8080` signs in to the server of `dev` run with Docker Compose, lists the workflows of the account, and shows a message, not a crash, when the server is stopped. The 96 tests of `mobile/test/` pass. The iOS app builds in CI, and has never been run.
+
+## 7. Limits
+
+### What does not work, or was not checked
+
+| Limit | Detail |
+|---|---|
+| The decision came before the evidence | The proof of concept planned by the study was not built. The comparison of section 2 comes from documentation, and the numbers of section 5 were collected afterwards, on Flutter only |
+| iOS never run | No member has a Mac. The iOS app builds in CI, unsigned, and nobody has opened it |
+| Accessibility not audited | TalkBack was not tried, and the WCAG AA audit is not done ([MO4](../requirements/constraints.md#mo4)) |
+| One language | The app is in English only. Two languages are required ([MO4](../requirements/constraints.md#mo4)) |
+| No Google sign-in on the phone | Only the password sign-in works ([MO5](../requirements/constraints.md#mo5)) |
+| Part of the screens use the server | The workflow switches show the state and cannot change it. The run history still shows sample data |
+| Server address rules | [UC-A8](../architecture/use-cases/uc-a8-set-server-address.md) asks to accept `http://` only for local addresses and to check that a server answers. The app accepts any `http://` or `https://` address, and checks nothing |
+| Size of the APK | 50.9 MB, because one APK holds three processor types. `flutter build apk --split-per-abi` would give one smaller APK per type; it is not used |
+| The generated client | It lives in `mobile/api/`, not in `mobile/lib/api/` as [ADR 0012](../decisions/0012-generated-api-clients.md) says, because the generator makes a package of its own. Its support for OpenAPI 3.1 is still in beta |
+
+### What I would do differently
+
+- Build the proof of concept before deciding: the same login screen in Flutter and in one other option, with the start-up time measured on the same phone.
+- Connect the app to the server earlier. The screens showed sample data from 2026-12-02 until AREA-313, almost four weeks later.
+- Find a way to run iOS from the start, such as a Mac lent by the school or a cloud macOS machine, instead of trusting the CI build.
+
 ## Changelog
 
 | Date | Change | Author |
 |---|---|---|
 | 2026-12-29 | First version: the question and the options. | Edouard |
 | 2026-12-29 | The choice, how it works, and the evidence. | Edouard |
+| 2026-12-29 | My contribution, and the limits. | Edouard |
