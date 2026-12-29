@@ -95,7 +95,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LandingScreen), findsOneWidget);
-    expect(server.requests.single.method, 'DELETE');
+    expect(server.requests.map((request) => request.method), ['GET', 'DELETE']);
     expect(
       await const FlutterSecureStorage().read(key: 'session_token'),
       isNull,
