@@ -25,6 +25,7 @@ Read in this order if you are new to the project:
 | [architecture/data-model/](architecture/data-model/README.md) | Data model (MERISE): data dictionary, business rules, MCD and MLD |
 | [architecture/backend/](architecture/backend/README.md) | Backend: the developer's guide to the server |
 | [decisions/](decisions/) | Architecture decision records |
+| [decision-reports/](decision-reports/README.md) | One report per member on an architectural decision they contributed to |
 | [selection/README.md](selection/README.md) | How technologies are chosen: criteria, studies (with their spikes and benchmarks) and scoring, with the status of each layer |
 | [services/README.md](services/README.md) | How to add a service: package, event detection, tests, registry line, and service page, with a code example |
 | [services/timeblock.md](services/timeblock.md) | Time block: the `every` Action, how its due times are counted, and the `sleep` REAction |
