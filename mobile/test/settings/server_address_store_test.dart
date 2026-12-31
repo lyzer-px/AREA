@@ -28,7 +28,10 @@ void main() {
   test('serverAddressProvider shares the saved address', () async {
     final store = await ServerAddressStore.create();
     final container = ProviderContainer.test(
-      overrides: [serverAddressStoreProvider.overrideWithValue(store)],
+      overrides: [
+        serverAddressStoreProvider.overrideWithValue(store),
+        buildServerAddressProvider.overrideWithValue(null),
+      ],
     );
 
     expect(container.read(serverAddressProvider), isNull);
@@ -39,5 +42,36 @@ void main() {
 
     expect(container.read(serverAddressProvider), 'http://10.0.2.2:8080');
     expect(store.read(), 'http://10.0.2.2:8080');
+  });
+
+  test('buildServerAddressProvider is empty when the build sets none', () {
+    final container = ProviderContainer.test();
+
+    expect(container.read(buildServerAddressProvider), isNull);
+  });
+
+  test('serverAddressProvider falls back to the build address', () async {
+    final store = await ServerAddressStore.create();
+    final container = ProviderContainer.test(
+      overrides: [
+        serverAddressStoreProvider.overrideWithValue(store),
+        buildServerAddressProvider.overrideWithValue('https://area.test'),
+      ],
+    );
+
+    expect(container.read(serverAddressProvider), 'https://area.test');
+  });
+
+  test('serverAddressProvider prefers the saved address', () async {
+    final store = await ServerAddressStore.create();
+    await store.save('http://10.0.2.2:8080');
+    final container = ProviderContainer.test(
+      overrides: [
+        serverAddressStoreProvider.overrideWithValue(store),
+        buildServerAddressProvider.overrideWithValue('https://area.test'),
+      ],
+    );
+
+    expect(container.read(serverAddressProvider), 'http://10.0.2.2:8080');
   });
 }

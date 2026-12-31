@@ -1,17 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'router.dart';
+import 'session/session_store.dart';
 
-class AreaApp extends StatefulWidget {
+class AreaApp extends ConsumerStatefulWidget {
   const AreaApp({super.key});
 
   @override
-  State<AreaApp> createState() => _AreaAppState();
+  ConsumerState<AreaApp> createState() => _AreaAppState();
 }
 
-class _AreaAppState extends State<AreaApp> {
-  late final GoRouter _router = createRouter();
+class _AreaAppState extends ConsumerState<AreaApp> {
+  late final GoRouter _router = createRouter(
+    signedIn: ref.read(sessionProvider) != null,
+  );
 
   @override
   void dispose() {
