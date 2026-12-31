@@ -14,9 +14,9 @@ abstract final class Routes {
   static const serverSettings = '/settings/server';
 }
 
-GoRouter createRouter() {
+GoRouter createRouter({bool signedIn = false}) {
   return GoRouter(
-    initialLocation: Routes.landing,
+    initialLocation: signedIn ? Routes.workflows : Routes.landing,
     routes: [
       GoRoute(
         path: Routes.landing,
