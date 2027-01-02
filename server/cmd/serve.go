@@ -20,6 +20,7 @@ import (
 	"github.com/lyzer-px/AREA/server/internal/repositories"
 	"github.com/lyzer-px/AREA/server/internal/scheduler"
 	"github.com/lyzer-px/AREA/server/internal/services/discord"
+	"github.com/lyzer-px/AREA/server/internal/services/github"
 	"github.com/lyzer-px/AREA/server/internal/services/timeblock"
 	"github.com/lyzer-px/AREA/server/internal/triggers"
 	"github.com/lyzer-px/AREA/server/migrations"
@@ -74,6 +75,7 @@ func newRegistry(c *config.Config) (*catalog.Registry, error) {
 	return catalog.NewRegistry(
 		timeblock.New(),
 		discord.New(c.DiscordClientID, c.DiscordClientSecret, discord.BaseURL),
+		github.New(cfg.GitHubClientID, cfg.GitHubClientSecret, github.BaseURL),
 	)
 }
 

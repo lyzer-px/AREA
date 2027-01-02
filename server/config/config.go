@@ -34,6 +34,8 @@ type Config struct {
 	GoogleClientSecret  string
 	DiscordClientID     string // empty with DiscordClientSecret: Discord shows disabled in the catalogue
 	DiscordClientSecret string
+	GitHubClientID      string // empty with GitHubClientSecret: GitHub shows disabled in the catalogue
+	GitHubClientSecret  string
 	LogLevel            slog.Level
 	Env                 string // the stage: dev, staging or prod
 	Version             string
@@ -91,6 +93,8 @@ func Load() (*Config, error) {
 		GoogleClientSecret:  os.Getenv("GOOGLE_CLIENT_SECRET"),
 		DiscordClientID:     os.Getenv("DISCORD_CLIENT_ID"),
 		DiscordClientSecret: os.Getenv("DISCORD_CLIENT_SECRET"),
+		GitHubClientID:      os.Getenv("GITHUB_CLIENT_ID"),
+		GitHubClientSecret:  os.Getenv("GITHUB_CLIENT_SECRET"),
 		Version:             version,
 	}
 
@@ -117,6 +121,10 @@ func Load() (*Config, error) {
 	}
 	if (c.DiscordClientID == "") != (c.DiscordClientSecret == "") {
 		bad("DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET", "must be both set or both empty")
+	}
+
+	if (c.GitHubClientID == "") != (c.GitHubClientSecret == "") {
+		bad("GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET", "must be both set or both empty")
 	}
 
 	if len(problems) > 0 {
@@ -151,6 +159,8 @@ func (c *Config) LogValue() slog.Value {
 		slog.String("google_client_secret", secret(c.GoogleClientSecret != "")),
 		slog.String("discord_client_id", c.DiscordClientID),
 		slog.String("discord_client_secret", secret(c.DiscordClientSecret != "")),
+		slog.String("github_client_id", c.GitHubClientID),
+		slog.String("github_client_secret", secret(c.GitHubClientSecret != "")),
 		slog.String("log_level", c.LogLevel.String()),
 		slog.String("env", c.Env),
 		slog.String("version", c.Version),
